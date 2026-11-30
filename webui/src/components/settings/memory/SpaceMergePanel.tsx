@@ -34,6 +34,10 @@ export function SpaceMergePanel({
   const [sourceId, setSourceId] = useState("");
   const [targetId, setTargetId] = useState("");
   const [preview, setPreview] = useState<MemoryMergePayload | null>(null);
+  const [revertReceipt, setRevertReceipt] = useState<{
+    removed: number;
+    conflicts: number;
+  } | null>(null);
   const [runs, setRuns] = useState<MemoryMergeRunPayload[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -82,8 +86,10 @@ export function SpaceMergePanel({
   const revert = async (runId: string) => {
     setBusy(true);
     setError(null);
+    setRevertReceipt(null);
     try {
-      await revertMemoryMerge(client, runId);
+      const result = await revertMemoryMerge(client, runId);
+      setRevertReceipt({ removed: result.removed, conflicts: result.conflicts ?? 0 });
       notifySaved();
       await loadRuns();
       await onMerged?.();
@@ -168,6 +174,18 @@ export function SpaceMergePanel({
                 created: preview.created_count,
                 deduped: preview.deduped_count,
               })}
+        </p>
+      )}
+
+      {revertReceipt && (
+        <p
+          role="status"
+          data-testid="memory-merge-revert-receipt"
+          className="mt-2 text-[12px] text-muted-foreground"
+        >
+          {revertReceipt.conflicts
+            ? `已撤销 ${revertReceipt.removed} 条；${revertReceipt.conflicts} 条副本被修改过，已保留。`
+            : `已撤销 ${revertReceipt.removed} 条副本。`}
         </p>
       )}
 

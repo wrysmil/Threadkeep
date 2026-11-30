@@ -18,7 +18,7 @@ from nanobot.memory.repository import (
     update_memory_source_episode,
 )
 
-_SCHEMA_VERSION = "7"
+_SCHEMA_VERSION = "8"
 
 _SCHEMA_STATEMENTS = [
     # ----- _schema_meta -----
@@ -364,6 +364,7 @@ _SCHEMA_STATEMENTS = [
         skill_name TEXT NOT NULL,
         baseline_version INTEGER NOT NULL DEFAULT 0,
         candidate_version INTEGER NOT NULL DEFAULT 0,
+        candidate_sha256 TEXT NOT NULL DEFAULT '',
         status TEXT NOT NULL DEFAULT 'completed',
         verdict TEXT NOT NULL DEFAULT 'unmeasured',
         summary TEXT NOT NULL DEFAULT '',
@@ -538,6 +539,15 @@ class MemoryDatabase:
                 conn.execute(
                     "ALTER TABLE memory_consolidate_runs "
                     "ADD COLUMN semantic_dedup TEXT NOT NULL DEFAULT ''"
+                )
+            # 技能采纳门禁：旧库补候选正文哈希列，历史回测行取空串（不能用于采纳）。
+            backtest_columns = {
+                row[1] for row in conn.execute("PRAGMA table_info(skill_backtests)")
+            }
+            if "candidate_sha256" not in backtest_columns:
+                conn.execute(
+                    "ALTER TABLE skill_backtests "
+                    "ADD COLUMN candidate_sha256 TEXT NOT NULL DEFAULT ''"
                 )
             conn.execute(
                 "INSERT OR REPLACE INTO _schema_meta (key, value) VALUES (?, ?)",

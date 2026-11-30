@@ -69,6 +69,7 @@ export function SkillsPanel() {
   const [candidate, setCandidate] = useState("");
   const [caseLines, setCaseLines] = useState("");
   const [report, setReport] = useState<SkillBacktestPayload | null>(null);
+  const [reportCandidate, setReportCandidate] = useState<string | null>(null);
   const [history, setHistory] = useState<SkillBacktestHistoryPayload[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
 
@@ -133,6 +134,9 @@ export function SkillsPanel() {
     }
     setBusy("backtest");
     setError(null);
+    setReport(null);
+    setReportCandidate(null);
+    const submittedCandidate = candidate.trim() ? candidate.trim() : null;
     try {
       const result = await runSkillBacktest(client, {
         name: selected,
@@ -140,6 +144,7 @@ export function SkillsPanel() {
         ...(candidate.trim() ? { candidate } : {}),
       });
       setReport(result.backtest);
+      setReportCandidate(submittedCandidate);
       setHistory(result.history);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -148,8 +153,13 @@ export function SkillsPanel() {
     }
   };
 
+  const canAdopt =
+    Boolean(report?.accepted) &&
+    Boolean(reportCandidate) &&
+    candidate.trim() === reportCandidate;
+
   const handleAdopt = async () => {
-    if (!client || !selected || !candidate.trim()) return;
+    if (!client || !selected || !canAdopt) return;
     setBusy("adopt");
     try {
       const result = await adoptSkill(client, { name: selected, content: candidate });
@@ -214,6 +224,7 @@ export function SkillsPanel() {
               onChange={(event) => {
                 setSelected(event.target.value);
                 setReport(null);
+                setReportCandidate(null);
                 setHistory([]);
                 setCandidate("");
               }}
@@ -267,7 +278,11 @@ export function SkillsPanel() {
               aria-label={tx("settings.memory.skills.candidate", "候选正文（留空则取最新待审阅建议）")}
               className={cn("mt-1 min-h-[96px] text-[13px]", FIELD_CLASS)}
               value={candidate}
-              onChange={(event) => setCandidate(event.target.value)}
+              onChange={(event) => {
+                setCandidate(event.target.value);
+                setReport(null);
+                setReportCandidate(null);
+              }}
             />
           </label>
 
@@ -294,7 +309,7 @@ export function SkillsPanel() {
             <Button
               size="sm"
               variant="outline"
-              disabled={busy !== null || !candidate.trim()}
+              disabled={busy !== null || !canAdopt}
               onClick={() => void handleAdopt()}
             >
               {tx("settings.memory.skills.adopt", "采纳候选")}

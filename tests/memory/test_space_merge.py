@@ -12,6 +12,7 @@ from nanobot.memory.repository import (
     ensure_default_space,
     get_memory,
     list_memories,
+    update_memory,
 )
 from nanobot.memory.space_merge import (
     ACTION_CREATED,
@@ -149,6 +150,7 @@ def test_revert_removes_only_created_copies(services: MemoryServices) -> None:
     result = revert_merge(services, report.id)
 
     assert result["removed"] == 2
+    assert result["conflicts"] == 0
     with services.database.connect() as conn:
         remaining = list_memories(conn, workspace_id="default", limit=None)
         runs = list_merge_runs(conn, workspace_id="default")
@@ -179,8 +181,32 @@ def test_revert_skips_edited_copies(services: MemoryServices) -> None:
     result = revert_merge(services, report.id)
 
     assert result["removed"] == 1
+    assert result["conflicts"] == 1
     with services.database.connect() as conn:
         assert get_memory(conn, edited.id) is not None
+
+
+def test_revert_preserves_content_edited_copy(services: MemoryServices) -> None:
+    """走真实编辑路径：只改正文的副本也必须保留。"""
+    _seed(services)
+    with services.database.connect() as conn:
+        target = ensure_default_space(conn, workspace_id="default")
+    report = merge_spaces(
+        services, source_space_id="space-src", target_space_id=target.id, dry_run=False
+    )
+    created = [item for item in report.items if item.action == ACTION_CREATED]
+    with services.database.connect() as conn:
+        update_memory(conn, created[0].target_memory_id, content="用户改过的正文")
+        conn.commit()
+
+    result = revert_merge(services, report.id)
+
+    assert result["removed"] == 1
+    assert result["conflicts"] == 1
+    with services.database.connect() as conn:
+        kept = get_memory(conn, created[0].target_memory_id)
+    assert kept is not None
+    assert kept.content == "用户改过的正文"
 
 
 def test_validation_errors(services: MemoryServices) -> None:

@@ -118,12 +118,20 @@ describe("SpaceMergePanel", () => {
 
   it("撤销合并调用撤销接口", async () => {
     api.listMemoryMergeRuns.mockResolvedValue({ runs: [run()] });
-    api.revertMemoryMerge.mockResolvedValue({ id: "spm-1", status: "reverted", removed: 2 });
+    api.revertMemoryMerge.mockResolvedValue({
+      id: "spm-1",
+      status: "reverted",
+      removed: 2,
+      conflicts: 1,
+    });
     render(<SpaceMergePanel spaces={spaces} />);
 
     fireEvent.click(await screen.findByRole("button", { name: "撤销合并" }));
 
     await waitFor(() => expect(api.revertMemoryMerge).toHaveBeenCalledWith(client, "spm-1"));
+    expect(await screen.findByTestId("memory-merge-revert-receipt")).toHaveTextContent(
+      "已撤销 2 条；1 条副本被修改过，已保留。",
+    );
   });
 
   it("源空间与目标空间相同时禁用按钮", async () => {

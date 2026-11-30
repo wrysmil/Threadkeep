@@ -99,6 +99,7 @@ class BacktestReport:
     baseline_version: int
     candidate_version: int
     verdict: str
+    candidate_sha256: str = ""
     status: str = STATUS_COMPLETED
     summary: str = ""
     outcomes: list[CaseOutcome] = field(default_factory=list)
@@ -168,8 +169,34 @@ def grade_answer(answer: str, checks: Sequence[EvalCheck]) -> tuple[float, bool]
     return passed / total, all_hit
 
 
+MAX_SKILL_NAME_CHARS = 64
+
+
+def validate_skill_name(skill_name: str) -> str:
+    """技能名只能是单段目录名，拒绝分隔符、盘符与 ``..``。"""
+    name = skill_name.strip()
+    if (
+        not name
+        or name in {".", ".."}
+        or "/" in name
+        or "\\" in name
+        or ":" in name
+        or len(name) > MAX_SKILL_NAME_CHARS
+    ):
+        raise ValueError(f"invalid skill name: {skill_name!r}")
+    return name
+
+
 def skill_dir(workspace: Path | str, skill_name: str) -> Path:
-    return Path(workspace) / "skills" / skill_name
+    """返回工作区内 ``skills/<name>`` 的绝对路径，并阻断路径穿越。"""
+    name = validate_skill_name(skill_name)
+    root = (Path(workspace) / "skills").resolve()
+    candidate = (root / name).resolve()
+    try:
+        candidate.relative_to(root)
+    except ValueError as exc:
+        raise ValueError(f"skill path escapes workspace: {skill_name!r}") from exc
+    return candidate
 
 
 def read_skill_content(workspace: Path | str, skill_name: str) -> str | None:
@@ -271,6 +298,7 @@ def run_paired_backtest(
         baseline_version=baseline_version,
         candidate_version=candidate_version,
         verdict=VERDICT_UNMEASURED,
+        candidate_sha256=_sha256(candidate_content.strip()),
     )
     if not parsed_cases or executor is None:
         report.status = STATUS_COMPLETED
@@ -318,14 +346,15 @@ def _store_run(conn, report: BacktestReport, *, workspace_id: str) -> None:
     created_at = _now()
     conn.execute(
         "INSERT INTO skill_backtests "
-        "(id, workspace_id, skill_name, baseline_version, candidate_version, status, verdict, summary, evidence, created_at) "
-        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "(id, workspace_id, skill_name, baseline_version, candidate_version, candidate_sha256, status, verdict, summary, evidence, created_at) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         (
             report.id,
             workspace_id,
             report.skill_name,
             report.baseline_version,
             report.candidate_version,
+            report.candidate_sha256,
             report.status,
             report.verdict,
             report.summary,
@@ -366,6 +395,30 @@ def list_backtests(conn, *, skill_name: str, workspace_id: str = "default", limi
     return [dict(row) for row in rows]
 
 
+def require_passing_backtest(
+    conn,
+    *,
+    workspace_id: str,
+    skill_name: str,
+    content: str,
+) -> None:
+    """采纳门禁：当前候选内容必须有一份对得上当前基线版本的 not-worse 回测。"""
+    current = current_version(conn, skill_name=skill_name, workspace_id=workspace_id)
+    current_number = int(current["version"]) if current is not None else 0
+    row = conn.execute(
+        "SELECT verdict, baseline_version FROM skill_backtests "
+        "WHERE workspace_id = ? AND skill_name = ? AND candidate_sha256 = ? AND status = ? "
+        "ORDER BY created_at DESC LIMIT 1",
+        (workspace_id, skill_name, _sha256(content.strip()), STATUS_COMPLETED),
+    ).fetchone()
+    if row is None:
+        raise ValueError("候选内容没有配对回测记录，拒绝采纳")
+    if row["verdict"] != VERDICT_NOT_WORSE:
+        raise ValueError(f"配对回测结论为 {row['verdict']}，拒绝采纳")
+    if int(row["baseline_version"] or 0) != current_number:
+        raise ValueError("回测基线版本与当前技能版本不一致，请重新回测")
+
+
 def adopt_skill(
     conn,
     *,
@@ -374,12 +427,28 @@ def adopt_skill(
     content: str,
     note: str = "采纳复盘建议",
     workspace_id: str = "default",
+    enforce_gate: bool = True,
 ) -> dict[str, Any]:
-    """把候选内容写回 SKILL.md，并记录为新版本。"""
+    """把候选内容写回 SKILL.md，并记录为新版本。
+
+    ``enforce_gate`` 默认开启：没有匹配候选内容与当前基线版本的
+    ``not-worse`` 回测时拒绝写入。版本回退走 ``enforce_gate=False``。
+    """
     target = skill_dir(workspace_root, skill_name) / "SKILL.md"
     if not target.parent.is_dir():
         raise LookupError(f"skill not found: {skill_name}")
-    target.write_text(content, encoding="utf-8")
+    if len(content) > MAX_VERSION_CONTENT_CHARS:
+        raise ValueError("技能内容过长")
+    if enforce_gate:
+        require_passing_backtest(
+            conn,
+            workspace_id=workspace_id,
+            skill_name=skill_name,
+            content=content,
+        )
+    temp = target.with_name(f"{target.name}.tmp-{uuid.uuid4().hex}")
+    temp.write_text(content, encoding="utf-8")
+    temp.replace(target)
     version = capture_version(
         conn,
         workspace=workspace_root,
@@ -417,6 +486,7 @@ def rollback_skill(
         content=row["content"],
         note=f"回退到 v{version}",
         workspace_id=workspace_id,
+        enforce_gate=False,
     )
 
 

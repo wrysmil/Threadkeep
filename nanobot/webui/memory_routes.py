@@ -546,7 +546,16 @@ def _skill_name(query: dict[str, list[str]], payload: dict[str, Any]) -> str:
     raw = query_first(query, "name") or payload.get("name")
     if not isinstance(raw, str) or not raw.strip():
         raise WebUISettingsError("name is required")
-    return raw.strip()
+    name = raw.strip()
+    if (
+        name in {".", ".."}
+        or "/" in name
+        or "\\" in name
+        or ":" in name
+        or len(name) > 64
+    ):
+        raise WebUISettingsError("invalid skill name")
+    return name
 
 
 def _id(query: dict[str, list[str]], payload: dict[str, Any]) -> str:

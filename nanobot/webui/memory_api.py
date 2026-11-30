@@ -1473,16 +1473,21 @@ def adopt_skill_payload(
     services: MemoryServices, *, skill_name: str, content: str
 ) -> dict[str, Any]:
     evolution = _skill_evolution()
-    with services.database.connect() as conn:
-        version = evolution.adopt_skill(
-            conn,
-            workspace_root=services.database.workspace,
-            skill_name=skill_name,
-            content=content,
-            note='人工采纳',
-            workspace_id=services.workspace_id,
-        )
-        conn.commit()
+    try:
+        with services.database.connect() as conn:
+            version = evolution.adopt_skill(
+                conn,
+                workspace_root=services.database.workspace,
+                skill_name=skill_name,
+                content=content,
+                note='人工采纳',
+                workspace_id=services.workspace_id,
+            )
+            conn.commit()
+    except LookupError as exc:
+        raise WebUIMemoryError(str(exc), status=404) from exc
+    except ValueError as exc:
+        raise WebUIMemoryError(str(exc), status=409) from exc
     return {'version': version}
 
 

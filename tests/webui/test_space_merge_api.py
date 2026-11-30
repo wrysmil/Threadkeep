@@ -79,6 +79,7 @@ def test_merge_and_revert_payload(services: MemoryServices) -> None:
 
     result = memory_api.revert_merge_payload(services, merge["id"])["run"]
     assert result["removed"] == 2
+    assert result["conflicts"] == 0
     assert memory_api.list_merge_runs_payload(services)["runs"][0]["status"] == "reverted"
 
 

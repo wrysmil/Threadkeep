@@ -14,6 +14,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import uuid
 from dataclasses import dataclass, field
@@ -39,12 +40,18 @@ def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+def _sha256(text: str) -> str:
+    return hashlib.sha256(text.encode('utf-8')).hexdigest()
+
+
 @dataclass
 class MergeItem:
     source_memory_id: str
     action: str
     target_memory_id: str = ''
     content: str = ''
+    content_sha256: str = ''
+    target_updated_at: str = ''
 
 
 @dataclass
@@ -200,6 +207,8 @@ def merge_spaces(
             copy = _copy_memory(memory, target_space_id=target.id)
             memory_repo.add_memory(conn, copy)
             item.target_memory_id = copy.id
+            item.content_sha256 = _sha256(copy.content)
+            item.target_updated_at = copy.updated_at
             existing[copy.content] = copy.id
             imported[memory.id] = copy.id
 
@@ -224,6 +233,7 @@ def _copy_memory(memory: Memory, *, target_space_id: str) -> Memory:
         'source_space_id': memory.space_id,
         'source_memory_id': memory.id,
         'merged_at': _now(),
+        'content_sha256': _sha256(memory.content),
     }
     metadata['index_state'] = 'pending'
     return Memory(
@@ -276,6 +286,8 @@ def _store_run(conn, report: MergeReport) -> None:
                         'source_memory_id': item.source_memory_id,
                         'target_memory_id': item.target_memory_id,
                         'action': item.action,
+                        'content_sha256': item.content_sha256,
+                        'target_updated_at': item.target_updated_at,
                     }
                     for item in report.items
                 ],
@@ -334,6 +346,7 @@ def revert_merge(services, run_id: str) -> dict[str, Any]:
         except ValueError:
             items = []
         removed = 0
+        conflicts: list[str] = []
         for item in items:
             if not isinstance(item, dict) or item.get('action') != ACTION_CREATED:
                 continue
@@ -343,9 +356,21 @@ def revert_merge(services, run_id: str) -> dict[str, Any]:
             memory = memory_repo.get_memory(conn, target_id)
             if memory is None:
                 continue
-            # 只删「还是那次合并写进去的原样副本」，被用户改过就保留。
+            # 只删「还是那次合并写进去的原样副本」。源指纹、正文或更新时间
+            # 任一变化都说明副本被后续编辑过，保留并报告冲突。
             merge_meta = (memory.metadata or {}).get(MERGE_METADATA_KEY) or {}
             if merge_meta.get('source_memory_id') != item.get('source_memory_id'):
+                conflicts.append(target_id)
+                continue
+            expected_hash = item.get('content_sha256') or str(
+                merge_meta.get('content_sha256') or ''
+            )
+            if not expected_hash or _sha256(memory.content) != expected_hash:
+                conflicts.append(target_id)
+                continue
+            expected_updated = item.get('target_updated_at') or ''
+            if expected_updated and memory.updated_at != expected_updated:
+                conflicts.append(target_id)
                 continue
             memory_repo.delete_memory(conn, target_id)
             removed += 1
@@ -354,4 +379,10 @@ def revert_merge(services, run_id: str) -> dict[str, Any]:
             (MERGE_RUN_STATUS_REVERTED, _now(), run_id),
         )
         conn.commit()
-    return {'id': run_id, 'status': MERGE_RUN_STATUS_REVERTED, 'removed': removed}
+    return {
+        'id': run_id,
+        'status': MERGE_RUN_STATUS_REVERTED,
+        'removed': removed,
+        'conflicts': len(conflicts),
+        'conflict_ids': conflicts,
+    }

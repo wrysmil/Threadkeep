@@ -25,6 +25,7 @@ vi.mock("@/providers/ClientProvider", () => ({
 }));
 
 import {
+  adoptSkill,
   listSkillVersions,
   listSkills,
   runSkillBacktest,
@@ -123,6 +124,10 @@ describe("SkillsPanel", () => {
     await screen.findByText("demo-skill · v2");
 
     await user.type(
+      screen.getByLabelText("候选正文（留空则取最新待审阅建议）"),
+      "候选正文",
+    );
+    await user.type(
       screen.getByLabelText("回测用例（每行一条，* 开头为必选）"),
       "*先读文件",
     );
@@ -132,12 +137,111 @@ describe("SkillsPanel", () => {
       expect(runSkillBacktest).toHaveBeenCalledWith(client, {
         name: "demo-skill",
         cases: [{ key: "case-1", checks: [{ text: "先读文件", must: true }] }],
+        candidate: "候选正文",
       });
     });
     const result = await screen.findByTestId("skill-backtest-result");
     expect(result).toHaveTextContent("有回归，已阻止采纳");
     expect(result).toHaveTextContent("回归用例：case-1");
     expect(screen.getByText("回测历史")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "采纳候选" })).toBeDisabled();
+  });
+
+  it("adopts a passing candidate", async () => {
+    mockBasics();
+    vi.mocked(runSkillBacktest).mockResolvedValue({
+      backtest: {
+        id: "skb-2",
+        skill_name: "demo-skill",
+        baseline_version: 2,
+        candidate_version: 0,
+        verdict: "not-worse",
+        status: "completed",
+        summary: "候选版本在所有用例上均不差于基线。",
+        accepted: true,
+        baseline_score: 1,
+        candidate_score: 1,
+        regressions: [],
+        cases: [
+          {
+            key: "case-1",
+            baseline_score: 1,
+            candidate_score: 1,
+            baseline_pass: true,
+            candidate_pass: true,
+          },
+        ],
+      },
+      history: [],
+    });
+    vi.mocked(adoptSkill).mockResolvedValue({
+      version: {
+        id: "skv-3",
+        version: 3,
+        sha256: "xyz",
+        source: "review",
+        note: "人工采纳",
+        created_at: "2026-11-30T00:00:00Z",
+      },
+    });
+    const user = userEvent.setup();
+    render(<SkillsPanel />);
+    await screen.findByText("demo-skill · v2");
+
+    const candidateBox = screen.getByLabelText("候选正文（留空则取最新待审阅建议）");
+    await user.type(candidateBox, "先读文件再改");
+    await user.type(
+      screen.getByLabelText("回测用例（每行一条，* 开头为必选）"),
+      "*先读文件",
+    );
+    await user.click(screen.getByRole("button", { name: "运行配对回测" }));
+
+    const adopt = screen.getByRole("button", { name: "采纳候选" });
+    await waitFor(() => expect(adopt).toBeEnabled());
+    await user.click(adopt);
+    await waitFor(() =>
+      expect(adoptSkill).toHaveBeenCalledWith(client, {
+        name: "demo-skill",
+        content: "先读文件再改",
+      }),
+    );
+  });
+
+  it("disables adopt after the candidate changes", async () => {
+    mockBasics();
+    vi.mocked(runSkillBacktest).mockResolvedValue({
+      backtest: {
+        id: "skb-3",
+        skill_name: "demo-skill",
+        baseline_version: 2,
+        candidate_version: 0,
+        verdict: "not-worse",
+        status: "completed",
+        summary: "候选版本在所有用例上均不差于基线。",
+        accepted: true,
+        baseline_score: 1,
+        candidate_score: 1,
+        regressions: [],
+        cases: [],
+      },
+      history: [],
+    });
+    const user = userEvent.setup();
+    render(<SkillsPanel />);
+    await screen.findByText("demo-skill · v2");
+
+    const candidateBox = screen.getByLabelText("候选正文（留空则取最新待审阅建议）");
+    await user.type(candidateBox, "先读文件再改");
+    await user.type(
+      screen.getByLabelText("回测用例（每行一条，* 开头为必选）"),
+      "*先读文件",
+    );
+    await user.click(screen.getByRole("button", { name: "运行配对回测" }));
+
+    const adopt = screen.getByRole("button", { name: "采纳候选" });
+    await waitFor(() => expect(adopt).toBeEnabled());
+    await user.type(candidateBox, "，追加修改");
+    expect(adopt).toBeDisabled();
   });
 
   it("requires at least one case before running", async () => {

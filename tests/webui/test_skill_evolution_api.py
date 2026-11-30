@@ -100,8 +100,15 @@ def test_backtest_requires_cases(services: MemoryServices) -> None:
 
 def test_adopt_and_rollback(services: MemoryServices) -> None:
     memory_api.capture_skill_version_payload(services, skill_name="demo-skill")
+    candidate = "# demo\n\n先读文件再改，新正文。\n"
+    memory_api.run_skill_backtest_payload(
+        services,
+        skill_name="demo-skill",
+        cases=[{"key": "read-first", "checks": [{"text": "先读文件", "must": True}]}],
+        candidate=candidate,
+    )
     adopted = memory_api.adopt_skill_payload(
-        services, skill_name="demo-skill", content="# demo\n\n新正文。\n"
+        services, skill_name="demo-skill", content=candidate
     )
     assert adopted["version"]["version"] == 2
     skill_md = services.database.workspace / "skills" / "demo-skill" / "SKILL.md"
@@ -114,11 +121,43 @@ def test_adopt_and_rollback(services: MemoryServices) -> None:
     assert "先读文件" in skill_md.read_text(encoding="utf-8")
 
 
+def test_adopt_without_backtest_is_rejected(services: MemoryServices) -> None:
+    memory_api.capture_skill_version_payload(services, skill_name="demo-skill")
+    with pytest.raises(memory_api.WebUIMemoryError) as exc:
+        memory_api.adopt_skill_payload(
+            services, skill_name="demo-skill", content="# demo\n\n未回测。\n"
+        )
+    assert exc.value.status == 409
+
+
+def test_adopt_rejects_regressed_candidate(services: MemoryServices) -> None:
+    memory_api.capture_skill_version_payload(services, skill_name="demo-skill")
+    candidate = "# demo\n\n直接改文件。\n"
+    report = memory_api.run_skill_backtest_payload(
+        services,
+        skill_name="demo-skill",
+        cases=[{"key": "read-first", "checks": [{"text": "先读文件", "must": True}]}],
+        candidate=candidate,
+    )["backtest"]
+    assert report["verdict"] == "regressed"
+    with pytest.raises(memory_api.WebUIMemoryError) as exc:
+        memory_api.adopt_skill_payload(services, skill_name="demo-skill", content=candidate)
+    assert exc.value.status == 409
+
+
 def test_accept_skill_suggestion_writes_skill(services: MemoryServices) -> None:
     from nanobot.memory import reviews
 
+    memory_api.capture_skill_version_payload(services, skill_name="demo-skill")
+    content = "# demo\n\n先读文件再改。采纳后的正文。\n"
+    memory_api.run_skill_backtest_payload(
+        services,
+        skill_name="demo-skill",
+        cases=[{"key": "read-first", "checks": [{"text": "先读文件", "must": True}]}],
+        candidate=content,
+    )
     suggestion = memory_api.suggest_skill_payload(
-        services, skill_name="demo-skill", content="# demo\n\n采纳后的正文。\n"
+        services, skill_name="demo-skill", content=content
     )["suggestion"]
     result = reviews.accept_suggestion(services, suggestion["id"])
     assert result["document_id"].startswith("demo-skill@v")
@@ -179,3 +218,9 @@ def test_dispatch_routes_skill_actions(services: MemoryServices) -> None:
         SettingsRequest(query={"name": ["demo-skill"]}, payload={"version": 0}),
     )
     assert bad_version.status == 400
+
+    traversal = handler.handle(
+        "memory-skill-capture",
+        SettingsRequest(query={"name": ["../outside"]}, payload={}),
+    )
+    assert traversal.status == 400

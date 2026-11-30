@@ -1528,8 +1528,22 @@ export async function listMemoryMergeRuns(
 export async function revertMemoryMerge(
   transport: WebUIMutationTransport,
   id: string,
-): Promise<{ id: string; status: string; removed: number }> {
-  const result = await mutation<{ run: { id: string; status: string; removed: number } }>(
+): Promise<{
+  id: string;
+  status: string;
+  removed: number;
+  conflicts?: number;
+  conflict_ids?: string[];
+}> {
+  const result = await mutation<{
+    run: {
+      id: string;
+      status: string;
+      removed: number;
+      conflicts?: number;
+      conflict_ids?: string[];
+    };
+  }>(
     transport,
     "memory.space.mergeRevert",
     { id },

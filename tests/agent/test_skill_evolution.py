@@ -113,14 +113,26 @@ def test_backtest_without_executor_is_unmeasured(db: MemoryDatabase) -> None:
 
 
 def test_adopt_and_rollback_round_trip(db: MemoryDatabase, workspace: Path) -> None:
+    baseline = (workspace / "skills" / "demo-skill" / "SKILL.md").read_text(encoding="utf-8")
+    candidate = "先读文件再改。新的正文"
     with db.connect() as conn:
         first = evo.capture_version(conn, workspace=workspace, skill_name="demo-skill")
+        conn.commit()
+        evo.run_paired_backtest(
+            conn,
+            skill_name="demo-skill",
+            cases=_cases(),
+            baseline_content=baseline,
+            candidate_content=candidate,
+            baseline_version=first["version"],
+            executor=lambda content, case: content,
+        )
         conn.commit()
         adopted = evo.adopt_skill(
             conn,
             workspace_root=workspace,
             skill_name="demo-skill",
-            content="新的正文",
+            content=candidate,
         )
         conn.commit()
     assert adopted["version"] == 2
@@ -132,6 +144,61 @@ def test_adopt_and_rollback_round_trip(db: MemoryDatabase, workspace: Path) -> N
         conn.commit()
     assert rolled["version"] == 3
     assert "先读文件" in (workspace / "skills" / "demo-skill" / "SKILL.md").read_text()
+
+
+def test_adopt_requires_passing_backtest(db: MemoryDatabase, workspace: Path) -> None:
+    with db.connect() as conn:
+        evo.capture_version(conn, workspace=workspace, skill_name="demo-skill")
+        conn.commit()
+        with pytest.raises(ValueError):
+            evo.adopt_skill(
+                conn,
+                workspace_root=workspace,
+                skill_name="demo-skill",
+                content="没有回测的正文",
+            )
+    assert "先读文件" in (workspace / "skills" / "demo-skill" / "SKILL.md").read_text()
+
+
+def test_adopt_rejects_stale_baseline(db: MemoryDatabase, workspace: Path) -> None:
+    baseline = (workspace / "skills" / "demo-skill" / "SKILL.md").read_text(encoding="utf-8")
+    candidate = "先读文件再改。新的正文"
+    with db.connect() as conn:
+        evo.capture_version(conn, workspace=workspace, skill_name="demo-skill")
+        conn.commit()
+        evo.run_paired_backtest(
+            conn,
+            skill_name="demo-skill",
+            cases=_cases(),
+            baseline_content=baseline,
+            candidate_content=candidate,
+            baseline_version=0,
+            executor=lambda content, case: content,
+        )
+        conn.commit()
+        with pytest.raises(ValueError):
+            evo.adopt_skill(
+                conn,
+                workspace_root=workspace,
+                skill_name="demo-skill",
+                content=candidate,
+            )
+
+
+def test_skill_name_rejects_traversal(workspace: Path) -> None:
+    for name in ("../outside", "..", "a/b", "C:/Windows"):
+        with pytest.raises(ValueError):
+            evo.skill_dir(workspace, name)
+
+
+def test_adopt_rejects_invalid_skill_name(db: MemoryDatabase, workspace: Path) -> None:
+    with db.connect() as conn, pytest.raises(ValueError):
+        evo.adopt_skill(
+            conn,
+            workspace_root=workspace,
+            skill_name="../outside",
+            content="x",
+        )
 
 
 def test_skill_suggestion_dedupes(db: MemoryDatabase) -> None:
