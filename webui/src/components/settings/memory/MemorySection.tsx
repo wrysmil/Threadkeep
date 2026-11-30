@@ -6,13 +6,14 @@ import { notifySaveFailed, notifySaved } from "@/lib/save-feedback";
 import { useClient } from "@/providers/ClientProvider";
 import { DocumentsPanel } from "./DocumentsPanel";
 import { EpisodeListView } from "./EpisodeListView";
+import { SkillsPanel } from "./SkillsPanel";
 import { EvolutionPanel } from "./EvolutionPanel";
 import { MemoryListView } from "./MemoryListView";
 import { MemoryRelationView } from "./MemoryRelationView";
 import { MemorySpacesPanel } from "./MemorySpacesPanel";
 import type { SettingsPayload } from "@/lib/types";
 
-type MemoryTab = "spaces" | "documents" | "semantic" | "episode" | "relation" | "evolution";
+type MemoryTab = "spaces" | "documents" | "semantic" | "episode" | "relation" | "evolution" | "skills";
 
 const MEMORY_TABS: Array<{ value: MemoryTab; labelKey: string; defaultLabel: string }> = [
   { value: "spaces", labelKey: "settings.memory.tabSpaces", defaultLabel: "记忆空间" },
@@ -21,6 +22,7 @@ const MEMORY_TABS: Array<{ value: MemoryTab; labelKey: string; defaultLabel: str
   { value: "episode", labelKey: "settings.memory.tabEpisode", defaultLabel: "Episode memory" },
   { value: "relation", labelKey: "settings.memory.tabRelation", defaultLabel: "Relations" },
   { value: "evolution", labelKey: "settings.memory.tabEvolution", defaultLabel: "自进化" },
+  { value: "skills", labelKey: "settings.memory.tabSkills", defaultLabel: "技能进化" },
 ];
 
 export function MemorySection({
@@ -133,6 +135,7 @@ export function MemorySection({
       {tab === "episode" && <EpisodeListView />}
       {tab === "relation" && <MemoryRelationView />}
       {tab === "evolution" && <EvolutionPanel />}
+      {tab === "skills" && <SkillsPanel />}
     </div>
   );
 }

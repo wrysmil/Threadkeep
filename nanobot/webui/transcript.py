@@ -2633,6 +2633,71 @@ def has_unfinished_transcript_tail(session_key: str) -> bool:
     )
 
 
+_SKILL_FILE_SUFFIX = "/SKILL.md"
+
+
+def turn_skill_names(lines: list[dict[str, Any]]) -> dict[str, list[str]]:
+    """Return skill names read (``read_file`` on SKILL.md) per turn id.
+
+    The chat turn tail shows which skills were consulted in that turn. Only
+    ``read_file`` calls whose path ends in ``/SKILL.md`` count, mirroring the
+    workbench's "used skill" notion.
+    """
+    names: dict[str, set[str]] = {}
+    for rec in lines:
+        events = rec.get("tool_events")
+        if not isinstance(events, list):
+            continue
+        turn_id = rec.get("turn_id")
+        if not isinstance(turn_id, str) or not turn_id:
+            continue
+        for event in events:
+            if not isinstance(event, dict):
+                continue
+            if event.get("phase") not in (None, "start"):
+                continue
+            name = event.get("name")
+            if not isinstance(name, str):
+                function = event.get("function")
+                name = function.get("name") if isinstance(function, dict) else None
+            if name != "read_file":
+                continue
+            args = event.get("arguments")
+            if isinstance(args, str):
+                try:
+                    args = json.loads(args)
+                except ValueError:
+                    continue
+            if not isinstance(args, dict):
+                continue
+            path = args.get("path")
+            if not isinstance(path, str):
+                continue
+            normalized = path.replace("\\", "/").rstrip("/")
+            if not normalized.endswith(_SKILL_FILE_SUFFIX):
+                continue
+            skill = normalized[: -len(_SKILL_FILE_SUFFIX)].split("/")[-1]
+            if skill:
+                names.setdefault(turn_id, set()).add(skill)
+    return {turn_id: sorted(values) for turn_id, values in names.items()}
+
+
+def _attach_turn_skills(messages: list[dict[str, Any]], skills: dict[str, list[str]]) -> None:
+    """Attach the turn's skills to its last assistant bubble (render position)."""
+    if not skills:
+        return
+    last_assistant: dict[str, dict[str, Any]] = {}
+    for message in messages:
+        turn_id = message.get("turnId")
+        if not isinstance(turn_id, str) or turn_id not in skills:
+            continue
+        if message.get("role") != "assistant" or message.get("kind") in ("trace", "compaction"):
+            continue
+        last_assistant[turn_id] = message
+    for turn_id, message in last_assistant.items():
+        message["skills"] = skills[turn_id]
+
+
 def completed_turn_ids(lines: list[dict[str, Any]]) -> list[str]:
     """Return stable identities for turns with an explicitly persisted completion."""
     completed: list[str] = []
@@ -2697,6 +2762,8 @@ def build_webui_thread_response(
         augment_assistant_media=augment_assistant_media,
         augment_assistant_text=augment_assistant_text,
     )
+    skills_by_turn = turn_skill_names(lines)
+    _attach_turn_skills(msgs, skills_by_turn)
     payload: dict[str, Any] = {
         "schemaVersion": WEBUI_TRANSCRIPT_SCHEMA_VERSION,
         "sessionKey": session_key,
@@ -2711,6 +2778,7 @@ def build_webui_thread_response(
             ),
         ),
         "active_turn_id": active_turn_id,
+        "turn_skills": skills_by_turn,
     }
     if page is not None:
         page["loaded_message_count"] = len(msgs)

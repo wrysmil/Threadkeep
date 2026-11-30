@@ -12,6 +12,7 @@ import logging
 import uuid
 from collections.abc import Sequence
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any, cast
 
 from loguru import logger
@@ -1315,3 +1316,187 @@ def reject_suggestion_payload(
         raise WebUIMemoryError(str(exc), status=404) from exc
     except ValueError as exc:
         raise WebUIMemoryError(str(exc), status=409) from exc
+
+# ---------------------------------------------------------------------------
+# 技能进化（增量 3）：版本快照、配对回测、采纳与回退
+# ---------------------------------------------------------------------------
+
+_SKILL_FILE = 'SKILL.md'
+
+
+def _skill_evolution():
+    from nanobot.agent import skill_evolution
+
+    return skill_evolution
+
+
+def _skill_names(services: MemoryServices) -> list[str]:
+    root = Path(services.database.workspace) / 'skills'
+    if not root.is_dir():
+        return []
+    return sorted(
+        child.name
+        for child in root.iterdir()
+        if child.is_dir() and (child / _SKILL_FILE).is_file()
+    )
+
+
+def list_skills_payload(services: MemoryServices) -> dict[str, Any]:
+    """列出工作区技能及其最新版本号（没有版本记录时 version 为 0）。"""
+    evolution = _skill_evolution()
+    with services.database.connect() as conn:
+        items = []
+        for name in _skill_names(services):
+            latest = evolution.current_version(
+                conn, skill_name=name, workspace_id=services.workspace_id
+            )
+            items.append(
+                {
+                    'name': name,
+                    'version': int(latest['version']) if latest else 0,
+                    'sha256': latest['sha256'] if latest else '',
+                    'content_chars': len(evolution.read_skill_content(
+                        services.database.workspace, name
+                    ) or ''),
+                }
+            )
+    return {'skills': items}
+
+
+def skill_versions_payload(services: MemoryServices, *, skill_name: str) -> dict[str, Any]:
+    evolution = _skill_evolution()
+    with services.database.connect() as conn:
+        versions = evolution.list_versions(
+            conn, skill_name=skill_name, workspace_id=services.workspace_id
+        )
+    return {'skill_name': skill_name, 'versions': versions}
+
+
+def capture_skill_version_payload(services: MemoryServices, *, skill_name: str) -> dict[str, Any]:
+    evolution = _skill_evolution()
+    with services.database.connect() as conn:
+        version = evolution.capture_version(
+            conn,
+            workspace=services.database.workspace,
+            skill_name=skill_name,
+            workspace_id=services.workspace_id,
+            source='workspace',
+            note='手动快照',
+        )
+        conn.commit()
+    return {'version': version}
+
+
+def suggest_skill_payload(
+    services: MemoryServices,
+    *,
+    skill_name: str,
+    content: str,
+    title: str = '',
+    rationale: str = '',
+    confidence: float = 0.6,
+) -> dict[str, Any]:
+    evolution = _skill_evolution()
+    with services.database.connect() as conn:
+        payload = evolution.record_skill_suggestion(
+            conn,
+            skill_name=skill_name,
+            content=content,
+            title=title,
+            rationale=rationale,
+            confidence=confidence,
+            workspace_id=services.workspace_id,
+        )
+        conn.commit()
+    return {'suggestion': payload}
+
+
+def _static_executor(content: str, case: Any) -> str:
+    """内容断言执行器：技能正文本身即被测产物。"""
+    return content
+
+
+def run_skill_backtest_payload(
+    services: MemoryServices,
+    *,
+    skill_name: str,
+    cases: list[dict[str, Any]],
+    candidate: str | None = None,
+) -> dict[str, Any]:
+    """配对回测；候选缺省取该技能最新待审阅建议的正文。"""
+    evolution = _skill_evolution()
+    parsed_cases = [
+        evolution.EvalCase.from_payload(index, raw)
+        for index, raw in enumerate(cases)
+        if isinstance(raw, dict)
+    ]
+    parsed_cases = [case for case in parsed_cases if case.checks]
+    if not parsed_cases:
+        raise ValueError('回测需要至少一条带检查项的用例')
+    with services.database.connect() as conn:
+        baseline = evolution.read_skill_content(services.database.workspace, skill_name)
+        if baseline is None:
+            raise LookupError(f'技能不存在：{skill_name}')
+        baseline_version = evolution.current_version(
+            conn, skill_name=skill_name, workspace_id=services.workspace_id
+        ) or {'version': 0}
+        candidate_content = candidate
+        if candidate_content is None:
+            row = conn.execute(
+                "SELECT content FROM review_suggestions "
+                "WHERE workspace_id = ? AND review_kind = 'skill' AND target_kind = 'skill' "
+                "AND status = 'pending' AND json_extract(evidence, '$.skill_name') = ? "
+                "ORDER BY created_at DESC LIMIT 1",
+                (services.workspace_id, skill_name),
+            ).fetchone()
+            if row is None:
+                raise ValueError('没有可直接回测的候选正文，请提供 candidate')
+            candidate_content = row['content']
+        report = evolution.run_paired_backtest(
+            conn,
+            skill_name=skill_name,
+            cases=parsed_cases,
+            baseline_content=baseline,
+            candidate_content=candidate_content,
+            baseline_version=int(baseline_version['version']),
+            executor=_static_executor,
+            workspace_id=services.workspace_id,
+        )
+        conn.commit()
+        history = evolution.list_backtests(
+            conn, skill_name=skill_name, workspace_id=services.workspace_id
+        )
+    return {'backtest': report.to_payload(), 'history': history}
+
+
+def adopt_skill_payload(
+    services: MemoryServices, *, skill_name: str, content: str
+) -> dict[str, Any]:
+    evolution = _skill_evolution()
+    with services.database.connect() as conn:
+        version = evolution.adopt_skill(
+            conn,
+            workspace_root=services.database.workspace,
+            skill_name=skill_name,
+            content=content,
+            note='人工采纳',
+            workspace_id=services.workspace_id,
+        )
+        conn.commit()
+    return {'version': version}
+
+
+def rollback_skill_payload(
+    services: MemoryServices, *, skill_name: str, version: int
+) -> dict[str, Any]:
+    evolution = _skill_evolution()
+    with services.database.connect() as conn:
+        returned = evolution.rollback_skill(
+            conn,
+            workspace_root=services.database.workspace,
+            skill_name=skill_name,
+            version=version,
+            workspace_id=services.workspace_id,
+        )
+        conn.commit()
+    return {'version': returned}

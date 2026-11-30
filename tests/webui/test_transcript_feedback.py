@@ -1,4 +1,4 @@
-from nanobot.webui.transcript import replay_transcript_to_ui_messages
+from nanobot.webui.transcript import replay_transcript_to_ui_messages, turn_skill_names
 
 
 def test_feedback_event_marks_assistant_message() -> None:
@@ -48,3 +48,43 @@ def test_latest_feedback_wins() -> None:
     assistant = [m for m in messages if m["role"] == "assistant"][-1]
 
     assert assistant["feedback"] == "down"
+
+
+def test_turn_skill_names_collects_skill_reads() -> None:
+    lines = [
+        {
+            "event": "tool",
+            "turn_id": "t3",
+            "tool_events": [
+                {
+                    "phase": "start",
+                    "name": "read_file",
+                    "arguments": {"path": "/w/skills/demo-skill/SKILL.md"},
+                },
+                {
+                    "phase": "start",
+                    "name": "read_file",
+                    "arguments": {"path": "/w/notes.md"},
+                },
+            ],
+        },
+        {
+            "event": "tool",
+            "turn_id": "t3",
+            "tool_events": [
+                {
+                    "phase": "end",
+                    "name": "read_file",
+                    "arguments": {"path": "/w/skills/demo-skill/SKILL.md"},
+                },
+                {
+                    "phase": "start",
+                    "name": "read_file",
+                    "arguments": '{"path": "/w/skills/review-skill/SKILL.md"}',
+                },
+            ],
+        },
+        {"event": "tool", "turn_id": "t4", "tool_events": [{"phase": "start", "name": "shell"}]},
+    ]
+
+    assert turn_skill_names(lines) == {"t3": ["demo-skill", "review-skill"]}

@@ -32,6 +32,7 @@ STATUS_SUPERSEDED = 'superseded'
 TARGET_HOT_MEMORY = 'hot_memory'
 TARGET_DOCUMENT = 'document'
 TARGET_SPACE = 'space'
+TARGET_SKILL = 'skill'
 
 REVIEW_MEMORY = 'memory'
 REVIEW_SKILL = 'skill'
@@ -181,6 +182,24 @@ def suggestion_payload(suggestion: ReviewSuggestion) -> dict[str, Any]:
     }
 
 
+def _apply_skill(conn, services: Any, suggestion: ReviewSuggestion) -> str:
+    """把技能建议写回 SKILL.md；采纳逻辑复用 skill_evolution 的版本记录。"""
+    from nanobot.agent import skill_evolution
+
+    skill_name = suggestion.evidence.get('skill_name') if isinstance(suggestion.evidence, dict) else None
+    if not isinstance(skill_name, str) or not skill_name:
+        raise ValueError('技能建议缺少 skill_name')
+    version = skill_evolution.adopt_skill(
+        conn,
+        workspace_root=services.database.workspace,
+        skill_name=skill_name,
+        content=suggestion.content,
+        note='采纳复盘建议',
+        workspace_id=suggestion.workspace_id,
+    )
+    return f"{skill_name}@v{version['version']}"
+
+
 def accept_suggestion(
     services: Any,
     suggestion_id: str,
@@ -206,6 +225,8 @@ def accept_suggestion(
                 expected_version=expected_document_version,
                 title=document_title,
             )
+        elif suggestion.target_kind == TARGET_SKILL:
+            applied_document_id = _apply_skill(conn, services, suggestion)
         else:  # pragma: no cover - 防御分支
             raise ValueError(f'未知建议目标：{suggestion.target_kind}')
         reviewed_at = _now()

@@ -18,7 +18,7 @@ from nanobot.memory.repository import (
     update_memory_source_episode,
 )
 
-_SCHEMA_VERSION = "5"
+_SCHEMA_VERSION = "6"
 
 _SCHEMA_STATEMENTS = [
     # ----- _schema_meta -----
@@ -340,6 +340,53 @@ _SCHEMA_STATEMENTS = [
     )
     """,
     "CREATE INDEX IF NOT EXISTS idx_review_suggestions_scope ON review_suggestions(workspace_id, status, created_at DESC)",
+    # schema v6：技能版本、配对回测与用例（spec 增量 3）
+    """
+    CREATE TABLE IF NOT EXISTS skill_versions (
+        id TEXT PRIMARY KEY,
+        workspace_id TEXT NOT NULL DEFAULT 'default',
+        skill_name TEXT NOT NULL,
+        version INTEGER NOT NULL,
+        content TEXT NOT NULL DEFAULT '',
+        sha256 TEXT NOT NULL DEFAULT '',
+        source TEXT NOT NULL DEFAULT 'workspace',
+        note TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL,
+        adopted_at TEXT NOT NULL DEFAULT '',
+        UNIQUE(workspace_id, skill_name, version)
+    )
+    """,
+    "CREATE INDEX IF NOT EXISTS idx_skill_versions_skill ON skill_versions(workspace_id, skill_name, version DESC)",
+    """
+    CREATE TABLE IF NOT EXISTS skill_backtests (
+        id TEXT PRIMARY KEY,
+        workspace_id TEXT NOT NULL DEFAULT 'default',
+        skill_name TEXT NOT NULL,
+        baseline_version INTEGER NOT NULL DEFAULT 0,
+        candidate_version INTEGER NOT NULL DEFAULT 0,
+        status TEXT NOT NULL DEFAULT 'completed',
+        verdict TEXT NOT NULL DEFAULT 'unmeasured',
+        summary TEXT NOT NULL DEFAULT '',
+        evidence TEXT NOT NULL DEFAULT '{}',
+        created_at TEXT NOT NULL
+    )
+    """,
+    "CREATE INDEX IF NOT EXISTS idx_skill_backtests_skill ON skill_backtests(workspace_id, skill_name, created_at DESC)",
+    """
+    CREATE TABLE IF NOT EXISTS skill_backtest_cases (
+        id TEXT PRIMARY KEY,
+        backtest_id TEXT NOT NULL,
+        case_key TEXT NOT NULL,
+        prompt TEXT NOT NULL DEFAULT '',
+        checks TEXT NOT NULL DEFAULT '[]',
+        baseline_score REAL NOT NULL DEFAULT 0,
+        candidate_score REAL NOT NULL DEFAULT 0,
+        baseline_pass INTEGER NOT NULL DEFAULT 0,
+        candidate_pass INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL
+    )
+    """,
+    "CREATE INDEX IF NOT EXISTS idx_skill_backtest_cases_run ON skill_backtest_cases(backtest_id, case_key)",
 ]
 
 

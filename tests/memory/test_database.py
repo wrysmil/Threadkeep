@@ -98,14 +98,14 @@ class TestSchema:
         assert 'idx_memories_owner' in idx_names
         assert 'idx_episodes_session' in idx_names
 
-    def test_init_schema_records_version_5(self, workspace: Path):
+    def test_init_schema_records_version_6(self, workspace: Path):
         db = MemoryDatabase(workspace)
         db.init_schema()
         with db.connect() as conn:
             ver = conn.execute(
                 "SELECT value FROM _schema_meta WHERE key='version'"
             ).fetchone()[0]
-        assert ver == '5'
+        assert ver == '6'
 
     def test_init_schema_is_idempotent(self, workspace: Path):
         db = MemoryDatabase(workspace)
@@ -150,7 +150,7 @@ class TestSchema:
                 "SELECT value FROM _schema_meta WHERE key='version'"
             ).fetchall()
             raw.commit()
-            assert rows and rows[0][0] == "5", "_schema_meta 应升至 v5"
+            assert rows and rows[0][0] == "6", "_schema_meta 应升至 v6"
         # 关闭旧连接
         del db
 

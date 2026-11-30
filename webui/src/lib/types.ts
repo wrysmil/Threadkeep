@@ -1671,6 +1671,8 @@ export interface WebuiThreadPersistedPayload {
   /** Turn ids backed by an explicit persisted ``turn_end`` event. */
   completed_turn_ids?: string[];
   has_pending_tool_calls?: boolean;
+  /** 每个回合里被读取过的技能名（聊天技能条）。 */
+  turn_skills?: Record<string, string[]>;
   /** Exact active turn when supplied by a current gateway. */
   active_turn_id?: string | null;
   page?: WebuiThreadPagePayload;
@@ -2052,4 +2054,71 @@ export interface ReviewSuggestionPayload {
 
 export interface ReviewSuggestionListResult {
   suggestions: ReviewSuggestionPayload[];
+}
+
+/** 技能进化（增量 3）：技能清单、版本、配对回测。 */
+export interface SkillSummaryPayload {
+  name: string;
+  version: number;
+  sha256: string;
+  content_chars: number;
+}
+
+export interface SkillListResult {
+  skills: SkillSummaryPayload[];
+}
+
+export interface SkillVersionPayload {
+  id: string;
+  skill_name?: string;
+  version: number;
+  sha256: string;
+  source: string;
+  note: string;
+  created_at: string;
+  adopted_at?: string | null;
+}
+
+export interface SkillVersionListResult {
+  skill_name: string;
+  versions: SkillVersionPayload[];
+}
+
+export interface SkillBacktestCasePayload {
+  key: string;
+  baseline_score: number;
+  candidate_score: number;
+  baseline_pass: boolean;
+  candidate_pass: boolean;
+}
+
+export interface SkillBacktestPayload {
+  id: string;
+  skill_name: string;
+  baseline_version: number;
+  candidate_version: number;
+  verdict: "not-worse" | "regressed" | "unmeasured" | string;
+  status: string;
+  summary: string;
+  accepted: boolean;
+  baseline_score: number;
+  candidate_score: number;
+  regressions: string[];
+  cases: SkillBacktestCasePayload[];
+}
+
+export interface SkillBacktestHistoryPayload {
+  id: string;
+  skill_name: string;
+  baseline_version: number;
+  candidate_version: number;
+  status: string;
+  verdict: string;
+  summary: string;
+  created_at: string;
+}
+
+export interface SkillBacktestResult {
+  backtest: SkillBacktestPayload;
+  history: SkillBacktestHistoryPayload[];
 }

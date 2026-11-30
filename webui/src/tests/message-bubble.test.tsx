@@ -1140,3 +1140,31 @@ describe("MessageBubble", () => {
   });
 
 });
+
+describe("turn skills chip", () => {
+  it("renders the skills consulted in the turn", () => {
+    const message = {
+      id: "a-skills-1",
+      role: "assistant",
+      content: "已经按技能完成了。",
+      createdAt: Date.now(),
+      skills: ["demo-skill", "review-skill"],
+    } as unknown as UIMessage;
+
+    render(<MessageBubble message={message} />);
+    const chip = screen.getByTestId("turn-skills");
+    expect(chip).toHaveTextContent("本回合技能");
+    expect(chip).toHaveTextContent("demo-skill、review-skill");
+  });
+
+  it("renders nothing when the turn read no skills", () => {
+    const message: UIMessage = {
+      id: "a-skills-2",
+      role: "assistant",
+      content: "普通回答。",
+      createdAt: Date.now(),
+    };
+    render(<MessageBubble message={message} />);
+    expect(screen.queryByTestId("turn-skills")).not.toBeInTheDocument();
+  });
+});

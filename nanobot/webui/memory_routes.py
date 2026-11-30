@@ -74,6 +74,14 @@ class MemorySettingsOperations:
     run_memory_review: Callable[..., dict[str, Any]] | None = None
     accept_suggestion: Callable[..., dict[str, Any]] | None = None
     reject_suggestion: Callable[..., dict[str, Any]] | None = None
+    #: 技能进化（增量 3）。默认 None，旧替身与旧接线仍可用。
+    list_skills: Callable[..., dict[str, Any]] | None = None
+    skill_versions: Callable[..., dict[str, Any]] | None = None
+    capture_skill_version: Callable[..., dict[str, Any]] | None = None
+    suggest_skill: Callable[..., dict[str, Any]] | None = None
+    run_skill_backtest: Callable[..., dict[str, Any]] | None = None
+    adopt_skill: Callable[..., dict[str, Any]] | None = None
+    rollback_skill: Callable[..., dict[str, Any]] | None = None
 
 
 # Canonical set of actions this domain understands; the settings router uses
@@ -93,6 +101,10 @@ MEMORY_ACTION_NAMES = frozenset({
     "memory-suggestions", "memory-review-run", "memory-suggestion-accept",
     "memory-suggestion-reject",  # 🆕 复盘建议
     "memory-get-md-content",  # 🆕 WU-6: 读取 MEMORY.md 内容
+    # 🆕 增量 3：技能进化
+    "memory-skills", "memory-skill-versions", "memory-skill-capture",
+    "memory-skill-suggest", "memory-skill-backtest", "memory-skill-adopt",
+    "memory-skill-rollback",
 })
 
 
@@ -139,6 +151,71 @@ def dispatch(
 ) -> dict[str, Any]:
     query = request.query
     payload = request.payload or {}
+
+    if action == "memory-skills":
+        if operations.list_skills is None:
+            raise WebUISettingsError("skill evolution is unavailable")
+        return operations.list_skills()
+
+    if action == "memory-skill-versions":
+        if operations.skill_versions is None:
+            raise WebUISettingsError("skill evolution is unavailable")
+        return operations.skill_versions(skill_name=_skill_name(query, payload))
+
+    if action == "memory-skill-capture":
+        if operations.capture_skill_version is None:
+            raise WebUISettingsError("skill evolution is unavailable")
+        return operations.capture_skill_version(skill_name=_skill_name(query, payload))
+
+    if action == "memory-skill-suggest":
+        if operations.suggest_skill is None:
+            raise WebUISettingsError("skill evolution is unavailable")
+        content = payload.get("content")
+        if not isinstance(content, str) or not content.strip():
+            raise WebUISettingsError("content is required")
+        confidence = payload.get("confidence")
+        return operations.suggest_skill(
+            skill_name=_skill_name(query, payload),
+            content=content,
+            title=payload.get("title") if isinstance(payload.get("title"), str) else "",
+            rationale=payload.get("rationale")
+            if isinstance(payload.get("rationale"), str)
+            else "",
+            confidence=float(confidence) if isinstance(confidence, (int, float)) else 0.6,
+        )
+
+    if action == "memory-skill-backtest":
+        if operations.run_skill_backtest is None:
+            raise WebUISettingsError("skill evolution is unavailable")
+        cases = payload.get("cases")
+        if not isinstance(cases, list) or not cases:
+            raise WebUISettingsError("cases are required")
+        candidate = payload.get("candidate")
+        return operations.run_skill_backtest(
+            skill_name=_skill_name(query, payload),
+            cases=cases,
+            candidate=candidate if isinstance(candidate, str) and candidate else None,
+        )
+
+    if action == "memory-skill-adopt":
+        if operations.adopt_skill is None:
+            raise WebUISettingsError("skill evolution is unavailable")
+        content = payload.get("content")
+        if not isinstance(content, str) or not content.strip():
+            raise WebUISettingsError("content is required")
+        return operations.adopt_skill(skill_name=_skill_name(query, payload), content=content)
+
+    if action == "memory-skill-rollback":
+        if operations.rollback_skill is None:
+            raise WebUISettingsError("skill evolution is unavailable")
+        version = payload.get("version")
+        if isinstance(version, str):
+            version = _maybe_int(version)
+        if not isinstance(version, int) or version < 1:
+            raise WebUISettingsError("version must be a positive integer")
+        return operations.rollback_skill(
+            skill_name=_skill_name(query, payload), version=version
+        )
 
     if action == "memory-list":
         return operations.list_memories(
@@ -434,6 +511,13 @@ def _space_id(query: dict[str, list[str]], payload: dict[str, Any]) -> str:
     raw = query_first(query, "id") or query_first(query, "space_id") or payload.get("id") or payload.get("space_id")
     if not isinstance(raw, str) or not raw.strip():
         raise WebUISettingsError("space id is required")
+    return raw.strip()
+
+
+def _skill_name(query: dict[str, list[str]], payload: dict[str, Any]) -> str:
+    raw = query_first(query, "name") or payload.get("name")
+    if not isinstance(raw, str) or not raw.strip():
+        raise WebUISettingsError("name is required")
     return raw.strip()
 
 

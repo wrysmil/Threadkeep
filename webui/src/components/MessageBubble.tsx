@@ -18,6 +18,7 @@ import {
   Copy,
   ImageIcon,
   LoaderCircle,
+  Sparkles,
   Quote,
   ThumbsDown,
   ThumbsUp,
@@ -500,6 +501,11 @@ export function MessageBubble({
     && !empty
     && (!!message.isStreaming || isTurnStreaming);
   const showCopyButton = showCopyAction && showAssistantActions;
+  const turnSkills = Array.isArray((message as { skills?: string[] }).skills)
+    ? ((message as { skills?: string[] }).skills as string[]).filter(
+      (name) => typeof name === "string" && name.length > 0,
+    )
+    : [];
   const showForkButton = showAssistantActions && !!onForkFromHere;
   const [saveMemoryOpen, setSaveMemoryOpen] = useState(false);
   const showSaveMemory =
@@ -652,6 +658,18 @@ export function MessageBubble({
                   aria-hidden="true"
                 />
                 {t("thread.composer.placeholderStreaming")}
+              </span>
+            ) : null}
+            {turnSkills.length > 0 ? (
+              <span
+                data-testid="turn-skills"
+                className="inline-flex items-center gap-1.5 text-[13px] font-medium text-muted-foreground"
+              >
+                <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                {t("thread.turnSkills.label", { defaultValue: "本回合技能" })}
+                <span className="text-foreground">
+                  {turnSkills.join("、")}
+                </span>
               </span>
             ) : null}
             {showCopyButton ? (

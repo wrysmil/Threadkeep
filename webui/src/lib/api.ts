@@ -4,6 +4,10 @@ import type {
   ProjectDocumentPayload,
   ReviewSuggestionListResult,
   ReviewSuggestionPayload,
+  SkillBacktestResult,
+  SkillListResult,
+  SkillVersionListResult,
+  SkillVersionPayload,
   ApiServicePayload,
   AutomationsPayload,
   AutomationUpdatePayload,
@@ -2726,4 +2730,79 @@ export async function rejectReviewSuggestion(
   reason: string = "",
 ): Promise<{ suggestion_id: string; status: string }> {
   return mutation(transport, "memory.suggestion.reject", { id, reason });
+}
+
+// ---- 技能进化（增量 3） ---------------------------------------------------
+
+export async function listSkills(
+  token: string,
+  base = "",
+): Promise<SkillListResult> {
+  const url = `${base}${MEMORY_BASE}/skills`;
+  return request<SkillListResult>(url, token, undefined, API_READ_TIMEOUT_MS);
+}
+
+export async function listSkillVersions(
+  token: string,
+  name: string,
+  base = "",
+): Promise<SkillVersionListResult> {
+  const params = new URLSearchParams({ name });
+  const url = `${base}${MEMORY_BASE}/skills/versions?${params.toString()}`;
+  return request<SkillVersionListResult>(url, token, undefined, API_READ_TIMEOUT_MS);
+}
+
+export async function captureSkillVersion(
+  transport: WebUIMutationTransport,
+  name: string,
+): Promise<{ version: SkillVersionPayload }> {
+  return mutation<{ version: SkillVersionPayload }>(
+    transport,
+    "memory.skill.capture",
+    { name },
+  );
+}
+
+export async function suggestSkill(
+  transport: WebUIMutationTransport,
+  input: { name: string; content: string; title?: string; rationale?: string },
+): Promise<{ suggestion: ReviewSuggestionPayload }> {
+  return mutation<{ suggestion: ReviewSuggestionPayload }>(
+    transport,
+    "memory.skill.suggest",
+    input,
+  );
+}
+
+export async function runSkillBacktest(
+  transport: WebUIMutationTransport,
+  input: {
+    name: string;
+    cases: Array<{ key: string; checks: Array<{ text: string; must?: boolean }> }>;
+    candidate?: string;
+  },
+): Promise<SkillBacktestResult> {
+  return mutation<SkillBacktestResult>(transport, "memory.skill.backtest", input);
+}
+
+export async function adoptSkill(
+  transport: WebUIMutationTransport,
+  input: { name: string; content: string },
+): Promise<{ version: SkillVersionPayload }> {
+  return mutation<{ version: SkillVersionPayload }>(
+    transport,
+    "memory.skill.adopt",
+    input,
+  );
+}
+
+export async function rollbackSkill(
+  transport: WebUIMutationTransport,
+  input: { name: string; version: number },
+): Promise<{ version: SkillVersionPayload }> {
+  return mutation<{ version: SkillVersionPayload }>(
+    transport,
+    "memory.skill.rollback",
+    input,
+  );
 }

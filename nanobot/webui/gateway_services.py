@@ -201,6 +201,13 @@ def build_memory_operations(
         run_memory_review=partial(memory_api.run_memory_review_payload, services),
         accept_suggestion=partial(memory_api.accept_suggestion_payload, services),
         reject_suggestion=partial(memory_api.reject_suggestion_payload, services),
+        list_skills=partial(memory_api.list_skills_payload, services),
+        skill_versions=partial(memory_api.skill_versions_payload, services),
+        capture_skill_version=partial(memory_api.capture_skill_version_payload, services),
+        suggest_skill=partial(memory_api.suggest_skill_payload, services),
+        run_skill_backtest=partial(memory_api.run_skill_backtest_payload, services),
+        adopt_skill=partial(memory_api.adopt_skill_payload, services),
+        rollback_skill=partial(memory_api.rollback_skill_payload, services),
     )
 
 
