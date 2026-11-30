@@ -11,7 +11,7 @@ skills: [requesting-code-review, code-review-and-quality, security-and-hardening
 
 # 记忆空间、档案、复盘与技能进化代码审查
 
-> 追记（2026-11-30）：P0-1 / P0-2 / P0-3 已在后续 review-fix 中修复（验证见 `.ai-runtime-artifacts/verifications/2026-11-30-memory-p0-fixes-verification-lite.md`）；组 A 数据正确性与安全 P1（1–8）也已修复（验证见 `.ai-runtime-artifacts/verifications/2026-11-30-memory-p1-fixes-verification-lite.md`）。组 B（自进化闭环）、组 C（前端 IA/i18n）与 P2 未处理。
+> 追记（2026-11-30）：P0-1 / P0-2 / P0-3 已在后续 review-fix 中修复（验证见 `.ai-runtime-artifacts/verifications/2026-11-30-memory-p0-fixes-verification-lite.md`）；组 A 数据正确性与安全 P1（1–8）也已修复（验证见 `.ai-runtime-artifacts/verifications/2026-11-30-memory-p1-fixes-verification-lite.md`）。组 C 前端 IA/i18n 已处理（验证见 `.ai-runtime-artifacts/verifications/2026-11-30-memory-group-c-ui-verification-lite.md`）：页签收编为空间/热记忆/档案/对话记录/关系/自进化/技能进化/回测，空间内承接长期信息与工作区展示，支持 `#/memory?tab=` 深链；保存对话框支持热记忆/空间/档案三种目标并记录来源消息与回合；技能条改为跳转记忆中心；合并面板只列启用空间、切换即清空预览且必须预览后才能执行；档案面板补防抖搜索、状态筛选、真实版本历史、来源会话/回合与 Markdown 导出；i18n 补齐 en/zh-CN/zh-TW，其余 7 个 locale 先对齐英文键。组 B（自进化闭环）与 P2 仍未处理；生产构建受 Windows esbuild 临时文件权限限制未完成验证（tsc 通过）。
 
 - 审查范围：`git 3c897359..720e1e70`，4 个提交，56 文件，+9544/−36
 - 提交：`7f197d06` 记忆空间/超容转存/手动保存 → `597d13a3` 档案/复盘/建议 → `f52508c3` 技能进化/配对回测/技能条 → `720e1e70` 空间合并与撤销

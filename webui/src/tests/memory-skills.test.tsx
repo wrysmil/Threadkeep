@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
-
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import i18n from "@/i18n";
 import { SkillsPanel, parseCaseLines } from "@/components/settings/memory/SkillsPanel";
 
 const client = { baseUrl: "http://example.test" };
@@ -30,6 +30,10 @@ import {
   listSkills,
   runSkillBacktest,
 } from "@/lib/api";
+
+beforeEach(async () => {
+  await i18n.changeLanguage("zh-CN");
+});
 
 afterEach(() => {
   vi.clearAllMocks();

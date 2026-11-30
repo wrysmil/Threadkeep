@@ -13,6 +13,7 @@ const api = vi.hoisted(() => ({
   updateProjectDocument: vi.fn(),
   archiveProjectDocument: vi.fn(),
   restoreProjectDocument: vi.fn(),
+  exportProjectDocument: vi.fn(),
   listReviewSuggestions: vi.fn(),
   runMemoryReview: vi.fn(),
   acceptReviewSuggestion: vi.fn(),
@@ -114,11 +115,15 @@ describe("项目档案页签", () => {
     );
   });
 
-  it("保存编辑走乐观版本校验", async () => {
-    api.fetchProjectDocument.mockResolvedValue({
-      document: document(),
-      versions: [{ id: "v2", document_id: "doc-1", version: 2, title: "记忆空间设计", summary: "", body: "正文", author: "manual", note: "编辑", created_at: "2026-11-30T10:00:00" }],
-    });
+  it("保存编辑走乐观版本校验，并用后端版本记录刷新历史", async () => {
+    const version2 = { id: "v2", document_id: "doc-1", version: 2, title: "记忆空间设计", summary: "", body: "正文", author: "manual", note: "编辑", created_at: "2026-11-30T10:00:00" };
+    const version3 = { ...version2, id: "v3", version: 3, body: "新正文", created_at: "2026-11-30T11:00:00" };
+    api.fetchProjectDocument
+      .mockResolvedValueOnce({ document: document(), versions: [version2] })
+      .mockResolvedValueOnce({
+        document: document({ version: 3, body: "新正文" }),
+        versions: [version3, version2],
+      });
     api.updateProjectDocument.mockResolvedValue({ document: document({ version: 3 }) });
     render(<DocumentsPanel />);
     fireEvent.click(await screen.findByText("记忆空间设计"));
@@ -131,6 +136,54 @@ describe("项目档案页签", () => {
         summary: "分层与预算",
         body: "正文",
       }),
+    );
+    await waitFor(() => expect(api.fetchProjectDocument).toHaveBeenCalledTimes(2));
+    expect(await screen.findByText("v3")).toBeInTheDocument();
+    expect(screen.getByTestId("document-version-list")).toHaveTextContent("新正文");
+  });
+
+  it("搜索防抖后再请求，并可叠加状态筛选", async () => {
+    render(<DocumentsPanel />);
+    await screen.findByText("记忆空间设计");
+    expect(api.listProjectDocuments).toHaveBeenCalledTimes(1);
+
+    fireEvent.change(screen.getByLabelText("搜索档案"), { target: { value: "预算" } });
+    expect(api.listProjectDocuments).toHaveBeenCalledTimes(1);
+    await waitFor(() =>
+      expect(api.listProjectDocuments).toHaveBeenLastCalledWith("token", {
+        q: "预算",
+        status: undefined,
+      }),
+    );
+
+    fireEvent.change(screen.getByLabelText("档案状态"), { target: { value: "archived" } });
+    await waitFor(() =>
+      expect(api.listProjectDocuments).toHaveBeenLastCalledWith("token", {
+        q: "预算",
+        status: "archived",
+      }),
+    );
+  });
+
+  it("展示来源会话与回合，并可导出 Markdown", async () => {
+    api.fetchProjectDocument.mockResolvedValue({
+      document: document({ source_session_id: "sess-1", source_turn_id: "turn-1" }),
+      versions: [],
+    });
+    api.exportProjectDocument.mockResolvedValue({ markdown: "# 记忆空间设计\n\n正文" });
+    render(<DocumentsPanel />);
+    fireEvent.click(await screen.findByText("记忆空间设计"));
+    await screen.findByTestId("document-editor");
+
+    expect(screen.getByTestId("document-source")).toHaveTextContent("sess-1");
+    expect(screen.getByTestId("document-source")).toHaveTextContent("turn-1");
+
+    fireEvent.click(screen.getByRole("button", { name: "导出 Markdown" }));
+    await waitFor(() =>
+      expect(api.exportProjectDocument).toHaveBeenCalledWith("token", "doc-1"),
+    );
+    expect(await screen.findByTestId("document-export-receipt")).toHaveTextContent(
+      "# 记忆空间设计",
     );
   });
 });

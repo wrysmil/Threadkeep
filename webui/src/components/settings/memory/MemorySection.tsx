@@ -4,8 +4,10 @@ import { useTranslation } from "react-i18next";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { notifySaveFailed, notifySaved } from "@/lib/save-feedback";
 import { useClient } from "@/providers/ClientProvider";
+import { BacktestPanel } from "./BacktestPanel";
 import { DocumentsPanel } from "./DocumentsPanel";
 import { EpisodeListView } from "./EpisodeListView";
+import { HotMemoryPanel } from "./HotMemoryPanel";
 import { SkillsPanel } from "./SkillsPanel";
 import { EvolutionPanel } from "./EvolutionPanel";
 import { MemoryListView } from "./MemoryListView";
@@ -13,17 +15,56 @@ import { MemoryRelationView } from "./MemoryRelationView";
 import { MemorySpacesPanel } from "./MemorySpacesPanel";
 import type { SettingsPayload } from "@/lib/types";
 
-type MemoryTab = "spaces" | "documents" | "semantic" | "episode" | "relation" | "evolution" | "skills";
+type MemoryTab =
+  | "spaces"
+  | "hot"
+  | "documents"
+  | "episode"
+  | "relation"
+  | "evolution"
+  | "skills"
+  | "backtest";
 
 const MEMORY_TABS: Array<{ value: MemoryTab; labelKey: string; defaultLabel: string }> = [
   { value: "spaces", labelKey: "settings.memory.tabSpaces", defaultLabel: "记忆空间" },
+  { value: "hot", labelKey: "settings.memory.tabHot", defaultLabel: "热记忆" },
   { value: "documents", labelKey: "settings.memory.tabDocuments", defaultLabel: "项目档案" },
-  { value: "semantic", labelKey: "settings.memory.tabSemantic", defaultLabel: "Semantic memory" },
-  { value: "episode", labelKey: "settings.memory.tabEpisode", defaultLabel: "Episode memory" },
-  { value: "relation", labelKey: "settings.memory.tabRelation", defaultLabel: "Relations" },
+  { value: "episode", labelKey: "settings.memory.tabEpisode", defaultLabel: "对话记录" },
+  { value: "relation", labelKey: "settings.memory.tabRelation", defaultLabel: "关系" },
   { value: "evolution", labelKey: "settings.memory.tabEvolution", defaultLabel: "自进化" },
   { value: "skills", labelKey: "settings.memory.tabSkills", defaultLabel: "技能进化" },
+  { value: "backtest", labelKey: "settings.memory.tabBacktest", defaultLabel: "回测" },
 ];
+
+const MEMORY_TAB_VALUES = new Set<MemoryTab>(MEMORY_TABS.map((item) => item.value));
+
+function readMemoryTabFromHash(): MemoryTab {
+  if (typeof window === "undefined") return "spaces";
+  const raw = window.location.hash.startsWith("#")
+    ? window.location.hash.slice(1)
+    : window.location.hash;
+  const query = raw.includes("?") ? raw.slice(raw.indexOf("?") + 1) : "";
+  const value = new URLSearchParams(query).get("tab");
+  return value && MEMORY_TAB_VALUES.has(value as MemoryTab)
+    ? (value as MemoryTab)
+    : "spaces";
+}
+
+function writeMemoryTabToHash(tab: MemoryTab): void {
+  if (typeof window === "undefined") return;
+  const raw = window.location.hash.startsWith("#")
+    ? window.location.hash.slice(1)
+    : window.location.hash;
+  const [path, query = ""] = raw.split("?", 2);
+  const params = new URLSearchParams(query);
+  params.set("tab", tab);
+  const next = `#${path || "/memory"}?${params.toString()}`;
+  window.history.replaceState(
+    null,
+    "",
+    `${window.location.pathname}${window.location.search}${next}`,
+  );
+}
 
 export function MemorySection({
   settings,
@@ -35,8 +76,8 @@ export function MemorySection({
   const { t } = useTranslation();
   const tx = (key: string, fallback: string) => t(key, { defaultValue: fallback });
   const { client } = useClient();
-  // 增量 1b：记忆空间承接原有「长期信息」，作为默认入口。
-  const [tab, setTab] = useState<MemoryTab>("spaces");
+  // 记忆空间承接长期信息，并支持 `#/memory?tab=...` 深链接。
+  const [tab, setTab] = useState<MemoryTab>(readMemoryTabFromHash);
   const initialEnabled = settings?.runtime?.memory_enabled ?? false;
   const [enabled, setEnabled] = useState<boolean>(initialEnabled);
   const [saving, setSaving] = useState(false);
@@ -48,6 +89,17 @@ export function MemorySection({
     if (userToggled.current || !settings) return;
     setEnabled(settings.runtime?.memory_enabled ?? false);
   }, [settings]);
+
+  useEffect(() => {
+    const sync = () => setTab(readMemoryTabFromHash());
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, []);
+
+  const changeTab = (next: MemoryTab) => {
+    setTab(next);
+    writeMemoryTabToHash(next);
+  };
 
   const persist = async (next: boolean) => {
     setSaving(true);
@@ -92,7 +144,7 @@ export function MemorySection({
             value,
             label: tx(labelKey, defaultLabel),
           }))}
-          onChange={setTab}
+          onChange={changeTab}
           className="w-fit max-w-full bg-primary/[0.06]"
           itemClassName="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         />
@@ -126,16 +178,39 @@ export function MemorySection({
           </button>
         </div>
       </div>
+      {settings?.runtime?.workspace_path ? (
+        <p
+          data-testid="memory-workspace"
+          className="truncate text-[11px] text-muted-foreground"
+          title={settings.runtime.workspace_path}
+        >
+          {t("settings.memory.workspaceLabel", {
+            defaultValue: "当前工作区：{{path}}",
+            path: settings.runtime.workspace_path,
+          })}
+        </p>
+      ) : null}
       {error ? (
         <p role="alert" className="text-xs text-destructive">{error}</p>
       ) : null}
-      {tab === "spaces" && <MemorySpacesPanel />}
+      {tab === "spaces" && (
+        <div className="space-y-4">
+          <MemorySpacesPanel />
+          <div className="border-t border-border/50 pt-3">
+            <h3 className="mb-2 text-[13px] font-medium text-foreground">
+              {tx("settings.memory.longTermTitle", "长期信息")}
+            </h3>
+            <MemoryListView />
+          </div>
+        </div>
+      )}
+      {tab === "hot" && <HotMemoryPanel onOpenSpaces={() => changeTab("spaces")} />}
       {tab === "documents" && <DocumentsPanel />}
-      {tab === "semantic" && <MemoryListView />}
       {tab === "episode" && <EpisodeListView />}
       {tab === "relation" && <MemoryRelationView />}
       {tab === "evolution" && <EvolutionPanel />}
       {tab === "skills" && <SkillsPanel />}
+      {tab === "backtest" && <BacktestPanel onOpenSkills={() => changeTab("skills")} />}
     </div>
   );
 }

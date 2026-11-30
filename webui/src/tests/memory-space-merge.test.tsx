@@ -96,7 +96,12 @@ describe("SpaceMergePanel", () => {
   });
 
   it("执行合并后刷新历史", async () => {
-    api.mergeMemorySpaces.mockResolvedValue(merge({ id: "spm-1", dry_run: false }));
+    api.mergeMemorySpaces.mockImplementation(
+      (_client: unknown, input: { dryRun: boolean }) =>
+        Promise.resolve(
+          input.dryRun ? merge({ dry_run: true }) : merge({ id: "spm-1", dry_run: false }),
+        ),
+    );
     const onMerged = vi.fn();
     render(<SpaceMergePanel spaces={spaces} onMerged={onMerged} />);
 
@@ -104,6 +109,8 @@ describe("SpaceMergePanel", () => {
     fireEvent.change(screen.getByLabelText("目标空间"), {
       target: { value: "space-default:default" },
     });
+    fireEvent.click(screen.getByRole("button", { name: "预览" }));
+    await screen.findByTestId("memory-merge-receipt");
     api.listMemoryMergeRuns.mockResolvedValue({ runs: [run()] });
     fireEvent.click(screen.getByRole("button", { name: "执行合并" }));
 
@@ -141,5 +148,34 @@ describe("SpaceMergePanel", () => {
     fireEvent.change(screen.getByLabelText("目标空间"), { target: { value: "space-src" } });
 
     expect(screen.getByRole("button", { name: "执行合并" })).toBeDisabled();
+  });
+
+  it("切换空间后清空预览，必须重新预览才能执行", async () => {
+    api.mergeMemorySpaces.mockResolvedValue(merge());
+    const extra = space("space-extra", "另一个空间");
+    render(<SpaceMergePanel spaces={[...spaces, extra]} />);
+
+    fireEvent.change(screen.getByLabelText("源空间"), { target: { value: "space-src" } });
+    fireEvent.change(screen.getByLabelText("目标空间"), {
+      target: { value: "space-default:default" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "预览" }));
+    await screen.findByTestId("memory-merge-receipt");
+    expect(screen.getByRole("button", { name: "执行合并" })).toBeEnabled();
+
+    fireEvent.change(screen.getByLabelText("源空间"), { target: { value: "space-extra" } });
+    expect(screen.queryByTestId("memory-merge-receipt")).toBeNull();
+    expect(screen.getByRole("button", { name: "执行合并" })).toBeDisabled();
+    expect(screen.getByText("请先预览当前源空间与目标空间，再执行合并。")).toBeInTheDocument();
+  });
+
+  it("停用空间不出现在合并选项中", () => {
+    const disabled = { ...space("space-off", "停用空间"), enabled: false };
+    render(<SpaceMergePanel spaces={[...spaces, disabled]} />);
+
+    const options = Array.from(
+      (screen.getByLabelText("源空间") as HTMLSelectElement).options,
+    ).map((option) => option.textContent);
+    expect(options).not.toContain("停用空间");
   });
 });

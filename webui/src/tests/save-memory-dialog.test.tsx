@@ -8,6 +8,7 @@ const client = { requestMutation: vi.fn() };
 const api = vi.hoisted(() => ({
   listMemorySpaces: vi.fn(),
   createMemory: vi.fn(),
+  createProjectDocument: vi.fn(),
 }));
 vi.mock("@/lib/api", async (original) => ({
   ...(await original<typeof import("@/lib/api")>()),
@@ -72,16 +73,23 @@ describe("保存为记忆对话框", () => {
     render(<SaveMemoryDialog candidate="  用户偏好：改动前先说明边界。  " onClose={vi.fn()} />);
     const textarea = screen.getByLabelText("记忆内容") as HTMLTextAreaElement;
     expect(textarea.value).toBe("用户偏好：改动前先说明边界。");
-    const select = screen.getByLabelText("保存到") as HTMLSelectElement;
-    await waitFor(() => expect(select.value).toBe("space-default:default"));
-    const options = Array.from(select.options).map((option) => option.textContent);
+    const target = screen.getByLabelText("保存到") as HTMLSelectElement;
+    expect(target.value).toBe("space");
+    expect(Array.from(target.options).map((option) => option.textContent)).toEqual([
+      "热记忆",
+      "记忆空间",
+      "项目档案",
+    ]);
+    const spaceSelect = screen.getByLabelText("记忆空间") as HTMLSelectElement;
+    await waitFor(() => expect(spaceSelect.value).toBe("space-default:default"));
+    const options = Array.from(spaceSelect.options).map((option) => option.textContent);
     expect(options).toContain("项目空间 · 2");
   });
 
   it("保存后回执写明目标空间与记录号", async () => {
     const onClose = vi.fn();
     render(<SaveMemoryDialog candidate="记住这条" onClose={onClose} />);
-    const select = screen.getByLabelText("保存到") as HTMLSelectElement;
+    const select = screen.getByLabelText("记忆空间") as HTMLSelectElement;
     await waitFor(() => expect(select.value).toBe("space-default:default"));
     fireEvent.change(select, { target: { value: "space-1" } });
     fireEvent.change(screen.getByLabelText("记忆内容"), { target: { value: "记住这条" } });
@@ -97,6 +105,70 @@ describe("保存为记忆对话框", () => {
     const receipt = await screen.findByTestId("save-memory-receipt");
     expect(receipt).toHaveTextContent("项目空间");
     expect(receipt).toHaveTextContent("memory-1");
+  });
+
+  it("带上来源消息与回合，便于追溯", async () => {
+    render(
+      <SaveMemoryDialog
+        candidate="记住这条"
+        sourceMessageId="msg-1"
+        sourceTurnId="turn-abcdefghijklmnopqrst"
+        onClose={vi.fn()}
+      />,
+    );
+    const spaceSelect = screen.getByLabelText("记忆空间") as HTMLSelectElement;
+    await waitFor(() => expect(spaceSelect.value).toBe("space-default:default"));
+    expect(screen.getByText("来源回合：turn-abcdefghijklm")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "保存" }));
+
+    await waitFor(() =>
+      expect(api.createMemory).toHaveBeenCalledWith(client, {
+        content: "记住这条",
+        type: "fact",
+        space: "space-default:default",
+        metadata: {
+          source_message_id: "msg-1",
+          source_turn_id: "turn-abcdefghijklmnopqrst",
+        },
+      }),
+    );
+  });
+
+  it("可改存为项目档案并校验标题", async () => {
+    api.createProjectDocument.mockResolvedValue({
+      document: { id: "doc-12345678", title: "部署记录" },
+    });
+    render(<SaveMemoryDialog candidate="记住这条" onClose={vi.fn()} />);
+    await waitFor(() => expect(screen.getByLabelText("记忆空间")).toBeInTheDocument());
+    fireEvent.change(screen.getByLabelText("保存到"), { target: { value: "document" } });
+    fireEvent.change(screen.getByLabelText("档案标题"), { target: { value: "部署记录" } });
+    fireEvent.click(screen.getByRole("button", { name: "保存" }));
+
+    await waitFor(() =>
+      expect(api.createProjectDocument).toHaveBeenCalledWith(client, {
+        title: "部署记录",
+        body: "记住这条",
+      }),
+    );
+    expect(await screen.findByTestId("save-memory-receipt")).toHaveTextContent("部署记录");
+  });
+
+  it("保存中重复点击只提交一次", async () => {
+    let resolveCreate!: (value: unknown) => void;
+    api.createMemory.mockReturnValue(new Promise((resolve) => { resolveCreate = resolve; }));
+    render(<SaveMemoryDialog candidate="记住这条" onClose={vi.fn()} />);
+    await waitFor(() => expect(screen.getByLabelText("记忆空间")).toBeInTheDocument());
+    const button = screen.getByRole("button", { name: "保存" });
+    fireEvent.click(button);
+    fireEvent.click(button);
+    expect(api.createMemory).toHaveBeenCalledTimes(1);
+    resolveCreate({
+      memory: {
+        id: "memory-1",
+        content: "记住这条",
+        space_id: "space-default:default",
+      },
+    });
   });
 
   it("保存失败时显示错误并保留内容", async () => {

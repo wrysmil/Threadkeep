@@ -1142,6 +1142,10 @@ describe("MessageBubble", () => {
 });
 
 describe("turn skills chip", () => {
+  beforeEach(async () => {
+    await setAppLanguage("zh-CN");
+  });
+
   it("renders the skills consulted in the turn", () => {
     const message = {
       id: "a-skills-1",

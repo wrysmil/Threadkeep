@@ -201,10 +201,10 @@ export function EvolutionPanel() {
                       {TARGET_LABEL[suggestion.target_kind] ?? suggestion.target_kind}
                     </Chip>
                     <Chip muted>
-                      {tx(
-                        "settings.memory.evolution.confidence",
-                        `置信度 ${suggestion.confidence.toFixed(2)}`,
-                      )}
+                      {t("settings.memory.evolution.confidence", {
+                        defaultValue: "置信度 {{value}}",
+                        value: suggestion.confidence.toFixed(2),
+                      })}
                     </Chip>
                   </div>
                   <p className="mt-1 whitespace-pre-wrap text-xs text-muted-foreground">

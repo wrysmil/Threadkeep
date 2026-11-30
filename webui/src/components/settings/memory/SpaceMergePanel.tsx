@@ -34,6 +34,7 @@ export function SpaceMergePanel({
   const [sourceId, setSourceId] = useState("");
   const [targetId, setTargetId] = useState("");
   const [preview, setPreview] = useState<MemoryMergePayload | null>(null);
+  const [previewKey, setPreviewKey] = useState("");
   const [revertReceipt, setRevertReceipt] = useState<{
     removed: number;
     conflicts: number;
@@ -56,12 +57,21 @@ export function SpaceMergePanel({
     void loadRuns();
   }, [loadRuns]);
 
-  const canMerge = Boolean(sourceId && targetId && sourceId !== targetId && !busy);
+  const enabledSpaces = spaces.filter((space) => space.enabled);
+  const currentKey = sourceId && targetId ? `${sourceId}>${targetId}` : "";
+  const canMerge = Boolean(currentKey && sourceId !== targetId && !busy);
+  const previewReady = Boolean(
+    preview
+    && preview.dry_run
+    && previewKey === currentKey
+    && currentKey,
+  );
 
   const run = async (dryRun: boolean) => {
     if (!canMerge) return;
     setBusy(true);
     setError(null);
+    const runKey = currentKey;
     try {
       const merge = await mergeMemorySpaces(client, {
         source: sourceId,
@@ -69,6 +79,7 @@ export function SpaceMergePanel({
         dryRun,
       });
       setPreview(merge);
+      setPreviewKey(dryRun ? runKey : "");
       if (!dryRun) {
         notifySaved();
         await loadRuns();
@@ -118,11 +129,16 @@ export function SpaceMergePanel({
         <select
           aria-label={tx("settings.memory.spaces.mergeSource", "源空间")}
           value={sourceId}
-          onChange={(event) => setSourceId(event.target.value)}
+          onChange={(event) => {
+            setSourceId(event.target.value);
+            setPreview(null);
+            setPreviewKey("");
+            setRevertReceipt(null);
+          }}
           className={SELECT_CLASS}
         >
           <option value="">{tx("settings.memory.spaces.mergeSourcePlaceholder", "选择源空间")}</option>
-          {spaces.map((space) => (
+          {enabledSpaces.map((space) => (
             <option key={space.id} value={space.id}>
               {space.name}
             </option>
@@ -132,11 +148,16 @@ export function SpaceMergePanel({
         <select
           aria-label={tx("settings.memory.spaces.mergeTarget", "目标空间")}
           value={targetId}
-          onChange={(event) => setTargetId(event.target.value)}
+          onChange={(event) => {
+            setTargetId(event.target.value);
+            setPreview(null);
+            setPreviewKey("");
+            setRevertReceipt(null);
+          }}
           className={SELECT_CLASS}
         >
           <option value="">{tx("settings.memory.spaces.mergeTargetPlaceholder", "选择目标空间")}</option>
-          {spaces.map((space) => (
+          {enabledSpaces.map((space) => (
             <option key={space.id} value={space.id}>
               {space.name}
             </option>
@@ -148,10 +169,18 @@ export function SpaceMergePanel({
           ) : null}
           {tx("settings.memory.spaces.mergePreview", "预览")}
         </Button>
-        <Button size="sm" onClick={() => void run(false)} disabled={!canMerge}>
+        <Button size="sm" onClick={() => void run(false)} disabled={!canMerge || !previewReady}>
           {tx("settings.memory.spaces.mergeRun", "执行合并")}
         </Button>
       </div>
+      {canMerge && !previewReady ? (
+        <p className="mt-2 text-[12px] text-muted-foreground">
+          {tx(
+            "settings.memory.spaces.mergePreviewRequired",
+            "请先预览当前源空间与目标空间，再执行合并。",
+          )}
+        </p>
+      ) : null}
 
       {preview && (
         <p

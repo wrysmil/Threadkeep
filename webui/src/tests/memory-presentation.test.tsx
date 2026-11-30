@@ -6,7 +6,7 @@ import { EpisodeListView } from "@/components/settings/memory/EpisodeListView";
 import { MemoryPage } from "@/components/workspace/MemoryPage";
 import type { EpisodePayload, MemoryPayload, SettingsPayload } from "@/lib/types";
 
-const api = vi.hoisted(() => ({ listMemories: vi.fn(), listEpisodes: vi.fn(), fetchMemory: vi.fn(), fetchEpisode: vi.fn(), deleteMemory: vi.fn(), deleteEpisode: vi.fn() }));
+const api = vi.hoisted(() => ({ listMemories: vi.fn(), listEpisodes: vi.fn(), fetchMemory: vi.fn(), fetchEpisode: vi.fn(), deleteMemory: vi.fn(), deleteEpisode: vi.fn(), listMemorySpaces: vi.fn(), listMemoryMergeRuns: vi.fn() }));
 vi.mock("@/lib/api", async (original) => ({ ...await original<typeof import("@/lib/api")>(), ...api }));
 vi.mock("@/providers/ClientProvider", () => ({ useClient: () => ({ token: "token", client: {} }) }));
 
@@ -28,6 +28,21 @@ beforeEach(async () => {
   api.listEpisodes.mockResolvedValue(result([episode]));
   api.fetchMemory.mockResolvedValue({ memory });
   api.fetchEpisode.mockResolvedValue({ episode });
+  api.listMemorySpaces.mockResolvedValue({
+    spaces: [{
+      id: "space-default:default",
+      workspace_id: "default",
+      name: "默认空间",
+      description: "",
+      is_default: true,
+      enabled: true,
+      memory_count: 1,
+      created_at: "2026-10-27T09:05:00",
+      updated_at: "2026-10-27T09:05:00",
+    }],
+    default_space_id: "space-default:default",
+  });
+  api.listMemoryMergeRuns.mockResolvedValue({ runs: [] });
 });
 afterEach(cleanup);
 
@@ -39,11 +54,10 @@ describe("记忆页面信息与筛选", () => {
       "aria-selected",
       "true",
     );
-    expect(screen.getByRole("tab", { name: "长期信息" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "长期信息" })).toBeInTheDocument();
     expect(screen.getByText("关于你的记忆")).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "对话片段" })).toBeInTheDocument();
     expect(screen.getByRole("switch")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("tab", { name: "长期信息" }));
     expect(await screen.findByRole("searchbox")).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
     expect(container.querySelector(".assistant-page-header")).toBeNull();
@@ -169,6 +183,28 @@ describe("记忆页面信息与筛选", () => {
     expect(await screen.findByText("会话：部署流程讨论")).toBeInTheDocument();
     expect(screen.getByText("会话：websocket:deleted-")).toBeInTheDocument();
     expect(screen.queryByText("来源会话未记录")).toBeNull();
+  });
+
+  it("从 hash 深链直接打开热记忆页签并显示工作区", async () => {
+    window.location.hash = "#/memory?tab=hot";
+    try {
+      render(
+        <MemoryPage
+          settingsSnapshot={{
+            runtime: { memory_enabled: true, workspace_path: "D:/projects/Zhixu" },
+          } as unknown as SettingsPayload}
+          onSettingsChange={vi.fn()}
+        />,
+      );
+      expect(await screen.findByRole("tab", { name: "热记忆" })).toHaveAttribute(
+        "aria-selected",
+        "true",
+      );
+      expect(await screen.findByTestId("hot-memory-panel")).toBeInTheDocument();
+      expect(screen.getByTestId("memory-workspace")).toHaveTextContent("D:/projects/Zhixu");
+    } finally {
+      window.location.hash = "";
+    }
   });
 
   it("深链直开时跟随后端异步加载到的设置同步自动记忆开关", async () => {

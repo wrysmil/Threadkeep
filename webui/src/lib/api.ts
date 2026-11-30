@@ -2738,6 +2738,19 @@ export async function restoreProjectDocument(
   );
 }
 
+export async function exportProjectDocument(
+  token: string,
+  id: string,
+  base: string = "",
+): Promise<{ markdown: string }> {
+  return request<{ markdown: string }>(
+    `${base}${MEMORY_BASE}/documents/export?id=${encodeURIComponent(id)}`,
+    token,
+    undefined,
+    API_READ_TIMEOUT_MS,
+  );
+}
+
 export async function listReviewSuggestions(
   token: string,
   opts: { status?: string; reviewKind?: string } = {},

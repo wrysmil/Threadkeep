@@ -501,10 +501,8 @@ export function MessageBubble({
     && !empty
     && (!!message.isStreaming || isTurnStreaming);
   const showCopyButton = showCopyAction && showAssistantActions;
-  const turnSkills = Array.isArray((message as { skills?: string[] }).skills)
-    ? ((message as { skills?: string[] }).skills as string[]).filter(
-      (name) => typeof name === "string" && name.length > 0,
-    )
+  const turnSkills = Array.isArray(message.skills)
+    ? message.skills.filter((name) => typeof name === "string" && name.length > 0)
     : [];
   const showForkButton = showAssistantActions && !!onForkFromHere;
   const [saveMemoryOpen, setSaveMemoryOpen] = useState(false);
@@ -668,7 +666,20 @@ export function MessageBubble({
                 <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 {t("thread.turnSkills.label", { defaultValue: "本回合技能" })}
                 <span className="text-foreground">
-                  {turnSkills.join("、")}
+                  {turnSkills.map((name, index) => (
+                    <span key={name}>
+                      {index > 0 ? "、" : null}
+                      <a
+                        href="#/memory?tab=skills"
+                        title={t("thread.turnSkills.open", {
+                          defaultValue: "在记忆中心查看技能",
+                        })}
+                        className="underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        {name}
+                      </a>
+                    </span>
+                  ))}
                 </span>
               </span>
             ) : null}
@@ -840,6 +851,8 @@ export function MessageBubble({
       {saveMemoryOpen ? (
         <SaveMemoryDialog
           candidate={assistantContent}
+          sourceMessageId={message.id}
+          sourceTurnId={message.turnId}
           onClose={() => setSaveMemoryOpen(false)}
         />
       ) : null}
