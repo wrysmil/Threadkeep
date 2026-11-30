@@ -15,6 +15,7 @@ import type { MemoryOverflowResult, MemorySpacePayload } from "@/lib/types";
 import { notifySaveFailed, notifySaved } from "@/lib/save-feedback";
 import { cn } from "@/lib/utils";
 import { useClient } from "@/providers/ClientProvider";
+import { SpaceMergePanel } from "./SpaceMergePanel";
 
 const FIELD_CLASS = cn(
   "border-border/45 bg-settings-surface transition-colors hover:border-border/70 focus-visible:bg-background",
@@ -220,6 +221,8 @@ export function MemorySpacesPanel() {
           </p>
         )}
       </section>
+
+      <SpaceMergePanel spaces={spaces} onMerged={load} />
 
       {error && (
         <p role="alert" className="text-[12px] text-destructive">

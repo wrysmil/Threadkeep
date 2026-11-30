@@ -18,7 +18,7 @@ from nanobot.memory.repository import (
     update_memory_source_episode,
 )
 
-_SCHEMA_VERSION = "6"
+_SCHEMA_VERSION = "7"
 
 _SCHEMA_STATEMENTS = [
     # ----- _schema_meta -----
@@ -387,6 +387,20 @@ _SCHEMA_STATEMENTS = [
     )
     """,
     "CREATE INDEX IF NOT EXISTS idx_skill_backtest_cases_run ON skill_backtest_cases(backtest_id, case_key)",
+    """
+    CREATE TABLE IF NOT EXISTS space_merge_runs (
+        id TEXT PRIMARY KEY,
+        workspace_id TEXT NOT NULL,
+        source_space_id TEXT NOT NULL,
+        target_space_id TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'applied',
+        totals TEXT NOT NULL DEFAULT '{}',
+        ledger TEXT NOT NULL DEFAULT '[]',
+        created_at TEXT NOT NULL,
+        reverted_at TEXT
+    )
+    """,
+    "CREATE INDEX IF NOT EXISTS idx_space_merge_runs_scope ON space_merge_runs(workspace_id, created_at DESC)",
 ]
 
 

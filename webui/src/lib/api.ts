@@ -28,6 +28,8 @@ import type {
   MemoryListResult,
   MemoryOrigin,
   MemoryPriority,
+  MemoryMergePayload,
+  MemoryMergeRunListResult,
   MemoryOverflowResult,
   MemorySpaceListResult,
   MemorySpacePayload,
@@ -1493,6 +1495,46 @@ export async function transferMemoryOverflow(
   return mutation<MemoryOverflowResult>(transport, "memory.space.transferOverflow", {
     ...(space ? { space } : {}),
   });
+}
+
+export async function mergeMemorySpaces(
+  transport: WebUIMutationTransport,
+  input: { source: string; target: string; dryRun?: boolean },
+): Promise<MemoryMergePayload> {
+  const result = await mutation<{ merge: MemoryMergePayload }>(
+    transport,
+    "memory.space.merge",
+    {
+      source: input.source,
+      target: input.target,
+      dry_run: input.dryRun !== false,
+    },
+  );
+  return result.merge;
+}
+
+export async function listMemoryMergeRuns(
+  token: string,
+  base = "",
+): Promise<MemoryMergeRunListResult> {
+  return request<MemoryMergeRunListResult>(
+    `${base}${MEMORY_BASE}/spaces/merges`,
+    token,
+    undefined,
+    API_READ_TIMEOUT_MS,
+  );
+}
+
+export async function revertMemoryMerge(
+  transport: WebUIMutationTransport,
+  id: string,
+): Promise<{ id: string; status: string; removed: number }> {
+  const result = await mutation<{ run: { id: string; status: string; removed: number } }>(
+    transport,
+    "memory.space.mergeRevert",
+    { id },
+  );
+  return result.run;
 }
 
 export async function deleteEpisode(

@@ -10,6 +10,9 @@ const api = vi.hoisted(() => ({
   createMemorySpace: vi.fn(),
   updateMemorySpace: vi.fn(),
   transferMemoryOverflow: vi.fn(),
+  listMemoryMergeRuns: vi.fn(),
+  mergeMemorySpaces: vi.fn(),
+  revertMemoryMerge: vi.fn(),
 }));
 vi.mock("@/lib/api", async (original) => ({
   ...(await original<typeof import("@/lib/api")>()),
@@ -36,6 +39,7 @@ const space = (over: Partial<MemorySpacePayload> = {}): MemorySpacePayload => ({
 beforeEach(async () => {
   vi.clearAllMocks();
   await i18n.changeLanguage("zh-CN");
+  api.listMemoryMergeRuns.mockResolvedValue({ runs: [] });
   api.listMemorySpaces.mockResolvedValue({
     spaces: [space()],
     default_space_id: "space-default:default",
@@ -46,7 +50,7 @@ afterEach(cleanup);
 describe("记忆空间页签", () => {
   it("列出空间、标记默认空间并显示记忆条数", async () => {
     render(<MemorySpacesPanel />);
-    expect(await screen.findByText("默认空间")).toBeInTheDocument();
+    expect((await screen.findAllByText("默认空间")).length).toBeGreaterThan(0);
     expect(screen.getByText("默认")).toBeInTheDocument();
     expect(screen.getByText("3 条记忆")).toBeInTheDocument();
     expect(screen.getByText("未指定空间的记忆默认归入这里")).toBeInTheDocument();
@@ -64,19 +68,19 @@ describe("记忆空间页签", () => {
       });
 
     render(<MemorySpacesPanel />);
-    await screen.findByText("默认空间");
+    await screen.findAllByText("默认空间");
     fireEvent.change(screen.getByLabelText("空间名称"), { target: { value: "项目复盘" } });
     fireEvent.click(screen.getByRole("button", { name: "创建空间" }));
 
     await waitFor(() => expect(api.createMemorySpace).toHaveBeenCalledWith(client, { name: "项目复盘" }));
-    expect(await screen.findByText("项目复盘")).toBeInTheDocument();
+    expect((await screen.findAllByText("项目复盘")).length).toBeGreaterThan(0);
     expect(api.listMemorySpaces).toHaveBeenCalledTimes(2);
   });
 
   it("重命名空间走更新接口", async () => {
     api.updateMemorySpace.mockResolvedValue({ space: space({ name: "长期记忆" }) });
     render(<MemorySpacesPanel />);
-    await screen.findByText("默认空间");
+    await screen.findAllByText("默认空间");
     fireEvent.click(screen.getByRole("button", { name: "重命名空间" }));
     const input = screen.getByLabelText("重命名空间");
     fireEvent.change(input, { target: { value: "长期记忆" } });
@@ -87,12 +91,12 @@ describe("记忆空间页签", () => {
         name: "长期记忆",
       }),
     );
-    expect(await screen.findByText("长期记忆")).toBeInTheDocument();
+    expect((await screen.findAllByText("长期记忆")).length).toBeGreaterThan(0);
   });
 
   it("默认空间不允许停用", async () => {
     render(<MemorySpacesPanel />);
-    await screen.findByText("默认空间");
+    await screen.findAllByText("默认空间");
     expect(screen.getByRole("button", { name: "停用空间" })).toBeDisabled();
   });
 });
@@ -122,7 +126,7 @@ describe("整理热记忆", () => {
       ],
     });
     render(<MemorySpacesPanel />);
-    await screen.findByText("默认空间");
+    await screen.findAllByText("默认空间");
 
     fireEvent.click(screen.getByRole("button", { name: "立即整理" }));
 
@@ -142,7 +146,7 @@ describe("整理热记忆", () => {
       receipts: [],
     });
     render(<MemorySpacesPanel />);
-    await screen.findByText("默认空间");
+    await screen.findAllByText("默认空间");
 
     fireEvent.click(screen.getByRole("button", { name: "立即整理" }));
 

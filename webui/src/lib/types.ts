@@ -1898,6 +1898,44 @@ export interface MemoryOverflowResult {
   receipts: MemoryOverflowReceipt[];
 }
 
+export interface MemoryMergeItemPayload {
+  source_memory_id: string;
+  target_memory_id: string;
+  action: "created" | "deduped";
+  content: string;
+}
+
+export interface MemoryMergePayload {
+  id: string;
+  workspace_id: string;
+  source_space_id: string;
+  source_space_name: string;
+  target_space_id: string;
+  target_space_name: string;
+  dry_run: boolean;
+  status: "applied" | "reverted";
+  created_at: string;
+  total: number;
+  created_count: number;
+  deduped_count: number;
+  items: MemoryMergeItemPayload[];
+}
+
+export interface MemoryMergeRunPayload {
+  id: string;
+  workspace_id: string;
+  source_space_id: string;
+  target_space_id: string;
+  status: "applied" | "reverted";
+  totals: { total?: number; created?: number; deduped?: number };
+  created_at: string;
+  reverted_at?: string | null;
+}
+
+export interface MemoryMergeRunListResult {
+  runs: MemoryMergeRunPayload[];
+}
+
 export interface MemoryListResult<T> {
   items: T[];
   total?: number;

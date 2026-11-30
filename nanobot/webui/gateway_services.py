@@ -208,6 +208,9 @@ def build_memory_operations(
         run_skill_backtest=partial(memory_api.run_skill_backtest_payload, services),
         adopt_skill=partial(memory_api.adopt_skill_payload, services),
         rollback_skill=partial(memory_api.rollback_skill_payload, services),
+        merge_spaces=partial(memory_api.merge_spaces_payload, services),
+        list_merge_runs=partial(memory_api.list_merge_runs_payload, services),
+        revert_merge=partial(memory_api.revert_merge_payload, services),
     )
 
 

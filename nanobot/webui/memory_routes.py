@@ -82,6 +82,10 @@ class MemorySettingsOperations:
     run_skill_backtest: Callable[..., dict[str, Any]] | None = None
     adopt_skill: Callable[..., dict[str, Any]] | None = None
     rollback_skill: Callable[..., dict[str, Any]] | None = None
+    #: 记忆空间合并（增量 4）。默认 None，旧替身与旧接线仍可用。
+    merge_spaces: Callable[..., dict[str, Any]] | None = None
+    list_merge_runs: Callable[..., dict[str, Any]] | None = None
+    revert_merge: Callable[..., dict[str, Any]] | None = None
 
 
 # Canonical set of actions this domain understands; the settings router uses
@@ -105,6 +109,8 @@ MEMORY_ACTION_NAMES = frozenset({
     "memory-skills", "memory-skill-versions", "memory-skill-capture",
     "memory-skill-suggest", "memory-skill-backtest", "memory-skill-adopt",
     "memory-skill-rollback",
+    # 🆕 增量 4：记忆空间合并
+    "memory-space-merge", "memory-space-merges", "memory-space-merge-revert",
 })
 
 
@@ -151,6 +157,28 @@ def dispatch(
 ) -> dict[str, Any]:
     query = request.query
     payload = request.payload or {}
+
+    if action == "memory-space-merge":
+        if operations.merge_spaces is None:
+            raise WebUISettingsError("space merge is unavailable")
+        source = query_first(query, "source") or payload.get("source")
+        target = query_first(query, "target") or payload.get("target")
+        dry_run_raw = payload.get("dry_run", query_first(query, "dry_run"))
+        return operations.merge_spaces(
+            source=source if isinstance(source, str) else None,
+            target=target if isinstance(target, str) else None,
+            dry_run=_as_bool(dry_run_raw, default=True),
+        )
+
+    if action == "memory-space-merges":
+        if operations.list_merge_runs is None:
+            raise WebUISettingsError("space merge is unavailable")
+        return operations.list_merge_runs()
+
+    if action == "memory-space-merge-revert":
+        if operations.revert_merge is None:
+            raise WebUISettingsError("space merge is unavailable")
+        return operations.revert_merge(_id(query, payload))
 
     if action == "memory-skills":
         if operations.list_skills is None:
@@ -526,6 +554,18 @@ def _id(query: dict[str, list[str]], payload: dict[str, Any]) -> str:
     if not isinstance(raw, str) or not raw.strip():
         raise WebUISettingsError("id is required")
     return raw.strip()
+
+
+def _as_bool(raw: Any, *, default: bool) -> bool:
+    if isinstance(raw, bool):
+        return raw
+    if isinstance(raw, str):
+        lowered = raw.strip().lower()
+        if lowered in ("1", "true", "yes", "on"):
+            return True
+        if lowered in ("0", "false", "no", "off"):
+            return False
+    return default
 
 
 def _maybe_int(raw: str | None) -> int | None:

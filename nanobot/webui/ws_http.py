@@ -229,6 +229,8 @@ _WEBUI_MUTATION_PATHS = {
     "memory.skill.backtest": "/api/settings/memory/skills/backtest",
     "memory.skill.adopt": "/api/settings/memory/skills/adopt",
     "memory.skill.rollback": "/api/settings/memory/skills/rollback",
+    "memory.space.merge": "/api/settings/memory/spaces/merge",
+    "memory.space.mergeRevert": "/api/settings/memory/spaces/merge/revert",
     "memory.create": "/api/settings/memory/memories/create",
     "memory.update": "/api/settings/memory/memories/update",
     "memory.delete": "/api/settings/memory/memories/delete",

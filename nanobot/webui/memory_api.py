@@ -1500,3 +1500,71 @@ def rollback_skill_payload(
         )
         conn.commit()
     return {'version': returned}
+
+
+# ---------------------------------------------------------------------------
+# 记忆空间合并（增量 4）：预览、执行、账本撤销
+# ---------------------------------------------------------------------------
+
+
+def _space_merge():
+    from nanobot.memory import space_merge
+
+    return space_merge
+
+
+def _space_or_404(services: MemoryServices, space_id: str) -> Any:
+    with services.database.connect() as conn:
+        space = get_memory_space(conn, space_id)
+    if space is None:
+        raise WebUIMemoryError(f"空间不存在：{space_id}", status=404)
+    if space.workspace_id != services.workspace_id:
+        raise WebUIMemoryError("空间不属于当前工作区", status=404)
+    return space
+
+
+def merge_spaces_payload(
+    services: MemoryServices,
+    *,
+    source: str | None = None,
+    target: str | None = None,
+    dry_run: bool = True,
+) -> dict[str, Any]:
+    """空间合并：``dry_run`` 只预览，否则落库并记账。"""
+    merge = _space_merge()
+    if not source:
+        raise WebUIMemoryError("source 空间不能为空", status=400)
+    if not target:
+        raise WebUIMemoryError("target 空间不能为空", status=400)
+    _space_or_404(services, source)
+    _space_or_404(services, target)
+    try:
+        report = merge.merge_spaces(
+            services,
+            source_space_id=source,
+            target_space_id=target,
+            dry_run=dry_run,
+        )
+    except LookupError as exc:
+        raise WebUIMemoryError(str(exc), status=404) from exc
+    except ValueError as exc:
+        raise WebUIMemoryError(str(exc), status=400) from exc
+    return {"merge": report.to_payload()}
+
+
+def list_merge_runs_payload(services: MemoryServices) -> dict[str, Any]:
+    merge = _space_merge()
+    with services.database.connect() as conn:
+        runs = merge.list_merge_runs(conn, workspace_id=services.workspace_id)
+    return {"runs": runs}
+
+
+def revert_merge_payload(services: MemoryServices, run_id: str) -> dict[str, Any]:
+    merge = _space_merge()
+    try:
+        result = merge.revert_merge(services, run_id)
+    except LookupError as exc:
+        raise WebUIMemoryError(str(exc), status=404) from exc
+    except ValueError as exc:
+        raise WebUIMemoryError(str(exc), status=409) from exc
+    return {"run": result}
