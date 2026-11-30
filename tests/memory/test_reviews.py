@@ -79,6 +79,10 @@ def test_accept_hot_memory_suggestion_writes_memory(services: MemoryServices) ->
     assert row["content"] == "长期规则：提交前跑一遍测试"
     assert row["space_id"] == ""
     assert stored is not None and stored.status == repo.STATUS_ACCEPTED
+    derived = (services.database.workspace / "memory" / "MEMORY.md").read_text(
+        encoding="utf-8"
+    )
+    assert "提交前跑一遍测试" in derived
 
 
 def test_accept_document_suggestion_creates_document(services: MemoryServices) -> None:
@@ -103,6 +107,66 @@ def test_accept_space_suggestion_uses_default_space(services: MemoryServices) ->
             "SELECT * FROM memories WHERE id = ?", (result["memory_id"],)
         ).fetchone()
     assert row["space_id"] == "space-default:default"
+
+
+def test_accept_document_suggestion_keeps_existing_body(services: MemoryServices) -> None:
+    from nanobot.memory.documents import create_document, get_document
+
+    content = "长期规则：提交前跑一遍测试"
+    with services.database.connect() as conn:
+        document = create_document(
+            conn,
+            workspace_id="default",
+            title="项目档案",
+            body=f"A\n\n{content}",
+        )
+        suggestion, _ = repo.record_suggestion(
+            conn,
+            workspace_id="default",
+            review_kind=repo.REVIEW_MEMORY,
+            target_kind=repo.TARGET_DOCUMENT,
+            title="建议",
+            content=content,
+            target_document_id=document.id,
+            dedupe_parts=("existing-body",),
+        )
+        conn.commit()
+    result = repo.accept_suggestion(services, suggestion.id)
+    with services.database.connect() as conn:
+        stored = get_document(conn, result["document_id"])
+    assert stored is not None
+    assert stored.body.startswith("A")
+    assert stored.body.count(content) == 1
+
+
+def test_accept_suggestion_rejects_other_workspace(services: MemoryServices) -> None:
+    suggestion, _ = _record(services)
+    other = MemoryServices(workspace_id="ws-b", database=services.database)
+    with pytest.raises(LookupError):
+        repo.accept_suggestion(other, suggestion.id)
+
+
+def test_accept_document_suggestion_rejects_cross_workspace_target(
+    services: MemoryServices,
+) -> None:
+    from nanobot.memory.documents import create_document
+
+    with services.database.connect() as conn:
+        document = create_document(conn, workspace_id="default", title="跨区档案")
+        suggestion, _ = repo.record_suggestion(
+            conn,
+            workspace_id="ws-b",
+            review_kind=repo.REVIEW_MEMORY,
+            target_kind=repo.TARGET_DOCUMENT,
+            title="建议",
+            content="跨区内容",
+            target_document_id=document.id,
+            dedupe_parts=("cross-workspace-doc",),
+        )
+        conn.commit()
+    other = MemoryServices(workspace_id="ws-b", database=services.database)
+    with pytest.raises(LookupError):
+        repo.accept_suggestion(other, suggestion.id)
 
 
 def test_reject_marks_status_and_keeps_evidence(services: MemoryServices) -> None:

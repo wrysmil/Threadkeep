@@ -697,6 +697,9 @@ def create_memory(
     else:
         row_space_id = _resolve_space_id(services, space=None, workspace_id=row_workspace_id)
     saved_metadata = dict(metadata or {})
+    if row_space_id != default_space_id(row_workspace_id):
+        # 记忆空间承载长期条目：不参与每轮热投影，只经召回进入上下文。
+        saved_metadata["hot_member"] = False
     saved_metadata["provenance"] = {
         "generation_method": "manual", "trigger_mode": "manual", "trigger_reason": "manual",
         "workspaces": selected_workspaces, "store_workspace_id": services.workspace_id,
@@ -1092,7 +1095,7 @@ def _document_or_404(services: MemoryServices, document_id: str):
     repo = _document_repo()
     with services.database.connect() as conn:
         document = repo.get_document(conn, document_id)
-    if document is None:
+    if document is None or document.workspace_id != services.workspace_id:
         raise WebUIMemoryError("document not found", status=404)
     return document
 

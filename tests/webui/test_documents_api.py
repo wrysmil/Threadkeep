@@ -61,6 +61,14 @@ def _request(_action: str, **payload) -> SettingsRequest:
     return SettingsRequest(query={}, payload=payload)
 
 
+def test_document_is_not_visible_from_other_workspace(services: MemoryServices) -> None:
+    created = memory_api.create_document_payload(services, title="T", body="B")
+    other = MemoryServices(workspace_id="ws-b", database=services.database)
+    with pytest.raises(WebUIMemoryError) as exc:
+        memory_api.fetch_document_payload(other, created["document"]["id"])
+    assert exc.value.status == 404
+
+
 def test_document_crud_through_payloads(services: MemoryServices) -> None:
     created = memory_api.create_document_payload(
         services, title="记忆空间设计", body="正文", summary="摘要", tags=["设计"]

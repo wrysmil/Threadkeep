@@ -34,6 +34,7 @@ from loguru import logger
 from nanobot.memory.models import Memory, MemoryType
 from nanobot.memory.repository import (
     add_memory,
+    ensure_default_space,
     find_memories_by_content,
     find_memory_by_evidence_key,
     get_memory,
@@ -388,12 +389,18 @@ def _with_superseded_chain(
 
 
 def _insert(conn: sqlite3.Connection, memory: Memory, key: str) -> Memory:
+    metadata = _with_evidence(memory.metadata, key)
+    space_id = memory.space_id
+    if not space_id and metadata.get("hot_member") is not True:
+        # 抽取/后台写入默认落工作区默认空间；显式热记忆保持无空间归属。
+        space_id = ensure_default_space(conn, memory.workspace_id).id
     record = replace(
         memory,
         id=memory.id or str(uuid4()),
         created_at=memory.created_at or _now_iso(),
         updated_at=_now_iso(),
-        metadata=_with_evidence(memory.metadata, key),
+        space_id=space_id,
+        metadata=metadata,
     )
     add_memory(conn, record)
     return record

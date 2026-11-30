@@ -5,8 +5,9 @@ from pathlib import Path
 import pytest
 
 from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.models import Memory, MemorySpace, MemoryType
+from nanobot.memory.models import Episode, Memory, MemorySpace, MemoryType
 from nanobot.memory.repository import (
+    add_episode,
     add_memory,
     add_memory_space,
     ensure_default_space,
@@ -207,6 +208,70 @@ def test_revert_preserves_content_edited_copy(services: MemoryServices) -> None:
         kept = get_memory(conn, created[0].target_memory_id)
     assert kept is not None
     assert kept.content == "用户改过的正文"
+
+
+def test_merge_preserves_origin_and_superseded_fields(services: MemoryServices) -> None:
+    _seed(services)
+    with services.database.connect() as conn:
+        target = ensure_default_space(conn, workspace_id="default")
+        add_episode(
+            conn,
+            Episode(
+                id="ep-1",
+                session_id="s-1",
+                summary="来源回合",
+                started_at="2026-11-30T00:00:00+00:00",
+                ended_at="2026-11-30T00:01:00+00:00",
+                workspace_id="default",
+            ),
+        )
+        conn.execute(
+            "UPDATE memories SET superseded_by = ?, source_episode_id = ?, access_count = ? "
+            "WHERE id = ?",
+            ("m001", "ep-1", 3, "m002"),
+        )
+        conn.commit()
+    report = merge_spaces(
+        services, source_space_id="space-src", target_space_id=target.id, dry_run=False
+    )
+    copy_id = next(
+        item.target_memory_id
+        for item in report.items
+        if item.source_memory_id == "m002"
+    )
+    with services.database.connect() as conn:
+        copy = get_memory(conn, copy_id)
+    assert copy is not None
+    assert copy.superseded_by == "m001"
+    assert copy.source_episode_id == "ep-1"
+    assert copy.access_count == 3
+    assert copy.metadata["hot_member"] is False
+
+
+def test_merge_skips_manual_note_records(services: MemoryServices) -> None:
+    _seed(services)
+    with services.database.connect() as conn:
+        target = ensure_default_space(conn, workspace_id="default")
+        add_memory(
+            conn,
+            Memory(
+                id="core-note:default",
+                content="用户手写笔记",
+                created_at="2026-11-30T00:00:00+00:00",
+                updated_at="2026-11-30T00:00:00+00:00",
+                type=MemoryType.FACT,
+                workspace_id="default",
+                space_id="space-src",
+            ),
+        )
+        conn.commit()
+
+    report = merge_spaces(
+        services, source_space_id="space-src", target_space_id=target.id, dry_run=True
+    )
+
+    assert all(item.source_memory_id != "core-note:default" for item in report.items)
+    assert report.created_count == 2
 
 
 def test_validation_errors(services: MemoryServices) -> None:

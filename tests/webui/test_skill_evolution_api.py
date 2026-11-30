@@ -224,3 +224,9 @@ def test_dispatch_routes_skill_actions(services: MemoryServices) -> None:
         SettingsRequest(query={"name": ["../outside"]}, payload={}),
     )
     assert traversal.status == 400
+
+    missing_skill = handler.handle(
+        "memory-skill-capture",
+        SettingsRequest(query={"name": ["missing-skill"]}, payload={}),
+    )
+    assert missing_skill.status == 404

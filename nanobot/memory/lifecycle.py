@@ -41,6 +41,7 @@ from nanobot.memory.models import Memory, MemoryPriority, MemoryType
 from nanobot.memory.repository import (
     add_memory,
     current_memory_sql,
+    default_space_id,
     delete_memory,
     get_memory,
     list_memories,
@@ -247,6 +248,13 @@ def _current_ids(conn: Any, ids: Iterable[str]) -> set[str]:
     return {str(row["id"]) for row in rows}
 
 
+def _is_cold_space(memory: Memory) -> bool:
+    """非默认空间里的条目只经召回复用，不进入每轮热投影。"""
+    return bool(memory.space_id) and memory.space_id != default_space_id(
+        memory.workspace_id
+    )
+
+
 def select_core_facts(
     conn: Any,
     *,
@@ -292,6 +300,8 @@ def select_core_facts(
             continue
         # 已转存进记忆空间的条目不再参与热记忆投影（仍可检索）。
         if memory.metadata.get("hot_member") is False:
+            continue
+        if _is_cold_space(memory):
             continue
         key = (memory.type, content_hash_legacy(memory.content))
         if key in seen:
@@ -506,6 +516,10 @@ def select_user_facts(
         if memory.id not in valid:
             continue
         if is_manual_note_record(memory.id):
+            continue
+        if memory.metadata.get("hot_member") is False:
+            continue
+        if _is_cold_space(memory):
             continue
         if memory.type not in _USER_FACT_TYPES:
             continue
@@ -1087,18 +1101,20 @@ class MemoryLifecycle:
         lines.append(USER_NOTE_END)
         return "\n".join(lines).rstrip() + "\n"
 
-    def fit_hot_facts(
+    def plan_hot_projection(
         self,
         facts: list[Memory],
         note_text: str = "",
         *,
         needs_review: bool = False,
-    ) -> tuple[list[Memory], list[Memory]]:
-        """按预算裁剪事实，返回 ``(留在投影里的, 被裁掉的)``。
+        reserved: Iterable[Memory] = (),
+    ) -> tuple[list[Memory], list[Memory], list[Memory]]:
+        """按预算规划投影，返回 ``(保留, 分段配额裁掉, 字符预算裁掉)``。
 
-        裁剪顺序沿用 P2：经验/技能/教训先走，事实次之，偏好与规则最后。
-        被裁掉的条目仍留在库里，调用方可以把它们转存进记忆空间。
+        ``reserved`` 是不参与裁剪、但占用投影预算的条目（例如 pinned 规则）。
+        只有第三类才是「热记忆超容」，可被转存；分段配额只是展示上限。
         """
+        reserved_list = list(reserved)
         grouped: dict[MemoryType, list[Memory]] = {}
         for memory in facts:
             grouped.setdefault(memory.type, []).append(memory)
@@ -1109,17 +1125,41 @@ class MemoryLifecycle:
             ]
             selected.update(memory.id for memory in ranked)
         kept = [memory for memory in facts if memory.id in selected]
-        dropped = [memory for memory in facts if memory.id not in selected]
-        content = self._render_memory_md(kept, note_text, needs_review=needs_review)
+        quota_dropped = [memory for memory in facts if memory.id not in selected]
+        content = self._render_memory_md(
+            [*reserved_list, *kept], note_text, needs_review=needs_review
+        )
+        budget_dropped: list[Memory] = []
         omitted = 0
         while kept and len(content) > MEMORY_MD_MAX_CHARS:
             index = _drop_index(kept)
-            dropped.append(kept.pop(index))
+            budget_dropped.append(kept.pop(index))
             omitted += 1
             content = self._render_memory_md(
-                kept, note_text, needs_review=needs_review, omitted=omitted
+                [*reserved_list, *kept],
+                note_text,
+                needs_review=needs_review,
+                omitted=omitted,
             )
-        return kept, dropped
+        return kept, quota_dropped, budget_dropped
+
+    def fit_hot_facts(
+        self,
+        facts: list[Memory],
+        note_text: str = "",
+        *,
+        needs_review: bool = False,
+    ) -> tuple[list[Memory], list[Memory]]:
+        """按预算裁剪事实，返回 ``(留在投影里的, 未进入投影的)``。
+
+        裁剪顺序沿用 P2：经验/技能/教训先走，事实次之，偏好与规则最后。
+        未进入投影的条目仍留在库里；调用方可用 :meth:`plan_hot_projection`
+        区分「分段配额」与「字符预算」两类原因。
+        """
+        kept, quota_dropped, budget_dropped = self.plan_hot_projection(
+            facts, note_text, needs_review=needs_review
+        )
+        return kept, [*quota_dropped, *budget_dropped]
 
     def _render_export(self, facts: list[Memory], note: Memory | None) -> str:
         """渲染导出文件：自动导出区 + 手工笔记区，并压在字符上限内。
@@ -1130,10 +1170,10 @@ class MemoryLifecycle:
         """
         note_text = (note.content.strip() if note is not None else "")
         needs_review = bool(note.metadata.get("needs_review")) if note is not None else False
-        facts, dropped = self.fit_hot_facts(
+        facts, _quota_dropped, budget_dropped = self.plan_hot_projection(
             facts, note_text, needs_review=needs_review
         )
-        omitted = len(dropped)
+        omitted = len(budget_dropped)
         content = self._render_memory_md(
             facts, note_text, needs_review=needs_review, omitted=omitted
         )

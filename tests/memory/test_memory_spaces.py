@@ -50,6 +50,15 @@ def test_default_space_backfills_legacy_memories(db: MemoryDatabase) -> None:
         assert get_memory(conn, "m-legacy").space_id == space.id
 
 
+def test_default_space_backfills_memories_written_after_creation(db: MemoryDatabase) -> None:
+    with db.connect() as conn:
+        space = ensure_default_space(conn, "default")
+        add_memory(conn, _memory("m-late"))
+        assert get_memory(conn, "m-late").space_id == ""
+        ensure_default_space(conn, "default")
+        assert get_memory(conn, "m-late").space_id == space.id
+
+
 def test_spaces_are_scoped_to_workspace(db: MemoryDatabase) -> None:
     with db.connect() as conn:
         ensure_default_space(conn, "default")

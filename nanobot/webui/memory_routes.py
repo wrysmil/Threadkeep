@@ -131,6 +131,10 @@ class MemorySettingsHandler:
             payload = dispatch(self._ops, action, request)
         except WebUISettingsError as exc:
             return SettingsRouteResult.failure(exc.status, exc.message)
+        except LookupError as exc:
+            return SettingsRouteResult.failure(404, str(exc))
+        except ValueError as exc:
+            return SettingsRouteResult.failure(400, str(exc))
         except sqlite3.OperationalError as exc:
             # 记忆库是单写者（SQLite）。idle 提取/批量写入提交时，WebUI 删除会
             # 在 5s 默认 busy timeout 后抛 "database is locked"；上层统一兜成

@@ -11,7 +11,7 @@ skills: [requesting-code-review, code-review-and-quality, security-and-hardening
 
 # 记忆空间、档案、复盘与技能进化代码审查
 
-> 追记（2026-11-30）：P0-1 / P0-2 / P0-3 已在后续 review-fix 中修复，验证见 `.ai-runtime-artifacts/verifications/2026-11-30-memory-p0-fixes-verification-lite.md`；P1/P2 未处理。
+> 追记（2026-11-30）：P0-1 / P0-2 / P0-3 已在后续 review-fix 中修复（验证见 `.ai-runtime-artifacts/verifications/2026-11-30-memory-p0-fixes-verification-lite.md`）；组 A 数据正确性与安全 P1（1–8）也已修复（验证见 `.ai-runtime-artifacts/verifications/2026-11-30-memory-p1-fixes-verification-lite.md`）。组 B（自进化闭环）、组 C（前端 IA/i18n）与 P2 未处理。
 
 - 审查范围：`git 3c897359..720e1e70`，4 个提交，56 文件，+9544/−36
 - 提交：`7f197d06` 记忆空间/超容转存/手动保存 → `597d13a3` 档案/复盘/建议 → `f52508c3` 技能进化/配对回测/技能条 → `720e1e70` 空间合并与撤销

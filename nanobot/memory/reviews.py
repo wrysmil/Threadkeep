@@ -210,7 +210,7 @@ def accept_suggestion(
     """采纳建议：热记忆落一条、档案新建或增补，然后标记 accepted。"""
     with services.database.connect() as conn:
         suggestion = get_suggestion(conn, suggestion_id)
-        if suggestion is None:
+        if suggestion is None or suggestion.workspace_id != services.workspace_id:
             raise LookupError(f'复盘建议不存在：{suggestion_id}')
         if suggestion.status != STATUS_PENDING:
             raise ValueError(f'复盘建议已处理：{suggestion.status}')
@@ -263,7 +263,7 @@ def accept_suggestion(
 def reject_suggestion(services: Any, suggestion_id: str, *, reason: str = '') -> dict[str, Any]:
     with services.database.connect() as conn:
         suggestion = get_suggestion(conn, suggestion_id)
-        if suggestion is None:
+        if suggestion is None or suggestion.workspace_id != services.workspace_id:
             raise LookupError(f'复盘建议不存在：{suggestion_id}')
         if suggestion.status != STATUS_PENDING:
             raise ValueError(f'复盘建议已处理：{suggestion.status}')
@@ -329,14 +329,14 @@ def _apply_document(
     target_id = suggestion.target_document_id
     if target_id:
         current = get_document(conn, target_id)
-        if current is None:
+        if current is None or current.workspace_id != suggestion.workspace_id:
             raise LookupError(f'项目档案不存在：{target_id}')
         version = expected_version if expected_version is not None else current.version
         merged_body = current.body
-        if merged_body and suggestion.content not in merged_body:
-            merged_body = f'{merged_body}\n\n{suggestion.content}'
-        else:
+        if not merged_body:
             merged_body = suggestion.content
+        elif suggestion.content not in merged_body:
+            merged_body = f'{merged_body}\n\n{suggestion.content}'
         updated = update_document(
             conn,
             target_id,
@@ -367,7 +367,7 @@ def _refresh_projection(services: Any) -> None:
     try:
         MemoryLifecycle.for_workspace(
             services.workspace_id, services
-        ).refresh_memory_md_sync()
+        ).refresh_memory_md_sync(services.workspace_id)
     except Exception:  # pragma: no cover - 投影失败只记日志
         logger.warning('refresh MEMORY.md after review accept failed', exc_info=True)
 

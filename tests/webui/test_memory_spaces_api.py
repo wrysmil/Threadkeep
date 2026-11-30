@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from nanobot.memory.database import MemoryDatabase
+from nanobot.memory.repository import get_memory
 from nanobot.webui import memory_api
 from nanobot.webui.memory_routes import MemorySettingsHandler, MemorySettingsOperations
 from nanobot.webui.memory_services import MemoryServices
@@ -63,6 +64,16 @@ def test_create_and_update_space(services: MemoryServices) -> None:
     updated = memory_api.update_space(services, space_id=space_id, name="复盘", enabled=False)
     assert updated["space"]["name"] == "复盘"
     assert updated["space"]["enabled"] is False
+
+
+def test_memory_in_named_space_is_cold(services: MemoryServices) -> None:
+    space = memory_api.create_space(services, name="项目")["space"]
+    created = memory_api.create_memory(services, content="空间规则", space=space["id"])
+    assert created["memory"]["space_id"] == space["id"]
+    with services.database.connect() as conn:
+        row = get_memory(conn, created["memory"]["id"])
+    assert row is not None
+    assert row.metadata["hot_member"] is False
 
 
 def test_memory_create_with_space_and_list_filter(services: MemoryServices) -> None:

@@ -143,38 +143,42 @@ def update_memory_space(conn: sqlite3.Connection, space: MemorySpace) -> None:
 
 
 def ensure_default_space(conn: sqlite3.Connection, workspace_id: str) -> MemorySpace:
-    """幂等创建默认空间，并把该工作区里 ``space_id`` 为空的历史行回填进去。"""
+    """幂等创建默认空间，并把该工作区里 ``space_id`` 为空的行回填进去。
+
+    每次调用都执行回填（而不只在首次建空间时）：抽取与后台写入可能发生在
+    默认空间已存在之后，这些行同样需要归属到默认空间。
+    """
     space_id = default_space_id(workspace_id)
-    existing = get_memory_space(conn, space_id)
-    if existing is not None:
-        return existing
-    now = _now_iso()
-    space = MemorySpace(
-        id=space_id,
-        workspace_id=workspace_id or "default",
-        name=DEFAULT_SPACE_NAME,
-        description="未指定空间的记忆默认归入这里",
-        is_default=True,
-        enabled=True,
-        created_at=now,
-        updated_at=now,
-    )
-    conn.execute(
-        """
-        INSERT OR IGNORE INTO memory_spaces (
-            id, workspace_id, name, description, is_default, enabled,
-            created_at, updated_at
-        ) VALUES (
-            :id, :workspace_id, :name, :description, :is_default, :enabled,
-            :created_at, :updated_at
+    workspace = workspace_id or "default"
+    space = get_memory_space(conn, space_id)
+    if space is None:
+        now = _now_iso()
+        space = MemorySpace(
+            id=space_id,
+            workspace_id=workspace,
+            name=DEFAULT_SPACE_NAME,
+            description="未指定空间的记忆默认归入这里",
+            is_default=True,
+            enabled=True,
+            created_at=now,
+            updated_at=now,
         )
-        """,
-        space.to_row(),
-    )
+        conn.execute(
+            """
+            INSERT OR IGNORE INTO memory_spaces (
+                id, workspace_id, name, description, is_default, enabled,
+                created_at, updated_at
+            ) VALUES (
+                :id, :workspace_id, :name, :description, :is_default, :enabled,
+                :created_at, :updated_at
+            )
+            """,
+            space.to_row(),
+        )
     conn.execute(
         "UPDATE memories SET space_id = ? "
         "WHERE workspace_id = ? AND (space_id IS NULL OR space_id = '')",
-        (space_id, workspace_id or "default"),
+        (space_id, workspace),
     )
     created = get_memory_space(conn, space_id)
     return created or space

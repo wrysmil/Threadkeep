@@ -6,8 +6,14 @@ import pytest
 
 from nanobot.memory.database import MemoryDatabase
 from nanobot.memory.lifecycle import MemoryLifecycle, select_core_facts
-from nanobot.memory.models import Memory, MemoryType
-from nanobot.memory.repository import add_memory, ensure_default_space, get_memory, list_memories
+from nanobot.memory.models import Memory, MemorySpace, MemoryType
+from nanobot.memory.repository import (
+    add_memory,
+    add_memory_space,
+    ensure_default_space,
+    get_memory,
+    list_memories,
+)
 from nanobot.memory.space_transfer import transfer_hot_overflow
 from nanobot.webui.memory_services import MemoryServices
 
@@ -138,6 +144,64 @@ def test_repeated_runs_converge_to_a_fitting_projection(services: MemoryServices
     with services.database.connect() as conn:
         hot_ids = {memory.id for memory in select_core_facts(conn, workspace_id="default")}
     assert not set(moved) & hot_ids
+
+
+def test_quota_dropped_entries_are_not_transferred(services: MemoryServices) -> None:
+    """分段 Top-K 只是展示配额，不应被当作超容转存。"""
+    with services.database.connect() as conn:
+        for index in range(6):
+            memory = _fact(index, content=f"短事实 {index}：回复使用中文")
+            memory.type = MemoryType.FACT
+            add_memory(conn, memory)
+
+    report = transfer_hot_overflow(services)
+
+    assert report.status == "noop"
+    assert report.receipts == []
+
+
+def test_pinned_entries_consume_projection_budget(services: MemoryServices) -> None:
+    with services.database.connect() as conn:
+        for index in range(3):
+            add_memory(
+                conn,
+                _fact(
+                    100 + index,
+                    content="固定规则：" + "必须遵守" * 100,
+                    metadata={"pinned": True},
+                ),
+            )
+        for index in range(4):
+            add_memory(
+                conn,
+                _fact(200 + index, content=f"普通事实 {index}：" + "细节" * 40),
+            )
+
+    report = transfer_hot_overflow(services)
+
+    assert report.status == "ok"
+    assert report.receipts
+    assert all(memory_id.startswith("m2") for memory_id in report.memory_ids)
+    content = (services.database.workspace / "memory" / "MEMORY.md").read_text(encoding="utf-8")
+    assert len(content) <= report.budget_chars
+
+
+def test_non_default_space_entries_stay_out_of_core_projection(
+    services: MemoryServices,
+) -> None:
+    with services.database.connect() as conn:
+        add_memory_space(
+            conn, MemorySpace(id="space-cold", workspace_id="default", name="项目空间")
+        )
+        cold = _fact(300, content="空间规则：只在召回时使用")
+        cold.space_id = "space-cold"
+        add_memory(conn, cold)
+        add_memory(conn, _fact(301, content="热规则：每轮注入"))
+        hot = select_core_facts(conn, workspace_id="default")
+
+    hot_ids = {memory.id for memory in hot}
+    assert "m300" not in hot_ids
+    assert "m301" in hot_ids
 
 
 def test_other_workspace_is_untouched(services: MemoryServices) -> None:

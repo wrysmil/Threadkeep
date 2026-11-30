@@ -19,6 +19,7 @@ import pytest
 from nanobot.memory.database import MemoryDatabase
 from nanobot.memory.models import Memory, MemoryPriority, MemoryType
 from nanobot.memory.repository import (
+    ensure_default_space,
     get_memory,
     is_evidence_suppressed,
     list_memories,
@@ -31,6 +32,20 @@ def db(tmp_path: Path) -> MemoryDatabase:
     database = MemoryDatabase(tmp_path)
     database.init_schema()
     return database
+
+
+def test_extracted_memory_lands_in_default_space(db: MemoryDatabase) -> None:
+    with db.connect() as conn:
+        result = apply_memory_changes(
+            conn,
+            [MemoryChange(_memory("记住我偏好中文"), explicit=True)],
+            evidence_key="evt-space",
+        )
+        conn.commit()
+        space = ensure_default_space(conn, "default")
+        stored = get_memory(conn, result.created[0].id)
+    assert stored is not None
+    assert stored.space_id == space.id
 
 
 def _memory(

@@ -24,6 +24,7 @@ from typing import Any
 from loguru import logger
 
 from nanobot.memory import repository as memory_repo
+from nanobot.memory.context import is_manual_note_record
 from nanobot.memory.models import Memory
 
 MERGE_RUN_STATUS_APPLIED = 'applied'
@@ -128,7 +129,11 @@ def _list_space_memories(conn, *, workspace_id: str, space_id: str) -> list[Memo
     ).fetchall()
     if len(rows) > MAX_MERGE_ITEMS:
         raise ValueError(f'单次合并上限 {MAX_MERGE_ITEMS} 条，请分批处理')
-    return [memory_repo._row_to_memory(row) for row in rows]
+    return [
+        memory
+        for memory in (memory_repo._row_to_memory(row) for row in rows)
+        if not is_manual_note_record(memory.id)
+    ]
 
 
 def _existing_contents(conn, *, workspace_id: str, space_id: str) -> dict[str, str]:
@@ -236,6 +241,7 @@ def _copy_memory(memory: Memory, *, target_space_id: str) -> Memory:
         'content_sha256': _sha256(memory.content),
     }
     metadata['index_state'] = 'pending'
+    metadata['hot_member'] = False
     return Memory(
         id=f'mem-{uuid.uuid4().hex}',
         content=memory.content,
@@ -245,12 +251,16 @@ def _copy_memory(memory: Memory, *, target_space_id: str) -> Memory:
         priority=memory.priority,
         source='space_merge',
         importance_score=memory.importance_score,
+        access_count=memory.access_count,
+        last_accessed_at=memory.last_accessed_at,
         tags=list(memory.tags),
         subject=memory.subject,
         predicate=memory.predicate,
         confidence=memory.confidence,
         decay_rate=memory.decay_rate,
         expires_at=memory.expires_at,
+        superseded_by=memory.superseded_by,
+        source_episode_id=memory.source_episode_id,
         scope=memory.scope,
         scope_owner=memory.scope_owner,
         agent_id=memory.agent_id,

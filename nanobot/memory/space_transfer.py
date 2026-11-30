@@ -117,8 +117,11 @@ def transfer_hot_overflow(
         note_text = note.content.strip() if note is not None else ""
         needs_review = bool(note.metadata.get("needs_review")) if note is not None else False
 
-        kept, dropped = lifecycle.fit_hot_facts(
-            candidates, note_text, needs_review=needs_review
+        kept, _quota_dropped, dropped = lifecycle.plan_hot_projection(
+            candidates,
+            note_text,
+            needs_review=needs_review,
+            reserved=pinned,
         )
         report.budget_chars = MEMORY_MD_MAX_CHARS
         if not dropped:
