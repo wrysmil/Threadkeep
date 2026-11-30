@@ -62,6 +62,18 @@ class MemorySettingsOperations:
     create_space: Callable[..., dict[str, Any]] | None = None
     update_space: Callable[..., dict[str, Any]] | None = None
     transfer_overflow: Callable[..., dict[str, Any]] | None = None
+    #: 项目档案与复盘建议（契约 §6）。默认 None，旧替身仍可用。
+    list_documents: Callable[..., dict[str, Any]] | None = None
+    fetch_document: Callable[..., dict[str, Any]] | None = None
+    create_document: Callable[..., dict[str, Any]] | None = None
+    update_document: Callable[..., dict[str, Any]] | None = None
+    archive_document: Callable[..., dict[str, Any]] | None = None
+    restore_document: Callable[..., dict[str, Any]] | None = None
+    export_document: Callable[..., dict[str, Any]] | None = None
+    list_suggestions: Callable[..., dict[str, Any]] | None = None
+    run_memory_review: Callable[..., dict[str, Any]] | None = None
+    accept_suggestion: Callable[..., dict[str, Any]] | None = None
+    reject_suggestion: Callable[..., dict[str, Any]] | None = None
 
 
 # Canonical set of actions this domain understands; the settings router uses
@@ -75,6 +87,11 @@ MEMORY_ACTION_NAMES = frozenset({
     "memory-refresh-md",  # 🆕 WU-4
     "memory-spaces", "memory-space-create", "memory-space-update",  # 🆕 记忆空间
     "memory-space-transfer-overflow",  # 🆕 超容转存
+    "memory-documents", "memory-document-get", "memory-document-create",
+    "memory-document-update", "memory-document-archive", "memory-document-restore",
+    "memory-document-export",  # 🆕 项目档案
+    "memory-suggestions", "memory-review-run", "memory-suggestion-accept",
+    "memory-suggestion-reject",  # 🆕 复盘建议
     "memory-get-md-content",  # 🆕 WU-6: 读取 MEMORY.md 内容
 })
 
@@ -288,6 +305,126 @@ def dispatch(
         if raw_space is not None and not isinstance(raw_space, str):
             raise WebUISettingsError("space must be a string")
         return operations.transfer_overflow(space_id=raw_space or None)
+
+    if action == "memory-documents":
+        if operations.list_documents is None:
+            raise WebUISettingsError("project documents are unavailable")
+        raw_filters = {
+            "status": query_first(query, "status"),
+            "query": query_first(query, "q"),
+            "limit": _maybe_int(query_first(query, "limit")) or 50,
+        }
+        include_archived = query_first(query, "include_archived")
+        return operations.list_documents(
+            include_archived=include_archived not in {"0", "false", "False"},
+            **raw_filters,
+        )
+
+    if action == "memory-document-get":
+        if operations.fetch_document is None:
+            raise WebUISettingsError("project documents are unavailable")
+        return operations.fetch_document(_id(query, payload))
+
+    if action == "memory-document-create":
+        if operations.create_document is None:
+            raise WebUISettingsError("project documents are unavailable")
+        title = payload.get("title")
+        if not isinstance(title, str) or not title.strip():
+            raise WebUISettingsError("title is required")
+        body = payload.get("body") or ""
+        summary = payload.get("summary") or ""
+        if not isinstance(body, str) or not isinstance(summary, str):
+            raise WebUISettingsError("body and summary must be strings")
+        tags = payload.get("tags") or []
+        if not isinstance(tags, list):
+            raise WebUISettingsError("tags must be a list")
+        space = payload.get("space")
+        return operations.create_document(
+            title=title,
+            body=body,
+            summary=summary,
+            tags=tags,
+            space=space if isinstance(space, str) else None,
+        )
+
+    if action in {"memory-document-update", "memory-document-archive", "memory-document-restore"}:
+        if operations.update_document is None:
+            raise WebUISettingsError("project documents are unavailable")
+        document_id = _id(query, payload)
+        expected = payload.get("expected_version")
+        if not isinstance(expected, int) or expected < 1:
+            raise WebUISettingsError("expected_version must be a positive integer")
+        if action == "memory-document-update":
+            kwargs = {}
+            for key in ("title", "body", "summary"):
+                value = payload.get(key)
+                if value is not None:
+                    if not isinstance(value, str):
+                        raise WebUISettingsError(f"{key} must be a string")
+                    kwargs[key] = value
+            tags = payload.get("tags")
+            if tags is not None:
+                if not isinstance(tags, list):
+                    raise WebUISettingsError("tags must be a list")
+                kwargs["tags"] = tags
+            return operations.update_document(
+                document_id, expected_version=expected, **kwargs
+            )
+        handler = (
+            operations.archive_document
+            if action == "memory-document-archive"
+            else operations.restore_document
+        )
+        if handler is None:
+            raise WebUISettingsError("project documents are unavailable")
+        return handler(document_id, expected_version=expected)
+
+    if action == "memory-document-export":
+        if operations.export_document is None:
+            raise WebUISettingsError("project documents are unavailable")
+        return operations.export_document(_id(query, payload))
+
+    if action == "memory-suggestions":
+        if operations.list_suggestions is None:
+            raise WebUISettingsError("review suggestions are unavailable")
+        return operations.list_suggestions(
+            status=query_first(query, "status"),
+            review_kind=query_first(query, "review_kind"),
+            limit=_maybe_int(query_first(query, "limit")) or 50,
+        )
+
+    if action == "memory-review-run":
+        if operations.run_memory_review is None:
+            raise WebUISettingsError("review suggestions are unavailable")
+        evidence = payload.get("evidence") or {}
+        if not isinstance(evidence, dict):
+            raise WebUISettingsError("evidence must be an object")
+        session_id = payload.get("session_id")
+        turn_id = payload.get("turn_id")
+        return operations.run_memory_review(
+            session_id=session_id if isinstance(session_id, str) else "",
+            turn_id=turn_id if isinstance(turn_id, str) else "",
+            evidence=evidence,
+        )
+
+    if action in {"memory-suggestion-accept", "memory-suggestion-reject"}:
+        if action == "memory-suggestion-accept" and operations.accept_suggestion is None:
+            raise WebUISettingsError("review suggestions are unavailable")
+        if action == "memory-suggestion-reject" and operations.reject_suggestion is None:
+            raise WebUISettingsError("review suggestions are unavailable")
+        suggestion_id = _id(query, payload)
+        if action == "memory-suggestion-accept":
+            expected = payload.get("expected_document_version")
+            title = payload.get("document_title")
+            return operations.accept_suggestion(
+                suggestion_id,
+                expected_document_version=expected if isinstance(expected, int) else None,
+                document_title=title if isinstance(title, str) else None,
+            )
+        reason = payload.get("reason")
+        return operations.reject_suggestion(
+            suggestion_id, reason=reason if isinstance(reason, str) else ""
+        )
 
     # Unreachable for known actions; kept as a guard against future additions.
     raise WebUISettingsError(f"unsupported memory action: {action}")

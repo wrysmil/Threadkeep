@@ -190,6 +190,17 @@ def build_memory_operations(
         create_space=partial(memory_api.create_space, services),
         update_space=partial(memory_api.update_space, services),
         transfer_overflow=partial(memory_api.transfer_overflow_payload, services),
+        list_documents=partial(memory_api.list_documents_payload, services),
+        fetch_document=partial(memory_api.fetch_document_payload, services),
+        create_document=partial(memory_api.create_document_payload, services),
+        update_document=partial(memory_api.update_document_payload, services),
+        archive_document=partial(memory_api.archive_document_payload, services),
+        restore_document=partial(memory_api.restore_document_payload, services),
+        export_document=partial(memory_api.export_document_payload, services),
+        list_suggestions=partial(memory_api.list_suggestions_payload, services),
+        run_memory_review=partial(memory_api.run_memory_review_payload, services),
+        accept_suggestion=partial(memory_api.accept_suggestion_payload, services),
+        reject_suggestion=partial(memory_api.reject_suggestion_payload, services),
     )
 
 

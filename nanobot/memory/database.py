@@ -18,7 +18,7 @@ from nanobot.memory.repository import (
     update_memory_source_episode,
 )
 
-_SCHEMA_VERSION = "4"
+_SCHEMA_VERSION = "5"
 
 _SCHEMA_STATEMENTS = [
     # ----- _schema_meta -----
@@ -274,6 +274,72 @@ _SCHEMA_STATEMENTS = [
     )
     """,
     "CREATE INDEX IF NOT EXISTS idx_consolidate_runs_scope ON memory_consolidate_runs(workspace_id, started_at DESC)",
+    # ----- project_documents -----
+    # 项目档案：可版本化的 Markdown 文书。正文独立于记忆条目管理，空间只能
+    # 通过 ID 引用；每次写入都留一版，归档与恢复同样走版本记录。
+    """
+    CREATE TABLE IF NOT EXISTS project_documents (
+        id              TEXT    PRIMARY KEY,
+        workspace_id    TEXT    NOT NULL DEFAULT 'default',
+        title           TEXT    NOT NULL,
+        summary         TEXT    NOT NULL DEFAULT '',
+        body            TEXT    NOT NULL DEFAULT '',
+        status          TEXT    NOT NULL DEFAULT 'active',
+        version         INTEGER NOT NULL DEFAULT 1,
+        space_id        TEXT    NOT NULL DEFAULT '',
+        tags            TEXT    NOT NULL DEFAULT '[]',
+        source_session_id TEXT  NOT NULL DEFAULT '',
+        source_turn_id  TEXT    NOT NULL DEFAULT '',
+        created_at      TEXT    NOT NULL,
+        updated_at      TEXT    NOT NULL,
+        archived_at     TEXT    NOT NULL DEFAULT ''
+    )
+    """,
+    "CREATE INDEX IF NOT EXISTS idx_project_documents_scope ON project_documents(workspace_id, status, updated_at DESC)",
+    """
+    CREATE TABLE IF NOT EXISTS project_document_versions (
+        id          TEXT    PRIMARY KEY,
+        document_id TEXT    NOT NULL,
+        version     INTEGER NOT NULL,
+        title       TEXT    NOT NULL DEFAULT '',
+        summary     TEXT    NOT NULL DEFAULT '',
+        body        TEXT    NOT NULL DEFAULT '',
+        author      TEXT    NOT NULL DEFAULT 'manual',
+        note        TEXT    NOT NULL DEFAULT '',
+        created_at  TEXT    NOT NULL,
+        UNIQUE(document_id, version)
+    )
+    """,
+    "CREATE INDEX IF NOT EXISTS idx_project_document_versions ON project_document_versions(document_id, version DESC)",
+    # ----- review_suggestions -----
+    # 复盘只产建议，不改写正文；采纳时才带 revision 落到热记忆或项目档案。
+    # dedupe_key 由证据内容派生，保证同一证据的同一结论只出现一次。
+    """
+    CREATE TABLE IF NOT EXISTS review_suggestions (
+        id                TEXT    PRIMARY KEY,
+        workspace_id      TEXT    NOT NULL DEFAULT 'default',
+        review_kind       TEXT    NOT NULL DEFAULT 'memory',
+        session_id        TEXT    NOT NULL DEFAULT '',
+        turn_id           TEXT    NOT NULL DEFAULT '',
+        target_kind       TEXT    NOT NULL DEFAULT 'hot_memory',
+        target_document_id TEXT   NOT NULL DEFAULT '',
+        title             TEXT    NOT NULL DEFAULT '',
+        content           TEXT    NOT NULL DEFAULT '',
+        rationale         TEXT    NOT NULL DEFAULT '',
+        confidence        REAL    NOT NULL DEFAULT 0.5,
+        status            TEXT    NOT NULL DEFAULT 'pending',
+        dedupe_key        TEXT    NOT NULL DEFAULT '',
+        evidence          TEXT    NOT NULL DEFAULT '{}',
+        source_turn_ids   TEXT    NOT NULL DEFAULT '[]',
+        model             TEXT    NOT NULL DEFAULT '',
+        created_at        TEXT    NOT NULL,
+        reviewed_at       TEXT    NOT NULL DEFAULT '',
+        applied_memory_id TEXT    NOT NULL DEFAULT '',
+        applied_document_id TEXT  NOT NULL DEFAULT '',
+        UNIQUE(workspace_id, dedupe_key)
+    )
+    """,
+    "CREATE INDEX IF NOT EXISTS idx_review_suggestions_scope ON review_suggestions(workspace_id, status, created_at DESC)",
 ]
 
 

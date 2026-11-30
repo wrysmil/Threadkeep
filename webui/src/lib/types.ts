@@ -1987,3 +1987,69 @@ export interface IdentityFileEntry {
   /** Max characters the backend accepts for this file (per-file limit). */
   charLimit?: number;
 }
+
+/** 项目档案（spec 增量 2）：带版本与归档的 Markdown 文书。 */
+export interface ProjectDocumentPayload {
+  id: string;
+  workspace_id: string;
+  title: string;
+  summary: string;
+  body: string;
+  status: "active" | "archived";
+  version: number;
+  space_id: string;
+  tags: string[];
+  source_session_id: string;
+  source_turn_id: string;
+  created_at: string;
+  updated_at: string;
+  archived_at: string;
+}
+
+export interface ProjectDocumentVersionPayload {
+  id: string;
+  document_id: string;
+  version: number;
+  title: string;
+  summary: string;
+  body: string;
+  author: string;
+  note: string;
+  created_at: string;
+}
+
+export interface ProjectDocumentListResult {
+  documents: ProjectDocumentPayload[];
+}
+
+export interface ProjectDocumentDetailResult {
+  document: ProjectDocumentPayload;
+  versions: ProjectDocumentVersionPayload[];
+}
+
+/** 复盘建议：只产建议，采纳时才落库。 */
+export interface ReviewSuggestionPayload {
+  id: string;
+  workspace_id: string;
+  review_kind: "memory" | "skill";
+  session_id: string;
+  turn_id: string;
+  target_kind: "hot_memory" | "document" | "space";
+  target_document_id: string;
+  title: string;
+  content: string;
+  rationale: string;
+  confidence: number;
+  status: "pending" | "accepted" | "rejected" | "superseded";
+  evidence: Record<string, unknown>;
+  source_turn_ids: string[];
+  model: string;
+  created_at: string;
+  reviewed_at: string;
+  applied_memory_id: string;
+  applied_document_id: string;
+}
+
+export interface ReviewSuggestionListResult {
+  suggestions: ReviewSuggestionPayload[];
+}

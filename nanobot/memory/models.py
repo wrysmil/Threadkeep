@@ -344,3 +344,189 @@ class BatchReceipt:
     memory_ids: tuple[str, ...] = ()
     episode_ids: tuple[str, ...] = ()
     error_code: str | None = None
+
+
+@dataclass
+class ProjectDocument:
+    """``project_documents`` 表：带版本与归档的项目档案。"""
+
+    id: str
+    title: str
+    summary: str = ''
+    body: str = ''
+    workspace_id: str = 'default'
+    status: str = 'active'
+    version: int = 1
+    space_id: str = ''
+    tags: list[str] = field(default_factory=list)
+    source_session_id: str = ''
+    source_turn_id: str = ''
+    created_at: str = field(default_factory=_default_now)
+    updated_at: str = field(default_factory=_default_now)
+    archived_at: str = ''
+
+    def to_row(self) -> dict[str, Any]:
+        return {
+            'id': self.id,
+            'workspace_id': self.workspace_id,
+            'title': self.title,
+            'summary': self.summary,
+            'body': self.body,
+            'status': self.status,
+            'version': self.version,
+            'space_id': self.space_id,
+            'tags': json.dumps(self.tags, ensure_ascii=False),
+            'source_session_id': self.source_session_id,
+            'source_turn_id': self.source_turn_id,
+            'created_at': self.created_at,
+            'updated_at': self.updated_at,
+            'archived_at': self.archived_at,
+        }
+
+    @classmethod
+    def from_row(cls, row: Any) -> 'ProjectDocument':
+        return cls(
+            id=row['id'],
+            workspace_id=row['workspace_id'] or 'default',
+            title=row['title'],
+            summary=row['summary'] or '',
+            body=row['body'] or '',
+            status=row['status'] or 'active',
+            version=int(row['version'] or 1),
+            space_id=row['space_id'] or '',
+            tags=(
+                json.loads(row['tags'])
+                if isinstance(row['tags'], str) and row['tags']
+                else []
+            ),
+            source_session_id=row['source_session_id'] or '',
+            source_turn_id=row['source_turn_id'] or '',
+            created_at=row['created_at'],
+            updated_at=row['updated_at'],
+            archived_at=row['archived_at'] or '',
+        )
+
+
+@dataclass
+class ProjectDocumentVersion:
+    """``project_document_versions`` 表：档案每次写入的快照。"""
+
+    id: str
+    document_id: str
+    version: int
+    title: str = ''
+    summary: str = ''
+    body: str = ''
+    author: str = 'manual'
+    note: str = ''
+    created_at: str = field(default_factory=_default_now)
+
+    def to_row(self) -> dict[str, Any]:
+        return {
+            'id': self.id,
+            'document_id': self.document_id,
+            'version': self.version,
+            'title': self.title,
+            'summary': self.summary,
+            'body': self.body,
+            'author': self.author,
+            'note': self.note,
+            'created_at': self.created_at,
+        }
+
+    @classmethod
+    def from_row(cls, row: Any) -> 'ProjectDocumentVersion':
+        return cls(
+            id=row['id'],
+            document_id=row['document_id'],
+            version=int(row['version']),
+            title=row['title'] or '',
+            summary=row['summary'] or '',
+            body=row['body'] or '',
+            author=row['author'] or 'manual',
+            note=row['note'] or '',
+            created_at=row['created_at'],
+        )
+
+
+@dataclass
+class ReviewSuggestion:
+    """``review_suggestions`` 表：复盘产出的待审建议。"""
+
+    id: str
+    workspace_id: str = 'default'
+    review_kind: str = 'memory'
+    session_id: str = ''
+    turn_id: str = ''
+    target_kind: str = 'hot_memory'
+    target_document_id: str = ''
+    title: str = ''
+    content: str = ''
+    rationale: str = ''
+    confidence: float = 0.5
+    status: str = 'pending'
+    dedupe_key: str = ''
+    evidence: dict[str, Any] = field(default_factory=dict)
+    source_turn_ids: list[str] = field(default_factory=list)
+    model: str = ''
+    created_at: str = field(default_factory=_default_now)
+    reviewed_at: str = ''
+    applied_memory_id: str = ''
+    applied_document_id: str = ''
+
+    def to_row(self) -> dict[str, Any]:
+        return {
+            'id': self.id,
+            'workspace_id': self.workspace_id,
+            'review_kind': self.review_kind,
+            'session_id': self.session_id,
+            'turn_id': self.turn_id,
+            'target_kind': self.target_kind,
+            'target_document_id': self.target_document_id,
+            'title': self.title,
+            'content': self.content,
+            'rationale': self.rationale,
+            'confidence': self.confidence,
+            'status': self.status,
+            'dedupe_key': self.dedupe_key,
+            'evidence': json.dumps(self.evidence, ensure_ascii=False),
+            'source_turn_ids': json.dumps(self.source_turn_ids, ensure_ascii=False),
+            'model': self.model,
+            'created_at': self.created_at,
+            'reviewed_at': self.reviewed_at,
+            'applied_memory_id': self.applied_memory_id,
+            'applied_document_id': self.applied_document_id,
+        }
+
+    @classmethod
+    def from_row(cls, row: Any) -> 'ReviewSuggestion':
+        return cls(
+            id=row['id'],
+            workspace_id=row['workspace_id'] or 'default',
+            review_kind=row['review_kind'] or 'memory',
+            session_id=row['session_id'] or '',
+            turn_id=row['turn_id'] or '',
+            target_kind=row['target_kind'] or 'hot_memory',
+            target_document_id=row['target_document_id'] or '',
+            title=row['title'] or '',
+            content=row['content'] or '',
+            rationale=row['rationale'] or '',
+            confidence=float(row['confidence']),
+            status=row['status'] or 'pending',
+            dedupe_key=row['dedupe_key'] or '',
+            evidence=(
+                json.loads(row['evidence'])
+                if isinstance(row['evidence'], str) and row['evidence']
+                else {}
+            ),
+            source_turn_ids=(
+                json.loads(row['source_turn_ids'])
+                if isinstance(row['source_turn_ids'], str) and row['source_turn_ids']
+                else []
+            ),
+            model=row['model'] or '',
+            created_at=row['created_at'],
+            reviewed_at=row['reviewed_at'] or '',
+            applied_memory_id=row['applied_memory_id'] or '',
+            applied_document_id=row['applied_document_id'] or '',
+        )

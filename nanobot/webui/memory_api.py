@@ -1074,3 +1074,244 @@ def _resolve_space_id(
         return target.id
     with services.database.connect() as conn:
         return ensure_default_space(conn, workspace_id).id
+
+
+# ---------------------------------------------------------------------------
+# 项目档案（spec 增量 2）
+# ---------------------------------------------------------------------------
+
+
+def _document_repo():
+    from nanobot.memory import documents as repo
+
+    return repo
+
+
+def _document_or_404(services: MemoryServices, document_id: str):
+    repo = _document_repo()
+    with services.database.connect() as conn:
+        document = repo.get_document(conn, document_id)
+    if document is None:
+        raise WebUIMemoryError("document not found", status=404)
+    return document
+
+
+def list_documents_payload(
+    services: MemoryServices,
+    *,
+    status: str | None = None,
+    query: str | None = None,
+    include_archived: bool = True,
+    limit: int = 50,
+) -> dict[str, Any]:
+    repo = _document_repo()
+    with services.database.connect() as conn:
+        if query:
+            documents = repo.search_documents(
+                conn,
+                query=query,
+                workspace_id=services.workspace_id,
+                include_archived=include_archived,
+                limit=limit,
+            )
+        else:
+            documents = repo.list_documents(
+                conn,
+                workspace_id=services.workspace_id,
+                status=status,
+                limit=limit,
+            )
+    return {"documents": [repo.document_payload(item) for item in documents]}
+
+
+def fetch_document_payload(services: MemoryServices, document_id: str) -> dict[str, Any]:
+    repo = _document_repo()
+    document = _document_or_404(services, document_id)
+    with services.database.connect() as conn:
+        versions = repo.list_versions(conn, document_id, limit=20)
+    return {
+        "document": repo.document_payload(document),
+        "versions": [repo.version_payload(item) for item in versions],
+    }
+
+
+def create_document_payload(
+    services: MemoryServices,
+    *,
+    title: str,
+    body: str = "",
+    summary: str = "",
+    tags: list[str] | None = None,
+    space: str | None = None,
+) -> dict[str, Any]:
+    repo = _document_repo()
+    space_id = ""
+    if space:
+        with services.database.connect() as conn:
+            space_row = get_memory_space(conn, space)
+        if space_row is None or space_row.workspace_id != services.workspace_id:
+            raise WebUIMemoryError("space not found", status=404)
+        space_id = space_row.id
+    try:
+        with services.database.connect() as conn:
+            document = repo.create_document(
+                conn,
+                workspace_id=services.workspace_id,
+                title=title,
+                body=body,
+                summary=summary,
+                tags=tags,
+                space_id=space_id,
+                author="manual",
+            )
+    except ValueError as exc:
+        raise WebUIMemoryError(str(exc)) from exc
+    return {"document": repo.document_payload(document)}
+
+
+def update_document_payload(
+    services: MemoryServices,
+    document_id: str,
+    *,
+    expected_version: int,
+    title: str | None = None,
+    body: str | None = None,
+    summary: str | None = None,
+    tags: list[str] | None = None,
+) -> dict[str, Any]:
+    repo = _document_repo()
+    try:
+        with services.database.connect() as conn:
+            document = repo.update_document(
+                conn,
+                document_id,
+                expected_version=expected_version,
+                title=title,
+                body=body,
+                summary=summary,
+                tags=tags,
+                author="manual",
+            )
+    except LookupError as exc:
+        raise WebUIMemoryError(str(exc), status=404) from exc
+    except ValueError as exc:
+        raise WebUIMemoryError(str(exc), status=409) from exc
+    return {"document": repo.document_payload(document)}
+
+
+def archive_document_payload(
+    services: MemoryServices, document_id: str, *, expected_version: int
+) -> dict[str, Any]:
+    repo = _document_repo()
+    try:
+        with services.database.connect() as conn:
+            document = repo.archive_document(
+                conn, document_id, expected_version=expected_version
+            )
+    except LookupError as exc:
+        raise WebUIMemoryError(str(exc), status=404) from exc
+    except ValueError as exc:
+        raise WebUIMemoryError(str(exc), status=409) from exc
+    return {"document": repo.document_payload(document)}
+
+
+def restore_document_payload(
+    services: MemoryServices, document_id: str, *, expected_version: int
+) -> dict[str, Any]:
+    repo = _document_repo()
+    try:
+        with services.database.connect() as conn:
+            document = repo.restore_document(
+                conn, document_id, expected_version=expected_version
+            )
+    except LookupError as exc:
+        raise WebUIMemoryError(str(exc), status=404) from exc
+    except ValueError as exc:
+        raise WebUIMemoryError(str(exc), status=409) from exc
+    return {"document": repo.document_payload(document)}
+
+
+def export_document_payload(services: MemoryServices, document_id: str) -> dict[str, Any]:
+    repo = _document_repo()
+    document = _document_or_404(services, document_id)
+    return {"markdown": repo.markdown_export(document)}
+
+
+# ---------------------------------------------------------------------------
+# 复盘建议（spec 增量 2）
+# ---------------------------------------------------------------------------
+
+
+def _review_repo():
+    from nanobot.memory import reviews as repo
+
+    return repo
+
+
+def list_suggestions_payload(
+    services: MemoryServices,
+    *,
+    status: str | None = None,
+    review_kind: str | None = None,
+    limit: int = 50,
+) -> dict[str, Any]:
+    repo = _review_repo()
+    with services.database.connect() as conn:
+        suggestions = repo.list_suggestions(
+            conn,
+            workspace_id=services.workspace_id,
+            status=status,
+            review_kind=review_kind,
+            limit=limit,
+        )
+    return {"suggestions": [repo.suggestion_payload(item) for item in suggestions]}
+
+
+def run_memory_review_payload(
+    services: MemoryServices,
+    *,
+    session_id: str = "",
+    turn_id: str = "",
+    evidence: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    repo = _review_repo()
+    recorded = repo.run_memory_review(
+        services,
+        session_id=session_id,
+        turn_id=turn_id,
+        evidence=dict(evidence or {}),
+    )
+    return {"created": recorded, "count": len(recorded)}
+
+
+def accept_suggestion_payload(
+    services: MemoryServices,
+    suggestion_id: str,
+    *,
+    expected_document_version: int | None = None,
+    document_title: str | None = None,
+) -> dict[str, Any]:
+    repo = _review_repo()
+    try:
+        return repo.accept_suggestion(
+            services,
+            suggestion_id,
+            expected_document_version=expected_document_version,
+            document_title=document_title,
+        )
+    except LookupError as exc:
+        raise WebUIMemoryError(str(exc), status=404) from exc
+    except ValueError as exc:
+        raise WebUIMemoryError(str(exc), status=409) from exc
+
+
+def reject_suggestion_payload(
+    services: MemoryServices, suggestion_id: str, *, reason: str = ""
+) -> dict[str, Any]:
+    repo = _review_repo()
+    try:
+        return repo.reject_suggestion(services, suggestion_id, reason=reason)
+    except LookupError as exc:
+        raise WebUIMemoryError(str(exc), status=404) from exc
+    except ValueError as exc:
+        raise WebUIMemoryError(str(exc), status=409) from exc

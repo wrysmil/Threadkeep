@@ -1,4 +1,9 @@
 import type {
+  ProjectDocumentDetailResult,
+  ProjectDocumentListResult,
+  ProjectDocumentPayload,
+  ReviewSuggestionListResult,
+  ReviewSuggestionPayload,
   ApiServicePayload,
   AutomationsPayload,
   AutomationUpdatePayload,
@@ -2573,4 +2578,152 @@ export async function knowledgeGraphRebuild(
       ...(input.confirm !== undefined ? { confirm: input.confirm } : {}),
     },
   );
+}
+
+// ---------------------------------------------------------------------------
+// 项目档案与复盘建议（spec 增量 2）
+// ---------------------------------------------------------------------------
+
+export interface CreateProjectDocumentInput {
+  title: string;
+  body?: string;
+  summary?: string;
+  tags?: string[];
+  space?: string;
+}
+
+export async function listProjectDocuments(
+  token: string,
+  opts: { status?: string; includeArchived?: boolean; q?: string } = {},
+  base: string = "",
+): Promise<ProjectDocumentListResult> {
+  const params = new URLSearchParams();
+  if (opts.status) params.set("status", opts.status);
+  if (opts.includeArchived === false) params.set("include_archived", "0");
+  if (opts.q) params.set("q", opts.q);
+  const qs = params.toString();
+  return request<ProjectDocumentListResult>(
+    `${base}${MEMORY_BASE}/documents${qs ? `?${qs}` : ""}`,
+    token,
+    undefined,
+    API_READ_TIMEOUT_MS,
+  );
+}
+
+export async function fetchProjectDocument(
+  token: string,
+  id: string,
+  base: string = "",
+): Promise<ProjectDocumentDetailResult> {
+  return request<ProjectDocumentDetailResult>(
+    `${base}${MEMORY_BASE}/documents/get?id=${encodeURIComponent(id)}`,
+    token,
+    undefined,
+    API_READ_TIMEOUT_MS,
+  );
+}
+
+export async function createProjectDocument(
+  transport: WebUIMutationTransport,
+  input: CreateProjectDocumentInput,
+): Promise<{ document: ProjectDocumentPayload }> {
+  return mutation<{ document: ProjectDocumentPayload }>(
+    transport,
+    "memory.document.create",
+    { ...input },
+  );
+}
+
+export interface UpdateProjectDocumentInput {
+  expected_version: number;
+  title?: string;
+  body?: string;
+  summary?: string;
+  tags?: string[];
+}
+
+export async function updateProjectDocument(
+  transport: WebUIMutationTransport,
+  id: string,
+  input: UpdateProjectDocumentInput,
+): Promise<{ document: ProjectDocumentPayload }> {
+  return mutation<{ document: ProjectDocumentPayload }>(
+    transport,
+    "memory.document.update",
+    { id, ...input },
+  );
+}
+
+export async function archiveProjectDocument(
+  transport: WebUIMutationTransport,
+  id: string,
+  expectedVersion: number,
+): Promise<{ document: ProjectDocumentPayload }> {
+  return mutation<{ document: ProjectDocumentPayload }>(
+    transport,
+    "memory.document.archive",
+    { id, expected_version: expectedVersion },
+  );
+}
+
+export async function restoreProjectDocument(
+  transport: WebUIMutationTransport,
+  id: string,
+  expectedVersion: number,
+): Promise<{ document: ProjectDocumentPayload }> {
+  return mutation<{ document: ProjectDocumentPayload }>(
+    transport,
+    "memory.document.restore",
+    { id, expected_version: expectedVersion },
+  );
+}
+
+export async function listReviewSuggestions(
+  token: string,
+  opts: { status?: string; reviewKind?: string } = {},
+  base: string = "",
+): Promise<ReviewSuggestionListResult> {
+  const params = new URLSearchParams();
+  if (opts.status) params.set("status", opts.status);
+  if (opts.reviewKind) params.set("review_kind", opts.reviewKind);
+  const qs = params.toString();
+  return request<ReviewSuggestionListResult>(
+    `${base}${MEMORY_BASE}/suggestions${qs ? `?${qs}` : ""}`,
+    token,
+    undefined,
+    API_READ_TIMEOUT_MS,
+  );
+}
+
+export async function runMemoryReview(
+  transport: WebUIMutationTransport,
+  input: {
+    session_id?: string;
+    turn_id?: string;
+    evidence: Record<string, unknown>;
+  },
+): Promise<{ created: ReviewSuggestionPayload[]; count: number }> {
+  return mutation(transport, "memory.review.run", { ...input });
+}
+
+export async function acceptReviewSuggestion(
+  transport: WebUIMutationTransport,
+  id: string,
+  opts: { expectedDocumentVersion?: number; documentTitle?: string } = {},
+): Promise<{ suggestion: ReviewSuggestionPayload; memory_id: string; document_id: string }> {
+  return mutation(transport, "memory.suggestion.accept", {
+    id,
+    ...(opts.expectedDocumentVersion != null
+      ? { expected_document_version: opts.expectedDocumentVersion }
+      : {}),
+    ...(opts.documentTitle ? { document_title: opts.documentTitle } : {}),
+  });
+}
+
+export async function rejectReviewSuggestion(
+  transport: WebUIMutationTransport,
+  id: string,
+  reason: string = "",
+): Promise<{ suggestion_id: string; status: string }> {
+  return mutation(transport, "memory.suggestion.reject", { id, reason });
 }

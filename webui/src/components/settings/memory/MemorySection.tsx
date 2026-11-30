@@ -4,19 +4,23 @@ import { useTranslation } from "react-i18next";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { notifySaveFailed, notifySaved } from "@/lib/save-feedback";
 import { useClient } from "@/providers/ClientProvider";
+import { DocumentsPanel } from "./DocumentsPanel";
 import { EpisodeListView } from "./EpisodeListView";
+import { EvolutionPanel } from "./EvolutionPanel";
 import { MemoryListView } from "./MemoryListView";
 import { MemoryRelationView } from "./MemoryRelationView";
 import { MemorySpacesPanel } from "./MemorySpacesPanel";
 import type { SettingsPayload } from "@/lib/types";
 
-type MemoryTab = "spaces" | "semantic" | "episode" | "relation";
+type MemoryTab = "spaces" | "documents" | "semantic" | "episode" | "relation" | "evolution";
 
 const MEMORY_TABS: Array<{ value: MemoryTab; labelKey: string; defaultLabel: string }> = [
   { value: "spaces", labelKey: "settings.memory.tabSpaces", defaultLabel: "记忆空间" },
+  { value: "documents", labelKey: "settings.memory.tabDocuments", defaultLabel: "项目档案" },
   { value: "semantic", labelKey: "settings.memory.tabSemantic", defaultLabel: "Semantic memory" },
   { value: "episode", labelKey: "settings.memory.tabEpisode", defaultLabel: "Episode memory" },
   { value: "relation", labelKey: "settings.memory.tabRelation", defaultLabel: "Relations" },
+  { value: "evolution", labelKey: "settings.memory.tabEvolution", defaultLabel: "自进化" },
 ];
 
 export function MemorySection({
@@ -124,9 +128,11 @@ export function MemorySection({
         <p role="alert" className="text-xs text-destructive">{error}</p>
       ) : null}
       {tab === "spaces" && <MemorySpacesPanel />}
+      {tab === "documents" && <DocumentsPanel />}
       {tab === "semantic" && <MemoryListView />}
       {tab === "episode" && <EpisodeListView />}
       {tab === "relation" && <MemoryRelationView />}
+      {tab === "evolution" && <EvolutionPanel />}
     </div>
   );
 }
