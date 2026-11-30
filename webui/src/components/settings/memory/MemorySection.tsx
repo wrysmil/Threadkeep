@@ -7,11 +7,13 @@ import { useClient } from "@/providers/ClientProvider";
 import { EpisodeListView } from "./EpisodeListView";
 import { MemoryListView } from "./MemoryListView";
 import { MemoryRelationView } from "./MemoryRelationView";
+import { MemorySpacesPanel } from "./MemorySpacesPanel";
 import type { SettingsPayload } from "@/lib/types";
 
-type MemoryTab = "semantic" | "episode" | "relation";
+type MemoryTab = "spaces" | "semantic" | "episode" | "relation";
 
 const MEMORY_TABS: Array<{ value: MemoryTab; labelKey: string; defaultLabel: string }> = [
+  { value: "spaces", labelKey: "settings.memory.tabSpaces", defaultLabel: "记忆空间" },
   { value: "semantic", labelKey: "settings.memory.tabSemantic", defaultLabel: "Semantic memory" },
   { value: "episode", labelKey: "settings.memory.tabEpisode", defaultLabel: "Episode memory" },
   { value: "relation", labelKey: "settings.memory.tabRelation", defaultLabel: "Relations" },
@@ -27,7 +29,8 @@ export function MemorySection({
   const { t } = useTranslation();
   const tx = (key: string, fallback: string) => t(key, { defaultValue: fallback });
   const { client } = useClient();
-  const [tab, setTab] = useState<MemoryTab>("semantic");
+  // 增量 1b：记忆空间承接原有「长期信息」，作为默认入口。
+  const [tab, setTab] = useState<MemoryTab>("spaces");
   const initialEnabled = settings?.runtime?.memory_enabled ?? false;
   const [enabled, setEnabled] = useState<boolean>(initialEnabled);
   const [saving, setSaving] = useState(false);
@@ -120,6 +123,7 @@ export function MemorySection({
       {error ? (
         <p role="alert" className="text-xs text-destructive">{error}</p>
       ) : null}
+      {tab === "spaces" && <MemorySpacesPanel />}
       {tab === "semantic" && <MemoryListView />}
       {tab === "episode" && <EpisodeListView />}
       {tab === "relation" && <MemoryRelationView />}

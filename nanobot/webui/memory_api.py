@@ -21,19 +21,27 @@ from nanobot.memory.models import (
     EpisodeOutcome,
     Memory,
     MemoryPriority,
+    MemorySpace,
     MemoryType,
     ScratchpadEntry,
 )
 from nanobot.memory.provenance import memory_visibility_ids
 from nanobot.memory.repository import (
     add_memory,
+    add_memory_space,
+    count_memories_by_space,
+    default_space_id,
+    ensure_default_space,
     get_episode,
     get_memory,
+    get_memory_space,
     get_scratchpad,
     known_workspace_ids,
     list_episodes,
     list_memories,
     list_memories_by_session,
+    list_memory_spaces,
+    update_memory_space,
     upsert_scratchpad,
 )
 from nanobot.memory.repository import (
@@ -106,6 +114,7 @@ def memory_payload(m: Memory, context: PresentationContext | None = None) -> dic
         "source_episode_id": m.source_episode_id,
         "scope": m.scope,
         "workspace_id": m.workspace_id,
+        "space_id": m.space_id,
         "created_at": m.created_at,
         "updated_at": m.updated_at,
         "metadata": dict(m.metadata),
@@ -187,6 +196,7 @@ def list_memories_payload(
     priority: str | None = None,
     origin: str | None = None,
     workspace: str | None = None,
+    space: str | None = None,
     q: str | None = None,
 ) -> dict[str, Any]:
     type_value = _parse_optional_enum(type, _VALID_MEMORY_TYPES, "type")
@@ -201,6 +211,7 @@ def list_memories_payload(
         item for item in payloads
         if (not type_value or item["type"] == type_value)
         and (not priority_value or item["priority"] == priority_value)
+        and (not space or item["space_id"] == space)
         and (not needle or needle in " ".join([
             item["content"], item["subject"], item["predicate"], *item["tags"],
         ]).casefold())
@@ -222,6 +233,7 @@ def search_memories_payload(
     priority: str | None = None,
     origin: str | None = None,
     workspace: str | None = None,
+    space: str | None = None,
     order: str = "created",
 ) -> dict[str, Any]:
     if not query.strip():
@@ -229,7 +241,7 @@ def search_memories_payload(
     return {
         **list_memories_payload(
             services, type=type, order=order, limit=limit, priority=priority,
-            origin=origin, workspace=workspace, q=query,
+            origin=origin, workspace=workspace, space=space, q=query,
         ),
         "query": query,
     }
@@ -643,6 +655,7 @@ def create_memory(
     predicate: str = "",
     metadata: dict[str, Any] | None = None,
     workspace: str | None = None,
+    space: str | None = None,
 ) -> dict[str, Any]:
     if not (isinstance(content, str) and content.strip()):
         raise WebUIMemoryError("content must be a non-empty string")
@@ -667,10 +680,26 @@ def create_memory(
         selected_workspaces = [option for option in options if option["id"] == workspace]
     else:
         raise WebUIMemoryError("invalid workspace")
+    # 选中空间时以空间归属为准：用户只选空间、不选工作区，不应落到 default 工作区。
+    target_space = _resolve_space(services, space=space)
+    if target_space is not None:
+        if workspace not in (None, "", "unassigned", "default") and (
+            target_space.workspace_id != row_workspace_id
+        ):
+            raise WebUIMemoryError("space not found", status=404)
+        row_workspace_id = target_space.workspace_id
+        row_space_id = target_space.id
+        if not selected_workspaces:
+            selected_workspaces = [
+                option for option in options if option["id"] == row_workspace_id
+            ]
+    else:
+        row_space_id = _resolve_space_id(services, space=None, workspace_id=row_workspace_id)
     saved_metadata = dict(metadata or {})
     saved_metadata["provenance"] = {
         "generation_method": "manual", "trigger_mode": "manual", "trigger_reason": "manual",
         "workspaces": selected_workspaces, "store_workspace_id": services.workspace_id,
+        "space_id": row_space_id,
     }
     memory_id = str(uuid.uuid4())
     now = _now_iso()
@@ -686,6 +715,7 @@ def create_memory(
         metadata=saved_metadata,
         source="manual",
         workspace_id=row_workspace_id,
+        space_id=row_space_id,
         created_at=now,
         updated_at=now,
     )
@@ -897,3 +927,150 @@ def save_scratchpad(
     with services.database.connect() as conn:
         upsert_scratchpad(conn, entry)
     return {"scratchpad": scratchpad_payload_from_entry(entry)}
+
+
+# ---- memory spaces ----------------------------------------------------------
+
+
+def _space_payload(space: MemorySpace, memory_count: int = 0) -> dict[str, Any]:
+    return {
+        "id": space.id,
+        "workspace_id": space.workspace_id,
+        "name": space.name,
+        "description": space.description,
+        "is_default": space.is_default,
+        "enabled": space.enabled,
+        "memory_count": int(memory_count),
+        "created_at": space.created_at,
+        "updated_at": space.updated_at,
+    }
+
+
+def list_spaces_payload(services: MemoryServices) -> dict[str, Any]:
+    """列出当前工作区的记忆空间；首次访问顺带建出默认空间。"""
+    with services.database.connect() as conn:
+        ensure_default_space(conn, services.workspace_id)
+        spaces = list_memory_spaces(conn, services.workspace_id)
+        counts = count_memories_by_space(conn, services.workspace_id)
+    return {
+        "spaces": [_space_payload(space, counts.get(space.id, 0)) for space in spaces],
+        "default_space_id": default_space_id(services.workspace_id),
+    }
+
+
+def create_space(
+    services: MemoryServices, *, name: str, description: str = ""
+) -> dict[str, Any]:
+    clean_name = (name or "").strip()
+    if not clean_name:
+        raise WebUIMemoryError("name must be a non-empty string")
+    if len(clean_name) > 60:
+        raise WebUIMemoryError("name must be at most 60 characters")
+    now = _now_iso()
+    space = MemorySpace(
+        id=f"space-{uuid.uuid4().hex}",
+        workspace_id=services.workspace_id,
+        name=clean_name,
+        description=(description or "").strip()[:200],
+        created_at=now,
+        updated_at=now,
+    )
+    with services.database.connect() as conn:
+        ensure_default_space(conn, services.workspace_id)
+        existing = list_memory_spaces(conn, services.workspace_id)
+        if any(item.name.casefold() == clean_name.casefold() for item in existing):
+            raise WebUIMemoryError("space name already exists", status=409)
+        add_memory_space(conn, space)
+    return {"space": _space_payload(space, 0)}
+
+
+def update_space(
+    services: MemoryServices,
+    *,
+    space_id: str,
+    name: str | None = None,
+    description: str | None = None,
+    enabled: bool | None = None,
+) -> dict[str, Any]:
+    with services.database.connect() as conn:
+        space = get_memory_space(conn, space_id)
+        if space is None or space.workspace_id != services.workspace_id:
+            raise WebUIMemoryError("space not found", status=404)
+        if space.is_default and enabled is False:
+            raise WebUIMemoryError("default space cannot be disabled")
+        if name is not None:
+            clean_name = (name or "").strip()
+            if not clean_name:
+                raise WebUIMemoryError("name must be a non-empty string")
+            if len(clean_name) > 60:
+                raise WebUIMemoryError("name must be at most 60 characters")
+            others = [
+                item for item in list_memory_spaces(conn, services.workspace_id)
+                if item.id != space.id
+            ]
+            if any(item.name.casefold() == clean_name.casefold() for item in others):
+                raise WebUIMemoryError("space name already exists", status=409)
+            space.name = clean_name
+        if description is not None:
+            space.description = (description or "").strip()[:200]
+        if enabled is not None:
+            space.enabled = bool(enabled)
+        space.updated_at = _now_iso()
+        update_memory_space(conn, space)
+        counts = count_memories_by_space(conn, services.workspace_id)
+    return {"space": _space_payload(space, counts.get(space.id, 0))}
+
+
+def _resolve_space(services: MemoryServices, *, space: str | None) -> MemorySpace | None:
+    """解析显式选择的空间；未指定（或 ``default``）时返回 ``None``。"""
+    if not space or space in ("", "default"):
+        return None
+    with services.database.connect() as conn:
+        target = get_memory_space(conn, space)
+    if target is None or not target.enabled:
+        raise WebUIMemoryError("space not found", status=404)
+    return target
+
+
+def transfer_overflow_payload(
+    services: MemoryServices, *, space_id: str | None = None
+) -> dict[str, object]:
+    """把投影放不下的热记忆转入记忆空间，返回逐条回执。"""
+    from nanobot.memory.space_transfer import transfer_hot_overflow
+
+    try:
+        report = transfer_hot_overflow(services, target_space_id=space_id or None)
+    except ValueError as exc:
+        raise WebUIMemoryError(str(exc), status=404) from exc
+    return {
+        "status": report.status,
+        "workspace_id": report.workspace_id,
+        "space_id": report.space_id,
+        "space_name": report.space_name,
+        "budget_chars": report.budget_chars,
+        "receipts": [
+            {
+                "memory_id": receipt.memory_id,
+                "space_id": receipt.space_id,
+                "space_name": receipt.space_name,
+                "index_state": receipt.index_state,
+            }
+            for receipt in report.receipts
+        ],
+    }
+
+
+def _resolve_space_id(
+    services: MemoryServices, *, space: str | None, workspace_id: str
+) -> str:
+    """把请求里的空间选择解析成落库的 ``space_id``。
+
+    空值 → 该工作区默认空间；显式 id 必须存在、启用且同工作区，否则 404。
+    """
+    target = _resolve_space(services, space=space)
+    if target is not None:
+        if target.workspace_id != workspace_id:
+            raise WebUIMemoryError("space not found", status=404)
+        return target.id
+    with services.database.connect() as conn:
+        return ensure_default_space(conn, workspace_id).id

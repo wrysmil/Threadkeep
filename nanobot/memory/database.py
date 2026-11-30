@@ -18,7 +18,7 @@ from nanobot.memory.repository import (
     update_memory_source_episode,
 )
 
-_SCHEMA_VERSION = "3"
+_SCHEMA_VERSION = "4"
 
 _SCHEMA_STATEMENTS = [
     # ----- _schema_meta -----
@@ -52,6 +52,7 @@ _SCHEMA_STATEMENTS = [
         agent_id        TEXT    NOT NULL DEFAULT '',
         user_id         TEXT    NOT NULL DEFAULT 'default',
         workspace_id    TEXT    NOT NULL DEFAULT 'default',
+        space_id        TEXT    NOT NULL DEFAULT '',
         metadata        TEXT    NOT NULL DEFAULT '{}',
         created_at      TEXT    NOT NULL,
         updated_at      TEXT    NOT NULL,
@@ -65,6 +66,21 @@ _SCHEMA_STATEMENTS = [
     "CREATE INDEX IF NOT EXISTS idx_memories_created     ON memories(created_at DESC)",
     "CREATE INDEX IF NOT EXISTS idx_memories_episode     ON memories(source_episode_id)",
     "CREATE INDEX IF NOT EXISTS idx_memories_super       ON memories(superseded_by)",
+    "CREATE INDEX IF NOT EXISTS idx_memories_space       ON memories(space_id)",
+    # ----- memory_spaces（记忆空间容器）-----
+    """
+    CREATE TABLE IF NOT EXISTS memory_spaces (
+        id           TEXT    PRIMARY KEY,
+        workspace_id TEXT    NOT NULL DEFAULT 'default',
+        name         TEXT    NOT NULL,
+        description  TEXT    NOT NULL DEFAULT '',
+        is_default   INTEGER NOT NULL DEFAULT 0,
+        enabled      INTEGER NOT NULL DEFAULT 1,
+        created_at   TEXT    NOT NULL,
+        updated_at   TEXT    NOT NULL
+    )
+    """,
+    "CREATE INDEX IF NOT EXISTS idx_memory_spaces_workspace ON memory_spaces(workspace_id, is_default DESC)",
     # ----- episodes -----
     """
     CREATE TABLE IF NOT EXISTS episodes (
@@ -360,6 +376,16 @@ class MemoryDatabase:
             # 被跳过，这里补建（``IF NOT EXISTS`` 保证幂等）。
             conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_episodes_workspace ON episodes(workspace_id)"
+            )
+            # 记忆空间（契约 §4）：旧库补 space_id 列；归属由 ensure_default_space
+            # 在首次读写时回填，这里只补结构。
+            memory_columns = {row[1] for row in conn.execute("PRAGMA table_info(memories)")}
+            if "space_id" not in memory_columns:
+                conn.execute(
+                    "ALTER TABLE memories ADD COLUMN space_id TEXT NOT NULL DEFAULT ''"
+                )
+            conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_memories_space ON memories(space_id)"
             )
             # 记忆减法（契约 §2.3）：``session_extraction_state`` 的进度坐标是
             # 可回退的新增列；旧库（含 WU-A 时期建的表）在这里补列，旧字段原样

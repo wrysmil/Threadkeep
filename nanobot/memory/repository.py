@@ -28,6 +28,7 @@ from nanobot.memory.models import (
     ExtractionState,
     Memory,
     MemoryPriority,
+    MemorySpace,
     MemoryType,
     ScratchpadEntry,
 )
@@ -52,14 +53,14 @@ _INSERT_MEMORY_SQL = """
         importance_score, access_count, tags, subject, predicate,
         confidence, decay_rate, expires_at, last_accessed_at,
         superseded_by, source_episode_id,
-        scope, scope_owner, agent_id, user_id, workspace_id, metadata,
+        scope, scope_owner, agent_id, user_id, workspace_id, space_id, metadata,
         created_at, updated_at
     ) VALUES (
         :id, :content, :type, :priority, :source,
         :importance_score, :access_count, :tags, :subject, :predicate,
         :confidence, :decay_rate, :expires_at, :last_accessed_at,
         :superseded_by, :source_episode_id,
-        :scope, :scope_owner, :agent_id, :user_id, :workspace_id, :metadata,
+        :scope, :scope_owner, :agent_id, :user_id, :workspace_id, :space_id, :metadata,
         :created_at, :updated_at
     )
 """
@@ -70,12 +71,148 @@ def add_memory(conn: sqlite3.Connection, memory: Memory) -> None:
     conn.execute(_INSERT_MEMORY_SQL, memory.to_row())
 
 
+# ---------- memory spaces ----------
+
+#: 默认空间 id 前缀。工作区名直接拼在后面，保证同一工作区稳定映射到同一空间。
+DEFAULT_SPACE_ID_PREFIX = "space-default:"
+DEFAULT_SPACE_NAME = "默认空间"
+
+
+def default_space_id(workspace_id: str) -> str:
+    """工作区默认空间的稳定 id。"""
+    return f"{DEFAULT_SPACE_ID_PREFIX}{workspace_id or 'default'}"
+
+
+def get_memory_space(conn: sqlite3.Connection, space_id: str) -> MemorySpace | None:
+    row = conn.execute(
+        "SELECT id, workspace_id, name, description, is_default, enabled, "
+        "created_at, updated_at FROM memory_spaces WHERE id = ?",
+        (space_id,),
+    ).fetchone()
+    return MemorySpace.from_row(row) if row else None
+
+
+def list_memory_spaces(
+    conn: sqlite3.Connection,
+    workspace_id: str | None = None,
+    *,
+    include_disabled: bool = True,
+) -> list[MemorySpace]:
+    clauses: list[str] = []
+    params: list[Any] = []
+    if workspace_id is not None:
+        clauses.append("workspace_id = ?")
+        params.append(workspace_id)
+    if not include_disabled:
+        clauses.append("enabled = 1")
+    where = ("WHERE " + " AND ".join(clauses)) if clauses else ""
+    rows = conn.execute(
+        "SELECT id, workspace_id, name, description, is_default, enabled, "
+        "created_at, updated_at FROM memory_spaces "
+        f"{where} ORDER BY is_default DESC, created_at ASC",
+        params,
+    ).fetchall()
+    return [MemorySpace.from_row(row) for row in rows]
+
+
+def add_memory_space(conn: sqlite3.Connection, space: MemorySpace) -> None:
+    conn.execute(
+        """
+        INSERT INTO memory_spaces (
+            id, workspace_id, name, description, is_default, enabled,
+            created_at, updated_at
+        ) VALUES (
+            :id, :workspace_id, :name, :description, :is_default, :enabled,
+            :created_at, :updated_at
+        )
+        """,
+        space.to_row(),
+    )
+
+
+def update_memory_space(conn: sqlite3.Connection, space: MemorySpace) -> None:
+    conn.execute(
+        """
+        UPDATE memory_spaces
+        SET name = :name, description = :description, enabled = :enabled,
+            updated_at = :updated_at
+        WHERE id = :id
+        """,
+        space.to_row(),
+    )
+
+
+def ensure_default_space(conn: sqlite3.Connection, workspace_id: str) -> MemorySpace:
+    """幂等创建默认空间，并把该工作区里 ``space_id`` 为空的历史行回填进去。"""
+    space_id = default_space_id(workspace_id)
+    existing = get_memory_space(conn, space_id)
+    if existing is not None:
+        return existing
+    now = _now_iso()
+    space = MemorySpace(
+        id=space_id,
+        workspace_id=workspace_id or "default",
+        name=DEFAULT_SPACE_NAME,
+        description="未指定空间的记忆默认归入这里",
+        is_default=True,
+        enabled=True,
+        created_at=now,
+        updated_at=now,
+    )
+    conn.execute(
+        """
+        INSERT OR IGNORE INTO memory_spaces (
+            id, workspace_id, name, description, is_default, enabled,
+            created_at, updated_at
+        ) VALUES (
+            :id, :workspace_id, :name, :description, :is_default, :enabled,
+            :created_at, :updated_at
+        )
+        """,
+        space.to_row(),
+    )
+    conn.execute(
+        "UPDATE memories SET space_id = ? "
+        "WHERE workspace_id = ? AND (space_id IS NULL OR space_id = '')",
+        (space_id, workspace_id or "default"),
+    )
+    created = get_memory_space(conn, space_id)
+    return created or space
+
+
+def count_memories_by_space(
+    conn: sqlite3.Connection, workspace_id: str | None = None
+) -> dict[str, int]:
+    clauses: list[str] = []
+    params: list[Any] = []
+    if workspace_id is not None:
+        clauses.append("workspace_id = ?")
+        params.append(workspace_id)
+    where = ("WHERE " + " AND ".join(clauses)) if clauses else ""
+    rows = conn.execute(
+        f"SELECT space_id, COUNT(*) AS n FROM memories {where} GROUP BY space_id",
+        params,
+    ).fetchall()
+    return {row[0]: row[1] for row in rows}
+
+
+def move_memory_to_space(
+    conn: sqlite3.Connection, memory_id: str, space_id: str
+) -> int:
+    """把一条记忆移到目标空间；返回受影响行数。"""
+    cur = conn.execute(
+        "UPDATE memories SET space_id = ?, updated_at = ? WHERE id = ?",
+        (space_id, _now_iso(), memory_id),
+    )
+    return cur.rowcount
+
+
 _SELECT_MEMORY_COLUMNS = """
     id, content, type, priority, source,
     importance_score, access_count, tags, subject, predicate,
     confidence, decay_rate, expires_at, last_accessed_at,
     superseded_by, source_episode_id,
-    scope, scope_owner, agent_id, user_id, workspace_id, metadata,
+    scope, scope_owner, agent_id, user_id, workspace_id, space_id, metadata,
     created_at, updated_at
 """
 
@@ -105,6 +242,7 @@ def _row_to_memory(row: sqlite3.Row) -> Memory:
         agent_id=row['agent_id'],
         user_id=row['user_id'],
         workspace_id=row['workspace_id'],
+        space_id=row['space_id'] or '',
         metadata=json.loads(row['metadata']) if row['metadata'] else {},
     )
 
@@ -331,6 +469,7 @@ def update_memory(
     expires_at: str | None = None,
     metadata: dict[str, Any] | None = None,
     workspace_id: str | None = None,
+    space_id: str | None = None,
 ) -> None:
     """Partially update a memory row by id.
 
@@ -361,6 +500,9 @@ def update_memory(
     if workspace_id is not None:
         sets.append("workspace_id = ?")
         params.append(workspace_id)
+    if space_id is not None:
+        sets.append("space_id = ?")
+        params.append(space_id)
     sets.append("updated_at = ?")
     params.append(now)
     params.append(memory_id)

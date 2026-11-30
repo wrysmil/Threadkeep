@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import {
+  Brain,
   Check,
   ChevronRight,
   CircleAlert,
@@ -33,6 +34,7 @@ import { MarkdownText } from "@/components/MarkdownText";
 import { SlashCommandText } from "@/components/SlashCommandText";
 import { ReasoningRow } from "@/components/thread/activity/ReasoningRow";
 import { ContextCompactionNotice } from "@/components/thread/ContextCompactionNotice";
+import { SaveMemoryDialog } from "@/components/thread/SaveMemoryDialog";
 import { UserMessageText } from "@/components/UserMessageText";
 import {
   Tooltip,
@@ -499,6 +501,12 @@ export function MessageBubble({
     && (!!message.isStreaming || isTurnStreaming);
   const showCopyButton = showCopyAction && showAssistantActions;
   const showForkButton = showAssistantActions && !!onForkFromHere;
+  const [saveMemoryOpen, setSaveMemoryOpen] = useState(false);
+  const showSaveMemory =
+    showAssistantActions
+    && !!clientContext
+    && message.role === "assistant"
+    && assistantContent.trim().length > 0;
   const feedbackTraceId = message.role === "assistant" ? message.traceId : undefined;
   const showFeedbackButtons =
     showAssistantActions && !!feedbackTraceId && !!clientContext;
@@ -752,6 +760,27 @@ export function MessageBubble({
                 ) : null}
               </>
             ) : null}
+            {showSaveMemory ? (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    onClick={() => setSaveMemoryOpen(true)}
+                    aria-label={t("thread.saveMemory.action", { defaultValue: "保存为记忆" })}
+                    className={cn(
+                      "touch-target inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full",
+                      "transition-colors hover:bg-muted/55 hover:text-foreground",
+                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    )}
+                  >
+                    <Brain className="h-3.5 w-3.5" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="top" align="center">
+                  {t("thread.saveMemory.action", { defaultValue: "保存为记忆" })}
+                </TooltipContent>
+              </Tooltip>
+            ) : null}
             {showForkButton ? (
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -789,6 +818,12 @@ export function MessageBubble({
             ) : null}
           </div>
         </TooltipProvider>
+      ) : null}
+      {saveMemoryOpen ? (
+        <SaveMemoryDialog
+          candidate={assistantContent}
+          onClose={() => setSaveMemoryOpen(false)}
+        />
       ) : null}
     </div>
   );

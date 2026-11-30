@@ -160,6 +160,7 @@ class RetrievalEngine:
         max_tokens: int | None = None,
         precomputed_keywords: list[str] | None = None,
         workspace_ids: Sequence[str] | None = None,
+        space_ids: Sequence[str] | None = None,
     ) -> str:
         """执行检索；gate skip / 无候选时返回 ``""``。
 
@@ -172,6 +173,7 @@ class RetrievalEngine:
             max_tokens=max_tokens,
             precomputed_keywords=precomputed_keywords,
             workspace_ids=workspace_ids,
+            space_ids=space_ids,
         )
         return block
 
@@ -181,6 +183,7 @@ class RetrievalEngine:
         query: str,
         recent_messages: list,
         workspace_ids: Sequence[str] | None = None,
+        space_ids: Sequence[str] | None = None,
         limit: int = 10,
     ) -> list[MemoryHit]:
         """结构化检索入口（契约 §4）：与自动注入共用同一条处理链。"""
@@ -205,6 +208,7 @@ class RetrievalEngine:
             recent_messages=recent_messages,
             precomputed_keywords=None,
             workspace_ids=workspace_ids,
+            space_ids=space_ids,
         )
         selected = candidates[:cap]
         trace.shortlist(
@@ -228,6 +232,7 @@ class RetrievalEngine:
         max_tokens: int | None = None,
         precomputed_keywords: list[str] | None = None,
         workspace_ids: Sequence[str] | None = None,
+        space_ids: Sequence[str] | None = None,
     ) -> tuple[str, list[str]]:
         """执行检索并同时返回 ``(注入块, 本次注入的事实 memory_id 列表)``。
 
@@ -254,6 +259,7 @@ class RetrievalEngine:
             recent_messages=recent_messages,
             precomputed_keywords=precomputed_keywords,
             workspace_ids=workspace_ids,
+            space_ids=space_ids,
         )
 
         limit = max(1, tokens // _TOKENS_PER_CANDIDATE)
@@ -289,6 +295,40 @@ class RetrievalEngine:
 
     # ---- 处理链 -------------------------------------------------------------
 
+    def _visible_space_ids(self) -> set[str] | None:
+        """当前可召回的启用空间集合；store 不支持空间时返回 ``None``（不过滤）。"""
+        database = getattr(self.store, "_database", None)
+        if database is None:
+            return None
+        with database.connect() as conn:
+            rows = conn.execute("SELECT id FROM memory_spaces WHERE enabled = 1").fetchall()
+        return {str(row["id"]) for row in rows}
+
+    def _filter_space_visibility(
+        self,
+        candidates: list[RetrievalCandidate],
+        space_ids: Sequence[str] | None = None,
+    ) -> list[RetrievalCandidate]:
+        """按空间启用状态过滤：停用空间里的条目不再进入召回。
+
+        没带空间归属的旧条目（``space_id`` 为空）视为在工作区根上，照常参与。
+        """
+        visible = self._visible_space_ids()
+        if visible is None:
+            return candidates
+        allowed = set(space_ids) if space_ids is not None else None
+        kept: list[RetrievalCandidate] = []
+        for candidate in candidates:
+            row = candidate.raw
+            space_id = str(getattr(row, "space_id", "") or "") if row is not None else ""
+            if space_id and space_id not in visible:
+                continue
+            # 显式指定空间时，只保留这些空间里的条目（工作区根上的旧条目除外）。
+            if allowed is not None and space_id and space_id not in allowed:
+                continue
+            kept.append(candidate)
+        return kept
+
     async def _recall(
         self,
         *,
@@ -296,11 +336,14 @@ class RetrievalEngine:
         recent_messages: list,
         precomputed_keywords: list[str] | None,
         workspace_ids: Sequence[str] | None,
+        space_ids: Sequence[str] | None = None,
     ) -> tuple[list[RetrievalCandidate], str]:
         """``(已排序候选, 模式)``；模式为 ``"relevance"`` 或 ``"time"``。"""
         window = _time_browse_window(query)
         if window is not None:
-            return await self._browse_recent(window=window, workspace_ids=workspace_ids), "time"
+            return await self._browse_recent(
+                window=window, workspace_ids=workspace_ids, space_ids=space_ids
+            ), "time"
 
         if precomputed_keywords is not None:
             keywords = precomputed_keywords
@@ -356,6 +399,7 @@ class RetrievalEngine:
             channel_errors=channel_errors,
         )
         candidates = self._reranker.rerank(channel_items)
+        candidates = self._filter_space_visibility(candidates, space_ids)
         trace.dedupe(
             before=sum(len(items) for items in channel_items.values()),
             unique=candidates,
@@ -364,7 +408,11 @@ class RetrievalEngine:
         return candidates, "relevance"
 
     async def _browse_recent(
-        self, *, window: int, workspace_ids: Sequence[str] | None
+        self,
+        *,
+        window: int,
+        workspace_ids: Sequence[str] | None,
+        space_ids: Sequence[str] | None = None,
     ) -> list[RetrievalCandidate]:
         """受限时间列表：按保存时间倒序，标注为时间浏览。"""
         rows = await asyncio.to_thread(
@@ -380,7 +428,12 @@ class RetrievalEngine:
         ranked = [
             replace(c, hit=replace(c.hit, rank=rank))
             for rank, c in enumerate(
-                (c for c in candidates if c.hit.content.strip()), start=1
+                (
+                    c
+                    for c in self._filter_space_visibility(candidates, space_ids)
+                    if c.hit.content.strip()
+                ),
+                start=1,
             )
         ]
         trace.time_browse(query_window_days=window, items=ranked)

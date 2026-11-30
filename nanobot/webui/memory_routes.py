@@ -57,6 +57,11 @@ class MemorySettingsOperations:
     get_memory_md_content: Callable[..., dict[str, Any]]  # 🆕 WU-6: 读取 MEMORY.md 内容
     #: 按来源会话反查（工作台用）。默认 None，保持既有测试替身与旧接线可用。
     list_memories_by_session: Callable[..., dict[str, Any]] | None = None
+    #: 记忆空间（契约 §4）。默认 None，旧替身与旧接线仍可用。
+    list_spaces: Callable[..., dict[str, Any]] | None = None
+    create_space: Callable[..., dict[str, Any]] | None = None
+    update_space: Callable[..., dict[str, Any]] | None = None
+    transfer_overflow: Callable[..., dict[str, Any]] | None = None
 
 
 # Canonical set of actions this domain understands; the settings router uses
@@ -68,6 +73,8 @@ MEMORY_ACTION_NAMES = frozenset({
     "scratchpad-get", "scratchpad-save",
     "vector-reindex", "vector-sync",
     "memory-refresh-md",  # 🆕 WU-4
+    "memory-spaces", "memory-space-create", "memory-space-update",  # 🆕 记忆空间
+    "memory-space-transfer-overflow",  # 🆕 超容转存
     "memory-get-md-content",  # 🆕 WU-6: 读取 MEMORY.md 内容
 })
 
@@ -124,6 +131,7 @@ def dispatch(
             priority=query_first(query, "priority"),
             origin=query_first(query, "origin"),
             workspace=query_first(query, "workspace"),
+            space=query_first(query, "space"),
             q=query_first(query, "q"),
         )
 
@@ -147,6 +155,7 @@ def dispatch(
             priority=query_first(query, "priority"),
             origin=query_first(query, "origin"),
             workspace=query_first(query, "workspace"),
+            space=query_first(query, "space"),
             order=query_first(query, "order") or "created",
         )
 
@@ -191,6 +200,7 @@ def dispatch(
             predicate=payload.get("predicate", ""),
             metadata=payload.get("metadata"),
             workspace=payload.get("workspace"),
+            space=payload.get("space"),
         )
 
     if action == "memory-update":
@@ -234,8 +244,60 @@ def dispatch(
     if action == "memory-get-md-content":  # 🆕 WU-6
         return operations.get_memory_md_content()
 
+    if action == "memory-spaces":
+        if operations.list_spaces is None:
+            raise WebUISettingsError("memory spaces are unavailable")
+        return operations.list_spaces()
+
+    if action == "memory-space-create":
+        if operations.create_space is None:
+            raise WebUISettingsError("memory spaces are unavailable")
+        name = payload.get("name")
+        if not isinstance(name, str) or not name.strip():
+            raise WebUISettingsError("name is required")
+        description = payload.get("description")
+        return operations.create_space(
+            name=name,
+            description=description if isinstance(description, str) else "",
+        )
+
+    if action == "memory-space-update":
+        if operations.update_space is None:
+            raise WebUISettingsError("memory spaces are unavailable")
+        space_id = _space_id(query, payload)
+        enabled = payload.get("enabled")
+        if enabled is not None and not isinstance(enabled, bool):
+            raise WebUISettingsError("enabled must be a boolean")
+        name = payload.get("name")
+        if name is not None and not isinstance(name, str):
+            raise WebUISettingsError("name must be a string")
+        description = payload.get("description")
+        if description is not None and not isinstance(description, str):
+            raise WebUISettingsError("description must be a string")
+        return operations.update_space(
+            space_id=space_id,
+            name=name,
+            description=description,
+            enabled=enabled,
+        )
+
+    if action == "memory-space-transfer-overflow":
+        if operations.transfer_overflow is None:
+            raise WebUISettingsError("memory spaces are unavailable")
+        raw_space = query_first(query, "space") or payload.get("space")
+        if raw_space is not None and not isinstance(raw_space, str):
+            raise WebUISettingsError("space must be a string")
+        return operations.transfer_overflow(space_id=raw_space or None)
+
     # Unreachable for known actions; kept as a guard against future additions.
     raise WebUISettingsError(f"unsupported memory action: {action}")
+
+
+def _space_id(query: dict[str, list[str]], payload: dict[str, Any]) -> str:
+    raw = query_first(query, "id") or query_first(query, "space_id") or payload.get("id") or payload.get("space_id")
+    if not isinstance(raw, str) or not raw.strip():
+        raise WebUISettingsError("space id is required")
+    return raw.strip()
 
 
 def _id(query: dict[str, list[str]], payload: dict[str, Any]) -> str:

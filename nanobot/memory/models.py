@@ -69,6 +69,7 @@ class Memory:
     agent_id: str = ''
     user_id: str = 'default'
     workspace_id: str = 'default'
+    space_id: str = ''
     metadata: dict[str, Any] = field(default_factory=dict)
 
     def to_row(self) -> dict[str, Any]:
@@ -97,6 +98,7 @@ class Memory:
             'agent_id': self.agent_id,
             'user_id': self.user_id,
             'workspace_id': self.workspace_id,
+            'space_id': self.space_id,
             'metadata': json.dumps(self.metadata, ensure_ascii=False),
         }
         return d
@@ -128,7 +130,52 @@ class Memory:
             agent_id=row['agent_id'],
             user_id=row['user_id'],
             workspace_id=row['workspace_id'],
+            space_id=row.get('space_id', '') or '',
             metadata=json.loads(row['metadata']) if isinstance(row['metadata'], str) and row['metadata'] else {},
+        )
+
+
+
+@dataclass
+class MemorySpace:
+    """工作区内的记忆空间容器。
+
+    空间是**逻辑归属**而不是独立数据库：所有空间共用同一个 SQLite 库与向量
+    索引，``Memory.space_id`` 指向所属空间。默认空间由工作区隐式创建。
+    """
+
+    id: str
+    workspace_id: str = 'default'
+    name: str = ''
+    description: str = ''
+    is_default: bool = False
+    enabled: bool = True
+    created_at: str = field(default_factory=_default_now)
+    updated_at: str = field(default_factory=_default_now)
+
+    def to_row(self) -> dict[str, Any]:
+        return {
+            'id': self.id,
+            'workspace_id': self.workspace_id,
+            'name': self.name,
+            'description': self.description,
+            'is_default': 1 if self.is_default else 0,
+            'enabled': 1 if self.enabled else 0,
+            'created_at': self.created_at,
+            'updated_at': self.updated_at,
+        }
+
+    @classmethod
+    def from_row(cls, row: Any) -> "MemorySpace":
+        return cls(
+            id=row['id'],
+            workspace_id=row['workspace_id'],
+            name=row['name'],
+            description=row['description'],
+            is_default=bool(row['is_default']),
+            enabled=bool(row['enabled']),
+            created_at=row['created_at'],
+            updated_at=row['updated_at'],
         )
 
 

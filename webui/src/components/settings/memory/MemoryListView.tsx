@@ -1,12 +1,12 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Loader2, Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { DeleteConfirm } from "@/components/DeleteConfirm";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { deleteMemory, fetchMemory, listMemories, type ListMemoriesOpts } from "@/lib/api";
-import type { MemoryOrigin, MemoryPayload, MemoryPriority, MemoryType } from "@/lib/types";
+import { deleteMemory, fetchMemory, listMemories, listMemorySpaces, type ListMemoriesOpts } from "@/lib/api";
+import type { MemoryOrigin, MemoryPayload, MemoryPriority, MemorySpacePayload, MemoryType } from "@/lib/types";
 import { useClient } from "@/providers/ClientProvider";
 import { MemoryCharts } from "./MemoryCharts";
 import { MemoryEditDialog } from "./MemoryEditDialog";
@@ -21,6 +21,8 @@ export function MemoryListView() {
   const [query, setQuery] = useState("");
   const [origin, setOrigin] = useState<MemoryOrigin | "">("");
   const [workspace, setWorkspace] = useState("");
+  const [space, setSpace] = useState("");
+  const [spaces, setSpaces] = useState<MemorySpacePayload[]>([]);
   const [type, setType] = useState<MemoryType | "">("");
   const [priority, setPriority] = useState<MemoryPriority | "">("");
   const [order, setOrder] = useState<NonNullable<ListMemoriesOpts["order"]>>("created");
@@ -29,11 +31,18 @@ export function MemoryListView() {
   const [deleting, setDeleting] = useState(false);
   const deletingRef = useRef(false);
   const [mutationError, setMutationError] = useState<string | null>(null);
-  const load = useCallback(() => listMemories(token, { q: query.trim() || undefined, origin: origin || undefined, workspace: workspace || undefined, type: type || undefined, priority: priority || undefined, order }), [token, query, origin, workspace, type, priority, order]);
+  const load = useCallback(() => listMemories(token, { q: query.trim() || undefined, origin: origin || undefined, workspace: workspace || undefined, space: space || undefined, type: type || undefined, priority: priority || undefined, order }), [token, query, origin, workspace, space, type, priority, order]);
+  useEffect(() => {
+    let cancelled = false;
+    listMemorySpaces(token)
+      .then((result) => { if (!cancelled) setSpaces(result.spaces); })
+      .catch(() => { if (!cancelled) setSpaces([]); });
+    return () => { cancelled = true; };
+  }, [token]);
   const { result, loading, error, refresh } = useMemoryList(load, query.trim() ? 250 : 0);
   const details = useMemoryDetails<MemoryPayload>(async (id) => (await fetchMemory(token, id)).memory);
-  const filtered = Boolean(query.trim() || origin || workspace || type || priority);
-  const clear = () => { setQuery(""); setOrigin(""); setWorkspace(""); setType(""); setPriority(""); };
+  const filtered = Boolean(query.trim() || origin || workspace || space || type || priority);
+  const clear = () => { setQuery(""); setOrigin(""); setWorkspace(""); setSpace(""); setType(""); setPriority(""); };
 
   const confirmDelete = async () => {
     if (!deleteCandidate || deletingRef.current) return;
@@ -49,6 +58,7 @@ export function MemoryListView() {
   return <div className="flex flex-col gap-2.5">
     <MemoryCharts items={result.items} />
     <MemoryFilters query={query} onQuery={setQuery} origin={origin} onOrigin={setOrigin} workspace={workspace} onWorkspace={setWorkspace} result={result} onClear={clear} active={filtered} loading={loading} actions={<Button onClick={() => setEditing("new")} size="sm"><Plus className="mr-1.5 h-4 w-4" aria-hidden />{t("settings.memory.actions.newMemory")}</Button>}>
+      {spaces.length > 0 && <label className="flex items-center gap-2">{text("记忆空间", "Space")}<select className={memorySelectClass} value={space} onChange={(event) => setSpace(event.target.value)}><option value="">{text("全部", "All")}</option>{spaces.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>}
       <label className="flex items-center gap-2">{text("类型", "Type")}<select className={memorySelectClass} value={type} onChange={(event) => setType(event.target.value as MemoryType | "")}><option value="">{text("全部", "All")}</option>{TYPES.map((value) => <option key={value} value={value}>{t(`settings.memory.type.${value}`, { defaultValue: value })}</option>)}</select></label>
       <label className="flex items-center gap-2">{text("保留时长", "Retention")}<select className={memorySelectClass} value={priority} onChange={(event) => setPriority(event.target.value as MemoryPriority | "")}><option value="">{text("全部", "All")}</option>{(["long_term", "short_term"] as const).map((value) => <option key={value} value={value}>{t(`settings.memory.priority.${value}`, { defaultValue: value })}</option>)}</select></label>
       <label className="flex items-center gap-2">{text("排序", "Sort")}<select className={memorySelectClass} value={order} onChange={(event) => setOrder(event.target.value as typeof order)}><option value="created">{text("创建时间 · 最新在前", "Created · newest first")}</option><option value="updated">{text("更新时间 · 最新在前", "Updated · newest first")}</option><option value="importance">{text("重要性 · 从高到低", "Importance · highest first")}</option></select></label>

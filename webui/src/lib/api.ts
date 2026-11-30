@@ -19,6 +19,9 @@ import type {
   MemoryListResult,
   MemoryOrigin,
   MemoryPriority,
+  MemoryOverflowResult,
+  MemorySpaceListResult,
+  MemorySpacePayload,
   MemoryStats,
   MemoryType,
   ZhixuFeaturesPayload,
@@ -1236,6 +1239,7 @@ export interface ListMemoriesOpts {
   priority?: MemoryPriority;
   origin?: MemoryOrigin;
   workspace?: string;
+  space?: string;
   q?: string;
   limit?: number;
 }
@@ -1252,6 +1256,7 @@ export async function listMemories(
   if (opts.priority) params.set("priority", opts.priority);
   if (opts.origin) params.set("origin", opts.origin);
   if (opts.workspace) params.set("workspace", opts.workspace);
+  if (opts.space) params.set("space", opts.space);
   if (opts.q) params.set("q", opts.q);
   const qs = params.toString();
   return request<MemoryListResult<MemoryPayload>>(
@@ -1274,6 +1279,7 @@ export async function searchMemories(
   if (opts.priority) params.set("priority", opts.priority);
   if (opts.origin) params.set("origin", opts.origin);
   if (opts.workspace) params.set("workspace", opts.workspace);
+  if (opts.space) params.set("space", opts.space);
   if (opts.order) params.set("order", opts.order);
   return request<MemoryListResult<MemoryPayload> & { query: string }>(
     `${base}${MEMORY_BASE}/memories/search?${params.toString()}`,
@@ -1361,6 +1367,7 @@ export interface CreateMemoryInput {
   predicate?: string;
   metadata?: Record<string, unknown>;
   workspace?: string;
+  space?: string;
 }
 
 export async function createMemory(
@@ -1379,6 +1386,7 @@ export async function createMemory(
     ...(input.predicate !== undefined ? { predicate: input.predicate } : {}),
     ...(input.metadata !== undefined ? { metadata: input.metadata } : {}),
     ...(input.workspace !== undefined ? { workspace: input.workspace } : {}),
+    ...(input.space !== undefined ? { space: input.space } : {}),
   });
 }
 
@@ -1420,6 +1428,62 @@ export async function deleteMemory(
   id: string,
 ): Promise<{ ok: true }> {
   return mutation<{ ok: true }>(transport, "memory.delete", { id });
+}
+
+export async function listMemorySpaces(
+  token: string,
+  base: string = "",
+): Promise<MemorySpaceListResult> {
+  return request<MemorySpaceListResult>(
+    `${base}${MEMORY_BASE}/spaces`,
+    token,
+    undefined,
+    API_READ_TIMEOUT_MS,
+  );
+}
+
+export interface CreateMemorySpaceInput {
+  name: string;
+  description?: string;
+}
+
+export async function createMemorySpace(
+  transport: WebUIMutationTransport,
+  input: CreateMemorySpaceInput,
+): Promise<{ space: MemorySpacePayload }> {
+  return mutation<{ space: MemorySpacePayload }>(transport, "memory.space.create", {
+    name: input.name,
+    ...(input.description !== undefined ? { description: input.description } : {}),
+  });
+}
+
+export interface MemorySpacePatch {
+  name?: string;
+  description?: string;
+  enabled?: boolean;
+}
+
+export async function updateMemorySpace(
+  transport: WebUIMutationTransport,
+  id: string,
+  patch: MemorySpacePatch,
+): Promise<{ space: MemorySpacePayload }> {
+  return mutation<{ space: MemorySpacePayload }>(transport, "memory.space.update", {
+    id,
+    ...(patch.name !== undefined ? { name: patch.name } : {}),
+    ...(patch.description !== undefined ? { description: patch.description } : {}),
+    ...(patch.enabled !== undefined ? { enabled: patch.enabled } : {}),
+  });
+}
+
+/** 把热记忆投影装不下的条目转进记忆空间（增量 1b 的超容事务）。 */
+export async function transferMemoryOverflow(
+  transport: WebUIMutationTransport,
+  space?: string,
+): Promise<MemoryOverflowResult> {
+  return mutation<MemoryOverflowResult>(transport, "memory.space.transferOverflow", {
+    ...(space ? { space } : {}),
+  });
 }
 
 export async function deleteEpisode(

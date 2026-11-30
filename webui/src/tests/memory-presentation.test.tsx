@@ -34,11 +34,17 @@ afterEach(cleanup);
 describe("记忆页面信息与筛选", () => {
   it("显示记忆页标题并保留分类和筛选", async () => {
     const { container } = render(<MemoryPage settingsSnapshot={null} onSettingsChange={vi.fn()} />);
-    expect(await screen.findByRole("tab", { name: "长期信息" })).toBeInTheDocument();
+    // 增量 1b：记忆空间承接「长期信息」，成为默认入口。
+    expect(await screen.findByRole("tab", { name: "记忆空间" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(screen.getByRole("tab", { name: "长期信息" })).toBeInTheDocument();
     expect(screen.getByText("关于你的记忆")).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "对话片段" })).toBeInTheDocument();
     expect(screen.getByRole("switch")).toBeInTheDocument();
-    expect(screen.getByRole("searchbox")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: "长期信息" }));
+    expect(await screen.findByRole("searchbox")).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
     expect(container.querySelector(".assistant-page-header")).toBeNull();
     expect(container.querySelector("img[src='/illustrations/zhixu-toolbox.webp']")).toBeNull();

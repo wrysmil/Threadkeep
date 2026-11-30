@@ -186,6 +186,10 @@ def build_memory_operations(
         sync_vector=partial(memory_api.sync_vector, services),
         refresh_memory_md=partial(memory_api.refresh_memory_md, services),  # 🆕 WU-4
         get_memory_md_content=partial(memory_api.get_memory_md_content, services),  # 🆕 WU-6
+        list_spaces=partial(memory_api.list_spaces_payload, services),
+        create_space=partial(memory_api.create_space, services),
+        update_space=partial(memory_api.update_space, services),
+        transfer_overflow=partial(memory_api.transfer_overflow_payload, services),
     )
 
 

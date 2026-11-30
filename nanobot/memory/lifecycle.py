@@ -290,6 +290,9 @@ def select_core_facts(
         # 核心视图每轮都进 system prompt，放进去等于让模型引用一句自我描述。
         if _is_meta_observation(memory):
             continue
+        # 已转存进记忆空间的条目不再参与热记忆投影（仍可检索）。
+        if memory.metadata.get("hot_member") is False:
+            continue
         key = (memory.type, content_hash_legacy(memory.content))
         if key in seen:
             continue
@@ -1084,6 +1087,40 @@ class MemoryLifecycle:
         lines.append(USER_NOTE_END)
         return "\n".join(lines).rstrip() + "\n"
 
+    def fit_hot_facts(
+        self,
+        facts: list[Memory],
+        note_text: str = "",
+        *,
+        needs_review: bool = False,
+    ) -> tuple[list[Memory], list[Memory]]:
+        """按预算裁剪事实，返回 ``(留在投影里的, 被裁掉的)``。
+
+        裁剪顺序沿用 P2：经验/技能/教训先走，事实次之，偏好与规则最后。
+        被裁掉的条目仍留在库里，调用方可以把它们转存进记忆空间。
+        """
+        grouped: dict[MemoryType, list[Memory]] = {}
+        for memory in facts:
+            grouped.setdefault(memory.type, []).append(memory)
+        selected: set[str] = set()
+        for items in grouped.values():
+            ranked = sorted(items, key=lambda memory: memory.importance_score, reverse=True)[
+                :TOP_K_PER_SECTION
+            ]
+            selected.update(memory.id for memory in ranked)
+        kept = [memory for memory in facts if memory.id in selected]
+        dropped = [memory for memory in facts if memory.id not in selected]
+        content = self._render_memory_md(kept, note_text, needs_review=needs_review)
+        omitted = 0
+        while kept and len(content) > MEMORY_MD_MAX_CHARS:
+            index = _drop_index(kept)
+            dropped.append(kept.pop(index))
+            omitted += 1
+            content = self._render_memory_md(
+                kept, note_text, needs_review=needs_review, omitted=omitted
+            )
+        return kept, dropped
+
     def _render_export(self, facts: list[Memory], note: Memory | None) -> str:
         """渲染导出文件：自动导出区 + 手工笔记区，并压在字符上限内。
 
@@ -1093,18 +1130,13 @@ class MemoryLifecycle:
         """
         note_text = (note.content.strip() if note is not None else "")
         needs_review = bool(note.metadata.get("needs_review")) if note is not None else False
-        content = self._render_memory_md(facts, note_text, needs_review=needs_review)
-        omitted = 0
-        while facts and len(content) > MEMORY_MD_MAX_CHARS:
-            facts = [
-                memory
-                for index, memory in enumerate(facts)
-                if index != _drop_index(facts)
-            ]
-            omitted += 1
-            content = self._render_memory_md(
-                facts, note_text, needs_review=needs_review, omitted=omitted
-            )
+        facts, dropped = self.fit_hot_facts(
+            facts, note_text, needs_review=needs_review
+        )
+        omitted = len(dropped)
+        content = self._render_memory_md(
+            facts, note_text, needs_review=needs_review, omitted=omitted
+        )
         if len(content) > MEMORY_MD_MAX_CHARS:
             # 只剩笔记本身超限：文件里截断显示，完整正文仍保存在库里。
             note_text = note_text[: max(0, MEMORY_MD_MAX_CHARS // 2)] + "…（文件显示已截断）"

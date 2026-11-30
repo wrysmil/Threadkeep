@@ -1863,6 +1863,39 @@ export interface MemoryPresentation {
   session_title?: string | null;
 }
 
+export interface MemorySpacePayload {
+  id: string;
+  workspace_id: string;
+  name: string;
+  description: string;
+  is_default: boolean;
+  enabled: boolean;
+  memory_count: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface MemorySpaceListResult {
+  spaces: MemorySpacePayload[];
+  default_space_id: string;
+}
+
+export interface MemoryOverflowReceipt {
+  memory_id: string;
+  space_id: string;
+  space_name: string;
+  index_state: string;
+}
+
+export interface MemoryOverflowResult {
+  status: "ok" | "noop";
+  workspace_id: string;
+  space_id: string;
+  space_name: string;
+  budget_chars: number;
+  receipts: MemoryOverflowReceipt[];
+}
+
 export interface MemoryListResult<T> {
   items: T[];
   total?: number;
@@ -1890,6 +1923,8 @@ export interface MemoryPayload extends MemoryPresentation {
   source_episode_id: string | null;
   scope: string;
   workspace_id?: string;
+  /** 所属记忆空间；空字符串表示历史数据尚未归入空间。 */
+  space_id?: string;
   created_at: string;
   updated_at: string;
   metadata: Record<string, unknown>;
