@@ -225,6 +225,7 @@ _WEBUI_MUTATION_PATHS = {
     "memory.project_document_create": "/api/settings/memory/project-documents/create",
     "memory.project_document_update": "/api/settings/memory/project-documents/update",
     "memory.project_document_archive": "/api/settings/memory/project-documents/archive",
+    "memory.project_document_delete": "/api/settings/memory/project-documents/delete",
     "identity.file.save": "/api/settings/identity/file/save",
     "identity.reload": "/api/settings/identity/reload",
     "identity.persona.set": "/api/settings/identity/persona/set",

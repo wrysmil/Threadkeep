@@ -288,6 +288,28 @@ const remarkPlugins: NonNullable<StreamdownProps["remarkPlugins"]> = [
 const rehypePlugins: NonNullable<StreamdownProps["rehypePlugins"]> = [rehypeKatex];
 
 const DIRECT_LINKS = { enabled: false } as const;
+const DOCUMENT_COMPONENTS: Components = {
+  a: ({ children }) => <span>{children}</span>,
+  img: ({ alt }) => <span>{alt}</span>,
+};
+const DOCUMENT_REMARK_PLUGINS = [remarkGfm];
+
+export function DocumentMarkdownRenderer({ content }: { content: string }) {
+  return (
+    <Streamdown
+      mode="static"
+      remarkPlugins={DOCUMENT_REMARK_PLUGINS}
+      rehypePlugins={[]}
+      skipHtml
+      controls={false}
+      urlTransform={() => ""}
+      components={DOCUMENT_COMPONENTS}
+    >
+      {content}
+    </Streamdown>
+  );
+}
+
 const SAFE_MARKDOWN_PROTOCOL = /^(https?|ircs?|mailto|xmpp)$/i;
 
 /** Preserve react-markdown's URL policy when rendering through Streamdown. */

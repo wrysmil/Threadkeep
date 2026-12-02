@@ -45,7 +45,7 @@ approved: true
 
 从侧栏 `project_entries` 提取服务器确认的项目路径，复用工作区稳定身份解析。将现有 `gateway_services.py` 的目录构造提取为 Agent、Gateway 可共同调用的读取入口。只纳入仍可用目录且身份解析成功的项目，过滤全局键 `default`，按稳定 ID 去重。列表返回 `{id, name}`，同名时界面显示短 ID 以区分。所有 WebUI 读写逐次校验项目 ID 在当前目录中；不存在的文档和其他项目的文档统一返回 `DOCUMENT_NOT_FOUND`。项目从侧栏移除后隐藏，原目录重新登记且身份相同时恢复可见。项目路径变更但身份稳定时，文档归属保持一致。[当前项目目录](../../nanobot/webui/gateway_services.py#L155) · [工作区身份解析](../../nanobot/memory/provenance.py#L115)
 
-主 Agent 在构造主用户回合 `RequestContext` 时调用 `_memory_workspace_project_path` 取得显式项目归属，校验目录后把稳定 ID 固定在同一个回合状态中。文档服务每次调用时核对该 ID 仍有效，项目移除后拒绝接下来的操作。系统回合、后台审查及子代理没有该状态，执行时拒绝。模型入参不开放 `workspaceId`、`path` 或绝对文件路径。Gateway 和 Agent 都从宿主配置的工作区根路径确定资料目录，Agent 消息中的执行目录不参与存储根路径计算。[回合上下文](../../nanobot/agent/loop.py#L1420) · [当轮项目归属](../../nanobot/agent/loop.py#L2935)
+主 Agent 在构造主用户回合 `RequestContext` 时按当前消息和会话元数据的优先级读取显式项目路径。项目文档使用严格解析，路径失效时直接拒绝，避免默认执行目录被误用为文档归属。通过登记校验后把稳定 ID 固定在同一个回合状态中。文档服务每次调用时核对该 ID 仍有效，项目移除后拒绝后续操作。模型入参不开放 `workspaceId` 或文件路径。Gateway 和 Agent 都从宿主配置的工作区根路径确定资料目录。[回合上下文](../../nanobot/agent/loop.py) · [项目文档作用域](../../nanobot/memory/project_document_scopes.py)
 
 ### 表与 Markdown 文件
 
@@ -186,3 +186,9 @@ HTTP 业务错误结构为 `{error, code, details?}`，在客户端解析业务�
 
 - 确认文档后可使用「开始实现」。
 - 如需调整存储、工具语义或界面交互，可直接指出对应章节。
+
+## 实施补充
+
+按用户实际操作要求，管理页增加永久删除。使用认证 WebSocket `memory.project_document_delete`，载荷为 `{workspaceId,id,requestId,expectedRevision}`，结果为 `{outcome:"deleted",id,usage}`。活跃和归档文档共用版本校验、作用域和幂等回执。Agent 工具继续提供新建、更新和归档。
+
+按参考图更新项目档案管理页。容量使用服务端 `archivedCount` 与字节统计，详情显示安全的 `storageRef` 及来源路径。管理页新建和更新可传 `sourcePaths: string[]`，SQLite 目录库 v1 升级到 v2 后可继续读取已有 Markdown 和写入回执。来源路径作为相对路径文本保存。

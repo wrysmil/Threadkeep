@@ -6,19 +6,26 @@
 
 from __future__ import annotations
 
+import errno
 import hashlib
 import json
 import os
 import re
 import sqlite3
-import tempfile
+import stat
 import uuid
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Generator
 
+from loguru import logger
+
+_BODY_NAME = re.compile(r"[0-9a-f]{32}\.md")
+_TEMP_NAME = re.compile(r"\.document-[0-9a-f]{32}\.tmp")
+
 SCHEMA = """
+BEGIN IMMEDIATE;
 CREATE TABLE IF NOT EXISTS project_documents (
     id TEXT PRIMARY KEY,
     workspace_id TEXT NOT NULL,
@@ -31,11 +38,11 @@ CREATE TABLE IF NOT EXISTS project_documents (
     status TEXT NOT NULL CHECK(status IN ('active', 'archived')),
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL,
-    archived_at TEXT
+    archived_at TEXT,
+    source_paths TEXT NOT NULL DEFAULT '[]'
 );
 CREATE INDEX IF NOT EXISTS idx_project_documents_scope
     ON project_documents(workspace_id, status, updated_at DESC, id DESC);
-DROP INDEX IF EXISTS idx_project_documents_hash;
 CREATE UNIQUE INDEX IF NOT EXISTS idx_project_documents_hash
     ON project_documents(workspace_id, content_hash);
 CREATE TABLE IF NOT EXISTS project_document_scopes (
@@ -52,6 +59,7 @@ CREATE TABLE IF NOT EXISTS project_document_requests (
 );
 CREATE INDEX IF NOT EXISTS idx_project_document_requests_created
     ON project_document_requests(created_at);
+PRAGMA user_version = 2;
 """
 
 
@@ -64,13 +72,11 @@ class ProjectDocumentStore:
         self._initialize()
 
     @contextmanager
-    def connect(self) -> Generator[sqlite3.Connection, None, None]:
-        conn = sqlite3.connect(self.db_path, timeout=15.0)
+    def connect(self, *, timeout: float = 15.0) -> Generator[sqlite3.Connection, None, None]:
+        conn = sqlite3.connect(self.db_path, timeout=timeout)
         conn.row_factory = sqlite3.Row
         try:
             conn.execute("PRAGMA foreign_keys = ON")
-            conn.execute("PRAGMA busy_timeout = 15000")
-            conn.execute("PRAGMA journal_mode = DELETE")
             conn.execute("PRAGMA synchronous = FULL")
             yield conn
             conn.commit()
@@ -82,15 +88,24 @@ class ProjectDocumentStore:
 
     def _initialize(self) -> None:
         with self.connect() as conn:
-            conn.executescript(SCHEMA)
+            conn.execute("PRAGMA journal_mode = DELETE")
+            conn.execute("BEGIN IMMEDIATE")
+            version = int(conn.execute("PRAGMA user_version").fetchone()[0])
+            if version == 0:
+                conn.executescript(SCHEMA)
+            elif version == 1:
+                columns = {str(row[1]) for row in conn.execute("PRAGMA table_info(project_documents)")}
+                if "source_paths" not in columns:
+                    conn.execute("ALTER TABLE project_documents ADD COLUMN source_paths TEXT NOT NULL DEFAULT '[]'")
+                conn.execute("PRAGMA user_version = 2")
+            elif version != 2:
+                raise sqlite3.DatabaseError("unsupported project document schema")
         self.cleanup_orphans()
 
     def cleanup_orphans(self) -> None:
         """Remove only application-owned, unreferenced body files under EXCLUSIVE lock."""
-        managed = re.compile(r"^[0-9a-f]{32}\.md$")
-        temporary = re.compile(r"^\.document-[0-9a-f-]+\.tmp$")
         try:
-            with self.connect() as conn:
+            with self.connect(timeout=0.1) as conn:
                 conn.execute("BEGIN EXCLUSIVE")
                 referenced = {
                     str(row[0])
@@ -99,46 +114,59 @@ class ProjectDocumentStore:
                 for path in self.body_dir.iterdir():
                     if path.is_symlink() or not path.is_file():
                         continue
-                    if (managed.fullmatch(path.name) and path.name not in referenced) or temporary.fullmatch(path.name):
+                    if path.name not in referenced and (
+                        _BODY_NAME.fullmatch(path.name) or _TEMP_NAME.fullmatch(path.name)
+                    ):
                         path.unlink(missing_ok=True)
-        except (OSError, sqlite3.Error):
+        except (OSError, sqlite3.Error) as error:
             # Cleanup is maintenance. A busy or read-only directory must not
             # turn an already committed document mutation into a failed write.
-            return
+            logger.debug("project documents: deferred body cleanup ({})", type(error).__name__)
 
     def write_body(self, content: bytes) -> str:
-        body_key = f"{uuid.uuid4().hex}.md"
-        fd, temporary = tempfile.mkstemp(prefix=".document-", suffix=".tmp", dir=self.body_dir)
+        key = uuid.uuid4().hex
+        body_key = f"{key}.md"
+        temporary = self.body_dir / f".document-{key}.tmp"
+        fd = os.open(
+            temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0), 0o600
+        )
         try:
             with os.fdopen(fd, "wb") as handle:
                 handle.write(content)
                 handle.flush()
                 os.fsync(handle.fileno())
-            Path(temporary).replace(self.body_dir / body_key)
+            temporary.replace(self.body_dir / body_key)
             self._fsync_directory()
             return body_key
         except Exception:
-            Path(temporary).unlink(missing_ok=True)
+            temporary.unlink(missing_ok=True)
             raise
 
     def read_body(self, body_key: str, *, max_bytes: int = 256 * 1024) -> bytes:
         path = self.body_dir / body_key
-        if path.parent != self.body_dir or path.name != body_key or path.is_symlink():
+        if not _BODY_NAME.fullmatch(body_key) or path.is_symlink():
             raise FileNotFoundError(body_key)
-        if path.stat().st_size > max_bytes:
+        flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+        flags |= getattr(os, "O_BINARY", 0)
+        with os.fdopen(os.open(path, flags), "rb") as handle:
+            status = os.fstat(handle.fileno())
+            if not stat.S_ISREG(status.st_mode) or status.st_size > max_bytes:
+                raise ValueError(body_key)
+            content = handle.read(max_bytes + 1)
+        if len(content) > max_bytes:
             raise ValueError(body_key)
-        return path.read_bytes()
-
-    def remove_body(self, body_key: str) -> None:
-        (self.body_dir / body_key).unlink(missing_ok=True)
+        return content
 
     def _fsync_directory(self) -> None:
-        try:
-            fd = os.open(self.body_dir, os.O_RDONLY)
-        except OSError:
+        if os.name == "nt":
             return
+        fd = os.open(self.body_dir, os.O_RDONLY)
         try:
-            os.fsync(fd)
+            try:
+                os.fsync(fd)
+            except OSError as error:
+                if error.errno not in {errno.EINVAL, errno.ENOTSUP}:
+                    raise
         finally:
             os.close(fd)
 

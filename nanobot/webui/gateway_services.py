@@ -265,6 +265,7 @@ def build_memory_operations(
         project_document_create=partial(document_operation, project_documents_api.create_project_document),
         project_document_update=partial(document_operation, project_documents_api.update_project_document),
         project_document_archive=partial(document_operation, project_documents_api.archive_project_document),
+        project_document_delete=partial(document_operation, project_documents_api.delete_project_document),
     )
 
 

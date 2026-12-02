@@ -192,6 +192,7 @@ _SYSTEM_ROUTES = {
     "/api/settings/memory/project-documents/create": "project-document-create",
     "/api/settings/memory/project-documents/update": "project-document-update",
     "/api/settings/memory/project-documents/archive": "project-document-archive",
+    "/api/settings/memory/project-documents/delete": "project-document-delete",
     "/api/settings/identity/files": "identity-list-files",
     "/api/settings/identity/file": "identity-read-file",
     "/api/settings/identity/file/save": "identity-write-file",
@@ -254,6 +255,7 @@ _MEMORY_MUTATION_PATHS = frozenset({
     "/api/settings/memory/project-documents/create",
     "/api/settings/memory/project-documents/update",
     "/api/settings/memory/project-documents/archive",
+    "/api/settings/memory/project-documents/delete",
 })
 
 _IDENTITY_MUTATION_PATHS = frozenset({
@@ -411,6 +413,7 @@ def _null_memory_operations() -> MemorySettingsOperations:
         project_document_create=_unavailable,
         project_document_update=_unavailable,
         project_document_archive=_unavailable,
+        project_document_delete=_unavailable,
     )
 
 
@@ -719,9 +722,7 @@ class WebUISettingsRouter:
             result = await asyncio.to_thread(
                 lambda: self._memory.handle(action, domain_request),
             )
-            if action in {
-                "project-document-create", "project-document-update", "project-document-archive",
-            }:
+            if action in memory_domain.PROJECT_DOCUMENT_WRITE_ACTIONS:
                 if result.error is not None:
                     return self._json_response({
                         "ok": False,

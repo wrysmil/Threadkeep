@@ -330,10 +330,10 @@ class AgentDefaults(Base):
         ge=0,
     )  # Minimum interval in seconds between scans for idle sessions
     memory_enabled: bool = Field(
-        default=False,
+        default=True,
         validation_alias=AliasChoices("memoryEnabled", "memory_enabled"),
         serialization_alias="memoryEnabled",
-    )  # User-facing total memory switch; read at runtime via provider in hook/context
+    )  # 记忆常开：不再提供关闭入口，读取与写入始终可用。
     memory_idle_seconds: int = Field(
         default=120,
         ge=1,

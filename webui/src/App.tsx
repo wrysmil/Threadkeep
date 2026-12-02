@@ -3306,10 +3306,7 @@ function Shell({
               >
                 <Suspense fallback={<SurfaceLoadingFallback />}>
                   {view === "memory" ? (
-                    <MemoryPage
-                      settingsSnapshot={settingsSnapshot}
-                      onSettingsChange={setSettingsSnapshot}
-                    />
+                    <MemoryPage />
                   ) : view === "knowledge" ? (
                     <KnowledgePage />
                   ) : view === "knowledge-eval" ? (

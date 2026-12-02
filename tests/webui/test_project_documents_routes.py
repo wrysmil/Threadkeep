@@ -64,6 +64,46 @@ def test_project_document_create_dispatches_explicit_payload() -> None:
     }
 
 
+def test_project_document_create_maps_source_paths() -> None:
+    handler = MemorySettingsHandler(
+        _operation(project_document_create=lambda **kwargs: {"received": kwargs})
+    )
+    result = handler.handle(
+        "project-document-create",
+        SettingsRequest(
+            query={},
+            payload={
+                "workspaceId": "project-a",
+                "requestId": "req-1",
+                "title": "部署",
+                "content": "# 启动",
+                "sourcePaths": ["docs/start.md"],
+            },
+        ),
+    )
+    assert result.payload["received"]["source_paths"] == ["docs/start.md"]
+
+
+def test_project_document_update_maps_source_paths_patch() -> None:
+    handler = MemorySettingsHandler(
+        _operation(project_document_update=lambda **kwargs: {"received": kwargs})
+    )
+    result = handler.handle(
+        "project-document-update",
+        SettingsRequest(
+            query={},
+            payload={
+                "workspaceId": "project-a",
+                "requestId": "req-1",
+                "id": "doc",
+                "expectedRevision": 2,
+                "sourcePaths": [],
+            },
+        ),
+    )
+    assert result.payload["received"]["source_paths"] == []
+
+
 def test_project_document_domain_error_keeps_machine_readable_code() -> None:
     def fail(**_kwargs: Any) -> dict[str, Any]:
         from nanobot.webui.settings_contracts import WebUISettingsError
@@ -154,7 +194,35 @@ def test_project_document_routes_are_registered_with_expected_transport() -> Non
         "memory.project_document_create": "/api/settings/memory/project-documents/create",
         "memory.project_document_update": "/api/settings/memory/project-documents/update",
         "memory.project_document_archive": "/api/settings/memory/project-documents/archive",
+        "memory.project_document_delete": "/api/settings/memory/project-documents/delete",
     }.items():
         assert _WEBUI_MUTATION_PATHS[action] == path
         assert path in _SETTINGS_MUTATION_PATHS
+
+
+def test_project_document_delete_dispatches_revision_and_request() -> None:
+    handler = MemorySettingsHandler(
+        _operation(project_document_delete=lambda **kwargs: {"received": kwargs})
+    )
+    result = handler.handle(
+        "project-document-delete",
+        SettingsRequest(
+            query={},
+            payload={
+                "workspaceId": "project-a",
+                "requestId": "req-delete",
+                "id": "document-id",
+                "expectedRevision": 4,
+            },
+        ),
+    )
+    assert result.status == 200
+    assert result.payload == {
+        "received": {
+            "workspace_id": "project-a",
+            "id": "document-id",
+            "request_id": "req-delete",
+            "expected_revision": 4,
+        }
+    }
 

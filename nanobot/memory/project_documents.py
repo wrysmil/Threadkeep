@@ -5,12 +5,14 @@ from __future__ import annotations
 import base64
 import binascii
 import json
+import re
 import sqlite3
 import unicodedata
 import uuid
+from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Callable, cast
+from typing import Any, Callable, Generator, cast
 
 from nanobot.memory.project_document_store import (
     ProjectDocumentStore,
@@ -22,6 +24,7 @@ from nanobot.memory.project_document_store import (
 MAX_DOCUMENT_BYTES = 256 * 1024
 ACTIVE_LIMIT_BYTES = 10 * 1024 * 1024
 ACTIVE_COUNT_LIMIT = 500
+_WINDOWS_DRIVE = re.compile(r"^[A-Za-z]:")
 
 
 class ProjectDocumentError(ValueError):
@@ -32,10 +35,25 @@ class ProjectDocumentError(ValueError):
 
 
 class ProjectDocumentService:
-    def __init__(self, workspace_path: Path, project_scopes: Callable[[], list[dict[str, str]]]) -> None:
+    def __init__(
+        self, workspace_path: Path, project_scopes: Callable[[], list[dict[str, str]]]
+    ) -> None:
         self.workspace_path = Path(workspace_path)
         self.project_scopes = project_scopes
         self.store = ProjectDocumentStore(self.workspace_path / "memory" / "project-documents")
+
+    @contextmanager
+    def _connect(self) -> Generator[sqlite3.Connection, None, None]:
+        try:
+            with self.store.connect() as conn:
+                yield conn
+        except sqlite3.Error as error:
+            if getattr(error, "sqlite_errorcode", 0) & 0xFF in {
+                sqlite3.SQLITE_BUSY,
+                sqlite3.SQLITE_LOCKED,
+            }:
+                raise ProjectDocumentError("STORE_BUSY", "文档存储忙，请稍后重试") from error
+            raise ProjectDocumentError("STORAGE_UNAVAILABLE", "文档存储不可用") from error
 
     def _workspace(self, workspace_id: str) -> None:
         if not workspace_id.strip() or workspace_id == "default":
@@ -56,6 +74,8 @@ class ProjectDocumentService:
             raise ProjectDocumentError("INVALID_INPUT", f"{field} 不能为空")
         if len(value) > max_length:
             raise ProjectDocumentError("INVALID_INPUT", f"{field} 过长")
+        if "\x00" in value or any(0xD800 <= ord(char) <= 0xDFFF for char in value):
+            raise ProjectDocumentError("INVALID_INPUT", f"{field} 必须是有效 UTF-8 文本")
         return value
 
     @staticmethod
@@ -74,36 +94,91 @@ class ProjectDocumentService:
         return encoded
 
     @staticmethod
+    def _source_paths(value: Any) -> list[str]:
+        if not isinstance(value, list):
+            raise ProjectDocumentError("INVALID_INPUT", "sourcePaths 必须是不超过 20 项的数组")
+        values = cast(list[Any], value)
+        if len(values) > 20:
+            raise ProjectDocumentError("INVALID_INPUT", "sourcePaths 必须是不超过 20 项的数组")
+        paths: list[str] = []
+        for path in values:
+            if not isinstance(path, str) or not path or len(path) > 240:
+                raise ProjectDocumentError("INVALID_INPUT", "sourcePaths 中的路径无效")
+            if any(unicodedata.category(char) in {"Cc", "Cs"} for char in path):
+                raise ProjectDocumentError("INVALID_INPUT", "sourcePaths 中的路径包含控制字符")
+            path = path.strip()
+            if not path:
+                raise ProjectDocumentError("INVALID_INPUT", "sourcePaths 中的路径无效")
+            if path.startswith(("/", "\\")) or _WINDOWS_DRIVE.match(path):
+                raise ProjectDocumentError("INVALID_INPUT", "sourcePaths 必须是工作区相对路径")
+            if ".." in path.replace("\\", "/").split("/"):
+                raise ProjectDocumentError("INVALID_INPUT", "sourcePaths 不得包含 .. 路径段")
+            if path not in paths:
+                paths.append(path)
+        return paths
+
+    @staticmethod
     def _summary(row: sqlite3.Row) -> dict[str, Any]:
+        body_key = str(row["body_key"])
+        if re.fullmatch(r"[0-9a-f]{32}\.md", body_key) is None:
+            raise ProjectDocumentError("DOCUMENT_INTEGRITY_ERROR", "文档正文引用无效", {"id": row["id"]})
+        source_paths = cast(list[str], json.loads(str(row["source_paths"]))) if row["source_paths"] else []
         return {
-            "id": row["id"], "workspaceId": row["workspace_id"], "title": row["title"],
-            "description": row["description"], "status": row["status"], "revision": row["revision"],
-            "contentHash": row["content_hash"], "sizeBytes": row["size_bytes"],
-            "createdAt": row["created_at"], "updatedAt": row["updated_at"],
+            "id": row["id"],
+            "workspaceId": row["workspace_id"],
+            "title": row["title"],
+            "description": row["description"],
+            "status": row["status"],
+            "revision": row["revision"],
+            "contentHash": row["content_hash"],
+            "sizeBytes": row["size_bytes"],
+            "createdAt": row["created_at"],
+            "updatedAt": row["updated_at"],
             "archivedAt": row["archived_at"],
+            "storageRef": f"bodies/{body_key}",
+            "sourcePaths": source_paths,
         }
 
     @staticmethod
     def _usage(conn: sqlite3.Connection, workspace_id: str) -> dict[str, int]:
         row = conn.execute(
-            "SELECT COALESCE(SUM(size_bytes), 0), COUNT(*) FROM project_documents WHERE workspace_id = ? AND status = 'active'",
+            "SELECT COALESCE(SUM(CASE WHEN status = 'active' THEN size_bytes ELSE 0 END), 0), "
+            "COUNT(CASE WHEN status = 'active' THEN 1 END), "
+            "COUNT(CASE WHEN status = 'archived' THEN 1 END) "
+            "FROM project_documents WHERE workspace_id = ?",
             (workspace_id,),
         ).fetchone()
-        return {"activeBytes": int(row[0]), "activeLimitBytes": ACTIVE_LIMIT_BYTES,
-                "activeCount": int(row[1]), "activeCountLimit": ACTIVE_COUNT_LIMIT,
-                "maxDocumentBytes": MAX_DOCUMENT_BYTES}
+        return {
+            "activeBytes": int(row[0]),
+            "activeLimitBytes": ACTIVE_LIMIT_BYTES,
+            "activeCount": int(row[1]),
+            "archivedCount": int(row[2]),
+            "activeCountLimit": ACTIVE_COUNT_LIMIT,
+            "maxDocumentBytes": MAX_DOCUMENT_BYTES,
+        }
 
     def _read_verified(self, row: sqlite3.Row) -> str:
         try:
             content = self.store.read_body(row["body_key"], max_bytes=MAX_DOCUMENT_BYTES)
         except (OSError, ValueError) as exc:
-            raise ProjectDocumentError("DOCUMENT_INTEGRITY_ERROR", "文档正文不可读", {"id": row["id"]}) from exc
+            raise ProjectDocumentError(
+                "DOCUMENT_INTEGRITY_ERROR", "文档正文不可读", {"id": row["id"]}
+            ) from exc
         digest, size = body_metadata(content)
         if digest != row["content_hash"] or size != row["size_bytes"]:
-            raise ProjectDocumentError("DOCUMENT_INTEGRITY_ERROR", "文档正文完整性校验失败", {"id": row["id"]})
-        return content.decode("utf-8")
+            raise ProjectDocumentError(
+                "DOCUMENT_INTEGRITY_ERROR", "文档正文完整性校验失败", {"id": row["id"]}
+            )
+        try:
+            return content.decode("utf-8")
+        except UnicodeError as exc:
+            raise ProjectDocumentError(
+                "DOCUMENT_INTEGRITY_ERROR", "文档正文编码无效", {"id": row["id"]}
+            ) from exc
 
-    def _request_replay(self, conn: sqlite3.Connection, workspace_id: str, request_id: str, digest: str) -> dict[str, Any] | None:
+    def _request_replay(
+        self, conn: sqlite3.Connection, workspace_id: str, request_id: str, digest: str
+    ) -> dict[str, Any] | None:
         row = conn.execute(
             "SELECT request_hash, response_json FROM project_document_requests WHERE workspace_id = ? AND request_id = ?",
             (workspace_id, request_id),
@@ -133,23 +208,41 @@ class ProjectDocumentService:
         normalized = dict(payload)
         if mode == "create":
             normalized["title"] = self._text(payload.get("title"), "title", 120, True)
-            normalized["description"] = self._text(payload.get("description", ""), "description", 500)
+            normalized["description"] = self._text(
+                payload.get("description", ""), "description", 500
+            )
             normalized["content"] = self._content(payload.get("content")).decode("utf-8")
+            paths = self._source_paths(normalized.pop("sourcePaths", []))
+            if paths:
+                normalized["source_paths"] = paths
         else:
             normalized["id"] = self._uuid(payload.get("id"), "id")
             normalized["expectedRevision"] = self._revision(payload.get("expectedRevision"))
             if mode == "update":
-                if not any(key in payload for key in ("title", "description", "content")):
+                if not any(
+                    key in payload for key in ("title", "description", "content", "source_paths")
+                ):
                     raise ProjectDocumentError("INVALID_INPUT", "更新至少提供一个字段")
                 if "title" in payload:
                     normalized["title"] = self._text(payload["title"], "title", 120, True)
                 if "description" in payload:
-                    normalized["description"] = self._text(payload["description"], "description", 500)
+                    normalized["description"] = self._text(
+                        payload["description"], "description", 500
+                    )
                 if "content" in payload:
                     normalized["content"] = self._content(payload["content"]).decode("utf-8")
+                if "source_paths" in payload:
+                    normalized["source_paths"] = self._source_paths(payload["source_paths"])
         return normalized
 
-    def _save_request(self, conn: sqlite3.Connection, workspace_id: str, request_id: str, digest: str, response: dict[str, Any]) -> None:
+    def _save_request(
+        self,
+        conn: sqlite3.Connection,
+        workspace_id: str,
+        request_id: str,
+        digest: str,
+        response: dict[str, Any],
+    ) -> None:
         conn.execute(
             "INSERT INTO project_document_requests(workspace_id, request_id, request_hash, response_json, created_at) VALUES (?, ?, ?, ?, ?)",
             (workspace_id, request_id, digest, json.dumps(response, ensure_ascii=False), utc_now()),
@@ -174,7 +267,14 @@ class ProjectDocumentService:
         except OSError as exc:
             raise ProjectDocumentError("STORAGE_UNAVAILABLE", "文档正文写入失败") from exc
 
-    def list(self, *, workspace_id: str, status: str = "active", query: str = "", cursor: str | None = None) -> dict[str, Any]:
+    def list(
+        self,
+        *,
+        workspace_id: str,
+        status: str = "active",
+        query: str = "",
+        cursor: str | None = None,
+    ) -> dict[str, Any]:
         self._workspace(workspace_id)
         if status not in {"active", "archived"}:
             raise ProjectDocumentError("INVALID_INPUT", "status 无效")
@@ -184,16 +284,16 @@ class ProjectDocumentService:
         cursor_revision: int | None = None
         cursor_key: tuple[str, str] | None = None
         if cursor:
-            if len(cursor) > 512:
+            if len(cursor) > 1600:
                 raise ProjectDocumentError("INVALID_INPUT", "cursor 过长")
             try:
-                decoded_raw = json.loads(base64.urlsafe_b64decode(cursor.encode()).decode())
+                decoded_raw = json.loads(base64.b64decode(cursor, altchars=b"-_", validate=True))
                 if not isinstance(decoded_raw, list):
                     raise ValueError
                 decoded = cast(list[Any], decoded_raw)
                 if len(decoded) != 5:
                     raise ValueError
-                if decoded[:3] != [workspace_id, status, query_norm] or not isinstance(decoded[3], int):
+                if decoded[:3] != [workspace_id, status, query_norm] or type(decoded[3]) is not int:
                     raise ValueError
                 cursor_revision = decoded[3]
                 if not isinstance(decoded[4], list):
@@ -204,7 +304,8 @@ class ProjectDocumentService:
                 cursor_key = (cast(str, key_values[0]), cast(str, key_values[1]))
             except (ValueError, TypeError, IndexError, json.JSONDecodeError, binascii.Error):
                 raise ProjectDocumentError("INVALID_INPUT", "cursor 无效")
-        with self.store.connect() as conn:
+        with self._connect() as conn:
+            conn.execute("BEGIN")
             scope_row = conn.execute(
                 "SELECT list_revision FROM project_document_scopes WHERE workspace_id = ?",
                 (workspace_id,),
@@ -212,40 +313,69 @@ class ProjectDocumentService:
             current_revision = int(scope_row[0]) if scope_row is not None else 0
             if cursor and cursor_revision != current_revision:
                 raise ProjectDocumentError("CURSOR_STALE", "文档列表已变化，请重新加载")
-            rows = conn.execute(
-                "SELECT * FROM project_documents WHERE workspace_id = ? AND status = ? ORDER BY updated_at DESC, id DESC",
-                (workspace_id, status),
-            ).fetchall()
-            if query_norm:
-                rows = [row for row in rows if query_norm in unicodedata.normalize("NFKC", f"{row['title']} {row['description']}").casefold()]
+            statement = "SELECT * FROM project_documents WHERE workspace_id = ? AND status = ?"
+            params: list[str] = [workspace_id, status]
             if cursor_key is not None:
-                rows = [row for row in rows if (str(row["updated_at"]), str(row["id"])) < cursor_key]
-            page = rows[:30]
+                statement += " AND (updated_at, id) < (?, ?)"
+                params.extend(cursor_key)
+            statement += " ORDER BY updated_at DESC, id DESC"
+            if not query_norm:
+                statement += " LIMIT 31"
+            page: list[sqlite3.Row] = []
+            for row in conn.execute(statement, params):
+                metadata = f"{row['title']} {row['description']}"
+                if (
+                    query_norm
+                    and query_norm not in unicodedata.normalize("NFKC", metadata).casefold()
+                ):
+                    continue
+                page.append(row)
+                if len(page) == 31:
+                    break
             next_cursor = None
-            if len(page) < len(rows):
+            if len(page) == 31:
+                page.pop()
                 last = page[-1]
                 next_cursor = base64.urlsafe_b64encode(
                     json.dumps(
-                        [workspace_id, status, query_norm, current_revision, [last["updated_at"], last["id"]]],
+                        [
+                            workspace_id,
+                            status,
+                            query_norm,
+                            current_revision,
+                            [last["updated_at"], last["id"]],
+                        ],
                         separators=(",", ":"),
+                        ensure_ascii=False,
                     ).encode()
                 ).decode()
-            return {"items": [self._summary(row) for row in page], "nextCursor": next_cursor, "usage": self._usage(conn, workspace_id)}
+            return {
+                "items": [self._summary(row) for row in page],
+                "nextCursor": next_cursor,
+                "usage": self._usage(conn, workspace_id),
+            }
 
     def detail(self, *, workspace_id: str, id: str) -> dict[str, Any]:
         self._workspace(workspace_id)
-        with self.store.connect() as conn:
+        id = self._uuid(id, "id")
+        with self._connect() as conn:
             conn.execute("BEGIN")
-            row = conn.execute("SELECT * FROM project_documents WHERE workspace_id = ? AND id = ?", (workspace_id, id)).fetchone()
+            row = conn.execute(
+                "SELECT * FROM project_documents WHERE workspace_id = ? AND id = ?",
+                (workspace_id, id),
+            ).fetchone()
             if row is None:
                 raise ProjectDocumentError("DOCUMENT_NOT_FOUND", "文档不存在")
             return {"document": {**self._summary(row), "content": self._read_verified(row)}}
 
-    def _write(self, *, workspace_id: str, request_id: str, payload: dict[str, Any], mode: str) -> dict[str, Any]:
+    def _write(
+        self, *, workspace_id: str, request_id: str, payload: dict[str, Any], mode: str
+    ) -> dict[str, Any]:
         self._workspace(workspace_id)
+        request_id = self._uuid(request_id, "requestId")
         payload = self._normalize_write_payload(mode, payload)
-        digest = request_hash(payload)
-        with self.store.connect() as conn:
+        digest = request_hash({"action": mode, **payload})
+        with self._connect() as conn:
             conn.execute("BEGIN IMMEDIATE")
             self._prune_requests(conn)
             replay = self._request_replay(conn, workspace_id, request_id, digest)
@@ -254,7 +384,10 @@ class ProjectDocumentService:
             now = utc_now()
             current: sqlite3.Row | None = None
             if mode != "create":
-                current = conn.execute("SELECT * FROM project_documents WHERE workspace_id = ? AND id = ?", (workspace_id, payload["id"])).fetchone()
+                current = conn.execute(
+                    "SELECT * FROM project_documents WHERE workspace_id = ? AND id = ?",
+                    (workspace_id, payload["id"]),
+                ).fetchone()
                 if current is None:
                     raise ProjectDocumentError("DOCUMENT_NOT_FOUND", "文档不存在")
                 assert current is not None
@@ -264,69 +397,183 @@ class ProjectDocumentService:
                     raise ProjectDocumentError("DOCUMENT_ARCHIVED", "文档已经归档")
                 if mode == "update" and current["status"] == "archived":
                     raise ProjectDocumentError("DOCUMENT_ARCHIVED", "归档文档不可编辑")
-            content_bytes = self._content(payload.get("content")) if mode == "create" or "content" in payload else None
+            content_bytes = (
+                cast(str, payload["content"]).encode("utf-8") if "content" in payload else None
+            )
             if mode == "create":
                 title = cast(str, payload["title"])
                 description = cast(str, payload["description"])
                 assert content_bytes is not None
                 digest_content, size = body_metadata(content_bytes)
-                duplicate = conn.execute("SELECT * FROM project_documents WHERE workspace_id = ? AND content_hash = ?", (workspace_id, digest_content)).fetchone()
+                duplicate = conn.execute(
+                    "SELECT * FROM project_documents WHERE workspace_id = ? AND content_hash = ?",
+                    (workspace_id, digest_content),
+                ).fetchone()
                 if duplicate is not None:
-                    raise ProjectDocumentError("DOCUMENT_DUPLICATE", "同项目已有相同正文", {"id": duplicate["id"], "status": duplicate["status"]})
+                    raise ProjectDocumentError(
+                        "DOCUMENT_DUPLICATE",
+                        "同项目已有相同正文",
+                        {"id": duplicate["id"], "status": duplicate["status"]},
+                    )
                 usage = self._usage(conn, workspace_id)
-                if usage["activeCount"] >= ACTIVE_COUNT_LIMIT or usage["activeBytes"] + size > ACTIVE_LIMIT_BYTES:
+                if (
+                    usage["activeCount"] >= ACTIVE_COUNT_LIMIT
+                    or usage["activeBytes"] + size > ACTIVE_LIMIT_BYTES
+                ):
                     raise ProjectDocumentError("ACTIVE_CAPACITY_EXCEEDED", "项目活跃文档容量不足")
                 body_key = self._write_body(content_bytes)
                 doc_id = str(uuid.uuid4())
-                conn.execute("INSERT INTO project_documents VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?, NULL)", (doc_id, workspace_id, title, description, body_key, digest_content, size, 1, now, now))
-                row = conn.execute("SELECT * FROM project_documents WHERE id = ?", (doc_id,)).fetchone()
+                conn.execute(
+                    "INSERT INTO project_documents (id, workspace_id, title, description, body_key, content_hash, size_bytes, revision, status, created_at, updated_at, archived_at, source_paths) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?, NULL, ?)",
+                    (
+                        doc_id,
+                        workspace_id,
+                        title,
+                        description,
+                        body_key,
+                        digest_content,
+                        size,
+                        1,
+                        now,
+                        now,
+                        json.dumps(payload.get("source_paths", []), ensure_ascii=False),
+                    ),
+                )
+                row = conn.execute(
+                    "SELECT * FROM project_documents WHERE id = ?", (doc_id,)
+                ).fetchone()
                 outcome = "created"
             elif mode == "archive":
                 assert current is not None
                 current_id = cast(str, current["id"])
-                conn.execute("UPDATE project_documents SET status = 'archived', archived_at = ?, updated_at = ?, revision = revision + 1 WHERE id = ?", (now, now, current_id))
-                row = conn.execute("SELECT * FROM project_documents WHERE id = ?", (current_id,)).fetchone()
+                conn.execute(
+                    "UPDATE project_documents SET status = 'archived', archived_at = ?, updated_at = ?, revision = revision + 1 WHERE id = ?",
+                    (now, now, current_id),
+                )
+                row = conn.execute(
+                    "SELECT * FROM project_documents WHERE id = ?", (current_id,)
+                ).fetchone()
                 outcome = "archived"
+            elif mode == "delete":
+                assert current is not None
+                conn.execute(
+                    "DELETE FROM project_documents WHERE workspace_id = ? AND id = ?",
+                    (workspace_id, current["id"]),
+                )
+                row, outcome = current, "deleted"
             else:
                 assert current is not None
                 title = cast(str, payload.get("title", cast(str, current["title"])))
-                description = cast(str, payload.get("description", cast(str, current["description"])))
+                description = cast(
+                    str, payload.get("description", cast(str, current["description"]))
+                )
                 body_key = cast(str, current["body_key"])
                 digest_content = cast(str, current["content_hash"])
                 size = int(current["size_bytes"])
+                source_paths = cast(list[str], json.loads(str(current["source_paths"]))) if current["source_paths"] else []
+                if "source_paths" in payload:
+                    source_paths = cast(list[str], payload["source_paths"])
                 if content_bytes is not None:
                     digest_content, size = body_metadata(content_bytes)
-                    duplicate = conn.execute("SELECT id, status FROM project_documents WHERE workspace_id = ? AND content_hash = ? AND id != ?", (workspace_id, digest_content, current["id"])).fetchone()
+                    duplicate = conn.execute(
+                        "SELECT id, status FROM project_documents WHERE workspace_id = ? AND content_hash = ? AND id != ?",
+                        (workspace_id, digest_content, current["id"]),
+                    ).fetchone()
                     if duplicate is not None:
-                        raise ProjectDocumentError("DOCUMENT_DUPLICATE", "同项目已有相同正文", {"id": duplicate["id"], "status": duplicate["status"]})
+                        raise ProjectDocumentError(
+                            "DOCUMENT_DUPLICATE",
+                            "同项目已有相同正文",
+                            {"id": duplicate["id"], "status": duplicate["status"]},
+                        )
                     usage = self._usage(conn, workspace_id)
                     if usage["activeBytes"] - current["size_bytes"] + size > ACTIVE_LIMIT_BYTES:
-                        raise ProjectDocumentError("ACTIVE_CAPACITY_EXCEEDED", "项目活跃文档容量不足")
+                        raise ProjectDocumentError(
+                            "ACTIVE_CAPACITY_EXCEEDED", "项目活跃文档容量不足"
+                        )
                     if digest_content != current["content_hash"]:
                         body_key = self._write_body(content_bytes)
-                if title == current["title"] and description == current["description"] and digest_content == current["content_hash"]:
+                if (
+                    title == current["title"]
+                    and description == current["description"]
+                    and digest_content == current["content_hash"]
+                    and source_paths == json.loads(str(current["source_paths"]))
+                ):
                     row, outcome = current, "unchanged"
                 else:
-                    conn.execute("UPDATE project_documents SET title = ?, description = ?, body_key = ?, content_hash = ?, size_bytes = ?, revision = revision + 1, updated_at = ? WHERE id = ?", (title, description, body_key, digest_content, size, now, current["id"]))
-                    row, outcome = conn.execute("SELECT * FROM project_documents WHERE id = ?", (current["id"],)).fetchone(), "updated"
+                    conn.execute(
+                        "UPDATE project_documents SET title = ?, description = ?, body_key = ?, content_hash = ?, size_bytes = ?, source_paths = ?, revision = revision + 1, updated_at = ? WHERE id = ?",
+                        (title, description, body_key, digest_content, size, json.dumps(source_paths, ensure_ascii=False), now, current["id"]),
+                    )
+                    row, outcome = (
+                        conn.execute(
+                            "SELECT * FROM project_documents WHERE id = ?", (current["id"],)
+                        ).fetchone(),
+                        "updated",
+                    )
             if outcome != "unchanged":
                 self._bump_scope(conn, workspace_id)
-            result = {"action": mode, "outcome": outcome, "document": self._summary(row), "usage": self._usage(conn, workspace_id)}
+            result = {"outcome": outcome, "usage": self._usage(conn, workspace_id)}
+            if outcome == "deleted":
+                result["id"] = row["id"]
+            else:
+                result["document"] = self._summary(row)
             self._save_request(conn, workspace_id, request_id, digest, result)
         self.store.cleanup_orphans()
         return result
 
-    def create(self, *, workspace_id: str, request_id: str, title: str, content: str, description: str = "") -> dict[str, Any]:
-        return self._write(workspace_id=workspace_id, request_id=request_id, payload={"title": title, "description": description, "content": content}, mode="create")
+    def create(
+        self, *, workspace_id: str, request_id: str, title: str, content: str, description: str = "", source_paths: list[str] | None = None
+    ) -> dict[str, Any]:
+        return self._write(
+            workspace_id=workspace_id,
+            request_id=request_id,
+            payload={"title": title, "description": description, "content": content, "sourcePaths": [] if source_paths is None else source_paths},
+            mode="create",
+        )
 
-    def update(self, *, workspace_id: str, id: str, request_id: str, expected_revision: int, **fields: Any) -> dict[str, Any]:
+    def update(
+        self, *, workspace_id: str, id: str, request_id: str, expected_revision: int, **fields: Any
+    ) -> dict[str, Any]:
         payload = {"id": id, "expectedRevision": expected_revision, **fields}
-        return self._write(workspace_id=workspace_id, request_id=request_id, payload=payload, mode="update")
+        return self._write(
+            workspace_id=workspace_id, request_id=request_id, payload=payload, mode="update"
+        )
 
-    def archive(self, *, workspace_id: str, id: str, request_id: str, expected_revision: int) -> dict[str, Any]:
-        return self._write(workspace_id=workspace_id, request_id=request_id, payload={"id": id, "expectedRevision": expected_revision}, mode="archive")
+    def archive(
+        self, *, workspace_id: str, id: str, request_id: str, expected_revision: int
+    ) -> dict[str, Any]:
+        return self._write(
+            workspace_id=workspace_id,
+            request_id=request_id,
+            payload={"id": id, "expectedRevision": expected_revision},
+            mode="archive",
+        )
 
-    def search(self, *, workspace_id: str, query: str, limit: int = 4, include_archived: bool = False, id: str | None = None) -> dict[str, Any]:
+    def delete(
+        self,
+        *,
+        workspace_id: str,
+        id: str,
+        request_id: str,
+        expected_revision: int,
+    ) -> dict[str, Any]:
+        """Delete an active or archived document using the same version contract."""
+        return self._write(
+            workspace_id=workspace_id,
+            request_id=request_id,
+            payload={"id": id, "expectedRevision": expected_revision},
+            mode="delete",
+        )
+
+    def search(
+        self,
+        *,
+        workspace_id: str,
+        query: str,
+        limit: int = 4,
+        include_archived: bool = False,
+        id: str | None = None,
+    ) -> dict[str, Any]:
         self._workspace(workspace_id)
         query_norm = unicodedata.normalize("NFKC", query or "").casefold().strip()
         terms = query_norm.split()
@@ -336,7 +583,7 @@ class ProjectDocumentService:
             raise ProjectDocumentError("INVALID_INPUT", "查询归档文档必须指定 id")
         if id:
             id = self._uuid(id, "id")
-        with self.store.connect() as conn:
+        with self._connect() as conn:
             conn.execute("BEGIN")
             clauses = ["workspace_id = ?"]
             params: list[Any] = [workspace_id]
@@ -345,7 +592,10 @@ class ProjectDocumentService:
                 params.append(id)
             if not include_archived:
                 clauses.append("status = 'active'")
-            rows = conn.execute(f"SELECT * FROM project_documents WHERE {' AND '.join(clauses)} ORDER BY updated_at DESC, id DESC", params).fetchall()
+            rows = conn.execute(
+                f"SELECT * FROM project_documents WHERE {' AND '.join(clauses)} ORDER BY updated_at DESC, id DESC",
+                params,
+            ).fetchall()
             if id and not rows:
                 exists = conn.execute(
                     "SELECT 1 FROM project_documents WHERE workspace_id = ? AND id = ?",
@@ -356,45 +606,66 @@ class ProjectDocumentService:
             candidates: list[tuple[int, str, sqlite3.Row, str, int]] = []
             for row in rows:
                 content = self._read_verified(row)
-                lines = content.splitlines() or [""]
-                normalized_content = unicodedata.normalize("NFKC", content).casefold()
-                score = sum(normalized_content.count(term) for term in terms)
-                matches = [i for i, line in enumerate(lines) if all(term in unicodedata.normalize("NFKC", line).casefold() for term in terms)]
-                if not matches:
+                best_score = 0
+                score = 0
+                best_line: tuple[int, str, str] | None = None
+                for index, line in enumerate(content.split("\n")):
+                    normalized = unicodedata.normalize("NFKC", line).casefold()
+                    counts = [normalized.count(term) for term in terms]
+                    if 0 in counts:
+                        continue
+                    line_score = sum(counts)
+                    score += line_score
+                    if line_score > best_score:
+                        best_score = line_score
+                        best_line = (index, line, normalized)
+                if best_line is None:
                     continue
-                index = matches[0]
-                line = lines[index]
-                normalized_line = unicodedata.normalize("NFKC", line).casefold()
-                positions = [normalized_line.find(term) for term in terms if normalized_line.find(term) >= 0]
-                normalized_position = min(positions) if positions else 0
+                index, line, normalized_line = best_line
+                normalized_position = min(normalized_line.index(term) for term in terms)
                 original_position = self._original_position(line, normalized_position)
-                start = max(0, original_position - 120)
-                end = min(len(line), start + 240)
-                if end - start < 240:
-                    start = max(0, end - 240)
-                snippet = line[start:end]
-                if start:
-                    snippet = "…" + snippet
-                if end < len(line):
-                    snippet += "…"
+                snippet = self._snippet(line, original_position)
                 candidates.append((score, str(row["updated_at"]), row, snippet, index))
             candidates.sort(key=lambda item: str(item[2]["id"]), reverse=True)
             candidates.sort(key=lambda item: item[1], reverse=True)
             candidates.sort(key=lambda item: item[0], reverse=True)
             items = [
-                {"id": row["id"], "title": row["title"], "revision": row["revision"], "status": row["status"], "snippet": snippet, "startLine": index + 1, "endLine": index + 1}
+                {
+                    "id": row["id"],
+                    "title": row["title"],
+                    "revision": row["revision"],
+                    "status": row["status"],
+                    "snippet": snippet,
+                    "startLine": index + 1,
+                    "endLine": index + 1,
+                }
                 for _, _, row, snippet, index in candidates[:limit]
             ]
             return {"items": items}
 
     @staticmethod
     def _original_position(line: str, normalized_position: int) -> int:
-        consumed = 0
-        for index, char in enumerate(line):
-            consumed += len(unicodedata.normalize("NFKC", char).casefold())
-            if consumed > normalized_position:
-                return index
-        return len(line)
+        start, end = 0, len(line)
+        while start < end:
+            middle = (start + end) // 2
+            prefix_length = len(unicodedata.normalize("NFKC", line[: middle + 1]).casefold())
+            if prefix_length <= normalized_position:
+                start = middle + 1
+            else:
+                end = middle
+        return start
+
+    @staticmethod
+    def _snippet(line: str, position: int) -> str:
+        limit = 240
+        if len(line) <= limit:
+            return line
+        if position < limit // 2:
+            return line[: limit - 1] + "…"
+        if position >= len(line) - limit // 2:
+            return "…" + line[-(limit - 1) :]
+        start = position - limit // 2 + 1
+        return "…" + line[start : start + limit - 2] + "…"
 
 
 __all__ = ["ProjectDocumentError", "ProjectDocumentService"]

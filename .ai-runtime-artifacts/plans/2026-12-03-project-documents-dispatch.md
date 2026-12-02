@@ -27,6 +27,7 @@ created_at: 2026-12-03
 | WU-03 Gateway | `nanobot/webui/project_documents_api.py`、记忆 settings 路由和线路测试 | 先用契约独立推进，真实读写依赖 WU-01 和 WU-05 |
 | WU-04 管理页 | `webui/src/components/settings/memory/`、`api.ts`、翻译和交互测试 | 通过协议契约独立推进，浏览器验收接入 WU-03 |
 | WU-05 项目身份 | `nanobot/memory/project_document_scopes.py`、`nanobot/workspace_identity.py` 和作用域测试 | Leader 负责，共供 WU-02 和 WU-03 使用 |
+| WU-06 浏览器验收 | `verifications/assets/2026-12-03-project-documents/` | 隔离 Gateway 和浏览器可先装配，验收使用最终生产构建 |
 
 各单元在同一 checkout 使用不相交的文件。HTTP、WebSocket 和 Agent 契约见[计划第 3 节](2026-12-03-project-documents-plan.md#3-接口契约)。全链路运行按计划第 6 节验收。
 

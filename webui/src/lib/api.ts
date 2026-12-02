@@ -2619,10 +2619,14 @@ export interface ProjectDocumentSummary {
   status: ProjectDocumentStatus; revision: number; contentHash: string;
   sizeBytes: number; createdAt: string; updatedAt: string; archivedAt: string | null;
 }
-export interface ProjectDocumentDetail extends ProjectDocumentSummary { content: string }
+export interface ProjectDocumentDetail extends ProjectDocumentSummary {
+  content: string;
+  storageRef?: string;
+  sourcePaths?: string[];
+}
 export interface ProjectDocumentUsage {
   activeBytes: number; activeLimitBytes: number; activeCount: number;
-  activeCountLimit: number; maxDocumentBytes: number;
+  activeCountLimit: number; maxDocumentBytes: number; archivedCount?: number;
 }
 export interface ProjectDocumentWorkspace { id: string; name: string }
 export interface ProjectDocumentListPayload {
@@ -2650,9 +2654,10 @@ export async function fetchProjectDocument(token: string, workspaceId: string, i
   const params = new URLSearchParams({ workspaceId, id });
   return request(`${PROJECT_DOCUMENTS_BASE}/detail?${params.toString()}`, token, { signal }, API_READ_TIMEOUT_MS);
 }
-export interface ProjectDocumentCreateInput { workspaceId: string; requestId: string; title: string; description?: string; content: string }
-export interface ProjectDocumentUpdateInput { workspaceId: string; id: string; requestId: string; expectedRevision: number; title?: string; description?: string; content?: string }
+export interface ProjectDocumentCreateInput { workspaceId: string; requestId: string; title: string; description?: string; content: string; sourcePaths?: string[] }
+export interface ProjectDocumentUpdateInput { workspaceId: string; id: string; requestId: string; expectedRevision: number; title?: string; description?: string; content?: string; sourcePaths?: string[] }
 export interface ProjectDocumentArchiveInput { workspaceId: string; id: string; requestId: string; expectedRevision: number }
+export interface ProjectDocumentDeleteResult { outcome: "deleted"; id: string; usage: ProjectDocumentUsage }
 async function projectDocumentMutation<T>(transport: WebUIMutationTransport, action: string, payload: Record<string, unknown>): Promise<T> {
   const response = await mutation<
     { ok: true; result: T }
@@ -2673,4 +2678,7 @@ export function updateProjectDocument(transport: WebUIMutationTransport, input: 
 }
 export function archiveProjectDocument(transport: WebUIMutationTransport, input: ProjectDocumentArchiveInput) {
   return projectDocumentMutation<ProjectDocumentMutationResult>(transport, "memory.project_document_archive", { ...input });
+}
+export function deleteProjectDocument(transport: WebUIMutationTransport, input: ProjectDocumentArchiveInput) {
+  return projectDocumentMutation<ProjectDocumentDeleteResult>(transport, "memory.project_document_delete", { ...input });
 }

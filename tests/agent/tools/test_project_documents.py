@@ -26,7 +26,19 @@ class FakeDocuments:
 
     def search(self, **kwargs):
         self.calls.append(("search", kwargs))
-        return {"items": [{"id": "d1", "title": "网关", "revision": 1, "status": "active", "snippet": "启动网关", "startLine": 1, "endLine": 1}]}
+        return {
+            "items": [
+                {
+                    "id": "d1",
+                    "title": "网关",
+                    "revision": 1,
+                    "status": "active",
+                    "snippet": "启动网关",
+                    "startLine": 1,
+                    "endLine": 1,
+                }
+            ]
+        }
 
     def create(self, **kwargs):
         self.calls.append(("create", kwargs))
@@ -43,19 +55,29 @@ class FakeDocuments:
 
 def _tool(service=None, *, enabled=True, scope="project-a", kind="search"):
     service = service or FakeDocuments()
-    cls = {"search": DocumentSearchTool, "create": DocumentCreateTool, "manage": DocumentManageTool}[kind]
-    return cls.create(ToolContext(
-        config=object(), workspace="/tmp", attributes={
-            "project_documents_service": lambda: service,
-            "project_documents_scope": lambda: scope,
-            "project_documents_enabled": lambda: enabled,
-        },
-    )), service
+    cls = {
+        "search": DocumentSearchTool,
+        "create": DocumentCreateTool,
+        "manage": DocumentManageTool,
+    }[kind]
+    return cls.create(
+        ToolContext(
+            config=object(),
+            workspace="/tmp",
+            attributes={
+                "project_documents_service": lambda: service,
+                "project_documents_scope": lambda: scope,
+                "project_documents_enabled": lambda: enabled,
+            },
+        )
+    ), service
 
 
 def _ctx(turn="turn-1", workspace="project-a"):
     attrs = {"project_documents_state": ProjectDocumentTurnState(workspace)} if workspace else {}
-    return RequestContext(channel="webui", chat_id="c1", session_key="s1", turn_id=turn, attributes=attrs)
+    return RequestContext(
+        channel="webui", chat_id="c1", session_key="s1", turn_id=turn, attributes=attrs
+    )
 
 
 async def _run(tool, *, ctx=None, **kwargs):
@@ -150,5 +172,8 @@ async def test_invalid_search_does_not_claim_slot_and_registry_rejects_extra_fie
     registry = ToolRegistry()
     registry.register(_tool(kind="manage")[0])
     with request_context(_ctx(turn="turn-3")):
-        result = await registry.execute("document_manage", {"action": "archive", "id": "d1", "expectedRevision": 1, "unexpected": True})
+        result = await registry.execute(
+            "document_manage",
+            {"action": "archive", "id": "d1", "expectedRevision": 1, "unexpected": True},
+        )
     assert result.is_error

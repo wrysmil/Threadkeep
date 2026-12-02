@@ -4,7 +4,7 @@ import i18n from "@/i18n";
 import { MemoryListView } from "@/components/settings/memory/MemoryListView";
 import { EpisodeListView } from "@/components/settings/memory/EpisodeListView";
 import { MemoryPage } from "@/components/workspace/MemoryPage";
-import type { EpisodePayload, MemoryPayload, SettingsPayload } from "@/lib/types";
+import type { EpisodePayload, MemoryPayload } from "@/lib/types";
 
 const api = vi.hoisted(() => ({ listMemories: vi.fn(), listEpisodes: vi.fn(), fetchMemory: vi.fn(), fetchEpisode: vi.fn(), deleteMemory: vi.fn(), deleteEpisode: vi.fn() }));
 vi.mock("@/lib/api", async (original) => ({ ...await original<typeof import("@/lib/api")>(), ...api }));
@@ -33,12 +33,16 @@ afterEach(cleanup);
 
 describe("记忆页面信息与筛选", () => {
   it("显示记忆页标题并保留分类和筛选", async () => {
-    const { container } = render(<MemoryPage settingsSnapshot={null} onSettingsChange={vi.fn()} />);
+    const { container } = render(<MemoryPage />);
     expect(await screen.findByRole("tab", { name: "长期信息" })).toBeInTheDocument();
     expect(screen.getByText("关于你的记忆")).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "对话片段" })).toBeInTheDocument();
-    expect(screen.getByRole("switch")).toBeInTheDocument();
-    expect(screen.getByRole("searchbox")).toBeInTheDocument();
+    // 记忆已固定常开：不再有关闭开关，改为状态标记。
+    expect(screen.queryByRole("switch")).toBeNull();
+    expect(screen.getByTestId("memory-always-on")).toBeInTheDocument();
+    // 默认页签是运行时记忆，长期信息的搜索框要在切到该页签后出现。
+    fireEvent.click(screen.getByRole("tab", { name: "长期信息" }));
+    expect(await screen.findByRole("searchbox")).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
     expect(container.querySelector(".assistant-page-header")).toBeNull();
     expect(container.querySelector("img[src='/illustrations/zhixu-toolbox.webp']")).toBeNull();
@@ -165,17 +169,9 @@ describe("记忆页面信息与筛选", () => {
     expect(screen.queryByText("来源会话未记录")).toBeNull();
   });
 
-  it("深链直开时跟随后端异步加载到的设置同步自动记忆开关", async () => {
-    const { rerender } = render(<MemoryPage settingsSnapshot={null} onSettingsChange={vi.fn()} />);
-    const toggle = await screen.findByRole("switch");
-    expect(toggle).toHaveAttribute("aria-checked", "false");
-
-    rerender(
-      <MemoryPage
-        settingsSnapshot={{ runtime: { memory_enabled: true } } as unknown as SettingsPayload}
-        onSettingsChange={vi.fn()}
-      />,
-    );
-    await waitFor(() => expect(screen.getByRole("switch")).toHaveAttribute("aria-checked", "true"));
+  it("不再提供记忆开关，改为常开标记", async () => {
+    render(<MemoryPage />);
+    expect(await screen.findByTestId("memory-always-on")).toBeInTheDocument();
+    expect(screen.queryByRole("switch")).toBeNull();
   });
 });

@@ -67,7 +67,15 @@ class MemorySettingsOperations:
     project_document_create: Callable[..., dict[str, Any]] | None = None
     project_document_update: Callable[..., dict[str, Any]] | None = None
     project_document_archive: Callable[..., dict[str, Any]] | None = None
+    project_document_delete: Callable[..., dict[str, Any]] | None = None
 
+
+PROJECT_DOCUMENT_WRITE_ACTIONS = frozenset({
+    "project-document-create", "project-document-update", "project-document-archive", "project-document-delete",
+})
+PROJECT_DOCUMENT_ACTIONS = PROJECT_DOCUMENT_WRITE_ACTIONS | {
+    "project-documents-workspaces", "project-documents-list", "project-document-detail",
+}
 
 # Canonical set of actions this domain understands; the settings router uses
 # it to route ``("system", action)`` into this handler.
@@ -82,12 +90,7 @@ MEMORY_ACTION_NAMES = frozenset({
     "runtime-memory-list",
     "runtime-memory-upsert",
     "runtime-memory-delete",
-    "project-documents-workspaces",
-    "project-documents-list",
-    "project-document-detail",
-    "project-document-create",
-    "project-document-update",
-    "project-document-archive",
+    *PROJECT_DOCUMENT_ACTIONS,
 })
 
 
@@ -107,11 +110,14 @@ class MemorySettingsHandler:
         try:
             payload = dispatch(self._ops, action, request)
         except WebUISettingsError as exc:
+            code = exc.code
+            if code is None and action in PROJECT_DOCUMENT_ACTIONS:
+                code = "INVALID_INPUT" if exc.status == 400 else "STORAGE_UNAVAILABLE"
             return SettingsRouteResult.failure(
                 exc.status,
                 exc.message,
-                code=getattr(exc, "code", None),
-                details=getattr(exc, "details", None),
+                code=code,
+                details=exc.details,
             )
         except sqlite3.OperationalError as exc:
             # 记忆库是单写者（SQLite）。idle 提取/批量写入提交时，WebUI 删除会
@@ -236,15 +242,12 @@ def dispatch(
             raise WebUISettingsError("workspaceId is required")
         return handler(workspace_id=workspace_id, id=document_id)
 
-    if action in {
-        "project-document-create",
-        "project-document-update",
-        "project-document-archive",
-    }:
+    if action in PROJECT_DOCUMENT_WRITE_ACTIONS:
         allowed = {
-            "project-document-create": {"workspaceId", "workspace_id", "requestId", "request_id", "title", "description", "content"},
-            "project-document-update": {"workspaceId", "workspace_id", "requestId", "request_id", "id", "expectedRevision", "expected_revision", "title", "description", "content"},
+            "project-document-create": {"workspaceId", "workspace_id", "requestId", "request_id", "title", "description", "content", "sourcePaths"},
+            "project-document-update": {"workspaceId", "workspace_id", "requestId", "request_id", "id", "expectedRevision", "expected_revision", "title", "description", "content", "sourcePaths"},
             "project-document-archive": {"workspaceId", "workspace_id", "requestId", "request_id", "id", "expectedRevision", "expected_revision"},
+            "project-document-delete": {"workspaceId", "workspace_id", "requestId", "request_id", "id", "expectedRevision", "expected_revision"},
         }[action]
         unknown = set(payload) - allowed
         if unknown:
@@ -255,6 +258,7 @@ def dispatch(
             "project-document-create": operations.project_document_create,
             "project-document-update": operations.project_document_update,
             "project-document-archive": operations.project_document_archive,
+            "project-document-delete": operations.project_document_delete,
         }[action]
         if handler is None:
             raise WebUISettingsError("project documents service is not configured", status=503)
@@ -275,17 +279,23 @@ def dispatch(
             description = payload.get("description", "")
             if not isinstance(description, str):
                 raise WebUISettingsError("description must be a string")
-            return handler(
-                workspace_id=workspace_id,
-                request_id=request_id,
-                title=title,
-                description=description,
-                content=content,
-            )
+            create_kwargs: dict[str, Any] = {
+                "workspace_id": workspace_id,
+                "request_id": request_id,
+                "title": title,
+                "description": description,
+                "content": content,
+            }
+            if "sourcePaths" in payload:
+                source_paths = payload["sourcePaths"]
+                if not isinstance(source_paths, list) or not all(isinstance(path, str) for path in source_paths):
+                    raise WebUISettingsError("sourcePaths must be an array of strings")
+                create_kwargs["source_paths"] = source_paths
+            return handler(**create_kwargs)
         expected_revision = payload.get("expectedRevision", payload.get("expected_revision"))
         if not document_id or not isinstance(expected_revision, int) or isinstance(expected_revision, bool):
             raise WebUISettingsError("id and expectedRevision are required")
-        if action == "project-document-archive":
+        if action in {"project-document-archive", "project-document-delete"}:
             return handler(
                 workspace_id=workspace_id,
                 id=document_id,
@@ -297,6 +307,10 @@ def dispatch(
             for key in ("title", "description", "content")
             if key in payload
         }
+        if "sourcePaths" in payload:
+            if not isinstance(payload["sourcePaths"], list) or not all(isinstance(path, str) for path in payload["sourcePaths"]):
+                raise WebUISettingsError("sourcePaths must be an array of strings")
+            patch["source_paths"] = payload["sourcePaths"]
         if not patch:
             raise WebUISettingsError("at least one document field is required")
         return handler(
