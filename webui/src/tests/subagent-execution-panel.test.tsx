@@ -4,6 +4,7 @@ import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { AgentActivityCluster } from "@/components/thread/AgentActivityCluster";
+import { ThreadMessages } from "@/components/thread/ThreadMessages";
 import {
   SubagentExecutionEntry,
   SubagentExecutionEntryProvider,
@@ -563,6 +564,45 @@ describe("子 Agent 活动行", () => {
     }],
     createdAt: 1,
   };
+
+  it("shows tool output for the matching turn even when the spawn trace is absent", async () => {
+    const user = userEvent.setup();
+    const execution = state({ activities: [activity({
+      status: "succeeded", output: "hits=3",
+    })] });
+    const otherTurn = state({ invocationId: "inv-other", parentTurnId: "turn-other" });
+    const onOpen = vi.fn();
+    render(
+      <SubagentExecutionEntryProvider value={entryValue([execution, otherTurn], onOpen)}>
+        <ThreadMessages
+          messages={[
+            { id: "prompt", role: "user", content: "Research", turnId: "turn-1", createdAt: 1 },
+            { id: "trace", role: "tool", kind: "trace", content: "exec()", turnId: "turn-1", createdAt: 2 },
+          ]}
+          isStreaming
+          activeTurnId="turn-1"
+        />
+      </SubagentExecutionEntryProvider>,
+    );
+
+    const row = screen.getByTestId("subagent-execution-entry");
+    expect(row).toHaveAttribute("data-invocation-id", "inv-a");
+    await user.click(screen.getByText(i18n.t("thread.subagentExecution.process")));
+    await user.click(screen.getByRole("button", { name: i18n.t("thread.subagentExecution.detailToggle") }));
+    expect(screen.getByText("hits=3")).toBeVisible();
+    await user.click(row);
+    expect(onOpen).toHaveBeenCalledWith("inv-a", row);
+  });
+
+  it("keeps a single entry when the parent tool trace is present", () => {
+    render(
+      <SubagentExecutionEntryProvider value={entryValue([state()])}>
+        <ThreadMessages messages={[{ ...spawnMessage, turnId: "turn-1" }]} />
+      </SubagentExecutionEntryProvider>,
+    );
+
+    expect(screen.getAllByTestId("subagent-execution-entry")).toHaveLength(1);
+  });
 
   it("活动簇折叠时主聊天仍保留可点击的 Agent 活动行", async () => {
     const user = userEvent.setup();

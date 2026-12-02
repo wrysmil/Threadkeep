@@ -1,8 +1,10 @@
-import { memo, useCallback, useMemo, useRef } from "react";
+import { Fragment, memo, useCallback, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { MessageBubble } from "@/components/MessageBubble";
-import { AgentActivityCluster } from "@/components/thread/AgentActivityCluster";
+import { AgentActivityCluster, collectSubagentItems } from "@/components/thread/AgentActivityCluster";
+import { coalesceActivityMessages } from "@/components/thread/activity/activity-message-model";
 import { AssistantSelectionAction } from "@/components/thread/AssistantSelectionAction";
+import { SubagentExecutionEntry, useSubagentExecutionEntryValue } from "@/components/thread/SubagentExecutionActivity";
 import { projectActivityTimeline, type TurnUnit } from "@/lib/activity-timeline";
 import {
   collectKnowledgeSourcesByTurn,
@@ -11,6 +13,7 @@ import {
 import type { CliAppInfo, McpPresetInfo, RetryStatus, SlashCommand, UIMessage } from "@/lib/types";
 import type { AgentProfile } from "@/lib/agents/types";
 import { KnowledgeSources } from "@/components/thread/KnowledgeSources";
+import type { SubagentExecutionState } from "@/features/subagent-execution/types";
 
 interface ThreadMessagesProps {
   messages: UIMessage[];
@@ -37,6 +40,38 @@ export type DisplayUnit = TurnUnit;
 
 export function buildDisplayUnits(messages: UIMessage[]): DisplayUnit[] {
   return projectActivityTimeline(messages);
+}
+
+function unlinkedExecutionsByUnit(
+  units: DisplayUnit[],
+  executions: Readonly<Record<string, SubagentExecutionState>> | undefined,
+): Map<number, string[]> {
+  const entries = new Map<number, string[]>();
+  if (!executions || !Object.keys(executions).length) return entries;
+  const activityByTurn = new Map<string, number>();
+  const promptByTurn = new Map<string, number>();
+  const linkedCalls = new Set<string>();
+  units.forEach((unit, index) => {
+    if (unit.type === "activity") {
+      for (const message of unit.messages) {
+        if (message.turnId) activityByTurn.set(message.turnId, index);
+      }
+      for (const item of collectSubagentItems(coalesceActivityMessages(unit.messages))) {
+        if (item.toolCallId) linkedCalls.add(item.toolCallId);
+      }
+    } else if (unit.message.role === "user" && unit.message.turnId) {
+      promptByTurn.set(unit.message.turnId, index);
+    }
+  });
+  for (const { snapshot } of Object.values(executions)) {
+    if (linkedCalls.has(snapshot.parentToolCallId)) continue;
+    const index = activityByTurn.get(snapshot.parentTurnId) ?? promptByTurn.get(snapshot.parentTurnId);
+    if (index === undefined) continue;
+    const invocationIds = entries.get(index) ?? [];
+    invocationIds.push(snapshot.invocationId);
+    entries.set(index, invocationIds);
+  }
+  return entries;
 }
 
 export function assistantForkFlags(units: DisplayUnit[]): boolean[] {
@@ -85,6 +120,8 @@ export function ThreadMessages({
   onOpenKnowledgeSource,
 }: ThreadMessagesProps) {
   const { t } = useTranslation();
+  const executionContext = useSubagentExecutionEntryValue();
+  const executions = executionContext?.capability ? executionContext.byInvocationId : undefined;
   const messageListRef = useRef<HTMLDivElement>(null);
   const units = useMemo(
     () => buildDisplayUnits(messages),
@@ -119,6 +156,7 @@ export function ThreadMessages({
     ? activeTurnStartIndex(units, activeTurnId)
     : units.length;
   const unitKeys = useMemo(() => unitKeysForDisplay(units), [units]);
+  const unlinkedExecutions = useMemo(() => unlinkedExecutionsByUnit(units, executions), [units, executions]);
   let nextUserIndex = hiddenUserMessageCount;
 
   return (
@@ -159,9 +197,9 @@ export function ThreadMessages({
           && unit.message.deliveryStatus !== "failed"
         ) nextUserIndex += 1;
 
-        return (
+        const invocationIds = unlinkedExecutions.get(index);
+        const displayUnit = (
           <ThreadDisplayUnit
-            key={unitKeys[index]}
             unitKey={unitKeys[index]}
             unit={unit}
             marginTop={marginTop}
@@ -199,6 +237,18 @@ export function ThreadMessages({
             }
             onOpenKnowledgeSource={onOpenKnowledgeSource}
           />
+        );
+        return (
+          <Fragment key={unitKeys[index]}>
+            {displayUnit}
+            {invocationIds?.length ? (
+              <div className="mt-1.5 flex w-full max-w-[45rem] flex-col gap-1">
+                {invocationIds.map((invocationId) => (
+                  <SubagentExecutionEntry key={invocationId} invocationId={invocationId} />
+                ))}
+              </div>
+            ) : null}
+          </Fragment>
         );
       })}
       {pendingActivity ? (

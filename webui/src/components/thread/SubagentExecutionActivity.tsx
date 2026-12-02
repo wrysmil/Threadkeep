@@ -51,7 +51,7 @@ export function SubagentExecutionEntryProvider({
   );
 }
 
-function useSubagentExecutionEntryValue(): SubagentExecutionEntryValue | null {
+export function useSubagentExecutionEntryValue(): SubagentExecutionEntryValue | null {
   return useContext(SubagentExecutionEntryContext);
 }
 
@@ -264,12 +264,15 @@ function ActivitySummary({ label, value }: { label: string; value: string | null
   );
 }
 
-export function SubagentExecutionEntry({ item }: { item: GenericToolRunItem }) {
+export function SubagentExecutionEntry({ item, invocationId: directId }: {
+  item?: GenericToolRunItem;
+  invocationId?: string;
+}) {
   const { t, i18n } = useTranslation();
   const context = useSubagentExecutionEntryValue();
-  const invocationId = item.toolCallId
-    ? context?.invocationIdByToolCallId[item.toolCallId] ?? null
-    : null;
+  const invocationId = directId ?? (item?.toolCallId
+    ? context?.invocationIdByToolCallId[item.toolCallId]
+    : undefined);
   const execution = invocationId ? context?.byInvocationId[invocationId] ?? null : null;
   const [nowMs, setNowMs] = useState(() => Date.now());
 
@@ -282,20 +285,20 @@ export function SubagentExecutionEntry({ item }: { item: GenericToolRunItem }) {
 
   // Old gateways keep the original generic row with no extra affordance.
   if (!context || !context.capability) {
-    return <GenericToolRun items={[item]} />;
+    return item ? <GenericToolRun items={[item]} /> : null;
   }
 
   // Legacy chats have no trustworthy association. Keep the original generic row
   // visible and explicitly say that execution details are unavailable.
   if (!execution || !invocationId) {
-    return (
+    return item ? (
       <div data-testid="subagent-execution-unavailable">
         <GenericToolRun items={[item]} />
         <p className="pl-[1.625rem] text-[11px] text-muted-foreground">
           {t("thread.subagentExecution.unavailable", { defaultValue: "No execution details" })}
         </p>
       </div>
-    );
+    ) : null;
   }
 
   const snapshot = execution.snapshot;
@@ -314,7 +317,9 @@ export function SubagentExecutionEntry({ item }: { item: GenericToolRunItem }) {
     ? context?.agentIconById?.[snapshot.agentId] ?? ""
     : "";
 
-  return (
+  const toolActivities = execution.activities.filter((activity) => activity.kind === "tool");
+
+  const entry = (
     <button
       type="button"
       data-testid="subagent-execution-entry"
@@ -361,6 +366,25 @@ export function SubagentExecutionEntry({ item }: { item: GenericToolRunItem }) {
         aria-hidden
       />
     </button>
+  );
+  return (
+    <div className="min-w-0">
+      {entry}
+      {toolActivities.length > 0 ? (
+        <details className="group/tool-activity ml-7">
+          <summary className="flex w-fit cursor-pointer list-none items-center gap-1 rounded-control px-1 py-0.5 text-xs text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <ChevronRight className="h-3.5 w-3.5 group-open/tool-activity:rotate-90" aria-hidden />
+            {t("thread.subagentExecution.process", { defaultValue: "Execution" })}
+            <span className="tabular-nums">{toolActivities.length}</span>
+          </summary>
+          <ol>
+            {toolActivities.map((activity) => (
+              <SubagentExecutionActivity key={activity.activityId} activity={activity} nowMs={nowMs} />
+            ))}
+          </ol>
+        </details>
+      ) : null}
+    </div>
   );
 }
 

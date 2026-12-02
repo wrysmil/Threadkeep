@@ -594,7 +594,7 @@ function ActivityModelMessage({
  * 只保留能解析成 `spawn` 的 trace 行，判定口径与活动簇内的一致；状态以账本快照为准，
  * 因此这里的兜底状态只用于占位，不参与入口展示。
  */
-function collectSubagentItems(messages: UIMessage[]): GenericToolRunItem[] {
+export function collectSubagentItems(messages: UIMessage[]): GenericToolRunItem[] {
   const items: GenericToolRunItem[] = [];
   for (const message of messages) {
     if (message.kind !== "trace") continue;

@@ -89,12 +89,12 @@ export function ActivityStep({
           <span className={cn("min-w-0 flex-1 break-words text-foreground/85", labelSingleLine && "truncate", labelClassName)}>
             {label}
           </span>
-          {state && (
-            <span role="img" aria-label={statusLabel} title={statusLabel} className="inline-flex h-6 shrink-0 items-center">
+          {state ? (
+            <span role="img" aria-label={statusLabel} title={statusLabel} className="inline-flex h-6 w-6 shrink-0 items-center justify-center">
               <state.icon className={cn("h-3.5 w-3.5", state.style)} aria-hidden />
             </span>
-          )}
-          {detail && (
+          ) : detail ? <span className="w-6 shrink-0" aria-hidden /> : null}
+          {detail ? (
             <button
               type="button"
               aria-label={toggleLabel}
@@ -105,7 +105,7 @@ export function ActivityStep({
             >
               <ChevronRight className={cn("h-3.5 w-3.5 transition-transform motion-reduce:transition-none", detailOpen && "rotate-90")} aria-hidden />
             </button>
-          )}
+          ) : state ? <span className="w-6 shrink-0" aria-hidden /> : null}
         </div>
         {detail && detailOpen ? (
           <div
