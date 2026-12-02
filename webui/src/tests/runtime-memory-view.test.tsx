@@ -186,6 +186,34 @@ describe("RuntimeMemoryView", () => {
     expect(screen.getByLabelText("查看工作区")).toBeDisabled();
   });
 
+  it("edits an entry through the same dialog", async () => {
+    upsertRuntimeMemory.mockResolvedValue({ message: "Entry replaced.", entryCount: 3 });
+    render(<RuntimeMemoryView />);
+    await screen.findByText("回复先给结论");
+
+    await userEvent.click(screen.getByRole("button", { name: /编辑：回复先给结论/ }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText("编辑运行时记忆")).toBeInTheDocument();
+    const field = within(dialog).getByLabelText("新条目内容");
+    expect(field).toHaveValue("回复先给结论");
+
+    await userEvent.clear(field);
+    await userEvent.type(field, "回复先给结论，再给理由");
+    await userEvent.click(within(dialog).getByRole("button", { name: "保存" }));
+
+    await waitFor(() =>
+      expect(upsertRuntimeMemory).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({
+          act: "replace",
+          old_text: "回复先给结论",
+          target: "user",
+          content: "回复先给结论，再给理由",
+        }),
+      ),
+    );
+  });
+
   it("asks for confirmation before deleting", async () => {
     deleteRuntimeMemory.mockResolvedValue({ deleted: "u1" });
     render(<RuntimeMemoryView />);

@@ -1,0 +1,10 @@
+import { render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+const list = vi.fn(); const workspaces = vi.fn(); const details = vi.fn();
+vi.mock("@/lib/api", () => ({ listProjectDocuments: (...a: unknown[]) => list(...a), listProjectDocumentWorkspaces: (...a: unknown[]) => workspaces(...a), fetchProjectDocument: (...a: unknown[]) => details(...a), createProjectDocument: vi.fn(), updateProjectDocument: vi.fn(), archiveProjectDocument: vi.fn() }));
+vi.mock("@/providers/ClientProvider", () => ({ useClient: () => ({ token: "tok", client: { requestMutation: vi.fn() } }) }));
+import { ProjectDocumentsView } from "@/components/settings/memory/ProjectDocumentsView";
+describe("ProjectDocumentsView", () => { beforeEach(() => { workspaces.mockResolvedValue({ items: [{ id: "ws", name: "Project" }] }); list.mockResolvedValue({ items: [{ id: "d", workspaceId: "ws", title: "Guide", description: "desc", status: "active", revision: 1, contentHash: "h", sizeBytes: 1, createdAt: "", updatedAt: "", archivedAt: null }], nextCursor: null, usage: { activeBytes: 1, activeLimitBytes: 10, activeCount: 1, activeCountLimit: 500, maxDocumentBytes: 5 } }); details.mockResolvedValue({ document: { id: "d", workspaceId: "ws", title: "Guide", description: "desc", content: "# Guide", status: "active", revision: 1, contentHash: "h", sizeBytes: 1, createdAt: "", updatedAt: "", archivedAt: null } }); });
+  it("loads a selected project and documents", async () => { render(<ProjectDocumentsView />); expect(await screen.findByText("Guide")).toBeInTheDocument(); expect(list).toHaveBeenCalledWith("tok", expect.objectContaining({ workspaceId: "ws" })); });
+  it("keeps the editor preview available", async () => { render(<ProjectDocumentsView />); await screen.findByText("Guide"); expect(screen.getByText("Select a document to view it.")).toBeInTheDocument(); });
+});

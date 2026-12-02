@@ -49,6 +49,7 @@ export function AddRuntimeMemoryDialog({
   error,
   onOpenChange,
   onSubmit,
+  initial,
 }: {
   open: boolean;
   defaultTarget: RuntimeMemoryTarget;
@@ -56,20 +57,27 @@ export function AddRuntimeMemoryDialog({
   error: string | null;
   onOpenChange: (open: boolean) => void;
   onSubmit: (draft: RuntimeMemoryDraft) => void;
+  /** 编辑已有条目时带入原值；为空表示新建。 */
+  initial?: {
+    content: string;
+    importance: RuntimeMemoryImportance;
+    branches: string[];
+  } | null;
 }) {
   const [target, setTarget] = useState<RuntimeMemoryTarget>(defaultTarget);
   const [content, setContent] = useState("");
   const [importance, setImportance] = useState<RuntimeMemoryImportance>("normal");
   const [branches, setBranches] = useState("");
 
-  // 每次打开都从干净状态开始，避免上一次的残稿混进新条目。
+  // 每次打开都从干净状态开始，避免上一次的残稿混进新条目；
+  // 编辑时改为带入原条目，保存走 replace。
   useEffect(() => {
     if (!open) return;
     setTarget(defaultTarget);
-    setContent("");
-    setImportance("normal");
-    setBranches("");
-  }, [open, defaultTarget]);
+    setContent(initial?.content ?? "");
+    setImportance(initial?.importance ?? "normal");
+    setBranches((initial?.branches ?? []).join(", "));
+  }, [open, defaultTarget, initial]);
 
   const canSubmit = content.trim().length > 0 && !saving;
 
@@ -87,9 +95,13 @@ export function AddRuntimeMemoryDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-xl gap-3 p-0">
         <DialogHeader className="space-y-1 px-6 pt-5">
-          <DialogTitle className="text-[15px]">添加运行时记忆</DialogTitle>
+          <DialogTitle className="text-[15px]">
+            {initial ? "编辑运行时记忆" : "添加运行时记忆"}
+          </DialogTitle>
           <DialogDescription className="text-[12px] text-muted-foreground">
-            常驻每轮对话；长篇背景请存入记忆空间。
+            {initial
+              ? "修改会替换原条目，保存后立即生效。"
+              : "常驻每轮对话；长篇背景请存入记忆空间。"}
           </DialogDescription>
         </DialogHeader>
 
@@ -179,7 +191,7 @@ export function AddRuntimeMemoryDialog({
           </Button>
           <Button type="button" size="sm" onClick={submit} disabled={!canSubmit}>
             {saving ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" aria-hidden /> : null}
-            添加
+            {initial ? "保存" : "添加"}
           </Button>
         </DialogFooter>
       </DialogContent>

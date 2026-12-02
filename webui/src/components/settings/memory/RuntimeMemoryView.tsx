@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Globe, Loader2, Plus, Search, Trash2 } from "lucide-react";
+import { Globe, Loader2, Pencil, Plus, Search, Trash2 } from "lucide-react";
 
 import {
   AlertDialog,
@@ -94,6 +94,7 @@ export function RuntimeMemoryView() {
   const [switchNotice, setSwitchNotice] = useState<string | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogTarget, setDialogTarget] = useState<RuntimeMemoryTarget>("user");
+  const [editing, setEditing] = useState<RuntimeMemoryEntry | null>(null);
   const [saving, setSaving] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<RuntimeMemoryEntry | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -155,7 +156,15 @@ export function RuntimeMemoryView() {
   const total = user.items.length + memory.items.length;
 
   const openDialog = (target: RuntimeMemoryTarget) => {
+    setEditing(null);
     setDialogTarget(target);
+    setError(null);
+    setDialogOpen(true);
+  };
+
+  const openEdit = (entry: RuntimeMemoryEntry) => {
+    setEditing(entry);
+    setDialogTarget(entry.target);
     setError(null);
     setDialogOpen(true);
   };
@@ -166,7 +175,8 @@ export function RuntimeMemoryView() {
     setError(null);
     try {
       await upsertRuntimeMemory(client, {
-        act: "add",
+        act: editing ? "replace" : "add",
+        ...(editing ? { old_text: editing.content } : {}),
         target: draft.target,
         content: draft.content,
         importance: draft.importance,
@@ -177,6 +187,7 @@ export function RuntimeMemoryView() {
           : {}),
       });
       setDialogOpen(false);
+      setEditing(null);
       notifySaved();
       // 写完直接切到刚写的归属并清空搜索词，保证新条目当场可见。
       setFilter(draft.target);
@@ -441,6 +452,16 @@ export function RuntimeMemoryView() {
                   type="button"
                   variant="ghost"
                   size="sm"
+                  aria-label={`编辑：${entry.content.slice(0, 20)}`}
+                  className="h-7 shrink-0 px-1.5 text-muted-foreground opacity-0 transition-opacity duration-150 focus-visible:opacity-100 group-hover:opacity-100 hover:text-foreground"
+                  onClick={() => openEdit(entry)}
+                >
+                  <Pencil className="h-3.5 w-3.5" aria-hidden />
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
                   aria-label={`删除：${entry.content.slice(0, 20)}`}
                   className="h-7 shrink-0 px-1.5 text-muted-foreground opacity-0 transition-opacity duration-150 focus-visible:opacity-100 group-hover:opacity-100 hover:text-destructive [li:hover_&]:opacity-100"
                   onClick={() => setPendingDelete(entry)}
@@ -462,6 +483,15 @@ export function RuntimeMemoryView() {
           if (!next) setError(null);
           setDialogOpen(next);
         }}
+        initial={
+          editing
+            ? {
+                content: editing.content,
+                importance: editing.importance,
+                branches: editing.branches,
+              }
+            : null
+        }
         onSubmit={(draft) => void add(draft)}
       />
 

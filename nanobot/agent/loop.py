@@ -46,6 +46,11 @@ from nanobot.agent.tools.context import (
 from nanobot.agent.tools.exec_session import ExecSessionManager
 from nanobot.agent.tools.file_state import FileStateStore, bind_file_states, reset_file_states
 from nanobot.agent.tools.message import capture_message_deliveries
+from nanobot.agent.tools.project_documents import (
+    PROJECT_DOCUMENT_STATE,
+    PROJECT_DOCUMENT_TOOL_NAMES,
+    ProjectDocumentTurnState,
+)
 from nanobot.agent.tools.registry import ToolRegistry
 from nanobot.agent.tools.runtime_control import AgentRuntimeControl
 from nanobot.agent.turn_delivery import (
@@ -86,6 +91,7 @@ from nanobot.runtime_context import (
     runtime_context_blocks_from_metadata,
 )
 from nanobot.security.workspace_access import (
+    WORKSPACE_SCOPE_METADATA_KEY,
     WorkspaceScopeResolver,
     bind_workspace_scope,
     reset_workspace_scope,
@@ -143,6 +149,7 @@ if TYPE_CHECKING:
     )
     from nanobot.cron.service import CronService
     from nanobot.memory.database import MemoryDatabase
+    from nanobot.memory.project_documents import ProjectDocumentService
     from nanobot.triggers.local_store import LocalTriggerStore
     from nanobot.webui.memory_services import MemoryServices
 
@@ -615,6 +622,7 @@ class AgentLoop:
         # ``_compute_working_memory_section``。
         self._memory_extraction_enabled = memory_extraction_enabled
         self._memory_services = memory_services
+        self._project_document_service: ProjectDocumentService | None = None
         self._memory_enabled_provider = memory_enabled_provider
         self._fallback_memory_services: MemoryServices | None = None
         # 知识域装配态：只保存配置，服务在第一次用到时才构造（避免未启用时导入
@@ -720,6 +728,21 @@ class AgentLoop:
             return self._resolve_memory_services(self._memory_services)
         except Exception as exc:  # noqa: BLE001 - 记忆库不可用不该拖垮一次调用
             logger.warning("memory tools: services resolution failed: {!r}", exc)
+            return None
+
+    def _project_document_service_for_tools(self) -> ProjectDocumentService | None:
+        """按需创建项目文档服务，避免关闭记忆时产生目录副作用。"""
+        try:
+            from nanobot.memory.project_document_scopes import registered_project_scopes
+            from nanobot.memory.project_documents import ProjectDocumentService
+
+            cached = self._project_document_service
+            if cached is None:
+                cached = ProjectDocumentService(self.workspace, registered_project_scopes)
+                self._project_document_service = cached
+            return cached
+        except Exception as exc:  # noqa: BLE001 - 工具侧 fail closed
+            logger.warning("project documents: service resolution failed: {!r}", exc)
             return None
 
     def _runtime_memory_database_for_tools(self) -> "MemoryDatabase | None":
@@ -1315,6 +1338,8 @@ class AgentLoop:
                 "runtime_memory_database": self._runtime_memory_database_for_tools,
                 "runtime_memory_scope": self._runtime_memory_scope_for_tools,
                 "runtime_memory_write_enabled": self._memory_write_enabled,
+                "project_documents_service": self._project_document_service_for_tools,
+                "project_documents_enabled": self._memory_write_enabled,
                 # 知识工具（RAG）：与 memory_search 同模式注入；值是可调用的惰性
                 # provider，注册期不构造服务（服务构造会建库目录、导入 Chroma）。
                 "knowledge_service": self._knowledge_service_for_tools,
@@ -1417,13 +1442,35 @@ class AgentLoop:
             runtime_context_blocks=ctx.runtime_context_blocks,
         )
 
-    def _request_context_for_turn(self, ctx: TurnContext) -> RequestContext:
+    async def _request_context_for_turn(self, ctx: TurnContext) -> RequestContext:
         assert ctx.session is not None
         scope = self.workspace_scopes.for_turn(
             channel=ctx.delivery.route.channel,
             message_metadata=ctx.msg.metadata,
             session_metadata=ctx.session.metadata,
         )
+        attributes = dict(ctx.attributes)
+        attributes.pop(PROJECT_DOCUMENT_STATE, None)
+        if (
+            ctx.kind is TurnKind.USER
+            and ctx.original_user_text is not None
+            and self._memory_write_enabled()
+        ):
+            metadata = ctx.session.metadata
+            if (
+                ctx.delivery.route.channel == self.workspace_scopes.scoped_channel
+                and WORKSPACE_SCOPE_METADATA_KEY in ctx.msg.metadata
+            ):
+                metadata = ctx.msg.metadata
+            raw_scope: object = metadata.get(WORKSPACE_SCOPE_METADATA_KEY)
+            if isinstance(raw_scope, dict):
+                raw_path = cast(dict[str, object], raw_scope).get("project_path")
+                if isinstance(raw_path, str):
+                    from nanobot.memory.project_document_scopes import registered_project_id
+
+                    workspace_id = await asyncio.to_thread(registered_project_id, raw_path)
+                    if workspace_id is not None:
+                        attributes[PROJECT_DOCUMENT_STATE] = ProjectDocumentTurnState(workspace_id)
         return RequestContext(
             channel=ctx.delivery.route.channel,
             chat_id=ctx.delivery.route.chat_id,
@@ -1432,7 +1479,7 @@ class AgentLoop:
             original_user_text=ctx.original_user_text,
             runtime=ctx.runtime,
             metadata=dict(ctx.msg.metadata or {}),
-            attributes=dict(ctx.attributes),
+            attributes=attributes,
             sender_id=ctx.msg.sender_id,
             turn_id=ctx.turn_id,
             workspace=scope.project_path,
@@ -2842,7 +2889,14 @@ class AgentLoop:
             ctx.input_persisted_early = True
         await ctx.delivery.runtime_admitted(runtime)
 
-        ctx.request_context = self._request_context_for_turn(ctx)
+        ctx.request_context = await self._request_context_for_turn(ctx)
+        if PROJECT_DOCUMENT_STATE not in ctx.request_context.attributes and ctx.tools is not None:
+            tools = ToolRegistry()
+            for name in ctx.tools.tool_names:
+                tool = ctx.tools.get(name)
+                if name not in PROJECT_DOCUMENT_TOOL_NAMES and tool is not None:
+                    tools.register(tool)
+            ctx.tools = tools
         if ctx.kind is TurnKind.USER:
             ctx.runtime_context_blocks = await self._resolve_runtime_context_for_turn(ctx)
         staged_provider_state = False

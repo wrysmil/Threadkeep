@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { SegmentedControl } from "@/components/ui/segmented-control";
@@ -10,10 +10,17 @@ import { MemoryRelationView } from "./MemoryRelationView";
 import { RuntimeMemoryView } from "./RuntimeMemoryView";
 import type { SettingsPayload } from "@/lib/types";
 
-type MemoryTab = "runtime" | "semantic" | "episode" | "relation";
+// 项目文档页带 Markdown 渲染器（streamdown）与语法高亮，体积远大于其它页签；
+// 入口静态引入会把它们塞进 entry chunk（构建守卫会拦），这里按需加载。
+const ProjectDocumentsView = lazy(() =>
+  import("./ProjectDocumentsView").then((module) => ({ default: module.ProjectDocumentsView })),
+);
+
+type MemoryTab = "runtime" | "documents" | "semantic" | "episode" | "relation";
 
 const MEMORY_TABS: Array<{ value: MemoryTab; labelKey: string; defaultLabel: string }> = [
   { value: "runtime", labelKey: "settings.memory.tabRuntime", defaultLabel: "Runtime memory" },
+  { value: "documents", labelKey: "settings.memory.tabDocuments", defaultLabel: "Project documents" },
   { value: "semantic", labelKey: "settings.memory.tabSemantic", defaultLabel: "Semantic memory" },
   { value: "episode", labelKey: "settings.memory.tabEpisode", defaultLabel: "Episode memory" },
   { value: "relation", labelKey: "settings.memory.tabRelation", defaultLabel: "Relations" },
@@ -34,6 +41,7 @@ export function MemorySection({
   const [enabled, setEnabled] = useState<boolean>(initialEnabled);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [documentsDirty, setDocumentsDirty] = useState(false);
   // A deep link can mount this section before the settings payload lands; adopt
   // the backend value once it does, unless the user already flipped the switch.
   const userToggled = useRef(false);
@@ -85,7 +93,11 @@ export function MemorySection({
             value,
             label: tx(labelKey, defaultLabel),
           }))}
-          onChange={setTab}
+          onChange={(next) => {
+            if (documentsDirty && next !== "documents" && !window.confirm("Discard unsaved document changes?")) return;
+            setDocumentsDirty(false);
+            setTab(next);
+          }}
           className="w-fit max-w-full bg-primary/[0.06]"
           itemClassName="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         />
@@ -126,6 +138,15 @@ export function MemorySection({
       {tab === "episode" && <EpisodeListView />}
       {tab === "relation" && <MemoryRelationView />}
       {tab === "runtime" && <RuntimeMemoryView />}
+      {tab === "documents" && (
+        <Suspense
+          fallback={
+            <p className="py-6 text-center text-[12px] text-muted-foreground">正在加载项目文档…</p>
+          }
+        >
+          <ProjectDocumentsView onDirtyChange={setDocumentsDirty} />
+        </Suspense>
+      )}
     </div>
   );
 }

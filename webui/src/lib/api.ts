@@ -76,10 +76,13 @@ function isSlashCommandLifecycle(value: unknown): value is SlashCommandLifecycle
   );
 }
 export class ApiError extends Error {
-  status: number;
-  constructor(status: number, message: string) {
+  constructor(
+    readonly status: number,
+    message: string,
+    readonly code?: string,
+    readonly details?: Record<string, unknown>,
+  ) {
     super(message);
-    this.status = status;
     this.name = "ApiError";
   }
 }
@@ -113,18 +116,24 @@ export async function request<T>(
   if (!res.ok) {
     const text = typeof res.text === "function" ? (await res.text()).trim() : "";
     let message = text;
+    let code: string | undefined;
+    let details: Record<string, unknown> | undefined;
     if (text.startsWith("{")) {
       try {
         const payload: unknown = JSON.parse(text);
         if (payload && typeof payload === "object") {
-          const error = (payload as { error?: unknown }).error;
+          const { error, code: errorCode, details: errorDetails } = payload as Record<string, unknown>;
           if (typeof error === "string" && error.trim()) message = error.trim();
+          if (typeof errorCode === "string") code = errorCode;
+          if (errorDetails && typeof errorDetails === "object" && !Array.isArray(errorDetails)) {
+            details = errorDetails as Record<string, unknown>;
+          }
         }
       } catch {
         // Preserve non-JSON error bodies exactly as returned by the gateway.
       }
     }
-    throw new ApiError(res.status, message || `HTTP ${res.status}`);
+    throw new ApiError(res.status, message || `HTTP ${res.status}`, code, details);
   }
   const contentType = res.headers?.get?.("content-type") ?? "";
   if (contentType && !contentType.toLowerCase().includes("application/json")) {
@@ -2602,4 +2611,66 @@ export async function deleteRuntimeMemory(
   id: string,
 ): Promise<RuntimeMemoryMutationResult> {
   return mutation<RuntimeMemoryMutationResult>(transport, "memory.runtime_delete", { id });
+}
+
+export type ProjectDocumentStatus = "active" | "archived";
+export interface ProjectDocumentSummary {
+  id: string; workspaceId: string; title: string; description: string;
+  status: ProjectDocumentStatus; revision: number; contentHash: string;
+  sizeBytes: number; createdAt: string; updatedAt: string; archivedAt: string | null;
+}
+export interface ProjectDocumentDetail extends ProjectDocumentSummary { content: string }
+export interface ProjectDocumentUsage {
+  activeBytes: number; activeLimitBytes: number; activeCount: number;
+  activeCountLimit: number; maxDocumentBytes: number;
+}
+export interface ProjectDocumentWorkspace { id: string; name: string }
+export interface ProjectDocumentListPayload {
+  items: ProjectDocumentSummary[]; nextCursor: string | null; usage: ProjectDocumentUsage;
+}
+export interface ProjectDocumentMutationResult {
+  outcome: "created" | "updated" | "archived" | "unchanged";
+  document: ProjectDocumentSummary; usage: ProjectDocumentUsage;
+}
+const PROJECT_DOCUMENTS_BASE = `${MEMORY_BASE}/project-documents`;
+
+export async function listProjectDocumentWorkspaces(token: string, signal?: AbortSignal): Promise<{ items: ProjectDocumentWorkspace[] }> {
+  return request(`${PROJECT_DOCUMENTS_BASE}/workspaces`, token, { signal }, API_READ_TIMEOUT_MS);
+}
+export async function listProjectDocuments(
+  token: string, opts: { workspaceId: string; status?: ProjectDocumentStatus; query?: string; cursor?: string; signal?: AbortSignal },
+): Promise<ProjectDocumentListPayload> {
+  const params = new URLSearchParams({ workspaceId: opts.workspaceId });
+  if (opts.status) params.set("status", opts.status);
+  if (opts.query) params.set("query", opts.query);
+  if (opts.cursor) params.set("cursor", opts.cursor);
+  return request(`${PROJECT_DOCUMENTS_BASE}?${params.toString()}`, token, { signal: opts.signal }, API_READ_TIMEOUT_MS);
+}
+export async function fetchProjectDocument(token: string, workspaceId: string, id: string, signal?: AbortSignal): Promise<{ document: ProjectDocumentDetail }> {
+  const params = new URLSearchParams({ workspaceId, id });
+  return request(`${PROJECT_DOCUMENTS_BASE}/detail?${params.toString()}`, token, { signal }, API_READ_TIMEOUT_MS);
+}
+export interface ProjectDocumentCreateInput { workspaceId: string; requestId: string; title: string; description?: string; content: string }
+export interface ProjectDocumentUpdateInput { workspaceId: string; id: string; requestId: string; expectedRevision: number; title?: string; description?: string; content?: string }
+export interface ProjectDocumentArchiveInput { workspaceId: string; id: string; requestId: string; expectedRevision: number }
+async function projectDocumentMutation<T>(transport: WebUIMutationTransport, action: string, payload: Record<string, unknown>): Promise<T> {
+  const response = await mutation<
+    { ok: true; result: T }
+    | { ok: false; error: { code: string; message: string; details?: Record<string, unknown> } }
+  >(transport, action, payload);
+  if (response?.ok === true && response.result) return response.result;
+  if (response?.ok === false && response.error) {
+    const { code, message, details } = response.error;
+    throw new ApiError(409, message, code, details);
+  }
+  throw new ApiError(502, "Invalid project document response");
+}
+export function createProjectDocument(transport: WebUIMutationTransport, input: ProjectDocumentCreateInput) {
+  return projectDocumentMutation<ProjectDocumentMutationResult>(transport, "memory.project_document_create", { ...input });
+}
+export function updateProjectDocument(transport: WebUIMutationTransport, input: ProjectDocumentUpdateInput) {
+  return projectDocumentMutation<ProjectDocumentMutationResult>(transport, "memory.project_document_update", { ...input });
+}
+export function archiveProjectDocument(transport: WebUIMutationTransport, input: ProjectDocumentArchiveInput) {
+  return projectDocumentMutation<ProjectDocumentMutationResult>(transport, "memory.project_document_archive", { ...input });
 }

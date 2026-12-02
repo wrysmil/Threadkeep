@@ -2685,6 +2685,7 @@
       },
       "tabRelation": "Relations",
       "tabRuntime": "Runtime memory",
+      "tabDocuments": "Project documents",
       "relationLoading": "Organizing memory relations…",
       "relationTitle": "Memory relations",
       "relationEmpty": "Start a conversation to build your memory graph",

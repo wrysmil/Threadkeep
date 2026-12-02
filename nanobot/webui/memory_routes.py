@@ -61,6 +61,12 @@ class MemorySettingsOperations:
     runtime_memory_list: Callable[..., dict[str, Any]] | None = None
     runtime_memory_upsert: Callable[..., dict[str, Any]] | None = None
     runtime_memory_delete: Callable[..., dict[str, Any]] | None = None
+    project_documents_workspaces: Callable[[], dict[str, Any]] | None = None
+    project_documents_list: Callable[..., dict[str, Any]] | None = None
+    project_document_detail: Callable[..., dict[str, Any]] | None = None
+    project_document_create: Callable[..., dict[str, Any]] | None = None
+    project_document_update: Callable[..., dict[str, Any]] | None = None
+    project_document_archive: Callable[..., dict[str, Any]] | None = None
 
 
 # Canonical set of actions this domain understands; the settings router uses
@@ -76,6 +82,12 @@ MEMORY_ACTION_NAMES = frozenset({
     "runtime-memory-list",
     "runtime-memory-upsert",
     "runtime-memory-delete",
+    "project-documents-workspaces",
+    "project-documents-list",
+    "project-document-detail",
+    "project-document-create",
+    "project-document-update",
+    "project-document-archive",
 })
 
 
@@ -95,7 +107,12 @@ class MemorySettingsHandler:
         try:
             payload = dispatch(self._ops, action, request)
         except WebUISettingsError as exc:
-            return SettingsRouteResult.failure(exc.status, exc.message)
+            return SettingsRouteResult.failure(
+                exc.status,
+                exc.message,
+                code=getattr(exc, "code", None),
+                details=getattr(exc, "details", None),
+            )
         except sqlite3.OperationalError as exc:
             # 记忆库是单写者（SQLite）。idle 提取/批量写入提交时，WebUI 删除会
             # 在 5s 默认 busy timeout 后抛 "database is locked"；上层统一兜成
@@ -188,6 +205,107 @@ def dispatch(
         if handler is None:
             raise WebUISettingsError("runtime memory is not configured")
         return handler(id=_id(query, payload))
+
+    if action == "project-documents-workspaces":
+        handler = operations.project_documents_workspaces
+        if handler is None:
+            raise WebUISettingsError("project documents service is not configured", status=503)
+        return handler()
+
+    if action == "project-documents-list":
+        handler = operations.project_documents_list
+        if handler is None:
+            raise WebUISettingsError("project documents service is not configured", status=503)
+        workspace_id = (query_first(query, "workspaceId") or query_first(query, "workspace_id") or "").strip()
+        if not workspace_id:
+            raise WebUISettingsError("workspaceId is required")
+        return handler(
+            workspace_id=workspace_id,
+            status=query_first(query, "status") or "active",
+            query=query_first(query, "query") or "",
+            cursor=query_first(query, "cursor"),
+        )
+
+    if action == "project-document-detail":
+        handler = operations.project_document_detail
+        if handler is None:
+            raise WebUISettingsError("project documents service is not configured", status=503)
+        workspace_id = (query_first(query, "workspaceId") or query_first(query, "workspace_id") or "").strip()
+        document_id = _id(query, payload)
+        if not workspace_id:
+            raise WebUISettingsError("workspaceId is required")
+        return handler(workspace_id=workspace_id, id=document_id)
+
+    if action in {
+        "project-document-create",
+        "project-document-update",
+        "project-document-archive",
+    }:
+        allowed = {
+            "project-document-create": {"workspaceId", "workspace_id", "requestId", "request_id", "title", "description", "content"},
+            "project-document-update": {"workspaceId", "workspace_id", "requestId", "request_id", "id", "expectedRevision", "expected_revision", "title", "description", "content"},
+            "project-document-archive": {"workspaceId", "workspace_id", "requestId", "request_id", "id", "expectedRevision", "expected_revision"},
+        }[action]
+        unknown = set(payload) - allowed
+        if unknown:
+            raise WebUISettingsError(f"unknown project document field: {sorted(unknown)[0]}")
+        if any(value is None for value in payload.values()):
+            raise WebUISettingsError("project document fields cannot be null")
+        handler = {
+            "project-document-create": operations.project_document_create,
+            "project-document-update": operations.project_document_update,
+            "project-document-archive": operations.project_document_archive,
+        }[action]
+        if handler is None:
+            raise WebUISettingsError("project documents service is not configured", status=503)
+        workspace_raw = payload.get("workspaceId", payload.get("workspace_id", ""))
+        request_raw = payload.get("requestId", payload.get("request_id", ""))
+        if not isinstance(workspace_raw, str) or not isinstance(request_raw, str):
+            raise WebUISettingsError("workspaceId and requestId must be strings")
+        workspace_id = workspace_raw.strip()
+        request_id = request_raw.strip()
+        if not workspace_id or not request_id:
+            raise WebUISettingsError("workspaceId and requestId are required")
+        document_id = str(payload.get("id") or "").strip()
+        if action == "project-document-create":
+            title = payload.get("title")
+            content = payload.get("content")
+            if not isinstance(title, str) or not title.strip() or not isinstance(content, str):
+                raise WebUISettingsError("title and content are required")
+            description = payload.get("description", "")
+            if not isinstance(description, str):
+                raise WebUISettingsError("description must be a string")
+            return handler(
+                workspace_id=workspace_id,
+                request_id=request_id,
+                title=title,
+                description=description,
+                content=content,
+            )
+        expected_revision = payload.get("expectedRevision", payload.get("expected_revision"))
+        if not document_id or not isinstance(expected_revision, int) or isinstance(expected_revision, bool):
+            raise WebUISettingsError("id and expectedRevision are required")
+        if action == "project-document-archive":
+            return handler(
+                workspace_id=workspace_id,
+                id=document_id,
+                request_id=request_id,
+                expected_revision=expected_revision,
+            )
+        patch = {
+            key: payload[key]
+            for key in ("title", "description", "content")
+            if key in payload
+        }
+        if not patch:
+            raise WebUISettingsError("at least one document field is required")
+        return handler(
+            workspace_id=workspace_id,
+            id=document_id,
+            request_id=request_id,
+            expected_revision=expected_revision,
+            **patch,
+        )
 
     if action == "memory-get":
         return operations.fetch_memory(_id(query, payload))

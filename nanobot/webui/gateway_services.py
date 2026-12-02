@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import sqlite3
 import time
 from collections.abc import Awaitable, Mapping, Sequence
 from dataclasses import dataclass, replace
@@ -15,6 +16,8 @@ from loguru import logger as default_logger
 from nanobot.config.loader import get_config_path
 from nanobot.config.loader import load_config as _load_config
 from nanobot.memory.lifecycle import MemoryLifecycle
+from nanobot.memory.project_document_scopes import registered_project_scopes
+from nanobot.memory.project_documents import ProjectDocumentService
 from nanobot.teams.binding import SESSION_TEAM_BINDING_KEY, TeamBindingStore
 from nanobot.teams.runs import TeamRunController
 from nanobot.teams.service import TeamService
@@ -23,6 +26,7 @@ from nanobot.webui import (
     agents_api,
     identity_api,
     memory_api,
+    project_documents_api,
     teams_api,
     writing_api,
     writing_collab_api,
@@ -37,6 +41,7 @@ from nanobot.webui.memory_routes import MemorySettingsOperations
 from nanobot.webui.memory_services import MemoryServices
 from nanobot.webui.session_identity import webui_session_key
 from nanobot.webui.session_projection import WebUISessionProjection
+from nanobot.webui.settings_contracts import WebUISettingsError
 from nanobot.webui.settings_services import WebUISettingsServices
 from nanobot.webui.subagent_execution_routes import (
     SubagentExecutionSettingsOperations,
@@ -188,6 +193,7 @@ def build_memory_operations(
     workspace_path: Path,
     session_metadata: Callable[[str], dict[str, Any] | None] | None = None,
     project_scopes: Callable[[], list[dict[str, str]]] | None = None,
+    document_project_scopes: Callable[[], list[dict[str, str]]] | None = None,
 ) -> MemorySettingsOperations:
     """Wire the real ``memory_api`` actions to a workspace-scoped database."""
     services = MemoryServices.for_workspace(
@@ -196,6 +202,36 @@ def build_memory_operations(
         session_metadata=session_metadata,
         project_scopes=project_scopes,
     )
+    document_service_ref: list[ProjectDocumentService | None] = [None]
+    document_scopes = document_project_scopes or project_scopes or registered_project_scopes
+
+    def document_service() -> ProjectDocumentService:
+        service = document_service_ref[0]
+        if service is None:
+            service = ProjectDocumentService(
+                workspace_path=workspace_path,
+                project_scopes=document_scopes,
+            )
+            document_service_ref[0] = service
+        return service
+
+    def document_workspaces() -> dict[str, Any]:
+        try:
+            return {"items": list(document_scopes())}
+        except Exception as exc:  # noqa: BLE001 - project directory is optional
+            default_logger.warning("project document scopes unavailable: {}", exc)
+            return {"items": []}
+
+    def document_operation(
+        operation: Callable[..., dict[str, Any]], **kwargs: Any
+    ) -> dict[str, Any]:
+        try:
+            return operation(document_service(), **kwargs)
+        except (OSError, sqlite3.Error) as exc:
+            raise WebUISettingsError(
+                "project document store is unavailable; retry in a moment",
+                status=503,
+            ) from exc
     return MemorySettingsOperations(
         list_memories=partial(memory_api.list_memories_payload, services),
         list_memories_by_session=partial(
@@ -223,6 +259,12 @@ def build_memory_operations(
         runtime_memory_list=partial(memory_api.runtime_memory_list_payload, services),
         runtime_memory_upsert=partial(memory_api.runtime_memory_upsert_payload, services),
         runtime_memory_delete=partial(memory_api.runtime_memory_delete_payload, services),
+        project_documents_workspaces=document_workspaces,
+        project_documents_list=partial(document_operation, project_documents_api.list_project_documents),
+        project_document_detail=partial(document_operation, project_documents_api.project_document_detail),
+        project_document_create=partial(document_operation, project_documents_api.create_project_document),
+        project_document_update=partial(document_operation, project_documents_api.update_project_document),
+        project_document_archive=partial(document_operation, project_documents_api.archive_project_document),
     )
 
 
@@ -903,6 +945,7 @@ def build_gateway_services(
                 session_manager.read_session_metadata if session_manager is not None else None
             ),
             project_scopes=project_scope_provider(),
+            document_project_scopes=registered_project_scopes,
         ),
         identity_operations=build_identity_operations(
             workspace_id="default",

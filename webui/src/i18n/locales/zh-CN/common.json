@@ -2685,6 +2685,7 @@
       },
       "tabRelation": "关系视图",
       "tabRuntime": "运行时记忆",
+      "tabDocuments": "项目文档",
       "relationLoading": "正在整理记忆关系…",
       "relationTitle": "记忆关系视图",
       "relationEmpty": "还没有记忆，开始对话后即可在这里查看关系",

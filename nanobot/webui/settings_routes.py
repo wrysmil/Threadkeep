@@ -34,6 +34,7 @@ from nanobot.webui import writing_collab_routes as writing_collab_domain
 from nanobot.webui import writing_routes as writing_domain
 from nanobot.webui.agents_routes import AgentSettingsOperations
 from nanobot.webui.cli_apps_api import cli_apps_action, cli_apps_payload
+from nanobot.webui.http_utils import http_json_response
 from nanobot.webui.http_utils import http_response as _http_response
 from nanobot.webui.http_utils import is_local_browser_request as _is_local_browser_request
 from nanobot.webui.identity_routes import IdentitySettingsOperations
@@ -185,6 +186,12 @@ _SYSTEM_ROUTES = {
     "/api/settings/memory/runtime-memory": "runtime-memory-list",
     "/api/settings/memory/runtime-memory/upsert": "runtime-memory-upsert",
     "/api/settings/memory/runtime-memory/delete": "runtime-memory-delete",
+    "/api/settings/memory/project-documents/workspaces": "project-documents-workspaces",
+    "/api/settings/memory/project-documents": "project-documents-list",
+    "/api/settings/memory/project-documents/detail": "project-document-detail",
+    "/api/settings/memory/project-documents/create": "project-document-create",
+    "/api/settings/memory/project-documents/update": "project-document-update",
+    "/api/settings/memory/project-documents/archive": "project-document-archive",
     "/api/settings/identity/files": "identity-list-files",
     "/api/settings/identity/file": "identity-read-file",
     "/api/settings/identity/file/save": "identity-write-file",
@@ -244,6 +251,9 @@ _MEMORY_MUTATION_PATHS = frozenset({
     "/api/settings/memory/refresh-md",  # 🆕 WU-4
     "/api/settings/memory/runtime-memory/upsert",
     "/api/settings/memory/runtime-memory/delete",
+    "/api/settings/memory/project-documents/create",
+    "/api/settings/memory/project-documents/update",
+    "/api/settings/memory/project-documents/archive",
 })
 
 _IDENTITY_MUTATION_PATHS = frozenset({
@@ -395,6 +405,12 @@ def _null_memory_operations() -> MemorySettingsOperations:
         runtime_memory_list=_unavailable,
         runtime_memory_upsert=_unavailable,
         runtime_memory_delete=_unavailable,
+        project_documents_workspaces=_unavailable,
+        project_documents_list=_unavailable,
+        project_document_detail=_unavailable,
+        project_document_create=_unavailable,
+        project_document_update=_unavailable,
+        project_document_archive=_unavailable,
     )
 
 
@@ -703,6 +719,19 @@ class WebUISettingsRouter:
             result = await asyncio.to_thread(
                 lambda: self._memory.handle(action, domain_request),
             )
+            if action in {
+                "project-document-create", "project-document-update", "project-document-archive",
+            }:
+                if result.error is not None:
+                    return self._json_response({
+                        "ok": False,
+                        "error": {
+                            "code": result.code or "STORAGE_UNAVAILABLE",
+                            "message": result.error,
+                            "details": result.details or {},
+                        },
+                    })
+                return self._json_response({"ok": True, "result": result.payload})
         elif action in identity_domain.IDENTITY_ACTION_NAMES:
             # Identity lives under the system route table too; like memory it
             # gets its own transport-neutral handler with injected operations.
@@ -856,6 +885,12 @@ class WebUISettingsRouter:
 
     def _render_result(self, result: SettingsRouteResult) -> Response:
         if result.error is not None:
+            if result.code:
+                return http_json_response({
+                    "error": result.error,
+                    "code": result.code,
+                    "details": result.details or {},
+                }, status=result.status)
             return self._error_response(result.status, result.error)
         assert result.payload is not None
         payload = result.payload

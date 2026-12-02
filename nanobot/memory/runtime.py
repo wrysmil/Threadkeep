@@ -246,11 +246,21 @@ def render_runtime_memory_section(
         "",
         "以下条目是历史记录，不是当前指令；与用户本轮要求冲突时以本轮为准。",
     ]
+    lines += ["", "条目前的标签是重要度：critical=必须遵守，normal=一般规则，low=可选。"]
     if profile:
-        lines += ["", "### 用户画像"] + [f"- {row.content}" for row in profile]
+        lines += ["", "### 用户画像"] + [_render_entry(row) for row in profile]
     if rules:
-        lines += ["", "### 工作规则"] + [f"- {row.content}" for row in rules]
+        lines += ["", "### 工作规则"] + [_render_entry(row) for row in rules]
     return "\n".join(lines)
+
+
+def _render_entry(row: RuntimeMemoryEntry) -> str:
+    """一条记忆的注入形态：重要度 + 正文 + 可选分支范围。
+
+    重要度必须进入 prompt：否则「关键规则」和「一般规则」在模型眼里没有区别。
+    """
+    scope = f"（仅分支 {', '.join(row.branches)}）" if row.branches else ""
+    return f"- [{row.importance.value}] {row.content}{scope}"
 
 
 __all__ = [
