@@ -97,6 +97,11 @@ CORE_FILES: tuple[IdentityFileSpec, ...] = (
     ),
 )
 
+# 这三个文件已经由「运行时记忆」（用户画像 / 工作记忆）与知识库接管：
+# 目录里保留它们是为了兼容既有存储与编译产物，但不再出现在身份配置页，
+# 也不再作为身份段落注入 system prompt。见 context.py 与 identity_api.py。
+MEMORY_OWNED_IDENTITY_FILES: frozenset[str] = frozenset({"USER.md", "MEMORY.md", POLICIES_MD_NAME})
+
 # Files owned by the memory lifecycle: MEMORY.md / USER.md are derived artifacts
 # regenerated from SQLite, so their manual-edit path must go through
 # MemoryLifecycle's backup semantics. IdentityStore refuses them outright, so a

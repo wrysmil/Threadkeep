@@ -139,19 +139,15 @@ class TestLoadBootstrapFiles:
         project.mkdir()
         (agent_home / "AGENTS.md").write_text("global project rules", encoding="utf-8")
         (agent_home / "SOUL.md").write_text("global soul", encoding="utf-8")
-        (agent_home / "USER.md").write_text("global user", encoding="utf-8")
         (project / "AGENTS.md").write_text("selected project rules", encoding="utf-8")
         (project / "SOUL.md").write_text("project soul collision", encoding="utf-8")
-        (project / "USER.md").write_text("project user collision", encoding="utf-8")
 
         result = ContextBuilder(agent_home).build_system_prompt(workspace=project)
 
         assert "## AGENTS.md\n\nglobal project rules" in result
         assert "## AGENTS.md (project)\n\nselected project rules" in result
         assert "global soul" in result
-        assert "global user" in result
         assert "project soul collision" not in result
-        assert "project user collision" not in result
 
     def test_selected_project_without_agents_keeps_global_agents_file(self, tmp_path):
         agent_home = tmp_path / "agent-home"
@@ -176,7 +172,8 @@ class TestLoadBootstrapFiles:
         assert "## USER.md" not in result
         assert "## SOUL.md" in result
 
-    def test_customized_user_template_is_loaded(self, tmp_path):
+    def test_user_file_is_no_longer_injected_as_identity(self, tmp_path):
+        """用户画像改由运行时记忆注入，身份段落不再读 workspace/USER.md。"""
         from nanobot.utils.helpers import sync_workspace_templates
 
         sync_workspace_templates(tmp_path, silent=True)
@@ -184,8 +181,8 @@ class TestLoadBootstrapFiles:
 
         result = ContextBuilder(tmp_path)._load_bootstrap_files()
 
-        assert "## USER.md" in result
-        assert "User prefers Chinese." in result
+        assert "## USER.md" not in result
+        assert "User prefers Chinese." not in result
 
 
 # ---------------------------------------------------------------------------
@@ -622,8 +619,8 @@ class TestCompiledIdentityInjection:
         """全部目标编译为空时产物集不可用，注入必须回到源文件。"""
         identity_dir = tmp_path / IDENTITY_DIR_NAME
         identity_dir.mkdir(parents=True, exist_ok=True)
-        (identity_dir / "USER.md").write_text(
-            "# User Profile\n\n- **称呼**：（待填）\n- **语气**：轻松\n", encoding="utf-8"
+        (identity_dir / "AGENT.md").write_text(
+            "# Agent\n\n- **称呼**：（待填）\n- **语气**：轻松\n", encoding="utf-8"
         )
         compile_identity(tmp_path)
 
@@ -640,15 +637,16 @@ class TestPoliciesSectionInjection:
         target.mkdir(parents=True, exist_ok=True)
         (target / "policies.md").write_text(content, encoding="utf-8")
 
-    def test_custom_policies_are_injected(self, tmp_path):
+    def test_custom_policies_are_no_longer_injected(self, tmp_path):
+        """policies.md 已从身份配置下线，即使存在也不再进 system prompt。"""
         self._write_policies(
             tmp_path, "# 系统策略段落（覆写）\n\n- 涉及医疗的建议必须提示非专业意见。\n"
         )
 
         result = _builder(tmp_path).build_system_prompt()
 
-        assert "## Policies" in result
-        assert "涉及医疗的建议必须提示非专业意见" in result
+        assert "## Policies" not in result
+        assert "涉及医疗的建议必须提示非专业意见" not in result
 
     def test_factory_policies_template_is_not_injected(self, tmp_path):
         """出厂策略文件只有「在下方书写…」的引导语，不该占 prompt。"""

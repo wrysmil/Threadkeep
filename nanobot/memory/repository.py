@@ -9,6 +9,9 @@ Public API surface (all take a sqlite3.Connection as first arg):
         update_episode, delete_episode
     scratchpad:
         upsert_scratchpad, get_scratchpad
+    runtime_memory:
+        add_runtime_memory, list_runtime_memory, update_runtime_memory,
+        delete_runtime_memory
 """
 
 from __future__ import annotations
@@ -29,6 +32,9 @@ from nanobot.memory.models import (
     Memory,
     MemoryPriority,
     MemoryType,
+    RuntimeMemoryEntry,
+    RuntimeMemoryImportance,
+    RuntimeMemoryTarget,
     ScratchpadEntry,
 )
 
@@ -1464,3 +1470,63 @@ def upsert_vector_sync_state(
             "updated_at": _now_iso(),
         },
     )
+
+
+# ---------- runtime_memory ----------
+
+_RUNTIME_MEMORY_COLUMNS = (
+    'id, target, content, importance, workspace_id, branches, created_at, updated_at'
+)
+
+
+def _row_to_runtime_memory(row: sqlite3.Row) -> RuntimeMemoryEntry:
+    return RuntimeMemoryEntry(
+        id=row['id'],
+        target=RuntimeMemoryTarget(row['target']),
+        content=row['content'],
+        workspace_id=row['workspace_id'],
+        importance=RuntimeMemoryImportance(row['importance']),
+        branches=list(json.loads(row['branches'] or '[]')),
+        created_at=row['created_at'],
+        updated_at=row['updated_at'],
+    )
+
+
+def add_runtime_memory(conn: sqlite3.Connection, entry: RuntimeMemoryEntry) -> None:
+    """插入一条运行时记忆；重复内容由唯一索引在库层拒绝。"""
+    conn.execute(
+        f"INSERT INTO runtime_memory ({_RUNTIME_MEMORY_COLUMNS}) "
+        "VALUES (:id, :target, :content, :importance, :workspace_id, :branches, "
+        ":created_at, :updated_at)",
+        entry.to_row(),
+    )
+
+
+def list_runtime_memory(
+    conn: sqlite3.Connection, *, target: str, workspace_ids: Sequence[str]
+) -> list[RuntimeMemoryEntry]:
+    """按 target 与可见工作区键列出条目（空集合直接返回空，不查库）。"""
+    ids = list(workspace_ids)
+    if not ids:
+        return []
+    placeholders = ','.join('?' for _ in ids)
+    rows = conn.execute(
+        f"SELECT {_RUNTIME_MEMORY_COLUMNS} FROM runtime_memory "
+        f"WHERE target = ? AND workspace_id IN ({placeholders}) "
+        "ORDER BY created_at ASC, id ASC",
+        [target, *ids],
+    ).fetchall()
+    return [_row_to_runtime_memory(row) for row in rows]
+
+
+def update_runtime_memory(conn: sqlite3.Connection, entry: RuntimeMemoryEntry) -> None:
+    conn.execute(
+        "UPDATE runtime_memory SET content = :content, importance = :importance, "
+        "workspace_id = :workspace_id, branches = :branches, updated_at = :updated_at "
+        "WHERE id = :id",
+        entry.to_row(),
+    )
+
+
+def delete_runtime_memory(conn: sqlite3.Connection, memory_id: str) -> None:
+    conn.execute("DELETE FROM runtime_memory WHERE id = ?", (memory_id,))

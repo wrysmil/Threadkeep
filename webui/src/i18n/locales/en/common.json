@@ -2684,6 +2684,7 @@
         "episodeDescription": "Excerpts of what you discussed and how it went, available to revisit."
       },
       "tabRelation": "Relations",
+      "tabRuntime": "Runtime memory",
       "relationLoading": "Organizing memory relations…",
       "relationTitle": "Memory relations",
       "relationEmpty": "Start a conversation to build your memory graph",

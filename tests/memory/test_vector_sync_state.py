@@ -1,7 +1,7 @@
 """vector_sync_state 表读写契约（Q2 选新表）。"""
 from __future__ import annotations
 
-from nanobot.memory.database import MemoryDatabase
+from nanobot.memory.database import _SCHEMA_VERSION, MemoryDatabase
 from nanobot.memory.repository import get_vector_sync_state, upsert_vector_sync_state
 
 
@@ -31,11 +31,11 @@ def test_sync_state_records_error(tmp_path):
 
 
 def test_schema_version_bumped(tmp_path):
-    """ensure_schema 后 _schema_meta.version 必须是 "3"（episodes 增加 workspace_id 列）。"""
+    """ensure_schema 后 _schema_meta.version 必须等于当前版本常量。"""
     db = MemoryDatabase(tmp_path)
     db.ensure_schema()
     with db.connect() as conn:
         row = conn.execute(
             "SELECT value FROM _schema_meta WHERE key = 'version'"
         ).fetchone()
-    assert row[0] == "3"
+    assert row[0] == _SCHEMA_VERSION

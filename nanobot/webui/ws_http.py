@@ -220,6 +220,8 @@ _WEBUI_MUTATION_PATHS = {
     "episode.update": "/api/settings/memory/episodes/update",
     "episode.delete": "/api/settings/memory/episodes/delete",
     "scratchpad.save": "/api/settings/memory/scratchpad/save",
+    "memory.runtime_upsert": "/api/settings/memory/runtime-memory/upsert",
+    "memory.runtime_delete": "/api/settings/memory/runtime-memory/delete",
     "identity.file.save": "/api/settings/identity/file/save",
     "identity.reload": "/api/settings/identity/reload",
     "identity.persona.set": "/api/settings/identity/persona/set",

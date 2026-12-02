@@ -22,6 +22,7 @@ from nanobot.memory.models import (
     Memory,
     MemoryPriority,
     MemoryType,
+    RuntimeMemoryEntry,
     ScratchpadEntry,
 )
 from nanobot.memory.provenance import memory_visibility_ids
@@ -897,3 +898,209 @@ def save_scratchpad(
     with services.database.connect() as conn:
         upsert_scratchpad(conn, entry)
     return {"scratchpad": scratchpad_payload_from_entry(entry)}
+
+
+# ---------- 运行时记忆（热记忆） ----------
+
+
+def runtime_memory_payload(row: RuntimeMemoryEntry) -> dict[str, Any]:
+    """单条运行时记忆的线上格式。"""
+    return {
+        "id": row.id,
+        "target": row.target.value,
+        "content": row.content,
+        "importance": row.importance.value,
+        "workspace_id": row.workspace_id,
+        "branches": list(row.branches),
+        "created_at": row.created_at,
+        "updated_at": row.updated_at,
+    }
+
+
+def _workspace_label(conn: Any, workspace_id: str) -> str:
+    """尽量给工作区一个人类可读的名字，取不到就退回短 id。"""
+    import json as _json
+
+    if workspace_id == "default":
+        return "默认工作区"
+    try:
+        rows = conn.execute(
+            "SELECT provenance FROM memories WHERE workspace_id = ? LIMIT 20",
+            (workspace_id,),
+        ).fetchall()
+    except Exception:  # noqa: BLE001 - 名字只是展示，失败不该打断列表
+        rows = []
+    for row in rows:
+        try:
+            payload = _json.loads(row[0] or "{}")
+        except (TypeError, ValueError):
+            continue
+        for snapshot in (payload.get("workspaces") or []):
+            if isinstance(snapshot, dict) and snapshot.get("id") == workspace_id:
+                name = snapshot.get("name")
+                if isinstance(name, str) and name.strip():
+                    return name.strip()
+    return None
+
+
+def _workspace_name(conn: Any, workspace_id: str) -> str | None:
+    """能叫出名字就返回名字，否则 None。"""
+    if workspace_id == "default":
+        return "默认工作区"
+    label = _workspace_label(conn, workspace_id)
+    return label if isinstance(label, str) and label else None
+
+
+def _runtime_workspaces(conn: Any, services: Any = None) -> list[dict[str, str]]:
+    """选择器选项：默认工作区在前，其余按名字排序。"""
+    from nanobot.memory.repository import known_workspace_ids
+
+    # 有运行时条目的工作区一定列出（哪怕暂时叫不出名字）。
+    try:
+        rows = conn.execute(
+            "SELECT DISTINCT workspace_id FROM runtime_memory WHERE target = 'memory'"
+        ).fetchall()
+    except Exception:  # noqa: BLE001 - 旧库尚未建表时只列已知工作区
+        rows = []
+    with_entries = {str(row[0]) for row in rows if row[0]}
+    # 只有记忆表里出现过、又说不出来源的哈希 id 不进下拉（选中它没有意义，
+    # 也分不清是哪个项目）。
+    named = {wid for wid in known_workspace_ids(conn) if _workspace_name(conn, wid)}
+    known = {"default"} | with_entries | named
+    options = [
+        {
+            "id": workspace_id,
+            "name": _workspace_name(conn, workspace_id) or f"工作区 {workspace_id[:8]}",
+        }
+        for workspace_id in known
+    ]
+    # 项目目录来自 WebUI 登记的项目（会话里选过的项目）：刚建、还没写过记忆的
+    # 项目也要能选到，否则下拉里只剩「默认工作区」。
+    provider = getattr(services, "project_scopes", None)
+    if callable(provider):
+        try:
+            by_id = {item["id"]: item for item in options}
+            for scope in provider() or []:
+                scope_id = str(scope.get("id") or "").strip()
+                if not scope_id:
+                    continue
+                name = str(scope.get("name") or "").strip() or f"工作区 {scope_id[:8]}"
+                existing = by_id.get(scope_id)
+                if existing is None:
+                    item = {"id": scope_id, "name": name}
+                    options.append(item)
+                    by_id[scope_id] = item
+                else:
+                    # 项目名优先于「工作区 <短id>」这类兜底名：同一个工作区可能
+                    # 先从记忆表反推出兜底名，再由项目登记补上真名。
+                    existing["name"] = name
+        except Exception:  # noqa: BLE001 - 目录只是展示，失败不该打断列表
+            pass
+    return [item for item in options if item["id"] == "default"] + sorted(
+        (item for item in options if item["id"] != "default"),
+        key=lambda item: item["name"],
+    )
+
+
+def _resolve_workspace(conn: Any, workspace_id: str | None, services: Any = None) -> str | None:
+    """校验选择器传来的工作区键，未知键直接拒绝。"""
+    if workspace_id is None or workspace_id == "":
+        return None
+    allowed = {item["id"] for item in _runtime_workspaces(conn, services)}
+    if workspace_id not in allowed:
+        raise ValueError(f"工作区 {workspace_id} 未登记，无法读取它的运行时记忆")
+    return workspace_id
+
+
+def _validate_workspace_key(workspace_id: str) -> str:
+    """写入侧只校验键格式：新工作区的第一条规则必须先写得进去。"""
+    import re as _re
+
+    value = workspace_id.strip()
+    if not _re.fullmatch(r"[A-Za-z0-9_-]{1,64}", value):
+        raise ValueError(f"工作区键 {workspace_id!r} 不合法")
+    return value
+
+
+def runtime_memory_list_payload(
+    services: MemoryServices, *, target: str = "memory", workspace_id: str | None = None
+) -> dict[str, Any]:
+    """列出一个 target 的条目与容量。
+
+    画像全局可见；工作规则取选定工作区（缺省为当前工作区），并提供选择器选项。
+    """
+    from nanobot.memory.repository import list_runtime_memory
+    from nanobot.memory.runtime import LIMITS_BYTES
+
+    if target not in LIMITS_BYTES:
+        raise ValueError("target 必须是 user 或 memory")
+    with services.database.connect() as conn:
+        resolved = _resolve_workspace(conn, workspace_id, services)
+        scope_id = services.workspace_id if resolved is None else resolved
+        scope = ("default",) if target == "user" else (scope_id,)
+        rows = list_runtime_memory(conn, target=target, workspace_ids=scope)
+        workspaces = _runtime_workspaces(conn, services)
+    used = sum(len(row.content.encode("utf-8")) for row in rows)
+    if rows:
+        used += len("§".encode("utf-8")) * (len(rows) - 1)
+    return {
+        "target": target,
+        "workspace_id": scope_id if target == "memory" else "default",
+        "workspaces": workspaces,
+        "items": [runtime_memory_payload(row) for row in rows],
+        "usage": {"used": used, "limit": LIMITS_BYTES[target]},
+    }
+
+
+def runtime_memory_upsert_payload(
+    services: MemoryServices,
+    *,
+    action: str,
+    target: str,
+    content: str | None = None,
+    old_text: str | None = None,
+    importance: str | None = None,
+    branches: list[str] | None = None,
+    workspace_id: str | None = None,
+) -> dict[str, Any]:
+    """新增 / 替换条目；回执与 Agent 工具完全一致。"""
+    from nanobot.memory.runtime import RuntimeMemoryError, apply_runtime_mutation
+
+    request: dict[str, Any] = {"action": action}
+    if content is not None:
+        request["content"] = content
+    if old_text is not None:
+        request["old_text"] = old_text
+    if importance is not None:
+        request["importance"] = importance
+    try:
+        scope_id = services.workspace_id
+        if workspace_id is not None and workspace_id != "":
+            scope_id = _validate_workspace_key(workspace_id)
+        with services.database.connect() as conn:
+            return apply_runtime_mutation(
+                conn,
+                request,
+                target=target,
+                workspace_id=scope_id,
+                branches=branches,
+            )
+    except RuntimeMemoryError as exc:
+        raise ValueError(str(exc)) from exc
+
+
+def runtime_memory_delete_payload(services: MemoryServices, *, id: str) -> dict[str, Any]:
+    """按稳定 ID 删除；页面与工具的删除语义一致。"""
+    from nanobot.memory.repository import delete_runtime_memory
+
+    entry_id = (id or "").strip()
+    if not entry_id:
+        raise ValueError("id 不能为空")
+    with services.database.connect() as conn:
+        existing = conn.execute(
+            "SELECT id FROM runtime_memory WHERE id = ?", (entry_id,)
+        ).fetchone()
+        if existing is None:
+            raise ValueError(f"运行时记忆 {entry_id} 不存在")
+        delete_runtime_memory(conn, entry_id)
+    return {"deleted": entry_id}

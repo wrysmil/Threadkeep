@@ -297,3 +297,49 @@ class BatchReceipt:
     memory_ids: tuple[str, ...] = ()
     episode_ids: tuple[str, ...] = ()
     error_code: str | None = None
+
+
+# ---------- 运行时记忆（用户画像 / 工作规则） ----------
+
+
+class RuntimeMemoryTarget(str, Enum):
+    """运行时记忆的两个归属：全局画像是 ``user``，工作规则是 ``memory``。"""
+
+    USER = 'user'
+    MEMORY = 'memory'
+
+
+class RuntimeMemoryImportance(str, Enum):
+    CRITICAL = 'critical'
+    NORMAL = 'normal'
+    LOW = 'low'
+
+
+@dataclass
+class RuntimeMemoryEntry:
+    """``runtime_memory`` 表的一行。
+
+    ``workspace_id`` 对 ``target='user'`` 恒为 ``'default'``（画像是全局的），
+    对 ``target='memory'`` 表示工作规则所属的工作区隔离键。
+    """
+
+    id: str
+    target: RuntimeMemoryTarget
+    content: str
+    workspace_id: str = 'default'
+    importance: RuntimeMemoryImportance = RuntimeMemoryImportance.NORMAL
+    branches: list[str] = field(default_factory=list)
+    created_at: str = field(default_factory=_default_now)
+    updated_at: str = field(default_factory=_default_now)
+
+    def to_row(self) -> dict[str, Any]:
+        return {
+            'id': self.id,
+            'target': self.target.value,
+            'content': self.content,
+            'importance': self.importance.value,
+            'workspace_id': self.workspace_id,
+            'branches': json.dumps(self.branches, ensure_ascii=False),
+            'created_at': self.created_at,
+            'updated_at': self.updated_at,
+        }

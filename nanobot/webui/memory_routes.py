@@ -57,6 +57,10 @@ class MemorySettingsOperations:
     get_memory_md_content: Callable[..., dict[str, Any]]  # 🆕 WU-6: 读取 MEMORY.md 内容
     #: 按来源会话反查（工作台用）。默认 None，保持既有测试替身与旧接线可用。
     list_memories_by_session: Callable[..., dict[str, Any]] | None = None
+    #: 运行时记忆（热记忆）：读一条 list、写两条 mutation。默认 None 保持旧替身可用。
+    runtime_memory_list: Callable[..., dict[str, Any]] | None = None
+    runtime_memory_upsert: Callable[..., dict[str, Any]] | None = None
+    runtime_memory_delete: Callable[..., dict[str, Any]] | None = None
 
 
 # Canonical set of actions this domain understands; the settings router uses
@@ -69,6 +73,9 @@ MEMORY_ACTION_NAMES = frozenset({
     "vector-reindex", "vector-sync",
     "memory-refresh-md",  # 🆕 WU-4
     "memory-get-md-content",  # 🆕 WU-6: 读取 MEMORY.md 内容
+    "runtime-memory-list",
+    "runtime-memory-upsert",
+    "runtime-memory-delete",
 })
 
 
@@ -149,6 +156,38 @@ def dispatch(
             workspace=query_first(query, "workspace"),
             order=query_first(query, "order") or "created",
         )
+
+    if action == "runtime-memory-list":
+        handler = operations.runtime_memory_list
+        if handler is None:
+            raise WebUISettingsError("runtime memory is not configured")
+        return handler(
+            target=query_first(query, "target") or "memory",
+            workspace_id=query_first(query, "workspace") or None,
+        )
+
+    if action == "runtime-memory-upsert":
+        handler = operations.runtime_memory_upsert
+        if handler is None:
+            raise WebUISettingsError("runtime memory is not configured")
+        act = str(payload.get("act") or "add").strip() or "add"
+        target = str(payload.get("target") or "memory").strip() or "memory"
+        branches = payload.get("branches")
+        return handler(
+            action=act,
+            target=target,
+            content=payload.get("content"),
+            old_text=payload.get("old_text"),
+            importance=payload.get("importance"),
+            branches=list(branches) if isinstance(branches, list) else None,
+            workspace_id=str(payload.get("workspace_id") or "").strip() or None,
+        )
+
+    if action == "runtime-memory-delete":
+        handler = operations.runtime_memory_delete
+        if handler is None:
+            raise WebUISettingsError("runtime memory is not configured")
+        return handler(id=_id(query, payload))
 
     if action == "memory-get":
         return operations.fetch_memory(_id(query, payload))

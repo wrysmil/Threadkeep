@@ -7,11 +7,13 @@ import { useClient } from "@/providers/ClientProvider";
 import { EpisodeListView } from "./EpisodeListView";
 import { MemoryListView } from "./MemoryListView";
 import { MemoryRelationView } from "./MemoryRelationView";
+import { RuntimeMemoryView } from "./RuntimeMemoryView";
 import type { SettingsPayload } from "@/lib/types";
 
-type MemoryTab = "semantic" | "episode" | "relation";
+type MemoryTab = "runtime" | "semantic" | "episode" | "relation";
 
 const MEMORY_TABS: Array<{ value: MemoryTab; labelKey: string; defaultLabel: string }> = [
+  { value: "runtime", labelKey: "settings.memory.tabRuntime", defaultLabel: "Runtime memory" },
   { value: "semantic", labelKey: "settings.memory.tabSemantic", defaultLabel: "Semantic memory" },
   { value: "episode", labelKey: "settings.memory.tabEpisode", defaultLabel: "Episode memory" },
   { value: "relation", labelKey: "settings.memory.tabRelation", defaultLabel: "Relations" },
@@ -27,7 +29,7 @@ export function MemorySection({
   const { t } = useTranslation();
   const tx = (key: string, fallback: string) => t(key, { defaultValue: fallback });
   const { client } = useClient();
-  const [tab, setTab] = useState<MemoryTab>("semantic");
+  const [tab, setTab] = useState<MemoryTab>("runtime");
   const initialEnabled = settings?.runtime?.memory_enabled ?? false;
   const [enabled, setEnabled] = useState<boolean>(initialEnabled);
   const [saving, setSaving] = useState(false);
@@ -123,6 +125,7 @@ export function MemorySection({
       {tab === "semantic" && <MemoryListView />}
       {tab === "episode" && <EpisodeListView />}
       {tab === "relation" && <MemoryRelationView />}
+      {tab === "runtime" && <RuntimeMemoryView />}
     </div>
   );
 }

@@ -2510,3 +2510,96 @@ export async function knowledgeGraphRebuild(
     },
   );
 }
+
+// ---- 运行时记忆（用户画像 / 工作记忆）------------------------------------
+//
+// 读走认证 HTTP GET（`/api/settings/memory/runtime-memory`），写走 WS mutation
+// （`memory.runtime_upsert` / `memory.runtime_delete`）。字段名与后端
+// `nanobot/webui/memory_api.py` 的线上格式保持一致（snake_case）。
+
+export type RuntimeMemoryTarget = "user" | "memory";
+export type RuntimeMemoryImportance = "critical" | "normal" | "low";
+
+export interface RuntimeMemoryEntry {
+  id: string;
+  target: RuntimeMemoryTarget;
+  content: string;
+  importance: RuntimeMemoryImportance;
+  workspace_id: string;
+  branches: string[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface RuntimeMemoryUsage {
+  used: number;
+  limit: number;
+}
+
+export interface RuntimeMemoryWorkspace {
+  id: string;
+  name: string;
+}
+
+export interface RuntimeMemoryListPayload {
+  target?: RuntimeMemoryTarget;
+  workspace_id?: string;
+  workspaces?: RuntimeMemoryWorkspace[];
+  items: RuntimeMemoryEntry[];
+  usage: RuntimeMemoryUsage;
+}
+
+export async function listRuntimeMemory(
+  token: string,
+  target: RuntimeMemoryTarget,
+  workspace?: string,
+): Promise<RuntimeMemoryListPayload> {
+  const params = new URLSearchParams({ target });
+  if (workspace) params.set("workspace", workspace);
+  return request<RuntimeMemoryListPayload>(
+    `${MEMORY_BASE}/runtime-memory?${params.toString()}`,
+    token,
+    undefined,
+    API_READ_TIMEOUT_MS,
+  );
+}
+
+export interface RuntimeMemoryUpsertInput {
+  act: "add" | "replace" | "remove";
+  target: RuntimeMemoryTarget;
+  content?: string;
+  old_text?: string;
+  importance?: RuntimeMemoryImportance;
+  branches?: string[];
+  workspace_id?: string;
+}
+
+export interface RuntimeMemoryMutationResult {
+  success?: boolean;
+  message?: string;
+  target?: RuntimeMemoryTarget;
+  entryCount?: number;
+  usage?: RuntimeMemoryUsage;
+}
+
+export async function upsertRuntimeMemory(
+  transport: WebUIMutationTransport,
+  input: RuntimeMemoryUpsertInput,
+): Promise<RuntimeMemoryMutationResult> {
+  return mutation<RuntimeMemoryMutationResult>(transport, "memory.runtime_upsert", {
+    act: input.act,
+    target: input.target,
+    ...(input.content !== undefined ? { content: input.content } : {}),
+    ...(input.old_text !== undefined ? { old_text: input.old_text } : {}),
+    ...(input.importance !== undefined ? { importance: input.importance } : {}),
+    ...(input.branches !== undefined ? { branches: input.branches } : {}),
+    ...(input.workspace_id !== undefined ? { workspace_id: input.workspace_id } : {}),
+  });
+}
+
+export async function deleteRuntimeMemory(
+  transport: WebUIMutationTransport,
+  id: string,
+): Promise<RuntimeMemoryMutationResult> {
+  return mutation<RuntimeMemoryMutationResult>(transport, "memory.runtime_delete", { id });
+}

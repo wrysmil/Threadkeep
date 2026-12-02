@@ -152,15 +152,49 @@ class GatewayServices:
     writing_team_id: str | None = None
 
 
+def project_scope_provider() -> Callable[[], list[dict[str, str]]]:
+    """侧栏「项目」列表 → 运行时记忆的工作区选项。
+
+    以侧栏登记的 ``project_entries`` 为准（用户在那里加过项目），而不是从
+    记忆表反推：新项目还没写过任何记忆时也要能选到。
+    """
+    def provider() -> list[dict[str, str]]:
+        from nanobot.memory.provenance import memory_workspace_id, workspace_from_path
+        from nanobot.webui.sidebar_state import read_webui_sidebar_state
+
+        try:
+            entries = read_webui_sidebar_state().get("project_entries") or []
+        except Exception:  # noqa: BLE001 - 目录只是展示
+            return []
+        out: dict[str, str] = {}
+        for entry in entries:
+            path = entry.get("path") if isinstance(entry, dict) else None
+            if not isinstance(path, str) or not path:
+                continue
+            try:
+                workspace_id = memory_workspace_id(path)
+                name = str(entry.get("name") or workspace_from_path(path)["name"])
+            except Exception:  # noqa: BLE001
+                continue
+            out.setdefault(workspace_id, name)
+        return [{"id": wid, "name": name} for wid, name in out.items()]
+
+    return provider
+
+
 def build_memory_operations(
     *,
     workspace_id: str,
     workspace_path: Path,
     session_metadata: Callable[[str], dict[str, Any] | None] | None = None,
+    project_scopes: Callable[[], list[dict[str, str]]] | None = None,
 ) -> MemorySettingsOperations:
     """Wire the real ``memory_api`` actions to a workspace-scoped database."""
     services = MemoryServices.for_workspace(
-        workspace_id, workspace_path, session_metadata=session_metadata,
+        workspace_id,
+        workspace_path,
+        session_metadata=session_metadata,
+        project_scopes=project_scopes,
     )
     return MemorySettingsOperations(
         list_memories=partial(memory_api.list_memories_payload, services),
@@ -186,6 +220,9 @@ def build_memory_operations(
         sync_vector=partial(memory_api.sync_vector, services),
         refresh_memory_md=partial(memory_api.refresh_memory_md, services),  # 🆕 WU-4
         get_memory_md_content=partial(memory_api.get_memory_md_content, services),  # 🆕 WU-6
+        runtime_memory_list=partial(memory_api.runtime_memory_list_payload, services),
+        runtime_memory_upsert=partial(memory_api.runtime_memory_upsert_payload, services),
+        runtime_memory_delete=partial(memory_api.runtime_memory_delete_payload, services),
     )
 
 
@@ -865,6 +902,7 @@ def build_gateway_services(
             session_metadata=(
                 session_manager.read_session_metadata if session_manager is not None else None
             ),
+            project_scopes=project_scope_provider(),
         ),
         identity_operations=build_identity_operations(
             workspace_id="default",

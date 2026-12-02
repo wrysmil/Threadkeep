@@ -37,7 +37,12 @@ from nanobot.agent.runner import (
     AgentRunSpec,
 )
 from nanobot.agent.subagent import SubagentManager
-from nanobot.agent.tools.context import RequestContext, bind_request_context, reset_request_context
+from nanobot.agent.tools.context import (
+    RequestContext,
+    bind_request_context,
+    current_request_context,
+    reset_request_context,
+)
 from nanobot.agent.tools.exec_session import ExecSessionManager
 from nanobot.agent.tools.file_state import FileStateStore, bind_file_states, reset_file_states
 from nanobot.agent.tools.message import capture_message_deliveries
@@ -137,6 +142,7 @@ if TYPE_CHECKING:
         ToolsConfig,
     )
     from nanobot.cron.service import CronService
+    from nanobot.memory.database import MemoryDatabase
     from nanobot.triggers.local_store import LocalTriggerStore
     from nanobot.webui.memory_services import MemoryServices
 
@@ -716,6 +722,84 @@ class AgentLoop:
             logger.warning("memory tools: services resolution failed: {!r}", exc)
             return None
 
+    def _runtime_memory_database_for_tools(self) -> "MemoryDatabase | None":
+        """运行时记忆工具与管理页共用的数据库句柄；解析失败返回 None。"""
+        try:
+            return self._resolve_memory_services(self._memory_services).database
+        except Exception as exc:  # noqa: BLE001 - 记忆库不可用不该拖垮一次调用
+            logger.warning("runtime memory: database resolution failed: {!r}", exc)
+            return None
+
+    def _runtime_memory_scope_for_tools(self) -> tuple[str, str | None]:
+        """返回 (workspace_id, branch)。
+
+        工作规则的作用域只认会话显式记录的工作区；没有归属的会话回落到
+        ``default``（全局）。用户画像在存储层恒为全局，这里不区分。
+        """
+        ctx = current_request_context()
+        session_key = ctx.session_key if ctx is not None else None
+        try:
+            workspace_ids = (
+                self._memory_workspace_ids_for_key(session_key)
+                if session_key
+                else self._memory_workspace_ids_for_path(None)
+            )
+        except Exception as exc:  # noqa: BLE001 - 作用域解析失败按全局处理
+            logger.warning("runtime memory: scope resolution failed: {!r}", exc)
+            workspace_ids = ("default",)
+        return workspace_ids[-1], self._current_git_branch()
+
+    def _current_git_branch(self) -> str | None:
+        """读取工作区 Git 分支；无仓库、分离 HEAD 或探测失败返回 None。
+
+        每轮注入都会问一次，因此缓存 30 秒，避免每次对话都起一个子进程。
+        """
+        import time
+
+        cached = getattr(self, "_git_branch_cache", None)
+        if cached is not None and time.monotonic() - cached[0] < 30:
+            return cached[1]
+        branch: str | None = None
+        try:
+            import subprocess
+
+            result = subprocess.run(
+                ["git", "-C", str(self.workspace), "rev-parse", "--abbrev-ref", "HEAD"],
+                capture_output=True,
+                text=True,
+                timeout=2,
+                check=False,
+            )
+            name = result.stdout.strip()
+            if result.returncode == 0 and name and name != "HEAD":
+                branch = name
+        except Exception:  # noqa: BLE001 - 分支探测失败按无分支处理
+            branch = None
+        self._git_branch_cache = (time.monotonic(), branch)
+        return branch
+
+    def _compute_runtime_memory_section(self, ctx: "TurnContext") -> str:
+        """门控后拼接本轮运行时记忆；任何异常都只跳过该段。"""
+        try:
+            if self._memory_enabled_provider is not None and not self._memory_enabled_provider():
+                return ""
+            if getattr(self, "_memory_extraction_enabled", True) is False:
+                return ""
+            database = self._runtime_memory_database_for_tools()
+            if database is None:
+                return ""
+            from nanobot.memory.runtime import render_runtime_memory_section
+
+            with database.connect() as conn:
+                return render_runtime_memory_section(
+                    conn,
+                    workspace_ids=self._memory_workspace_ids_for_turn(ctx),
+                    branch=self._current_git_branch(),
+                )
+        except Exception as exc:  # noqa: BLE001 - 注入失败不打断对话
+            logger.warning("runtime memory section failed: {!r}", exc)
+            return ""
+
     # ---------- 知识域（RAG） ----------
 
     @property
@@ -1227,6 +1311,10 @@ class AgentLoop:
                 # 总开关关着时工具根本不注册，与 memory_search 同模式。
                 "memory_services": self._memory_services_for_tools,
                 "memory_write_enabled": self._memory_write_enabled,
+                # 运行时记忆（热记忆）：数据库与作用域都按需解析，注册期不建库。
+                "runtime_memory_database": self._runtime_memory_database_for_tools,
+                "runtime_memory_scope": self._runtime_memory_scope_for_tools,
+                "runtime_memory_write_enabled": self._memory_write_enabled,
                 # 知识工具（RAG）：与 memory_search 同模式注入；值是可调用的惰性
                 # provider，注册期不构造服务（服务构造会建库目录、导入 Chroma）。
                 "knowledge_service": self._knowledge_service_for_tools,
@@ -2827,9 +2915,16 @@ class AgentLoop:
         )
         # Working Memory: 同样在 BUILD 阶段预计算并门控完毕，只把最终字符串
         # 交给同步的 transcript_builder 透传。失败隔离在方法内部。
-        ctx.pending_working_memory_section = self._compute_working_memory_section(
-            ctx.session_key,
-            is_subagent=is_subagent,
+        ctx.pending_working_memory_section = "\n\n".join(
+            part
+            for part in (
+                self._compute_working_memory_section(
+                    ctx.session_key,
+                    is_subagent=is_subagent,
+                ),
+                self._compute_runtime_memory_section(ctx),
+            )
+            if part
         )
 
     @staticmethod
