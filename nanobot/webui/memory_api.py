@@ -31,7 +31,6 @@ from nanobot.memory.repository import (
     get_episode,
     get_memory,
     get_scratchpad,
-    known_workspace_ids,
     list_episodes,
     list_memories,
     list_memories_by_session,
@@ -234,6 +233,124 @@ def search_memories_payload(
         ),
         "query": query,
     }
+
+
+def _semantic_workspace_ids(services: MemoryServices, workspace: str | None) -> tuple[str, ...] | None:
+    if not workspace:
+        return None
+    allowed = {item["id"] for item in workspace_options(services, [])}
+    if workspace not in allowed:
+        raise WebUIMemoryError("invalid workspace")
+    return (workspace,)
+
+
+def semantic_recall_payload(
+    services: MemoryServices, query: str, *, mode: str = "smart",
+    type: str | None = None, workspace: str | None = None, limit: int = 10,
+) -> dict[str, Any]:
+    from nanobot.memory.semantic_recall import recall_semantic
+    if mode not in {"smart", "keyword", "basic"}:
+        raise WebUIMemoryError("mode must be smart, keyword or basic")
+    if type is not None and type not in _VALID_MEMORY_TYPES:
+        raise WebUIMemoryError("invalid memory type")
+    if not 1 <= limit <= 50:
+        raise WebUIMemoryError("limit must be between 1 and 50")
+    if not query.strip():
+        raise WebUIMemoryError("q must be a non-empty string")
+    rows = recall_semantic(
+        services.database, query, mode=mode, limit=limit,
+        workspace_ids=_semantic_workspace_ids(services, workspace),
+        memory_type=type,
+    )
+    context = PresentationContext(services, [])
+    items: list[dict[str, Any]] = []
+    for memory, relevance in rows:
+        item = memory_payload(memory, context)
+        item["relevance"] = float(relevance)
+        items.append(item)
+    return {"items": items, "total": len(items), "query": query, "mode": mode}
+
+
+def semantic_graph_payload(
+    services: MemoryServices, *, workspace: str | None = None, limit: int = 100,
+) -> dict[str, Any]:
+    from nanobot.memory.semantic_graph import list_graph
+    if not 1 <= limit <= 100:
+        raise WebUIMemoryError("limit must be between 1 and 100")
+    items, edges, total = list_graph(
+        services.database, workspace_ids=_semantic_workspace_ids(services, workspace), limit=limit,
+    )
+    context = PresentationContext(services, [])
+    payloads = [memory_payload(item, context) for item in items]
+    return {
+        "items": payloads,
+        "edges": edges,
+        "total": total,
+        "workspace_options": workspace_options(services, payloads),
+    }
+
+
+def semantic_related_payload(
+    services: MemoryServices, *, id: str, workspace: str | None = None, limit: int = 50,
+) -> dict[str, Any]:
+    from nanobot.memory.semantic_graph import list_related
+    if not 1 <= limit <= 100:
+        raise WebUIMemoryError("limit must be between 1 and 100")
+    try:
+        items, edges, total = list_related(
+            services.database, id, workspace_ids=_semantic_workspace_ids(services, workspace), limit=limit,
+        )
+    except KeyError as exc:
+        raise WebUIMemoryError("memory not found", status=404) from exc
+    context = PresentationContext(services, [])
+    return {
+        "items": [memory_payload(item, context) for item in items],
+        "edges": edges, "total": total,
+    }
+
+
+def semantic_entities_payload(
+    services: MemoryServices, *, entity: str | None = None, workspace: str | None = None,
+) -> dict[str, Any]:
+    # Memory entities are explicit metadata, plus the structured subject field.
+    from unicodedata import normalize
+
+    workspace_ids = _semantic_workspace_ids(services, workspace)
+    with services.database.connect() as conn:
+        rows = list_memories(
+            conn,
+            workspace_ids=workspace_ids,
+            include_inactive=False,
+        )
+    counts: dict[str, tuple[str, int]] = {}
+    selected_items: list[Memory] = []
+
+    def canonical(value: str) -> str:
+        return normalize("NFKC", value).strip().casefold()
+
+    selected = canonical(entity or "")
+    for row in rows:
+        raw: object = row.metadata.get("entities")
+        values = cast(list[object], raw) if isinstance(raw, list) else []
+        seen: set[str] = set()
+        for value in (row.subject, *values):
+            if not isinstance(value, str):
+                continue
+            name = normalize("NFKC", value).strip()
+            key = name.casefold()
+            if not key or key in seen:
+                continue
+            seen.add(key)
+            label, count = counts.get(key, (name, 0))
+            counts[key] = (label, count + 1)
+        if selected in seen:
+            selected_items.append(row)
+    entities = [
+        {"name": name, "count": count}
+        for name, count in sorted(counts.values(), key=lambda item: (-item[1], canonical(item[0])))
+    ]
+    context = PresentationContext(services, [])
+    return {"entities": entities, "items": [memory_payload(row, context) for row in selected_items]}
 
 
 def _read_presentation(
@@ -653,21 +770,19 @@ def create_memory(
         raise WebUIMemoryError(f"invalid priority: {priority!r}")
     if not (0.0 <= float(importance_score) <= 1.0):
         raise WebUIMemoryError("importance_score must be in [0, 1]")
-    memories, episodes, context = _read_presentation(services)
-    options = workspace_options(services, [
-        *[memory_payload(item, context) for item in memories],
-        *[episode_payload(item, context) for item in episodes],
-    ])
-    with services.database.connect() as conn:
-        known = known_workspace_ids(conn)
     if workspace in (None, "", "unassigned", "default"):
         row_workspace_id = "default"
         selected_workspaces: list[dict[str, str]] = []
-    elif workspace in known:
-        row_workspace_id = workspace
-        selected_workspaces = [option for option in options if option["id"] == workspace]
     else:
-        raise WebUIMemoryError("invalid workspace")
+        memories, episodes, context = _read_presentation(services)
+        options = workspace_options(services, [
+            *[memory_payload(item, context) for item in memories],
+            *[episode_payload(item, context) for item in episodes],
+        ])
+        selected_workspaces = [option for option in options if option["id"] == workspace]
+        if not selected_workspaces:
+            raise WebUIMemoryError("invalid workspace")
+        row_workspace_id = workspace
     saved_metadata = dict(metadata or {})
     saved_metadata["provenance"] = {
         "generation_method": "manual", "trigger_mode": "manual", "trigger_reason": "manual",
@@ -775,15 +890,14 @@ def update_memory(
                     merged_metadata.pop("provenance", None)
                 kwargs["metadata"] = merged_metadata
             if workspace is not None:
-                known = known_workspace_ids(conn)
                 if workspace in ("", "unassigned", "default"):
                     new_workspace_id = "default"
                     new_workspaces: list[dict[str, str]] = []
-                elif workspace in known:
-                    new_workspace_id = workspace
-                    new_workspaces = [option for option in options if option["id"] == workspace]
                 else:
-                    raise WebUIMemoryError("invalid workspace")
+                    new_workspaces = [option for option in options if option["id"] == workspace]
+                    if not new_workspaces:
+                        raise WebUIMemoryError("invalid workspace")
+                    new_workspace_id = workspace
                 merged_metadata = dict(kwargs.get("metadata", existing.metadata))
                 existing_provenance = existing.metadata.get("provenance")
                 provenance = (

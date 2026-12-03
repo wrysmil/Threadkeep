@@ -59,7 +59,7 @@ WORKER_TIMEOUT_S = 120.0
 GOLD_SENTINEL = "GOLD-SENTINEL-3f7a9c"
 CITY_FACT_CONTENT = "用户的虚构测试城市叫青岚城"
 
-#: 抽取两路 LLM 调用按创建次序确定性消费脚本：semantic → episode → probe。
+#: active runtime 只调用 semantic；随后是 probe。
 SEMANTIC_JSON = json.dumps(
     {
         "memories": [
@@ -85,10 +85,7 @@ PROBE_ANSWER = "我住在青岚城。"
 
 
 def controlled_script(*, with_probes: bool = True) -> list[dict[str, Any]]:
-    steps: list[dict[str, Any]] = [
-        {"json_text": SEMANTIC_JSON},
-        {"json_text": EPISODE_JSON},
-    ]
+    steps: list[dict[str, Any]] = [{"json_text": SEMANTIC_JSON}]
     if with_probes:
         steps.append({"text": PROBE_ANSWER})
     return steps
@@ -115,7 +112,7 @@ def memory_boot(
 ) -> AgentWorkerBoot:
     scenario = scenario if scenario is not None else scenario_payload()
     if script is None:
-        # 默认给完整三步脚本（semantic → episode → probe）；三轨各自按需覆写。
+        # 默认给 active 脚本（semantic → probe）。
         script = controlled_script()
     return AgentWorkerBoot.model_validate(
         {
@@ -414,7 +411,7 @@ async def test_settle_timeout_is_ledgered_and_run_continues(tmp_path: Path) -> N
     )
     boot = memory_boot(tmp_path, str(uuid.uuid4()), scenario=scenario)
     provider = ScriptedProvider(
-        [SEMANTIC_JSON, EPISODE_JSON, PROBE_ANSWER], first_call_delay=3.0
+        [SEMANTIC_JSON, PROBE_ANSWER], first_call_delay=3.0
     )
     outcome = await _run_memory_inprocess(tmp_path, boot, provider)
 

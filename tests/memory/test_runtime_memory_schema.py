@@ -5,6 +5,15 @@ from pathlib import Path
 import pytest
 
 from nanobot.memory.database import MemoryDatabase
+from nanobot.memory.models import Episode, Memory, ScratchpadEntry
+from nanobot.memory.repository import (
+    add_episode,
+    add_memory,
+    get_episode,
+    get_memory,
+    get_scratchpad,
+    upsert_scratchpad,
+)
 
 
 @pytest.fixture
@@ -56,4 +65,26 @@ def test_schema_version_is_bumped(workspace: Path):
         version = conn.execute(
             "SELECT value FROM _schema_meta WHERE key = 'version'"
         ).fetchone()[0]
-    assert version == "4"
+    assert version == "5"
+
+
+def test_upgrade_from_v4_preserves_semantic_facts_and_legacy_rows(workspace: Path):
+    db = MemoryDatabase(workspace)
+    db.init_schema()
+    with db.connect() as conn:
+        conn.execute("DROP TABLE memory_relations")
+        conn.execute("UPDATE _schema_meta SET value = '4' WHERE key = 'version'")
+        add_episode(conn, Episode("ep1", "session", "历史情节", "t0", "t1"))
+        upsert_scratchpad(conn, ScratchpadEntry(user_id="user", workspace_id="default", updated_at="t1"))
+        add_memory(conn, Memory("m1", "历史事实", "t0", source_episode_id="ep1"))
+
+    db.ensure_schema()
+
+    with db.connect() as conn:
+        assert conn.execute("SELECT value FROM _schema_meta WHERE key = 'version'").fetchone()[0] == "5"
+        assert conn.execute("SELECT COUNT(*) FROM memory_relations").fetchone()[0] == 0
+        memory = get_memory(conn, "m1")
+        assert memory is not None and memory.source_episode_id == "ep1"
+        assert get_episode(conn, "ep1") is not None
+        assert get_scratchpad(conn, "user", "default") is not None
+        assert conn.execute("PRAGMA foreign_key_check").fetchall() == []

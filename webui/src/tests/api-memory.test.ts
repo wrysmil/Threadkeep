@@ -2,15 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   createMemory,
-  deleteEpisode,
   deleteMemory,
-  fetchEpisode,
   fetchMemory,
   fetchMemoryStats,
-  fetchScratchpad,
-  listEpisodes,
+  fetchRelatedMemories,
+  recallSemanticMemories,
   listMemories,
-  saveScratchpad,
   searchMemories,
   updateMemory,
   type WebUIMutationTransport,
@@ -82,7 +79,7 @@ describe("memory api helpers", () => {
     );
   });
 
-  it("percent-encodes memory and episode ids", async () => {
+  it("percent-encodes memory and related ids", async () => {
     await fetchMemory("tok", "mem+/=");
     expect(fetch).toHaveBeenCalledWith(
       "/api/settings/memory/memories/get?id=mem%2B%2F%3D",
@@ -91,35 +88,29 @@ describe("memory api helpers", () => {
       }),
     );
 
-    await fetchEpisode("tok", "ep 1");
+    await fetchRelatedMemories("tok", "mem 1", { workspace: "ws-a" });
     expect(fetch).toHaveBeenLastCalledWith(
-      "/api/settings/memory/episodes/get?id=ep%201",
+      "/api/settings/memory/semantic/related?id=mem+1&workspace=ws-a",
       expect.objectContaining({
         headers: { Authorization: "Bearer tok" },
       }),
     );
   });
 
-  it("lists episodes with an optional session filter", async () => {
-    await listEpisodes("tok", { session_id: "websocket:chat-1" });
-
-    expect(fetch).toHaveBeenCalledWith(
-      "/api/settings/memory/episodes?session_id=websocket%3Achat-1",
-      expect.objectContaining({
-        headers: { Authorization: "Bearer tok" },
-      }),
-    );
+  it("submits workspace, mode and type when recalling", async () => {
+    await recallSemanticMemories("tok", "结账 性能", {
+      workspace: "ws-a", mode: "keyword", type: "fact", limit: 10,
+    });
+    const [path, init] = vi.mocked(fetch).mock.calls[0];
+    const url = new URL(String(path), "http://localhost");
+    expect(url.pathname).toBe("/api/settings/memory/semantic/recall");
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      q: "结账 性能", workspace: "ws-a", mode: "keyword", type: "fact", limit: "10",
+    });
+    expect(init?.headers).toEqual({ Authorization: "Bearer tok" });
   });
 
-  it("fetches the scratchpad and memory stats", async () => {
-    await fetchScratchpad("tok");
-    expect(fetch).toHaveBeenCalledWith(
-      "/api/settings/memory/scratchpad",
-      expect.objectContaining({
-        headers: { Authorization: "Bearer tok" },
-      }),
-    );
-
+  it("fetches memory stats", async () => {
     await fetchMemoryStats("tok");
     expect(fetch).toHaveBeenLastCalledWith(
       "/api/settings/memory/stats",
@@ -179,33 +170,8 @@ describe("memory api helpers", () => {
     );
   });
 
-  it("deletes memories and episodes over the WebSocket", async () => {
+  it("deletes memories over the WebSocket", async () => {
     await deleteMemory(mutationTransport, "mem_1");
     expect(requestMutation).toHaveBeenLastCalledWith("memory.delete", { id: "mem_1" }, 20_000);
-
-    await deleteEpisode(mutationTransport, "ep_1");
-    expect(requestMutation).toHaveBeenLastCalledWith("episode.delete", { id: "ep_1" }, 20_000);
-  });
-
-  it("stores the scratchpad with camelCase keys converted to snake_case", async () => {
-    await saveScratchpad(mutationTransport, {
-      content: "focus notes",
-      activeProjects: ["webui"],
-      currentFocus: "memory section",
-      openQuestions: ["qa"],
-      nextSteps: ["run tests"],
-    });
-
-    expect(requestMutation).toHaveBeenCalledWith(
-      "scratchpad.save",
-      {
-        content: "focus notes",
-        active_projects: ["webui"],
-        current_focus: "memory section",
-        open_questions: ["qa"],
-        next_steps: ["run tests"],
-      },
-      20_000,
-    );
   });
 });

@@ -10,7 +10,7 @@ export function MemoryPage() {
   const { t } = useTranslation();
 
   return (
-    <div className="assistant-page [&:has([data-testid=project-documents-view])]:max-w-[1600px]">
+    <div className="assistant-page [&:has([data-testid=project-documents-view])]:max-w-[1600px] [&:has([data-testid=semantic-memory-view])]:max-w-[1480px]">
       <h1 className="assistant-page-heading mb-2">
         {t("settings.memory.pageEyebrow", { defaultValue: "Memory center" })}
       </h1>

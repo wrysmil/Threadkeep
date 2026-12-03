@@ -1841,7 +1841,6 @@ export type MemoryType = "fact" | "preference" | "skill" | "error" | "rule" | "e
 
 export type MemoryPriority = "short_term" | "long_term";
 
-export type EpisodeOutcome = "completed" | "partial" | "failed" | "ongoing";
 
 export type MemoryOrigin = "ai" | "manual" | "unknown";
 
@@ -1895,35 +1894,26 @@ export interface MemoryPayload extends MemoryPresentation {
   metadata: Record<string, unknown>;
 }
 
-export interface EpisodePayload extends MemoryPresentation {
-  id: string;
-  workspace_id?: string;
-  session_id: string;
-  summary: string;
-  goal: string;
-  outcome: EpisodeOutcome;
-  source: string;
-  started_at: string;
-  ended_at: string;
-  action_nodes: Record<string, unknown>[];
-  entities: string[];
-  tools_used: string[];
-  linked_memory_ids: string[];
-  tags: string[];
-  importance_score: number;
-  access_count: number;
-  metadata?: Record<string, unknown>;
+export type SemanticRecallMode = "smart" | "keyword" | "basic";
+export interface SemanticMemoryPayload extends MemoryPayload {
+  relevance?: number;
 }
-
-export interface ScratchpadPayload {
-  user_id: string;
-  workspace_id: string;
-  updated_at: string;
-  content: string;
-  active_projects: string[];
-  current_focus: string;
-  open_questions: string[];
-  next_steps: string[];
+export interface SemanticMemoryEdge {
+  source_id: string;
+  target_id: string;
+  relation: string;
+  weight: number;
+}
+export interface SemanticGraphPayload {
+  items: SemanticMemoryPayload[];
+  edges: SemanticMemoryEdge[];
+  total: number;
+  workspace_options?: MemoryWorkspace[];
+}
+export interface SemanticEntitiesPayload {
+  entities: Array<{ name: string; count: number }>;
+  items: SemanticMemoryPayload[];
+  workspace_options?: MemoryWorkspace[];
 }
 
 export interface MemoryStats {

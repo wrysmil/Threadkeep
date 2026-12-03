@@ -645,7 +645,6 @@ class AgentLoop:
                 workspace_scopes=self.workspace_scopes,
                 unified_session=unified_session,
             ),
-            working_memory_section_for_key=self._compute_working_memory_section,
         )
         # Phase 2 memory extraction is opt-in (plan §12): with the flag off, no
         # hook factory is registered, no deletion observer is installed and
@@ -896,74 +895,6 @@ class AgentLoop:
         except Exception as exc:  # noqa: BLE001 - 停机阶段不让知识域拖垮整体关闭
             logger.warning("knowledge service stop failed: {!r}", exc)
 
-    def _compute_working_memory_section(
-        self,
-        session_key: str,
-        *,
-        is_subagent: bool = False,
-    ) -> str:
-        """门控后取出本会话的工作记忆 markdown；不满足门控或出错时返回空串。
-
-        门控全部在 loop 侧求值，只把最终字符串传给 ``build_system_prompt``：
-        builder 是同步纯函数，读侧若把门控闭包留到那里求值，provider 抛异常
-        会击穿 prompt 构建——而写侧是有 try/except 兜底的，读侧没有。
-
-        短路顺序：
-        1. 抽取总开关。注意判据是布尔标志而非 ``memory_services is not None``：
-           缺 services 时 ``_wire_memory_extraction`` 会回退装配，抽取照跑，
-           用后者当门会漏判。
-        2. 用户记忆总开关（热切换，provider 为 None 时保持旧的常开语义）。
-        3. subagent：子代理复用父 session_key，会拿到父任务焦点——独立委派的
-           子任务带父任务语境是错的。
-        4. dream：固化任务不该被工作记忆干扰。其 key 格式恰好查不到行是巧合
-           不是设计，故显式跳过。
-
-        同步是刻意的：``Consolidator.estimate_session_prompt_tokens`` 是同步方法，
-        D5 需要同步 callable。
-
-        Args:
-            session_key: 本轮会话 key（``channel:chat_id``）。
-            is_subagent: 本轮是否为 subagent turn（复用 ``_build_turn`` 的判据）。
-
-        Returns:
-            可直接注入 system prompt 的 markdown 片段；不注入时为空串。
-        """
-        try:
-            if not self._memory_extraction_enabled:
-                return ""
-            if self._memory_enabled_provider is not None:
-                if not self._memory_enabled_provider():
-                    return ""
-            if is_subagent:
-                return ""
-            if session_key.startswith("dream:"):
-                return ""
-
-            from nanobot.memory.repository import get_scratchpad
-            from nanobot.memory.scratchpad_writer import (
-                ScratchpadWriter,
-                render_working_memory_markdown,
-            )
-
-            services = self._resolve_memory_services(self._memory_services)
-            with services.database.connect() as conn:
-                entry = get_scratchpad(
-                    conn,
-                    # 与写入侧同一个派生函数，保证查的是同一行。
-                    ScratchpadWriter.user_id_for_key(session_key),
-                    services.workspace_id,
-                )
-            if entry is None:
-                return ""
-            return render_working_memory_markdown(entry)
-        except Exception:
-            logger.warning(
-                "Working memory read failed for session {}; "
-                "system prompt will omit the Working Memory block",
-                session_key,
-            )
-            return ""
-
     def _wire_memory_extraction(
         self,
         memory_services: MemoryServices | None,
@@ -986,19 +917,11 @@ class AgentLoop:
             create_memory_extraction_hook_factory,
         )
         from nanobot.memory.extractor import MemoryExtractor
-        from nanobot.memory.scratchpad_writer import ScratchpadWriter
 
         services = self._resolve_memory_services(memory_services)
         # FIX-1 Sec-C-α：ScratchpadWriter 改为 per-session_key 闭包工厂，
         # 从 session_key（格式 ``channel:chat_id``）派生 user_id，避免跨用户串数据。
         # ``_scratchpad_writer_for_key`` 接受 ``session_key`` 返回 ``ScratchpadWriter``。
-        def _scratchpad_writer_for_key(session_key: str) -> ScratchpadWriter:
-            return ScratchpadWriter(
-                services.database,
-                user_id=ScratchpadWriter.user_id_for_key(session_key),
-                workspace_id=services.workspace_id,
-            )
-
         def _build_extractor(runtime: LLMRuntime, session_key: str) -> MemoryExtractor:
             # ``user_id`` 必须与 ``ScratchpadWriter`` 写入时同源（从 session_key
             # 派生），否则读取的是另一行，工作记忆快照恒为空。
@@ -1006,7 +929,7 @@ class AgentLoop:
                 services.database,
                 runtime,
                 workspace_id=services.workspace_id,
-                user_id=ScratchpadWriter.user_id_for_key(session_key),
+                user_id="default",
             )
 
         def _runtime_for_key(session_key: str) -> LLMRuntime | None:
@@ -1056,11 +979,11 @@ class AgentLoop:
         self._hook_factories.append(
             create_memory_extraction_hook_factory(
                 extractor_provider=_extractor_provider,
-                scratchpad_writer_for_key=_scratchpad_writer_for_key,
                 runtime_provider=_runtime_for_key,
                 memory_enabled_provider=_memory_enabled_provider,
                 label_provider=_session_label_for_key,
                 workspace_scope_provider=self._memory_workspace_scope_for_context,
+                scratchpad_enabled=False,
             )
         )
 
@@ -2969,17 +2892,7 @@ class AgentLoop:
         )
         # Working Memory: 同样在 BUILD 阶段预计算并门控完毕，只把最终字符串
         # 交给同步的 transcript_builder 透传。失败隔离在方法内部。
-        ctx.pending_working_memory_section = "\n\n".join(
-            part
-            for part in (
-                self._compute_working_memory_section(
-                    ctx.session_key,
-                    is_subagent=is_subagent,
-                ),
-                self._compute_runtime_memory_section(ctx),
-            )
-            if part
-        )
+        ctx.pending_working_memory_section = self._compute_runtime_memory_section(ctx)
 
     @staticmethod
     def _memory_workspace_ids_for_path(path: str | None) -> tuple[str, ...]:

@@ -103,7 +103,9 @@ def test_workbench_projects_current_session_memory_and_capabilities(tmp_path):
     memory = SimpleNamespace(
         fetch_scratchpad=MagicMock(return_value={"scratchpad": {"current_focus": "修布局", "content": "工作上下文", "updated_at": "now"}}),
         list_episodes=MagicMock(return_value={"items": [{"id": "ep", "linked_memory_ids": ["m1"]}]}),
-        fetch_memory=MagicMock(return_value={"memory": {"id": "m1", "content": "偏好简洁", "updated_at": "now"}}),
+        list_memories_by_session=MagicMock(return_value={"items": [
+            {"id": "m1", "content": "偏好简洁", "updated_at": "now"},
+        ]}),
     )
     executions = SimpleNamespace(list_executions=MagicMock(return_value={"executions": [
         {"invocationId": "inv", "agentName": "设计", "status": "running", "lastAction": "检查布局"}
@@ -114,11 +116,13 @@ def test_workbench_projects_current_session_memory_and_capabilities(tmp_path):
         always_skills=[], mcp_status={"file_server": "connected"})
     assert result["tasks"][0]["source"] == "plan"
     assert result["plan"]["steps"] == result["tasks"]
-    assert {m["kind"] for m in result["memories"]} == {"working", "long_term"}
+    assert [m["kind"] for m in result["memories"]] == ["long_term"]
     assert all(m["persisted"] for m in result["memories"])
-    memory.fetch_scratchpad.assert_called_once_with(user_id="a")
-    memory.list_episodes.assert_called_once_with(session_id=session.key, limit=20)
-    memory.fetch_memory.assert_called_once_with("m1")
+    memory.fetch_scratchpad.assert_not_called()
+    memory.list_episodes.assert_not_called()
+    memory.list_memories_by_session.assert_called_once_with(
+        session_id=session.key, limit=20, workspace_ids=("default",),
+    )
     executions.list_executions.assert_called_once_with(chat_id="a", limit=20)
     assert result["agents"][0]["invocation_id"] == "inv"
     assert result["skills"][0]["status"] == "used"
@@ -198,8 +202,9 @@ def test_workbench_unavailable_memory_is_explicit_and_bounded(tmp_path):
 
     session = SessionManager(tmp_path).get_or_create("websocket:a")
     session.metadata["goal_state"] = {"objective": "目标", "status": "completed"}
-    memory = SimpleNamespace(fetch_scratchpad=MagicMock(side_effect=RuntimeError("secret")),
-        list_episodes=MagicMock(return_value={"items": []}))
+    memory = SimpleNamespace(
+        list_memories_by_session=MagicMock(side_effect=RuntimeError("secret")),
+    )
     result = session_workbench_payload(session, memory_operations=memory)
     assert result["goal"]["status"] == "completed"
     assert result["tasks"][0]["status"] == "completed"
@@ -207,39 +212,35 @@ def test_workbench_unavailable_memory_is_explicit_and_bounded(tmp_path):
     assert "secret" not in json.dumps(result)
 
 
-@pytest.mark.parametrize("workspace_id", ["default", "ws-a"])
-def test_workbench_memory_items_carry_workspace(tmp_path, workspace_id):
+@pytest.mark.parametrize("project_scoped", [False, True])
+def test_workbench_memory_items_carry_workspace(tmp_path, project_scoped):
     from functools import partial
 
-    from nanobot.memory.models import Episode, Memory, ScratchpadEntry
-    from nanobot.memory.repository import add_episode, add_memory, upsert_scratchpad
+    from nanobot.memory.models import Memory
+    from nanobot.memory.provenance import session_memory_workspace_id
+    from nanobot.memory.repository import add_memory
     from nanobot.webui import memory_api
     from nanobot.webui.memory_services import MemoryServices
     from nanobot.webui.session_workbench import session_workbench_payload
 
     services = MemoryServices.for_workspace("default", tmp_path)
+    session = SessionManager(tmp_path).get_or_create("websocket:a")
+    if project_scoped:
+        session.metadata["workspace_scope"] = {"project_path": str(tmp_path)}
+    workspace_id = session_memory_workspace_id(session)
     with services.database.connect() as conn:
         for key in ("a", "b"):
             add_memory(conn, Memory(id="memory-" + key, content="memory " + key,
-                                   created_at="now", workspace_id=workspace_id))
-            add_episode(conn, Episode(id="episode-" + key, session_id="websocket:" + key,
-                summary="episode " + key, started_at="now", ended_at="now", linked_memory_ids=["memory-" + key]))
-            upsert_scratchpad(conn, ScratchpadEntry(user_id=key, workspace_id="default",
-                updated_at="now", current_focus="focus " + key))
+                                   created_at="now", workspace_id=workspace_id,
+                                   metadata={"provenance": {"session_id": "websocket:" + key}}))
     operations = SimpleNamespace(
-        fetch_scratchpad=partial(memory_api.scratchpad_payload, services),
-        list_episodes=partial(memory_api.list_episodes_payload, services),
-        fetch_memory=partial(memory_api.fetch_memory_payload, services),
+        list_memories_by_session=partial(memory_api.list_memories_by_session_payload, services),
     )
-    session = SessionManager(tmp_path).get_or_create("websocket:a")
     result = session_workbench_payload(session, memory_operations=operations)
-    assert [row["content"] for row in result["memories"]] == ["focus a", "memory a"]
+    assert [row["content"] for row in result["memories"]] == ["memory a"]
     assert "memory b" not in json.dumps(result)
-    assert "focus b" not in json.dumps(result)
-    assert result["memories"][0]["workspace_id"] == "default"
-    assert result["memories"][0]["is_global"] is True
-    assert result["memories"][1]["workspace_id"] == workspace_id
-    assert result["memories"][1]["is_global"] is (workspace_id == "default")
+    assert result["memories"][0]["workspace_id"] == workspace_id
+    assert result["memories"][0]["is_global"] is (workspace_id == "default")
 
 
 def test_workbench_lists_memories_extracted_from_current_session(tmp_path):
@@ -303,9 +304,9 @@ def test_projection_bounds_historical_records_and_content(tmp_path):
         {"id": str(i), "title": "x" * 1000, "status": "pending"} for i in range(100)
     ]}
     memory = SimpleNamespace(
-        fetch_scratchpad=lambda **_: {"scratchpad": {"content": "x" * 10000}},
-        list_episodes=lambda **_: {"items": [{"id": "ep", "linked_memory_ids": [str(i) for i in range(100)]}]},
-        fetch_memory=lambda mid: {"memory": {"id": mid, "content": "y" * 10000}},
+        list_memories_by_session=lambda **_: {
+            "items": [{"id": str(i), "content": "y" * 10000} for i in range(100)],
+        },
     )
     result = session_workbench_payload(session, memory_operations=memory)
     assert len(result["tasks"]) == 50

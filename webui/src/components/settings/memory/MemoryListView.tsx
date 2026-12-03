@@ -14,7 +14,7 @@ import { DetailFields, DetailProvenance, ImportanceBadge, MemoryActions, MemoryF
 
 const TYPES: MemoryType[] = ["fact", "preference", "skill", "error", "rule", "experience"];
 
-export function MemoryListView() {
+export function MemoryListView({ workspaceOverride }: { workspaceOverride?: string } = {}) {
   const { t } = useTranslation();
   const { text } = useMemoryCopy();
   const { client, token } = useClient();
@@ -29,10 +29,11 @@ export function MemoryListView() {
   const [deleting, setDeleting] = useState(false);
   const deletingRef = useRef(false);
   const [mutationError, setMutationError] = useState<string | null>(null);
-  const load = useCallback(() => listMemories(token, { q: query.trim() || undefined, origin: origin || undefined, workspace: workspace || undefined, type: type || undefined, priority: priority || undefined, order }), [token, query, origin, workspace, type, priority, order]);
+  const selectedWorkspace = workspaceOverride ?? workspace;
+  const load = useCallback(() => listMemories(token, { q: query.trim() || undefined, origin: origin || undefined, workspace: selectedWorkspace || undefined, type: type || undefined, priority: priority || undefined, order }), [token, query, origin, selectedWorkspace, type, priority, order]);
   const { result, loading, error, refresh } = useMemoryList(load, query.trim() ? 250 : 0);
   const details = useMemoryDetails<MemoryPayload>(async (id) => (await fetchMemory(token, id)).memory);
-  const filtered = Boolean(query.trim() || origin || workspace || type || priority);
+  const filtered = Boolean(query.trim() || origin || selectedWorkspace || type || priority);
   const clear = () => { setQuery(""); setOrigin(""); setWorkspace(""); setType(""); setPriority(""); };
 
   const confirmDelete = async () => {
@@ -48,7 +49,7 @@ export function MemoryListView() {
 
   return <div className="flex flex-col gap-2.5">
     <MemoryCharts items={result.items} />
-    <MemoryFilters query={query} onQuery={setQuery} origin={origin} onOrigin={setOrigin} workspace={workspace} onWorkspace={setWorkspace} result={result} onClear={clear} active={filtered} loading={loading} actions={<Button onClick={() => setEditing("new")} size="sm"><Plus className="mr-1.5 h-4 w-4" aria-hidden />{t("settings.memory.actions.newMemory")}</Button>}>
+    <MemoryFilters query={query} onQuery={setQuery} origin={origin} onOrigin={setOrigin} workspace={selectedWorkspace} onWorkspace={workspaceOverride === undefined ? setWorkspace : undefined} result={result} onClear={clear} active={filtered} loading={loading} actions={workspaceOverride === undefined ? <Button onClick={() => setEditing("new")} size="sm"><Plus className="mr-1.5 h-4 w-4" aria-hidden />{t("settings.memory.actions.newMemory")}</Button> : undefined}>
       <label className="flex items-center gap-2">{text("类型", "Type")}<select className={memorySelectClass} value={type} onChange={(event) => setType(event.target.value as MemoryType | "")}><option value="">{text("全部", "All")}</option>{TYPES.map((value) => <option key={value} value={value}>{t(`settings.memory.type.${value}`, { defaultValue: value })}</option>)}</select></label>
       <label className="flex items-center gap-2">{text("保留时长", "Retention")}<select className={memorySelectClass} value={priority} onChange={(event) => setPriority(event.target.value as MemoryPriority | "")}><option value="">{text("全部", "All")}</option>{(["long_term", "short_term"] as const).map((value) => <option key={value} value={value}>{t(`settings.memory.priority.${value}`, { defaultValue: value })}</option>)}</select></label>
       <label className="flex items-center gap-2">{text("排序", "Sort")}<select className={memorySelectClass} value={order} onChange={(event) => setOrder(event.target.value as typeof order)}><option value="created">{text("创建时间 · 最新在前", "Created · newest first")}</option><option value="updated">{text("更新时间 · 最新在前", "Updated · newest first")}</option><option value="importance">{text("重要性 · 从高到低", "Importance · highest first")}</option></select></label>

@@ -30,7 +30,7 @@ approved: false
 | --- | --- |
 | 1. 运行时记忆 | 结构化存储、Agent 工具、管理页、后续回合注入。以管理页新增、Agent 修改、重开会话后生效的完整链路验收。 |
 | 2. 项目文档 | 独立的 Markdown 文档和管理页，提供 `document_search`、`document_create`、`document_manage`。验证工作区隔离、一轮一次搜索、结果只带匹配片段和归档状态。 |
-| 3. 语义记忆 | 在现有语义库与管理页上提供 `memory_recall`、`memory_related`、`memory_remember`、`memory_link`、`memory_forget` 对应能力。复用可用检索和图谱能力，再移除旧会话草稿与情节记忆的写入、检索、API、页面和代码。升级须先验证历史语义记忆、评测及会话历史。保留旧数据，供回滚及必要时导出。 |
+| 3. [语义记忆与记忆空间](2026-12-03-semantic-memory-implementation.md) | 在现有语义库与管理页上提供 `memory_recall`、`memory_related`、`memory_remember`、`memory_link`、`memory_forget` 对应能力。复用已有检索，新增真实关系，撤下旧会话草稿与情节记忆的活跃写入、检索、API 和页面。保留旧数据，供升级验证、回滚及必要时导出。 |
 | 4. 写入与提取策略 | 接入当轮写入、空闲审查、跨层查重、容量维护、项目文档冷归档索引和手动长期保存。按用户给出的写入规则验收，核对每条实际写入回执。 |
 
 ## 现有行为与设计选择

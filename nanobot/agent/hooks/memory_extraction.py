@@ -145,7 +145,7 @@ class MemoryExtractionHook(AgentHook):
         self,
         extractor: MemoryExtractor,
         session_key: str,
-        scratchpad_writer: ScratchpadWriter,
+        scratchpad_writer: ScratchpadWriter | None,
         *,
         runtime: LLMRuntime | None = None,
         memory_enabled_provider: "Callable[[], bool] | None" = None,
@@ -154,11 +154,15 @@ class MemoryExtractionHook(AgentHook):
         workspace_scope: dict[str, str] | None = None,
         operation_registry: MemoryOperationRegistry | None = None,
         namespace: str = "default",
+        scratchpad_enabled: bool = True,
     ) -> None:
         super().__init__()
         self._extractor = extractor
         self._session_key = session_key
         self._scratchpad_writer = scratchpad_writer
+        # Direct construction remains compatible with historical/offline tests;
+        # active loop wiring disables this side effect explicitly.
+        self._scratchpad_enabled = scratchpad_enabled
         # 会话摘要（WebUI 侧边栏那一行）：只用于日志，让「哪个会话」一眼可辨。
         # 由 ``create_memory_extraction_hook_factory`` 的 ``label_provider`` 注入；
         # 直接实例化（单测）时缺省为空，日志不打方括号段。
@@ -260,21 +264,18 @@ class MemoryExtractionHook(AgentHook):
             )
 
     async def on_error(self, context: AgentRunHookContext) -> None:
-        """T0' 紧急保存 ``current_focus``（不调 LLM、不调 extractor）。"""
+        """Emergency focus save for compatibility callers; disabled in active loop."""
         if self._memory_disabled():
+            return
+        if not self._scratchpad_enabled:
             return
         try:
             message = _last_user_message(context.messages)
-            if not message:
-                return
-            await self._scratchpad_writer.update_focus(
-                message[: self.FOCUS_MAX_CHARS],
-            )
+            if message:
+                if self._scratchpad_writer is not None:
+                    await self._scratchpad_writer.update_focus(message[: self.FOCUS_MAX_CHARS])
         except Exception:
-            logger.warning(
-                "MemoryExtractionHook.on_error emergency focus save failed for session {}",
-                self._session_key,
-            )
+            logger.warning("MemoryExtractionHook.on_error focus save failed for {}", self._session_key)
 
     async def on_finally(self, context: AgentRunHookContext) -> None:
         """被打断/失败的轮次在此**装备** idle 定时器；正常路径不碰定时器。
@@ -316,15 +317,13 @@ class MemoryExtractionHook(AgentHook):
     # ------------------------------------------------------------------
 
     async def _apply_immediate_focus(self, context: AgentRunHookContext) -> None:
+        if not self._scratchpad_enabled:
+            return
         message = _last_user_message(context.messages)
-        if not message:
+        if not message or classify_intent(message) == IntentType.CHAT:
             return
-        if classify_intent(message) == IntentType.CHAT:
-            logger.debug("T0 skip: chat intent for session {}", self._session_key)
-            return
-        await self._scratchpad_writer.update_focus(
-            message[: self.FOCUS_MAX_CHARS],
-        )
+        if self._scratchpad_writer is not None:
+            await self._scratchpad_writer.update_focus(message[: self.FOCUS_MAX_CHARS])
 
     # ------------------------------------------------------------------
     # 增量抽取辅助（供 ``_run_incremental_extraction`` / 未来增量路径复用）
@@ -548,6 +547,7 @@ def create_memory_extraction_hook_factory(
     workspace_scope_provider: Callable[[AgentTurnHookContext], dict[str, str] | None] | None = None,
     operation_registry: MemoryOperationRegistry | None = None,
     namespace: str = "default",
+    scratchpad_enabled: bool = True,
 ) -> AgentTurnHookFactory:
     """返回 ``AgentTurnHookFactory``：从 ``AgentTurnHookContext`` 取 ``session_key``
     构造 :class:`MemoryExtractionHook`。
@@ -572,15 +572,11 @@ def create_memory_extraction_hook_factory(
         ``AgentTurnHookFactory``：``session_key`` 缺失或 provider 失败时返回 ``None``，
         由 ``build_agent_turn_hook`` 静默跳过。
     """
-    writer_factory = scratchpad_writer_for_key
-    if writer_factory is None:
-        if scratchpad_writer is None:
-            raise ValueError(
-                "create_memory_extraction_hook_factory requires either "
-                "scratchpad_writer or scratchpad_writer_for_key"
-            )
-        # 共享单实例：所有会话共用同一 writer（向后兼容单测 / 单用户场景）。
-        writer_factory = lambda _key: scratchpad_writer  # noqa: E731
+    if scratchpad_enabled and scratchpad_writer_for_key is None and scratchpad_writer is None:
+        raise ValueError(
+            "create_memory_extraction_hook_factory requires either "
+            "scratchpad_writer or scratchpad_writer_for_key when scratchpad is enabled"
+        )
 
     def _factory(context: AgentTurnHookContext) -> AgentHook | None:
         session_key = context.session_key
@@ -598,14 +594,16 @@ def create_memory_extraction_hook_factory(
         if extractor is None:
             return None
 
-        try:
-            writer = writer_factory(session_key)
-        except Exception:
-            logger.exception(
-                "memory extraction hook factory: scratchpad_writer_for_key failed for {}",
-                session_key,
-            )
-            return None
+        writer = scratchpad_writer if scratchpad_enabled else None
+        if scratchpad_enabled and scratchpad_writer_for_key is not None:
+            try:
+                writer = scratchpad_writer_for_key(session_key)
+            except Exception:
+                logger.exception(
+                    "memory extraction hook factory: scratchpad_writer_for_key failed for {}",
+                    session_key,
+                )
+                return None
 
         runtime: LLMRuntime | None = None
         if runtime_provider is not None:
@@ -648,6 +646,7 @@ def create_memory_extraction_hook_factory(
             workspace_scope=workspace_scope,
             operation_registry=operation_registry,
             namespace=namespace,
+            scratchpad_enabled=scratchpad_enabled,
         )
 
     return _factory

@@ -137,7 +137,7 @@ def current_memory_sql(column: str = "memories") -> str:
     return (
         f"({column}.superseded_by IS NULL OR {column}.superseded_by = '')"
         f" AND ({column}.expires_at IS NULL OR {column}.expires_at = ''"
-        f" OR datetime({column}.expires_at) >= datetime('now'))"
+        f" OR julianday({column}.expires_at) > julianday('now'))"
     )
 
 
@@ -146,6 +146,7 @@ def get_current_memory(
     memory_id: str,
     *,
     workspace_ids: Sequence[str] | None = None,
+    type: MemoryType | None = None,
     include_inactive: bool = False,
 ) -> Memory | None:
     """按 id 取一条**当前有效**事实；``include_inactive=True`` 供管理查询显式放开。
@@ -159,6 +160,9 @@ def get_current_memory(
     if condition:
         clauses.append(condition)
         params.extend(condition_params)
+    if type is not None:
+        clauses.append("type = ?")
+        params.append(type.value)
     if not include_inactive:
         clauses.append(current_memory_sql("memories"))
     flat = " ".join(_SELECT_MEMORY_COLUMNS.split())
@@ -1139,6 +1143,7 @@ def search_semantic_scored(
     keywords: list[str] | None = None,
     limit: int = 30,
     workspace_ids: Sequence[str] | None = None,
+    type: MemoryType | None = None,
     include_inactive: bool = False,
 ) -> list[tuple[Memory, float]]:
     """语义召回：FTS5 真实 ``bm25()`` 分（页内归一化）。
@@ -1168,6 +1173,9 @@ def search_semantic_scored(
     where = "memories_fts MATCH ?"
     if condition:
         where = f"{where} AND {condition}"
+    if type is not None:
+        where = f"{where} AND m.type = ?"
+        condition_params.append(type.value)
     if not include_inactive:
         where = f"{where} AND {current_memory_sql('m')}"
     # 同 ``search_memories``：``CROSS JOIN`` 强制 FTS5 驱动，避免工作区过滤
@@ -1214,6 +1222,9 @@ def search_semantic_scored(
     )
     if like_condition:
         like_where = f"{like_where} AND {like_condition}"
+    if type is not None:
+        like_where = f"{like_where} AND type = ?"
+        like_condition_params.append(type.value)
     if not include_inactive:
         like_where = f"{like_where} AND {current_memory_sql('memories')}"
     sql = (

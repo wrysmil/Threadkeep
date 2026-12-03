@@ -39,7 +39,6 @@ from nanobot.memory.prompts import (
 )
 from nanobot.memory.repository import (
     add_memory,
-    get_episode,
     get_scratchpad,
     list_memories,
     search_memories,
@@ -418,7 +417,7 @@ class TestLLMExtract:
 
         result = await extractor.extract_session(session)
 
-        # 契约 §2.6：两轨就绪才提交，语义轨超时 → 本次不回执 episode、不推进进度
+        # semantic 超时不推进进度
         assert result.failed_tracks == ["semantic"]
         assert result.memory_ids == []
         assert result.episode_ids == []
@@ -431,11 +430,7 @@ class TestLLMExtract:
         # 重试只续跑失败的语义轨，情节轨复用 checkpoint 不重复调用
         assert retry_provider.tracks == ["semantic"]
         assert retried.failed_tracks == []
-        assert len(retried.episode_ids) == 1
-        with db.connect() as conn:
-            episode = get_episode(conn, retried.episode_ids[0])
-        assert episode is not None
-        assert episode.summary == "用户通过 nanobot 配置了 uv 依赖管理"
+        assert retried.episode_ids == []
 
     async def test_scratchpad_snapshot_included_in_prompt(self, db):
         with db.connect() as conn:
@@ -687,10 +682,9 @@ class TestFiltersAndPersistence:
 
         result = await extractor.extract_session(_plain_session(semantic))
 
+        assert result.episode_ids == []
         with db.connect() as conn:
-            episode = get_episode(conn, result.episode_ids[0])
-        assert episode is not None
-        assert episode.linked_memory_ids == [result.memory_ids[0]]
+            assert conn.execute("SELECT COUNT(*) FROM episodes").fetchone()[0] == 0
 
     async def test_source_mapping(self, db):
         provider = _FakeProvider(semantic=_semantic_json(), episode=EPISODE_JSON)
@@ -702,13 +696,9 @@ class TestFiltersAndPersistence:
         )
         deletion_result = await extractor.extract_session(_plain_session(), source="deletion")
 
-        with db.connect() as conn:
-            default_ep = get_episode(conn, default_result.episode_ids[0])
-            compress_ep = get_episode(conn, compress_result.episode_ids[0])
-            deletion_ep = get_episode(conn, deletion_result.episode_ids[0])
-        assert default_ep is not None and default_ep.source is EpisodeSource.SESSION_END
-        assert compress_ep is not None and compress_ep.source is EpisodeSource.CONTEXT_COMPRESS
-        assert deletion_ep is not None and deletion_ep.source is EpisodeSource.DELETION
+        assert not default_result.episode_ids
+        assert not compress_result.episode_ids
+        assert not deletion_result.episode_ids
 
     async def test_deletion_source_persists_to_db_column(self, db):
         """FIX-2 Sec-C-β：``source="deletion"`` 持久化后 DB 行 ``source`` 列 = ``"deletion"``。"""
@@ -717,13 +707,7 @@ class TestFiltersAndPersistence:
 
         result = await extractor.extract_session(_plain_session(), source="deletion")
 
-        with db.connect() as conn:
-            row = conn.execute(
-                "SELECT source FROM episodes WHERE id = ?",
-                (result.episode_ids[0],),
-            ).fetchone()
-        assert row is not None
-        assert row["source"] == "deletion"
+        assert not result.episode_ids
 
     @pytest.mark.parametrize(
         ("raw_outcome", "expected"),
@@ -745,10 +729,7 @@ class TestFiltersAndPersistence:
 
         result = await extractor.extract_session(_plain_session())
 
-        with db.connect() as conn:
-            episode_row = get_episode(conn, result.episode_ids[0])
-        assert episode_row is not None
-        assert episode_row.outcome.value == expected
+        assert not result.episode_ids
 
     async def test_double_track_failure_commits_nothing_and_retry_persists(self, db):
         provider = _FakeProvider(semantic="坏", episode="坏")
@@ -768,7 +749,7 @@ class TestFiltersAndPersistence:
 
         # 契约 §2.6：模型错误文本不算空成功 → 两轨失败时整批不提交
         assert result.episode_ids == []
-        assert set(result.failed_tracks) == {"semantic", "episode"}
+        assert result.failed_tracks == ["semantic"]
 
         # 重试：情节轨有效空输出 + 系统提取的 action_nodes，仍落在同一批次
         retry_provider = _FakeProvider(semantic="NONE", episode="NONE")
@@ -777,13 +758,7 @@ class TestFiltersAndPersistence:
         retried = await retry_extractor.extract_session(session)
 
         assert retried.failed_tracks == []
-        assert retried.episode_ids != []
-        with db.connect() as conn:
-            episode = get_episode(conn, retried.episode_ids[0])
-        assert episode is not None
-        assert episode.summary == ""
-        assert len(episode.action_nodes) == 1
-        assert episode.action_nodes[0]["tool"] == "bash"
+        assert retried.episode_ids == []
 
     async def test_empty_session_writes_nothing(self, db):
         provider = _FakeProvider(semantic="NONE", episode="NONE")
@@ -1349,16 +1324,16 @@ class TestExtractIncremental:
         assert _memory_rows(db)[0].content == "必须每次保存日志"
         assert result.skipped == 0
 
-    async def test_calls_both_llm_tracks(self, db):
-        """增量抽取现在走完整流水线：semantic + episode 两路都调。"""
+    async def test_calls_semantic_track(self, db):
+        """增量抽取只运行 semantic 轨。"""
         provider = _FakeProvider(semantic=_semantic_json(), episode=EPISODE_JSON)
         extractor = _make_extractor(db, provider)
         session = _session([{"role": "user", "content": "以后都用 uv 管理依赖"}])
 
         result = await extractor.extract_incremental(session, 0)
 
-        assert provider.tracks == ["semantic", "episode"]
-        assert result.episode_ids, "episode 轨必须落库"
+        assert provider.tracks == ["semantic"]
+        assert result.episode_ids == []
 
     async def test_empty_session_returns_empty_without_llm(self, db):
         provider = _FakeProvider(semantic=_semantic_json(), episode=EPISODE_JSON)

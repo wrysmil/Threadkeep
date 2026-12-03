@@ -239,16 +239,10 @@ def build_memory_operations(
         ),
         search_memories=partial(memory_api.search_memories_payload, services),
         fetch_memory=partial(memory_api.fetch_memory_payload, services),
-        list_episodes=partial(memory_api.list_episodes_payload, services),
-        fetch_episode=partial(memory_api.fetch_episode_payload, services),
-        fetch_scratchpad=partial(memory_api.scratchpad_payload, services),
         fetch_stats=partial(memory_api.stats_payload, services),
         create_memory=partial(memory_api.create_memory, services),
         update_memory=partial(memory_api.update_memory, services),
         delete_memory=partial(memory_api.delete_memory, services),
-        update_episode=partial(memory_api.update_episode, services),
-        delete_episode=partial(memory_api.delete_episode, services),
-        save_scratchpad=partial(memory_api.save_scratchpad, services),
         # reindex/sync 不注入 indexer/vector_runtime：由 memory_api 内部 fallback
         # 到进程级单例（get_active_indexer / get_active_store），与写路径钩子同构，
         # 规避双 VectorStore 撞 ChromaDB 内部 sqlite 锁。
@@ -256,6 +250,10 @@ def build_memory_operations(
         sync_vector=partial(memory_api.sync_vector, services),
         refresh_memory_md=partial(memory_api.refresh_memory_md, services),  # 🆕 WU-4
         get_memory_md_content=partial(memory_api.get_memory_md_content, services),  # 🆕 WU-6
+        semantic_recall=partial(memory_api.semantic_recall_payload, services),
+        semantic_graph=partial(memory_api.semantic_graph_payload, services),
+        semantic_related=partial(memory_api.semantic_related_payload, services),
+        semantic_entities=partial(memory_api.semantic_entities_payload, services),
         runtime_memory_list=partial(memory_api.runtime_memory_list_payload, services),
         runtime_memory_upsert=partial(memory_api.runtime_memory_upsert_payload, services),
         runtime_memory_delete=partial(memory_api.runtime_memory_delete_payload, services),

@@ -18,7 +18,7 @@ from nanobot.memory.repository import (
     update_memory_source_episode,
 )
 
-_SCHEMA_VERSION = "4"
+_SCHEMA_VERSION = "5"
 
 _SCHEMA_STATEMENTS = [
     # ----- _schema_meta -----
@@ -276,6 +276,25 @@ _SCHEMA_STATEMENTS = [
     """,
     "CREATE UNIQUE INDEX IF NOT EXISTS idx_runtime_memory_unique ON runtime_memory(target, workspace_id, content, branches)",
     "CREATE INDEX IF NOT EXISTS idx_runtime_memory_scope ON runtime_memory(target, workspace_id)",
+    # ----- semantic memory graph -----
+    # Directed, user-authored links between current semantic memories.  Historical
+    # memory rows remain untouched so this migration is additive and reversible.
+    """
+    CREATE TABLE IF NOT EXISTS memory_relations (
+        source_id TEXT NOT NULL,
+        target_id TEXT NOT NULL,
+        relation  TEXT NOT NULL DEFAULT 'related',
+        weight    REAL NOT NULL DEFAULT 1.0 CHECK (weight >= 0 AND weight <= 1),
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        PRIMARY KEY (source_id, target_id, relation),
+        CHECK (source_id <> target_id),
+        FOREIGN KEY (source_id) REFERENCES memories(id) ON DELETE CASCADE,
+        FOREIGN KEY (target_id) REFERENCES memories(id) ON DELETE CASCADE
+    )
+    """,
+    "CREATE INDEX IF NOT EXISTS idx_memory_relations_target ON memory_relations(target_id)",
+    "CREATE INDEX IF NOT EXISTS idx_memory_relations_source ON memory_relations(source_id)",
 ]
 
 

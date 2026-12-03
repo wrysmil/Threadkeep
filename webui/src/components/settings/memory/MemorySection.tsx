@@ -2,10 +2,8 @@ import { Suspense, lazy, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { SegmentedControl } from "@/components/ui/segmented-control";
-import { EpisodeListView } from "./EpisodeListView";
-import { MemoryListView } from "./MemoryListView";
-import { MemoryRelationView } from "./MemoryRelationView";
 import { RuntimeMemoryView } from "./RuntimeMemoryView";
+import { SemanticMemoryView } from "./SemanticMemoryView";
 
 // 项目文档页带 Markdown 渲染器（streamdown）与语法高亮，体积远大于其它页签；
 // 入口静态引入会把它们塞进 entry chunk（构建守卫会拦），这里按需加载。
@@ -13,14 +11,12 @@ const ProjectDocumentsView = lazy(() =>
   import("./ProjectDocumentsView").then((module) => ({ default: module.ProjectDocumentsView })),
 );
 
-type MemoryTab = "runtime" | "documents" | "semantic" | "episode" | "relation";
+type MemoryTab = "runtime" | "documents" | "semantic";
 
 const MEMORY_TABS: Array<{ value: MemoryTab; labelKey: string; defaultLabel: string }> = [
   { value: "runtime", labelKey: "settings.memory.tabRuntime", defaultLabel: "Runtime memory" },
   { value: "documents", labelKey: "settings.memory.tabDocuments", defaultLabel: "Project documents" },
   { value: "semantic", labelKey: "settings.memory.tabSemantic", defaultLabel: "Semantic memory" },
-  { value: "episode", labelKey: "settings.memory.tabEpisode", defaultLabel: "Episode memory" },
-  { value: "relation", labelKey: "settings.memory.tabRelation", defaultLabel: "Relations" },
 ];
 
 export function MemorySection() {
@@ -62,9 +58,7 @@ export function MemorySection() {
           {tx("settings.memory.alwaysOn", "记忆已开启")}
         </span>
       </div>
-      {tab === "semantic" && <MemoryListView />}
-      {tab === "episode" && <EpisodeListView />}
-      {tab === "relation" && <MemoryRelationView />}
+      {tab === "semantic" && <SemanticMemoryView />}
       {tab === "runtime" && <RuntimeMemoryView />}
       {tab === "documents" && (
         <Suspense

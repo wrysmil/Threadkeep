@@ -2,11 +2,10 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import i18n from "@/i18n";
 import { MemoryListView } from "@/components/settings/memory/MemoryListView";
-import { EpisodeListView } from "@/components/settings/memory/EpisodeListView";
 import { MemoryPage } from "@/components/workspace/MemoryPage";
-import type { EpisodePayload, MemoryPayload } from "@/lib/types";
+import type { MemoryPayload } from "@/lib/types";
 
-const api = vi.hoisted(() => ({ listMemories: vi.fn(), listEpisodes: vi.fn(), fetchMemory: vi.fn(), fetchEpisode: vi.fn(), deleteMemory: vi.fn(), deleteEpisode: vi.fn() }));
+const api = vi.hoisted(() => ({ listMemories: vi.fn(), fetchMemory: vi.fn(), deleteMemory: vi.fn() }));
 vi.mock("@/lib/api", async (original) => ({ ...await original<typeof import("@/lib/api")>(), ...api }));
 vi.mock("@/providers/ClientProvider", () => ({ useClient: () => ({ token: "token", client: {} }) }));
 
@@ -18,16 +17,13 @@ const memory: MemoryPayload = {
   scope: "global", workspace_id: "default", created_at: "2026-10-27T09:05:00", updated_at: "2026-10-27T09:05:00", metadata: {},
   ...{ origin_kind: "ai", generation_method: "ai", trigger_mode: "unknown", trigger_reason: "idle", workspaces: [workspace] },
 };
-const episode: EpisodePayload = { id: "e1", session_id: "websocket:a-long-session-id", summary: "修复了筛选状态", goal: "修复记忆页", outcome: "completed", source: "idle", started_at: "2026-10-27T10:15:00", ended_at: "2026-10-27T10:20:00", action_nodes: [], entities: [], tools_used: ["edit_file"], linked_memory_ids: ["m1"], tags: [], importance_score: 0.7, access_count: 1, ...{ origin_kind: "ai", generation_method: "ai", trigger_mode: "automatic", trigger_reason: "idle", workspaces: [workspace] } };
 const result = <T,>(items: T[]) => ({ items, total: items.length, source_counts: { all: items.length, ai: items.length, manual: 0, unknown: 0 }, workspace_options: [workspace], scope: "current_store" });
 
 beforeEach(async () => {
   vi.clearAllMocks();
   await i18n.changeLanguage("zh-CN");
   api.listMemories.mockResolvedValue(result([memory]));
-  api.listEpisodes.mockResolvedValue(result([episode]));
   api.fetchMemory.mockResolvedValue({ memory });
-  api.fetchEpisode.mockResolvedValue({ episode });
 });
 afterEach(cleanup);
 
@@ -36,13 +32,14 @@ describe("记忆页面信息与筛选", () => {
     const { container } = render(<MemoryPage />);
     expect(await screen.findByRole("tab", { name: "长期信息" })).toBeInTheDocument();
     expect(screen.getByText("关于你的记忆")).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: "对话片段" })).toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: "对话片段" })).toBeNull();
     // 记忆已固定常开：不再有关闭开关，改为状态标记。
     expect(screen.queryByRole("switch")).toBeNull();
     expect(screen.getByTestId("memory-always-on")).toBeInTheDocument();
     // 默认页签是运行时记忆，长期信息的搜索框要在切到该页签后出现。
     fireEvent.click(screen.getByRole("tab", { name: "长期信息" }));
-    expect(await screen.findByRole("searchbox")).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole("tab", { name: "检索" }));
+    expect(await screen.findByLabelText("搜索语义记忆")).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
     expect(container.querySelector(".assistant-page-header")).toBeNull();
     expect(container.querySelector("img[src='/illustrations/zhixu-toolbox.webp']")).toBeNull();
@@ -107,28 +104,11 @@ describe("记忆页面信息与筛选", () => {
     expect(screen.queryByText(memory.content)).not.toBeInTheDocument();
   });
 
-  it("对话列表展示目标、开始结束时间及结果，并提供可访问详情", async () => {
-    render(<EpisodeListView />);
-    expect(await screen.findByText(episode.summary)).toBeInTheDocument();
-    expect(screen.getByText(episode.goal)).toBeInTheDocument();
-    expect(screen.getByText("2026-10-27 10:15")).toBeInTheDocument();
-    expect(screen.getByText("2026-10-27 10:20")).toBeInTheDocument();
-    expect(screen.getByText("已完成")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "查看详情" }));
-    expect(await screen.findByText(episode.session_id)).toBeInTheDocument();
-  });
-
-  it("两类列表支持按重要程度从高到低排序", async () => {
-    const memoryView = render(<MemoryListView />);
+  it("内容列表支持按重要程度从高到低排序", async () => {
+    render(<MemoryListView />);
     await screen.findByText(memory.content);
     fireEvent.change(screen.getByRole("combobox", { name: "排序" }), { target: { value: "importance" } });
     await waitFor(() => expect(api.listMemories).toHaveBeenLastCalledWith("token", expect.objectContaining({ order: "importance" })));
-    memoryView.unmount();
-    render(<EpisodeListView />);
-    await screen.findByText(episode.summary);
-    fireEvent.change(screen.getByRole("combobox", { name: "排序" }), { target: { value: "importance" } });
-    await waitFor(() => expect(api.listEpisodes).toHaveBeenLastCalledWith("token", expect.objectContaining({ order: "importance" })));
-    expect(screen.getByText("重要性 中 · 70%")).toHaveClass("text-blue-800");
   });
 
   it("把搜索、工作区和次级筛选集中在同一工具栏，保留独立来源入口", async () => {
@@ -142,18 +122,6 @@ describe("记忆页面信息与筛选", () => {
     expect(within(toolbar).getByRole("combobox", { name: "排序" })).toBeInTheDocument();
     expect(within(toolbar).getByRole("status")).toHaveTextContent("筛选后 1 条");
     expect(within(toolbar).queryByRole("button", { name: /手动触发/ })).toBeNull();
-    expect(screen.queryByText("按当前记忆库中保存的工作区归属筛选。")).toBeNull();
-  });
-
-  it("对话片段使用同一紧凑工具栏，重新查询时仍显示加载提示", async () => {
-    render(<EpisodeListView />);
-    await screen.findByText(episode.summary);
-    const toolbar = screen.getByRole("toolbar", { name: "记忆筛选" });
-    expect(within(toolbar).getByRole("combobox", { name: "排序" })).toBeInTheDocument();
-    api.listEpisodes.mockReturnValueOnce(new Promise(() => {}));
-    fireEvent.click(screen.getByRole("button", { name: /手动触发/ }));
-    expect(await within(toolbar).findByLabelText("加载中")).toBeInTheDocument();
-    expect(screen.getByText(episode.summary)).toBeInTheDocument();
     expect(screen.queryByText("按当前记忆库中保存的工作区归属筛选。")).toBeNull();
   });
 

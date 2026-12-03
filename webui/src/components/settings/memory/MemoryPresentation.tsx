@@ -97,7 +97,7 @@ export function MemoryActions({ onDetails, onEdit, onDelete, expanded, busy }: {
 
 export function MemoryFilters({ query, onQuery, origin, onOrigin, workspace, onWorkspace, result, children, onClear, active, actions, loading = false }: {
   query: string; onQuery: (value: string) => void; origin: MemoryOrigin | ""; onOrigin: (value: MemoryOrigin | "") => void;
-  workspace: string; onWorkspace: (value: string) => void; result: MemoryListResult<unknown>; children?: ReactNode;
+  workspace: string; onWorkspace?: (value: string) => void; result: MemoryListResult<unknown>; children?: ReactNode;
   onClear: () => void; active: boolean; actions?: ReactNode; loading?: boolean;
 }) {
   const { text } = useMemoryCopy();
@@ -114,13 +114,13 @@ export function MemoryFilters({ query, onQuery, origin, onOrigin, workspace, onW
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
         <Input type="search" value={query} onChange={(event) => onQuery(event.target.value)} placeholder={t("settings.memory.searchPlaceholder")} aria-label={text("搜索记忆", "Search memories")} className="h-9 pl-9 text-[12px]" />
       </div>
-      <label className="flex h-8 min-w-0 items-center gap-2 rounded-control border border-input bg-background px-2 text-[12px] text-muted-foreground">
+      {onWorkspace && <label className="flex h-8 min-w-0 items-center gap-2 rounded-control border border-input bg-background px-2 text-[12px] text-muted-foreground">
         <span className="shrink-0">{text("工作区", "Workspace")}</span>
         <select aria-label={text("工作区", "Workspace")} className="min-w-0 max-w-36 bg-transparent text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" value={workspace} onChange={(event) => onWorkspace(event.target.value)}>
           <option value="">{text("全部工作区", "All workspaces")}</option>
           {result.workspace_options?.map((option) => <option key={option.id} value={option.id} title={option.path}>{option.name}</option>)}
         </select>
-      </label>
+      </label>}
       {children}
       <div className="ml-auto inline-flex shrink-0 items-center gap-3">
         <span className="inline-flex items-center gap-1.5 whitespace-nowrap" role="status">

@@ -7,7 +7,6 @@ import type {
   ChannelValidationPayload,
   ChatSummary,
   CliAppsPayload,
-  EpisodePayload,
   FilePreviewPayload,
   FileSavePayload,
   IdentityFileEntry,
@@ -21,6 +20,10 @@ import type {
   MemoryPriority,
   MemoryStats,
   MemoryType,
+  SemanticEntitiesPayload,
+  SemanticGraphPayload,
+  SemanticMemoryPayload,
+  SemanticRecallMode,
   ZhixuFeaturesPayload,
   ModelConfigurationCreate,
   ModelConfigurationUpdate,
@@ -32,7 +35,6 @@ import type {
   ProviderOAuthLoginResult,
   ProviderSettingsUpdate,
   RecoveryState,
-  ScratchpadPayload,
   SessionDeleteResult,
   SessionDirectoryPayload,
   SessionHandle,
@@ -1239,6 +1241,38 @@ export async function updateTranscriptionSettings(
 
 const MEMORY_BASE = "/api/settings/memory";
 
+export async function recallSemanticMemories(token: string, query: string, opts: { mode?: SemanticRecallMode; type?: MemoryType; workspace?: string; limit?: number } = {}, base: string = ""): Promise<{ items: SemanticMemoryPayload[]; total: number; query: string; mode: SemanticRecallMode }> {
+  const params = new URLSearchParams({ q: query });
+  if (opts.mode) params.set("mode", opts.mode);
+  if (opts.type) params.set("type", opts.type);
+  if (opts.workspace) params.set("workspace", opts.workspace);
+  if (opts.limit != null) params.set("limit", String(opts.limit));
+  return request(base + MEMORY_BASE + "/semantic/recall?" + params.toString(), token, undefined, API_READ_TIMEOUT_MS);
+}
+
+export async function fetchSemanticGraph(token: string, opts: { workspace?: string; limit?: number } = {}, base: string = ""): Promise<SemanticGraphPayload> {
+  const params = new URLSearchParams();
+  if (opts.workspace) params.set("workspace", opts.workspace);
+  if (opts.limit != null) params.set("limit", String(opts.limit));
+  const qs = params.toString();
+  return request(base + MEMORY_BASE + "/semantic/graph" + (qs ? "?" + qs : ""), token, undefined, API_READ_TIMEOUT_MS);
+}
+
+export async function fetchRelatedMemories(token: string, id: string, opts: { workspace?: string; limit?: number } = {}, base: string = ""): Promise<SemanticGraphPayload> {
+  const params = new URLSearchParams({ id });
+  if (opts.workspace) params.set("workspace", opts.workspace);
+  if (opts.limit != null) params.set("limit", String(opts.limit));
+  return request(base + MEMORY_BASE + "/semantic/related?" + params.toString(), token, undefined, API_READ_TIMEOUT_MS);
+}
+
+export async function fetchSemanticEntities(token: string, opts: { workspace?: string; entity?: string } = {}, base: string = ""): Promise<SemanticEntitiesPayload> {
+  const params = new URLSearchParams();
+  if (opts.workspace) params.set("workspace", opts.workspace);
+  if (opts.entity) params.set("entity", opts.entity);
+  const qs = params.toString();
+  return request(base + MEMORY_BASE + "/semantic/entities" + (qs ? "?" + qs : ""), token, undefined, API_READ_TIMEOUT_MS);
+}
+
 export interface ListMemoriesOpts {
   type?: MemoryType;
   order?: "created" | "updated" | "importance";
@@ -1299,52 +1333,6 @@ export async function fetchMemory(
 ): Promise<{ memory: MemoryPayload }> {
   return request<{ memory: MemoryPayload }>(
     `${base}${MEMORY_BASE}/memories/get?id=${encodeURIComponent(id)}`,
-    token,
-    undefined,
-    API_READ_TIMEOUT_MS,
-  );
-}
-
-export async function listEpisodes(
-  token: string,
-  opts: { session_id?: string; limit?: number; origin?: MemoryOrigin; workspace?: string; q?: string; order?: "created" | "importance" } = {},
-  base: string = "",
-): Promise<MemoryListResult<EpisodePayload>> {
-  const params = new URLSearchParams();
-  if (opts.session_id) params.set("session_id", opts.session_id);
-  if (opts.order) params.set("order", opts.order);
-  if (opts.limit != null) params.set("limit", String(opts.limit));
-  if (opts.origin) params.set("origin", opts.origin);
-  if (opts.workspace) params.set("workspace", opts.workspace);
-  if (opts.q) params.set("q", opts.q);
-  const qs = params.toString();
-  return request<MemoryListResult<EpisodePayload>>(
-    `${base}${MEMORY_BASE}/episodes${qs ? `?${qs}` : ""}`,
-    token,
-    undefined,
-    API_READ_TIMEOUT_MS,
-  );
-}
-
-export async function fetchEpisode(
-  token: string,
-  id: string,
-  base: string = "",
-): Promise<{ episode: EpisodePayload }> {
-  return request<{ episode: EpisodePayload }>(
-    `${base}${MEMORY_BASE}/episodes/get?id=${encodeURIComponent(id)}`,
-    token,
-    undefined,
-    API_READ_TIMEOUT_MS,
-  );
-}
-
-export async function fetchScratchpad(
-  token: string,
-  base: string = "",
-): Promise<{ scratchpad: ScratchpadPayload | null }> {
-  return request<{ scratchpad: ScratchpadPayload | null }>(
-    `${base}${MEMORY_BASE}/scratchpad`,
     token,
     undefined,
     API_READ_TIMEOUT_MS,
@@ -1429,38 +1417,6 @@ export async function deleteMemory(
   id: string,
 ): Promise<{ ok: true }> {
   return mutation<{ ok: true }>(transport, "memory.delete", { id });
-}
-
-export async function deleteEpisode(
-  transport: WebUIMutationTransport,
-  id: string,
-): Promise<{ ok: true }> {
-  return mutation<{ ok: true }>(transport, "episode.delete", { id });
-}
-
-export interface SaveScratchpadInput {
-  content: string;
-  activeProjects?: string[];
-  currentFocus?: string;
-  openQuestions?: string[];
-  nextSteps?: string[];
-}
-
-export async function saveScratchpad(
-  transport: WebUIMutationTransport,
-  input: SaveScratchpadInput,
-): Promise<{ scratchpad: ScratchpadPayload }> {
-  return mutation<{ scratchpad: ScratchpadPayload }>(transport, "scratchpad.save", {
-    content: input.content,
-    ...(input.activeProjects !== undefined
-      ? { active_projects: input.activeProjects }
-      : {}),
-    ...(input.currentFocus !== undefined ? { current_focus: input.currentFocus } : {}),
-    ...(input.openQuestions !== undefined
-      ? { open_questions: input.openQuestions }
-      : {}),
-    ...(input.nextSteps !== undefined ? { next_steps: input.nextSteps } : {}),
-  });
 }
 
 // ── Identity Files ─────────────────────────────────────────────────────────────

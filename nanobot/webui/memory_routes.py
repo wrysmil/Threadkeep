@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import sqlite3
 from dataclasses import dataclass
-from typing import Any, Callable
+from typing import Any, Callable, overload
 
 from nanobot.webui.settings_contracts import (
     SettingsRequest,
@@ -40,17 +40,11 @@ class MemorySettingsOperations:
     list_memories: Callable[..., dict[str, Any]]
     search_memories: Callable[..., dict[str, Any]]
     fetch_memory: Callable[[str], dict[str, Any]]
-    list_episodes: Callable[..., dict[str, Any]]
-    fetch_episode: Callable[[str], dict[str, Any]]
-    fetch_scratchpad: Callable[..., dict[str, Any]]
     fetch_stats: Callable[[], dict[str, Any]]
 
     create_memory: Callable[..., dict[str, Any]]
     update_memory: Callable[..., dict[str, Any]]
     delete_memory: Callable[[str], dict[str, Any]]
-    update_episode: Callable[..., dict[str, Any]]
-    delete_episode: Callable[[str], dict[str, Any]]
-    save_scratchpad: Callable[..., dict[str, Any]]
     reindex_vector: Callable[[], dict[str, Any]]
     sync_vector: Callable[[], dict[str, Any]]
     refresh_memory_md: Callable[..., dict[str, Any]]  # 🆕 WU-4
@@ -68,6 +62,10 @@ class MemorySettingsOperations:
     project_document_update: Callable[..., dict[str, Any]] | None = None
     project_document_archive: Callable[..., dict[str, Any]] | None = None
     project_document_delete: Callable[..., dict[str, Any]] | None = None
+    semantic_recall: Callable[..., dict[str, Any]] | None = None
+    semantic_graph: Callable[..., dict[str, Any]] | None = None
+    semantic_related: Callable[..., dict[str, Any]] | None = None
+    semantic_entities: Callable[..., dict[str, Any]] | None = None
 
 
 PROJECT_DOCUMENT_WRITE_ACTIONS = frozenset({
@@ -82,8 +80,6 @@ PROJECT_DOCUMENT_ACTIONS = PROJECT_DOCUMENT_WRITE_ACTIONS | {
 MEMORY_ACTION_NAMES = frozenset({
     "memory-list", "memory-list-by-session", "memory-search", "memory-get", "memory-stats",
     "memory-create", "memory-update", "memory-delete",
-    "episode-list", "episode-get", "episode-update", "episode-delete",
-    "scratchpad-get", "scratchpad-save",
     "vector-reindex", "vector-sync",
     "memory-refresh-md",  # 🆕 WU-4
     "memory-get-md-content",  # 🆕 WU-6: 读取 MEMORY.md 内容
@@ -91,6 +87,7 @@ MEMORY_ACTION_NAMES = frozenset({
     "runtime-memory-upsert",
     "runtime-memory-delete",
     *PROJECT_DOCUMENT_ACTIONS,
+    "semantic-recall", "semantic-graph", "semantic-related", "semantic-entities",
 })
 
 
@@ -155,6 +152,46 @@ def dispatch(
             origin=query_first(query, "origin"),
             workspace=query_first(query, "workspace"),
             q=query_first(query, "q"),
+        )
+
+    if action == "semantic-recall":
+        if operations.semantic_recall is None:
+            raise WebUISettingsError("semantic memory service is not configured", status=503)
+        query_text = (query_first(query, "q") or "").strip()
+        if not query_text:
+            raise WebUISettingsError("q must be a non-empty string")
+        return operations.semantic_recall(
+            query=query_text,
+            mode=query_first(query, "mode") or "smart",
+            type=query_first(query, "type"),
+            workspace=query_first(query, "workspace"),
+            limit=_maybe_int(query_first(query, "limit"), default=10),
+        )
+
+    if action == "semantic-graph":
+        if operations.semantic_graph is None:
+            raise WebUISettingsError("semantic memory service is not configured", status=503)
+        return operations.semantic_graph(
+            workspace=query_first(query, "workspace"),
+            limit=_maybe_int(query_first(query, "limit"), default=100),
+        )
+
+    if action == "semantic-related":
+        if operations.semantic_related is None:
+            raise WebUISettingsError("semantic memory service is not configured", status=503)
+        memory_id = _id(query, payload)
+        return operations.semantic_related(
+            id=memory_id,
+            workspace=query_first(query, "workspace"),
+            limit=_maybe_int(query_first(query, "limit"), default=50),
+        )
+
+    if action == "semantic-entities":
+        if operations.semantic_entities is None:
+            raise WebUISettingsError("semantic memory service is not configured", status=503)
+        return operations.semantic_entities(
+            entity=query_first(query, "entity"),
+            workspace=query_first(query, "workspace"),
         )
 
     if action == "memory-list-by-session":
@@ -333,22 +370,6 @@ def dispatch(
     if action == "vector-sync":
         return operations.sync_vector()
 
-    if action == "episode-list":
-        return operations.list_episodes(
-            session_id=query_first(query, "session_id"),
-            limit=_maybe_int(query_first(query, "limit")),
-            origin=query_first(query, "origin"),
-            workspace=query_first(query, "workspace"),
-            q=query_first(query, "q"),
-            order=query_first(query, "order") or "created",
-        )
-
-    if action == "episode-get":
-        return operations.fetch_episode(_id(query, payload))
-
-    if action == "scratchpad-get":
-        return operations.fetch_scratchpad(user_id=payload.get("user_id") or "default")
-
     if action == "memory-create":
         if "content" not in payload:
             raise WebUISettingsError("content is required")
@@ -378,27 +399,6 @@ def dispatch(
     if action == "memory-delete":
         return operations.delete_memory(_id(query, payload))
 
-    if action == "episode-update":
-        kwargs = {
-            key: payload[key]
-            for key in ("summary", "goal", "tags", "importance_score")
-            if key in payload
-        }
-        return operations.update_episode(_id(query, payload), **kwargs)
-
-    if action == "episode-delete":
-        return operations.delete_episode(_id(query, payload))
-
-    if action == "scratchpad-save":
-        return operations.save_scratchpad(
-            user_id=payload.get("user_id") or "default",
-            content=payload.get("content", ""),
-            active_projects=payload.get("active_projects") or [],
-            current_focus=payload.get("current_focus", ""),
-            open_questions=payload.get("open_questions") or [],
-            next_steps=payload.get("next_steps") or [],
-        )
-
     if action == "memory-refresh-md":
         return operations.refresh_memory_md()
 
@@ -416,9 +416,17 @@ def _id(query: dict[str, list[str]], payload: dict[str, Any]) -> str:
     return raw.strip()
 
 
-def _maybe_int(raw: str | None) -> int | None:
+@overload
+def _maybe_int(raw: str | None, *, default: int) -> int: ...
+
+
+@overload
+def _maybe_int(raw: str | None) -> int | None: ...
+
+
+def _maybe_int(raw: str | None, *, default: int | None = None) -> int | None:
     if raw is None or raw == "":
-        return None
+        return default
     try:
         return int(raw)
     except (TypeError, ValueError):
