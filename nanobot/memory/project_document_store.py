@@ -39,6 +39,7 @@ CREATE TABLE IF NOT EXISTS project_documents (
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL,
     archived_at TEXT,
+    last_accessed_at TEXT,
     source_paths TEXT NOT NULL DEFAULT '[]'
 );
 CREATE INDEX IF NOT EXISTS idx_project_documents_scope
@@ -59,7 +60,7 @@ CREATE TABLE IF NOT EXISTS project_document_requests (
 );
 CREATE INDEX IF NOT EXISTS idx_project_document_requests_created
     ON project_document_requests(created_at);
-PRAGMA user_version = 2;
+PRAGMA user_version = 3;
 """
 
 
@@ -93,12 +94,14 @@ class ProjectDocumentStore:
             version = int(conn.execute("PRAGMA user_version").fetchone()[0])
             if version == 0:
                 conn.executescript(SCHEMA)
-            elif version == 1:
+            elif version in {1, 2}:
                 columns = {str(row[1]) for row in conn.execute("PRAGMA table_info(project_documents)")}
                 if "source_paths" not in columns:
                     conn.execute("ALTER TABLE project_documents ADD COLUMN source_paths TEXT NOT NULL DEFAULT '[]'")
-                conn.execute("PRAGMA user_version = 2")
-            elif version != 2:
+                if "last_accessed_at" not in columns:
+                    conn.execute("ALTER TABLE project_documents ADD COLUMN last_accessed_at TEXT")
+                conn.execute("PRAGMA user_version = 3")
+            elif version != 3:
                 raise sqlite3.DatabaseError("unsupported project document schema")
         self.cleanup_orphans()
 

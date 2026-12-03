@@ -36,8 +36,9 @@ def test_schema_v1_migrates_source_paths_column(tmp_path: Path) -> None:
     connection.close()
     ProjectDocumentStore(root)
     connection = sqlite3.connect(root / "index.db")
-    assert connection.execute("PRAGMA user_version").fetchone()[0] == 2
-    assert "source_paths" in {row[1] for row in connection.execute("PRAGMA table_info(project_documents)")}
+    assert connection.execute("PRAGMA user_version").fetchone()[0] == 3
+    columns = {row[1] for row in connection.execute("PRAGMA table_info(project_documents)")}
+    assert {"source_paths", "last_accessed_at"} <= columns
     connection.close()
 
 
@@ -53,6 +54,24 @@ def test_v1_markdown_and_pre_upgrade_create_receipt_survive(tmp_path: Path) -> N
     detail = migrated.detail(workspace_id="project-a", id=created["document"]["id"])["document"]
     assert detail["content"] == "v1 body"
     assert detail["sourcePaths"] == []
+
+
+def test_v2_migration_keeps_existing_body_revision_and_write_receipt(tmp_path: Path) -> None:
+    service = make_service(tmp_path)
+    request = {
+        "workspace_id": "project-a", "request_id": _request("v2 existing"),
+        "title": "Existing", "content": "v2 body", "source_paths": ["src/main.py"],
+    }
+    receipt = service.create(**request)
+    with service.store.connect() as conn:
+        conn.execute("ALTER TABLE project_documents DROP COLUMN last_accessed_at")
+        conn.execute("PRAGMA user_version = 2")
+    migrated = make_service(tmp_path)
+    assert migrated.create(**request) == receipt
+    detail = migrated.detail(workspace_id="project-a", id=receipt["document"]["id"])["document"]
+    assert detail["sourcePaths"] == ["src/main.py"]
+    assert detail["content"] == "v2 body"
+    assert detail["revision"] == 1
 
 
 def test_create_detail_list_and_search_returns_bounded_snippet(tmp_path: Path) -> None:
@@ -209,6 +228,28 @@ def test_search_scores_all_documents_and_centers_long_snippet(tmp_path: Path) ->
             workspace_id="project-a", query="one two three four five six seven eight nine"
         )
     assert error.value.code == "INVALID_INPUT"
+
+
+def test_search_matches_a_title_that_is_absent_from_the_body(tmp_path: Path) -> None:
+    service = make_service(tmp_path)
+    created = service.create(
+        workspace_id="project-a",
+        request_id=_request("title-only"),
+        title="青石部署手册",
+        content="# 青石部署手册\n\n部署角色是值班工程师。\n\n唯一序号：QING-417。",
+    )
+
+    result = service.search(workspace_id="project-a", query="青石部署手册")
+
+    assert result["items"] == [{
+        "id": created["document"]["id"],
+        "title": "青石部署手册",
+        "revision": 1,
+        "status": "active",
+        "snippet": "部署角色是值班工程师。\n\n唯一序号：QING-417。",
+        "startLine": 3,
+        "endLine": 5,
+    }]
 
 
 def test_cursor_becomes_stale_after_write_and_unchanged_update_keeps_body(tmp_path: Path) -> None:
@@ -403,3 +444,146 @@ def test_reader_keeps_its_body_until_write_commit(tmp_path: Path, monkeypatch) -
         assert write.result(timeout=5)["document"]["revision"] == 2
     assert not (service.store.body_dir / old_key).exists()
     assert service.detail(workspace_id="project-a", id=document)["document"]["content"] == "new"
+
+
+def test_managed_create_archives_lru_but_regular_create_rejects_overflow(
+    tmp_path: Path, monkeypatch
+) -> None:
+    monkeypatch.setattr("nanobot.memory.project_documents.ACTIVE_COUNT_LIMIT", 2)
+    service = make_service(tmp_path)
+    first = service.create(
+        workspace_id="project-a", request_id=_request("first"), title="First", content="first body"
+    )["document"]["id"]
+    second = service.create(
+        workspace_id="project-a", request_id=_request("second"), title="Second", content="second body"
+    )["document"]["id"]
+    other = service.create(
+        workspace_id="project-b", request_id=_request("other"), title="Other", content="second body"
+    )["document"]["id"]
+    service.search(workspace_id="project-a", query="first", limit=1)
+    incoming = {
+        "workspace_id": "project-a", "request_id": _request("incoming"),
+        "title": "Third", "content": "new body",
+    }
+    with pytest.raises(ProjectDocumentError) as rejected:
+        service.create(**incoming)
+    assert rejected.value.code == "ACTIVE_CAPACITY_EXCEEDED"
+    assert service.list(workspace_id="project-a", status="archived")["items"] == []
+
+    receipt = service.create(**incoming, auto_archive=True)
+    assert receipt["maintenance"]["archivedDocumentIds"] == [second]
+    assert service.create(**incoming, auto_archive=True) == receipt
+    assert service.detail(workspace_id="project-a", id=first)["document"]["status"] == "active"
+    assert service.detail(workspace_id="project-b", id=other)["document"]["status"] == "active"
+    cold = service.search(workspace_id="project-a", query="second", include_archived=True)["items"]
+    assert [(item["id"], item["status"], item["snippet"]) for item in cold] == [
+        (second, "archived", "second body"),
+    ]
+
+
+def test_managed_update_excludes_target_and_archives_all_needed_documents(
+    tmp_path: Path, monkeypatch
+) -> None:
+    monkeypatch.setattr("nanobot.memory.project_documents.ACTIVE_LIMIT_BYTES", 12)
+    service = make_service(tmp_path)
+    documents = [
+        service.create(
+            workspace_id="project-a", request_id=_request(label), title=label, content=label
+        )["document"]["id"]
+        for label in ("aaaa", "bbbb", "cccc")
+    ]
+    update = {
+        "workspace_id": "project-a", "id": documents[0], "request_id": _request("grow"),
+        "expected_revision": 1, "content": "aaaa grew",
+    }
+    with pytest.raises(ProjectDocumentError) as rejected:
+        service.update(**update)
+    assert rejected.value.code == "ACTIVE_CAPACITY_EXCEEDED"
+
+    receipt = service.update(**update, auto_archive=True)
+    assert receipt["document"]["id"] == documents[0]
+    assert receipt["document"]["status"] == "active"
+    assert receipt["maintenance"]["archivedDocumentIds"] == documents[1:]
+    assert receipt["usage"]["activeBytes"] == 9
+
+
+def test_managed_body_update_enforces_active_count_for_existing_documents(
+    tmp_path: Path, monkeypatch
+) -> None:
+    service = make_service(tmp_path)
+    original, edited = [
+        service.create(
+            workspace_id="project-a", request_id=_request(label), title=label, content=label
+        )["document"]["id"]
+        for label in ("original", "edited")
+    ]
+    monkeypatch.setattr("nanobot.memory.project_documents.ACTIVE_COUNT_LIMIT", 1)
+
+    receipt = service.update(
+        workspace_id="project-a", id=edited, request_id=_request("update"),
+        expected_revision=1, content="updated content", auto_archive=True,
+    )
+
+    assert receipt["usage"]["activeCount"] == 1
+    assert receipt["maintenance"]["archivedDocumentIds"] == [original]
+    assert receipt["document"]["status"] == "active"
+
+
+def test_failed_managed_write_rolls_back_archives_and_allows_retry(
+    tmp_path: Path, monkeypatch
+) -> None:
+    monkeypatch.setattr("nanobot.memory.project_documents.ACTIVE_COUNT_LIMIT", 1)
+    service = make_service(tmp_path)
+    old = service.create(
+        workspace_id="project-a", request_id=_request("old"), title="Old", content="original"
+    )["document"]["id"]
+    with service.store.connect() as conn:
+        conn.execute("""
+            CREATE TRIGGER prevent_commit BEFORE INSERT ON project_document_requests
+            BEGIN SELECT RAISE(ABORT, 'fixture failure'); END
+        """)
+    incoming = {
+        "workspace_id": "project-a", "request_id": _request("retry"),
+        "title": "New", "content": "replacement", "auto_archive": True,
+    }
+    with pytest.raises(ProjectDocumentError) as rejected:
+        service.create(**incoming)
+    assert rejected.value.code == "STORAGE_UNAVAILABLE"
+    original = service.detail(workspace_id="project-a", id=old)["document"]
+    assert (original["status"], original["revision"], original["content"]) == ("active", 1, "original")
+    assert service.list(workspace_id="project-a", status="archived")["items"] == []
+    with service.store.connect() as conn:
+        conn.execute("DROP TRIGGER prevent_commit")
+    assert service.create(**incoming)["maintenance"]["archivedDocumentIds"] == [old]
+
+
+def test_managed_create_that_cannot_fit_keeps_existing_documents(
+    tmp_path: Path, monkeypatch
+) -> None:
+    monkeypatch.setattr("nanobot.memory.project_documents.ACTIVE_LIMIT_BYTES", 8)
+    service = make_service(tmp_path)
+    service.create(
+        workspace_id="project-a", request_id=_request("old"), title="Old", content="1234"
+    )
+    with pytest.raises(ProjectDocumentError) as rejected:
+        service.create(
+            workspace_id="project-a", request_id=_request("too-large"), title="New",
+            content="123456789", auto_archive=True,
+        )
+    assert rejected.value.code == "ACTIVE_CAPACITY_EXCEEDED"
+    assert service.list(workspace_id="project-a")["usage"]["activeCount"] == 1
+    assert service.list(workspace_id="project-a", status="archived")["items"] == []
+
+
+def test_background_search_does_not_refresh_document_recency(tmp_path: Path) -> None:
+    service = make_service(tmp_path)
+    created = service.create(
+        workspace_id="project-a", request_id=_request("search"), title="Query", content="query body"
+    )["document"]
+    assert service.search(workspace_id="project-a", query="query", record_access=False)["items"]
+    assert service.list(workspace_id="project-a")["items"][0]["revision"] == 1
+    with service.store.connect() as conn:
+        row = conn.execute(
+            "SELECT last_accessed_at FROM project_documents WHERE id = ?", (created["id"],)
+        ).fetchone()
+        assert row[0] is None

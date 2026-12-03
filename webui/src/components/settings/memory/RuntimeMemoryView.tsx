@@ -93,6 +93,7 @@ export function RuntimeMemoryView() {
   const [workspaceOptions, setWorkspaceOptions] = useState<RuntimeMemoryWorkspace[]>([]);
   // 切换工作区后给一句确认，避免用户不确定「现在看的是哪个项目」。
   const [switchNotice, setSwitchNotice] = useState<string | null>(null);
+  const [maintenanceNotice, setMaintenanceNotice] = useState<string | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogTarget, setDialogTarget] = useState<RuntimeMemoryTarget>("user");
   const [editing, setEditing] = useState<RuntimeMemoryEntry | null>(null);
@@ -174,8 +175,9 @@ export function RuntimeMemoryView() {
     if (saving) return;
     setSaving(true);
     setError(null);
+    setMaintenanceNotice(null);
     try {
-      await upsertRuntimeMemory(client, {
+      const result = await upsertRuntimeMemory(client, {
         act: editing ? "replace" : "add",
         ...(editing ? { old_text: editing.content } : {}),
         target: draft.target,
@@ -190,6 +192,12 @@ export function RuntimeMemoryView() {
       setDialogOpen(false);
       setEditing(null);
       notifySaved();
+      const maintenance = result?.maintenance;
+      if (maintenance?.kind === "profile_compaction") {
+        setMaintenanceNotice(`已合并 ${maintenance.compactedEntryIds.length} 条完整重复的用户画像。`);
+      } else if (maintenance?.kind === "working_memory_archive") {
+        setMaintenanceNotice(`已将 ${maintenance.archived.length} 条工作记忆移入同一工作区的记忆空间。`);
+      }
       // 写完直接切到刚写的归属并清空搜索词，保证新条目当场可见。
       setFilter(draft.target);
       setQuery("");
@@ -207,6 +215,7 @@ export function RuntimeMemoryView() {
     if (pendingDelete === null || deleting) return;
     setDeleting(true);
     setError(null);
+    setMaintenanceNotice(null);
     try {
       await deleteRuntimeMemory(client, pendingDelete.id);
       setPendingDelete(null);
@@ -246,6 +255,7 @@ export function RuntimeMemoryView() {
             placeholder="（暂无项目）"
             onChange={(next) => {
               setWorkspace(next);
+              setMaintenanceNotice(null);
               const name = workspaceOptions.find((option) => option.id === next)?.name;
               setSwitchNotice(name ? `已切换到「${name}」的工作记忆` : null);
             }}
@@ -271,6 +281,12 @@ export function RuntimeMemoryView() {
           className="animate-in fade-in-0 slide-in-from-top-1 text-[11px] text-muted-foreground"
         >
           {switchNotice}
+        </p>
+      ) : null}
+
+      {maintenanceNotice !== null ? (
+        <p role="status" className="text-[12px] text-muted-foreground">
+          {maintenanceNotice}
         </p>
       ) : null}
 

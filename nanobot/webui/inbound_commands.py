@@ -143,6 +143,7 @@ class WebUIRequestResult:
     result: Any = None
     status: int | None = None
     message: str | None = None
+    code: str | None = None
 
 
 @dataclass
@@ -1768,6 +1769,7 @@ class WebUICommandRouter:
                         result=result.result,
                         status=result.status,
                         message=result.message,
+                        code=result.code,
                     )
                 return
             result = await asyncio.shield(operation_task)
@@ -1777,6 +1779,7 @@ class WebUICommandRouter:
                 result=result.result,
                 status=result.status,
                 message=result.message,
+                code=result.code,
             )
         finally:
             self.request_tasks.pop((connection, request_id), None)
@@ -1814,9 +1817,27 @@ class WebUICommandRouter:
                             state=result,
                         )
                     return WebUIRequestResult(result=result)
+                try:
+                    error_payload = json.loads(body)
+                except json.JSONDecodeError:
+                    error_payload = None
+                error_code = (
+                    error_payload.get("code")
+                    if isinstance(error_payload, dict)
+                    and isinstance(error_payload.get("code"), str)
+                    else None
+                )
+                error_message = (
+                    error_payload.get("error")
+                    if isinstance(error_payload, dict)
+                    and isinstance(error_payload.get("error"), str)
+                    and error_payload["error"].strip()
+                    else body or response.reason_phrase
+                )
                 return WebUIRequestResult(
                     status=status,
-                    message=body or response.reason_phrase,
+                    message=error_message,
+                    code=error_code,
                 )
         except asyncio.CancelledError:
             raise
@@ -1835,6 +1856,7 @@ class WebUICommandRouter:
         result: Any = None,
         status: int | None = None,
         message: str | None = None,
+        code: str | None = None,
     ) -> None:
         if status is None:
             await self._transport.webui_send_event(
@@ -1853,6 +1875,7 @@ class WebUICommandRouter:
             error={
                 "status": status,
                 "message": message or "WebUI mutation failed",
+                **({"code": code} if code else {}),
             },
         )
 

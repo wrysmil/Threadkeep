@@ -6,6 +6,7 @@ import pytest
 
 from nanobot.webui import memory_api
 from nanobot.webui.memory_services import MemoryServices
+from nanobot.webui.settings_contracts import WebUISettingsError
 
 
 @pytest.fixture
@@ -21,6 +22,25 @@ def test_upsert_then_list_roundtrip(services):
     listed = memory_api.runtime_memory_list_payload(services, target="user")
     assert len(listed["items"]) == 1
     assert listed["usage"]["limit"] == 4096
+
+
+def test_profile_capacity_failure_is_a_structured_conflict(services):
+    memory_api.runtime_memory_upsert_payload(
+        services,
+        action="add",
+        target="user",
+        content="existing-" + "p" * 4080,
+    )
+
+    with pytest.raises(WebUISettingsError) as error:
+        memory_api.runtime_memory_upsert_payload(
+            services, action="add", target="user", content="different-overflow",
+        )
+
+    assert error.value.status == 409
+    assert error.value.code == "RUNTIME_MEMORY_CAPACITY_EXCEEDED"
+    assert "容量" in error.value.message
+    assert len(memory_api.runtime_memory_list_payload(services, target="user")["items"]) == 1
 
 
 def test_duplicate_add_reports_message(services):

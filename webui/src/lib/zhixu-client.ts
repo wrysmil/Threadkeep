@@ -141,12 +141,14 @@ interface PendingWebUIRequest extends PendingRequest<unknown> {
   serializedFrame: string;
 }
 
-class WebUIMutationError extends Error {
+export class WebUIMutationError extends Error {
   status: number;
+  code?: string;
 
-  constructor(status: number, message: string) {
+  constructor(status: number, message: string, code?: string) {
     super(message);
     this.status = status;
+    this.code = code;
     this.name = "WebUIMutationError";
   }
 }
@@ -1392,7 +1394,10 @@ export class ZhixuClient {
           ? parsed.error.status
           : 500;
         const message = parsed.error?.message || "WebUI mutation failed";
-        pending.reject(new WebUIMutationError(status, message));
+        const code = typeof parsed.error?.code === "string"
+          ? parsed.error.code
+          : undefined;
+        pending.reject(new WebUIMutationError(status, message, code));
       }
       return;
     }

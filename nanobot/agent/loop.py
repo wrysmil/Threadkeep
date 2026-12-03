@@ -104,7 +104,6 @@ from nanobot.session.goal_state import (
 )
 from nanobot.session.history_visibility import HIDDEN_HISTORY_META
 from nanobot.session.keys import UNIFIED_SESSION_KEY, remember_last_channel
-from nanobot.session.labels import session_label, session_label_suffix
 from nanobot.session.manager import SESSION_CACHE_MAX_SIZE, Session, SessionManager
 from nanobot.session.model_selection import (
     SESSION_MODEL_PRESET_METADATA_KEY,
@@ -150,6 +149,7 @@ if TYPE_CHECKING:
     from nanobot.cron.service import CronService
     from nanobot.memory.database import MemoryDatabase
     from nanobot.memory.project_documents import ProjectDocumentService
+    from nanobot.memory.write_review import MemoryReview
     from nanobot.triggers.local_store import LocalTriggerStore
     from nanobot.webui.memory_services import MemoryServices
 
@@ -453,6 +453,7 @@ class AgentLoop:
         active_retrieval_enabled: bool = False,
         retrieval_engine: Any | None = None,
         memory_enabled_provider: Callable[[], bool] | None = None,
+        memory_review_requires_confirmation: Callable[[], bool] | None = None,
         knowledge_config: KnowledgeConfig | None = None,
     ):
         from nanobot.config.schema import ToolsConfig
@@ -552,7 +553,7 @@ class AgentLoop:
         # SessionManager owns every durable deletion entrypoint, including the
         # WebUI and fork rollback paths.  Observe that boundary once instead of
         # duplicating cleanup in each consumer.
-        self.sessions.set_delete_observer(self._file_state_store.discard)
+        self.sessions.set_delete_observer(self.discard_session_file_state)
         self.tools = tool_registry if tool_registry is not None else ToolRegistry()
         self._exec_session_manager = ExecSessionManager()
         self.runner = AgentRunner()
@@ -646,25 +647,17 @@ class AgentLoop:
                 unified_session=unified_session,
             ),
         )
-        # Phase 2 memory extraction is opt-in (plan §12): with the flag off, no
-        # hook factory is registered, no deletion observer is installed and
-        # AutoCompact receives no Quick Facts callback, so behaviour is identical
-        # to the pre-extraction loop. Strong refs to in-flight deletion
-        # extraction tasks live here so the event loop cannot GC them early.
-        self._memory_extraction_tasks: set[asyncio.Task[Any]] = set()
-        # API 装配需要同一 provider 构造 SessionEndFlushConsumer；未启用抽取时
-        # 保持 None，端点按契约返回 503 而不是假接受。
+        self._memory_review: MemoryReview | None = None
+        # SDK callers may still construct a historical extractor explicitly.
         self._memory_extractor_provider: Callable[[str], Any] | None = None
         self._memory_extraction_workspace_id: str = "default"
-        quick_facts_hook: Callable[[Session], int] | None = None
         if memory_extraction_enabled:
-            quick_facts_hook = self._wire_memory_extraction(memory_services)
+            self._wire_memory_extraction(memory_services, memory_review_requires_confirmation)
         self.auto_compact = AutoCompact(
             sessions=self.sessions,
             consolidator=self.consolidator,
             session_ttl_minutes=session_ttl_minutes,
             bind_events=self._idle_events,
-            quick_facts_hook=quick_facts_hook,
         )
         self._idle_compact_check_interval_s = idle_compact_check_interval_seconds
         self._next_idle_compact_check_at = time.monotonic()
@@ -769,24 +762,23 @@ class AgentLoop:
         except Exception as exc:  # noqa: BLE001 - 作用域解析失败按全局处理
             logger.warning("runtime memory: scope resolution failed: {!r}", exc)
             workspace_ids = ("default",)
-        return workspace_ids[-1], self._current_git_branch()
+        return workspace_ids[-1], self._current_git_branch(ctx.workspace if ctx is not None else None)
 
-    def _current_git_branch(self) -> str | None:
+    def _current_git_branch(self, workspace: Path | None = None) -> str | None:
         """读取工作区 Git 分支；无仓库、分离 HEAD 或探测失败返回 None。
 
         每轮注入都会问一次，因此缓存 30 秒，避免每次对话都起一个子进程。
         """
-        import time
-
+        workspace = workspace or self.workspace
         cached = getattr(self, "_git_branch_cache", None)
-        if cached is not None and time.monotonic() - cached[0] < 30:
-            return cached[1]
+        if cached is not None and cached[0] == workspace and time.monotonic() - cached[1] < 30:
+            return cached[2]
         branch: str | None = None
         try:
             import subprocess
 
             result = subprocess.run(
-                ["git", "-C", str(self.workspace), "rev-parse", "--abbrev-ref", "HEAD"],
+                ["git", "-C", str(workspace), "rev-parse", "--abbrev-ref", "HEAD"],
                 capture_output=True,
                 text=True,
                 timeout=2,
@@ -797,7 +789,7 @@ class AgentLoop:
                 branch = name
         except Exception:  # noqa: BLE001 - 分支探测失败按无分支处理
             branch = None
-        self._git_branch_cache = (time.monotonic(), branch)
+        self._git_branch_cache = (workspace, time.monotonic(), branch)
         return branch
 
     def _compute_runtime_memory_section(self, ctx: "TurnContext") -> str:
@@ -812,11 +804,15 @@ class AgentLoop:
                 return ""
             from nanobot.memory.runtime import render_runtime_memory_section
 
+            project = self._memory_workspace_project_path(
+                channel=ctx.msg.channel, message_metadata=ctx.msg.metadata,
+                session_metadata=ctx.session.metadata if ctx.session is not None else None,
+            )
             with database.connect() as conn:
                 return render_runtime_memory_section(
                     conn,
-                    workspace_ids=self._memory_workspace_ids_for_turn(ctx),
-                    branch=self._current_git_branch(),
+                    workspace_ids=self._memory_workspace_ids_for_path(project),
+                    branch=self._current_git_branch(Path(project) if project else None),
                 )
         except Exception as exc:  # noqa: BLE001 - 注入失败不打断对话
             logger.warning("runtime memory section failed: {!r}", exc)
@@ -896,156 +892,111 @@ class AgentLoop:
             logger.warning("knowledge service stop failed: {!r}", exc)
 
     def _wire_memory_extraction(
-        self,
-        memory_services: MemoryServices | None,
-    ) -> Callable[[Session], int]:
-        """Wire Phase 2 memory extraction into this loop (plan §7.1, §9, §12).
+        self, memory_services: MemoryServices | None,
+        requires_confirmation: Callable[[], bool] | None,
+    ) -> None:
+        from nanobot.memory.write_review import MemoryReview, ReviewScope
 
-        Only invoked when ``memory_extraction_enabled`` is True. Registers the
-        per-turn hook factory (T0/T1/T5), the session-deletion observer (T2) and
-        returns the Quick Facts callback for ``AutoCompact`` (T3).
+        def can_review() -> bool:
+            return self._memory_write_enabled() and not (requires_confirmation and requires_confirmation())
 
-        Every side effect here is failure-isolated: the hook factory, the
-        per-turn providers and the deletion task catch their own exceptions so
-        extraction failures never reach the agent main loop.
-
-        Returns:
-            ``Callable[[Session], int]`` bound to a regex-only ``MemoryExtractor``
-            (Quick Facts never calls the LLM).
-        """
-        from nanobot.agent.hooks.memory_extraction import (
-            create_memory_extraction_hook_factory,
+        review = self._memory_review = MemoryReview(
+            self._runtime_memory_database_for_tools,
+            self._project_document_service_for_tools,
+            can_review,
         )
-        from nanobot.memory.extractor import MemoryExtractor
 
-        services = self._resolve_memory_services(memory_services)
-        # FIX-1 Sec-C-α：ScratchpadWriter 改为 per-session_key 闭包工厂，
-        # 从 session_key（格式 ``channel:chat_id``）派生 user_id，避免跨用户串数据。
-        # ``_scratchpad_writer_for_key`` 接受 ``session_key`` 返回 ``ScratchpadWriter``。
-        def _build_extractor(runtime: LLMRuntime, session_key: str) -> MemoryExtractor:
-            # ``user_id`` 必须与 ``ScratchpadWriter`` 写入时同源（从 session_key
-            # 派生），否则读取的是另一行，工作记忆快照恒为空。
-            return MemoryExtractor(
-                services.database,
-                runtime,
-                workspace_id=services.workspace_id,
-                user_id="default",
-            )
-
-        def _runtime_for_key(session_key: str) -> LLMRuntime | None:
-            """Resolve the session's LLM runtime; ``None`` degrades T5 to a warning."""
-            try:
-                session = self.sessions.get_or_create(session_key)
-                return self.runtime_for_session(session)
-            except Exception as exc:
-                logger.warning(
-                    "memory extraction: runtime resolution failed for session {}: {}",
-                    session_key,
-                    exc,
+        def _review_hook(context: AgentTurnHookContext) -> AgentHook | None:
+            request = current_request_context()
+            if (context.ephemeral or not context.session_key or request is None
+                or request.original_user_text is None or request.runtime is None):
+                logger.debug(
+                    "idle memory review hook skipped: ephemeral={} session={} request={} "
+                    "user_text={} runtime={}",
+                    context.ephemeral,
+                    bool(context.session_key),
+                    request is not None,
+                    request is not None and request.original_user_text is not None,
+                    request is not None and request.runtime is not None,
                 )
                 return None
+            session = self.sessions.get_cached(context.session_key)
+            if session is not None and (not session.policy.persist or not session.policy.log_content):
+                logger.debug(
+                    "idle memory review hook skipped for {}: persist={} log_content={}",
+                    context.session_key,
+                    session.policy.persist,
+                    session.policy.log_content,
+                )
+                return None
+            scope = self._memory_workspace_scope_for_context(context)
+            workspace_id: str | None = "default"
+            branch = None
+            if scope is not None:
+                from nanobot.memory.project_document_scopes import strict_workspace_id
 
-        def _extractor_provider(session_key: str) -> MemoryExtractor:
-            runtime = _runtime_for_key(session_key)
-            return _build_extractor(
-                runtime if runtime is not None else self.llm_runtime(),
-                session_key,
+                workspace_id = strict_workspace_id(scope["project_path"])
+                if workspace_id is None:
+                    logger.debug(
+                        "idle memory review hook skipped for {}: workspace id unavailable",
+                        context.session_key,
+                    )
+                    return None
+                branch = self._current_git_branch(Path(scope["project_path"]))
+            raw_tools = request.attributes.get("memory_review_tools")
+            if not isinstance(raw_tools, frozenset):
+                logger.debug(
+                    "idle memory review hook skipped for {}: review tools missing",
+                    context.session_key,
+                )
+                return None
+            available = cast(frozenset[str], raw_tools)
+            documents = request.attributes.get(PROJECT_DOCUMENT_STATE)
+            return review.turn_hook(
+                context.session_key,
+                ReviewScope(
+                    workspace_id if "runtime_memory" in available else None,
+                    documents.workspace_id if isinstance(documents, ProjectDocumentTurnState)
+                    and {"document_create", "document_search"}.issubset(available) else None,
+                    branch,
+                    profile_allowed="runtime_memory" in available,
+                ),
+                request.original_user_text,
+                request.runtime,
             )
 
-        # 暴露给 API 装配：会话结束 flush 必须与逐轮抽取共用同一 provider 与
-        # workspace_id，否则批次消费键会指向另一个库/作用域。
+        self._hook_factories.append(_review_hook)
+
+        def _extractor_provider(session_key: str) -> Any:
+            from nanobot.memory.extractor import MemoryExtractor
+            from nanobot.memory.scratchpad_writer import ScratchpadWriter
+
+            services = self._resolve_memory_services(memory_services)
+            session = self.sessions.get_or_create(session_key)
+            return MemoryExtractor(
+                services.database, self.runtime_for_session(session),
+                workspace_id=services.workspace_id,
+                user_id=ScratchpadWriter.user_id_for_key(session_key),
+            )
+
         self._memory_extractor_provider = _extractor_provider
-        self._memory_extraction_workspace_id = services.workspace_id
-
-        def _session_label_for_key(session_key: str) -> str:
-            """日志用的会话摘要：WebUI 侧边栏那一行（标题优先，空则首条用户消息）。"""
-            try:
-                session = self.sessions.get_or_create(session_key)
-            except Exception as exc:
-                logger.warning(
-                    "memory extraction: session label lookup failed for {}: {}",
-                    session_key,
-                    exc,
-                )
-                return ""
-            return session_label(session.messages, session.metadata)
-
-        # Capture via locals to tolerate callers (notably existing tests) that
-        # invoke ``AgentLoop(...)`` directly without passing
-        # ``memory_enabled_provider`` — fallback to ``None`` so the gate stays
-        # open under legacy wiring.
-        _memory_enabled_provider = locals().get("memory_enabled_provider")
-
-        self._hook_factories.append(
-            create_memory_extraction_hook_factory(
-                extractor_provider=_extractor_provider,
-                runtime_provider=_runtime_for_key,
-                memory_enabled_provider=_memory_enabled_provider,
-                label_provider=_session_label_for_key,
-                workspace_scope_provider=self._memory_workspace_scope_for_context,
-                scratchpad_enabled=False,
-            )
-        )
-
-        async def _extract_on_deletion(session: Session) -> None:
-            # ``recover_removed=False``: the session file is already deleted, so a
-            # removed-preset fallback must not re-save and resurrect it.
-            try:
-                runtime = self.runtime_for_session(session, recover_removed=False)
-            except Exception:
-                runtime = self.llm_runtime()
-            try:
-                await _build_extractor(runtime, session.key).extract_session(
-                    session, source="deletion"
-                )
-            except Exception:
-                logger.warning(
-                    "memory extraction failed for session {} source=deletion",
-                    session.key,
-                )
-                return
-            logger.info(
-                "memory extraction finished for session {}{} source=deletion",
-                session.key,
-                session_label_suffix(session_label(session.messages, session.metadata)),
-            )
+        if memory_services is not None:
+            self._memory_extraction_workspace_id = memory_services.workspace_id
 
         def _on_session_deleted(session: Session) -> None:
-            """T2 observer: non-blocking, only schedules a task on the running loop."""
             try:
                 from nanobot.trajectory import trajectory_service
 
                 trajectory_service().delete_session(session.key)
             except Exception:
                 logger.exception("trajectory purge failed for session {}", session.key)
-            try:
-                running = asyncio.get_running_loop()
-            except RuntimeError:
-                logger.debug(
-                    "memory extraction skipped on deletion: no running event loop for {}",
-                    session.key,
-                )
-                return
-            try:
-                task = running.create_task(_extract_on_deletion(session))
-            except Exception:
-                logger.exception(
-                    "memory extraction: failed to schedule deletion extraction for {}",
-                    session.key,
-                )
-                return
-            self._memory_extraction_tasks.add(task)
-            task.add_done_callback(self._memory_extraction_tasks.discard)
 
         self.sessions.set_delete_session_observer(_on_session_deleted)
 
-        def _extract_quick_facts(session: Session) -> int:
-            """Quick Facts 回调：Session 在调用时才可得，据其 key 派生 user_id。"""
-            return _build_extractor(self.llm_runtime(), session.key).extract_quick_facts(
-                session
-            )
-
-        return _extract_quick_facts
+    async def finish_memory_review(self, session_key: str) -> None:
+        """Wait for the pending review when an API client ends a session."""
+        if self._memory_review is not None:
+            await self._memory_review.finish(session_key)
 
     @classmethod
     def from_config(
@@ -1079,6 +1030,7 @@ class AgentLoop:
         if bus is None:
             bus = MessageBus()
         defaults = config.agents.defaults
+        extra.setdefault("memory_review_requires_confirmation", lambda: defaults.memory_review_confirm_writes)
         if "session_manager" not in extra:
             data_dir = config.runtime_data_dir
             extra["session_manager"] = SessionManager(
@@ -1684,8 +1636,10 @@ class AgentLoop:
             self._discarding_sessions.discard(key)
 
     def discard_session_file_state(self, key: str) -> None:
-        """Forget ephemeral file-read state for a reset or removed session."""
+        """Forget pending state when a session is reset or removed."""
         self._file_state_store.discard(key)
+        if self._memory_review is not None:
+            self._memory_review.discard(key)
 
     def _effective_session_key(self, msg: InboundMessage) -> str:
         """Return the session key used for task routing and mid-turn injections."""
@@ -1757,6 +1711,7 @@ class AgentLoop:
         Returns the complete result produced by ``AgentRunner``.
         """
         self._sync_subagent_runtime_limits()
+        from nanobot.memory.write_review import memory_write_exclusions
 
         # Team Leader 回合的角色段与技能裁剪：三入口（always 段、概览、显式 ``$skill``）
         # 共用同一个排除集，否则概览里藏起来的技能仍能被 ``$name`` 召唤。普通回合
@@ -1817,6 +1772,12 @@ class AgentLoop:
                     else {}
                 )
                 if pending_msg.is_user_input:
+                    excluded = memory_write_exclusions(pending_msg.content)
+                    for name in excluded:
+                        effective_tools.unregister(name)
+                    if (self._memory_review is not None and active_session_key is not None
+                        and "runtime_memory" in excluded):
+                        self._memory_review.pause(active_session_key, clear=True)
                     scope = self.workspace_scopes.for_turn(
                         channel=pending_msg.channel,
                         message_metadata=metadata,
@@ -1942,6 +1903,18 @@ class AgentLoop:
         # ``ToolRegistry.__len__`` 让空 registry 变成假值，``or`` 会把「本轮零工具」
         # 静默扩成 loop 的全量集合，因此只按 None 判定「没传」。
         effective_tools = self.tools if tools is None else tools
+        if pending_queue is not None:
+            turn_tools = ToolRegistry()
+            for name in effective_tools.tool_names:
+                tool = effective_tools.get(name)
+                if tool is not None:
+                    turn_tools.register(tool)
+            effective_tools = turn_tools
+        if self._memory_review is not None and request_ctx.original_user_text is not None:
+            request_ctx = dataclasses.replace(request_ctx, attributes={
+                **request_ctx.attributes,
+                "memory_review_tools": frozenset(effective_tools.tool_names),
+            })
         file_state_token = bind_file_states(self._file_state_store.for_session(active_session_key))
         request_token = bind_request_context(request_ctx)
         workspace_token = bind_workspace_scope(effective_scope)
@@ -2404,6 +2377,7 @@ class AgentLoop:
             self._background_tasks.clear()
 
         cleanup_steps = (
+            *((self._memory_review.close,) if self._memory_review is not None else ()),
             self.subagents.close,
             self._close_execution_ledger,
             self._exec_session_manager.close_all,
@@ -2516,6 +2490,12 @@ class AgentLoop:
             ctx.events = EventSink(track_output, ctx.events.accepts)
 
         try:
+            if self._memory_review is not None and ctx.original_user_text is not None:
+                from nanobot.memory.write_review import memory_write_exclusions
+
+                self._memory_review.pause(
+                    ctx.session_key, clear="runtime_memory" in memory_write_exclusions(ctx.original_user_text),
+                )
             await self._run_turn_stage(ctx, "restore", self._restore_turn)
             await self._run_turn_stage(ctx, "compact", self._compact_session)
             if await self._run_turn_stage(ctx, "command", self._dispatch_command):
@@ -2737,6 +2717,8 @@ class AgentLoop:
         return False
 
     async def _build_turn(self, ctx: TurnContext) -> None:
+        from nanobot.memory.write_review import memory_write_exclusions
+
         # Prompt bookkeeping is per turn and must start before the agent
         # profile renders, since that render is what links a prompt version to
         # this turn's generations.
@@ -2813,11 +2795,17 @@ class AgentLoop:
         await ctx.delivery.runtime_admitted(runtime)
 
         ctx.request_context = await self._request_context_for_turn(ctx)
-        if PROJECT_DOCUMENT_STATE not in ctx.request_context.attributes and ctx.tools is not None:
+        excluded: frozenset[str] = frozenset()
+        if PROJECT_DOCUMENT_STATE not in ctx.request_context.attributes:
+            excluded = PROJECT_DOCUMENT_TOOL_NAMES
+        if ctx.original_user_text is not None:
+            excluded = excluded | memory_write_exclusions(ctx.original_user_text)
+        if excluded:
+            base_tools = self.tools if ctx.tools is None else ctx.tools
             tools = ToolRegistry()
-            for name in ctx.tools.tool_names:
-                tool = ctx.tools.get(name)
-                if name not in PROJECT_DOCUMENT_TOOL_NAMES and tool is not None:
+            for name in base_tools.tool_names:
+                tool = base_tools.get(name)
+                if name not in excluded and tool is not None:
                     tools.register(tool)
             ctx.tools = tools
         if ctx.kind is TurnKind.USER:
@@ -2936,13 +2924,7 @@ class AgentLoop:
     def _memory_workspace_scope_for_context(
         self, context: AgentTurnHookContext
     ) -> dict[str, str] | None:
-        """提取 hook 的归属工作区（记忆隔离口径）。
-
-        idle / 增量提取会**重建** Session；不把归属带过去，落库就会退化成全局
-        记忆（``workspace_id='default'``）→ 其他工作区也能召回本工作区的记忆。
-        这里与读取侧共用 ``_memory_workspace_project_path``，保证同一会话只有
-        一套可见集合。
-        """
+        """空闲审查沿用当前回合已解析的工作区。"""
         session_metadata: dict[str, Any] | None = None
         if context.session_key:
             cached = self.sessions.get_cached(context.session_key)

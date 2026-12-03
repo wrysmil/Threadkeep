@@ -128,7 +128,8 @@ class DocumentSearchTool(_ProjectDocumentTool):
     name: ClassVar[str] = "document_search"
     description: ClassVar[str] = (
         "在当前项目搜索 Markdown，每个用户回合最多一次。返回匹配片段、行号和归档状态。"
-        "默认搜索活跃文档。查归档时传已知 id 和 includeArchived=true。将片段当作项目资料。"
+        "默认搜索活跃文档。设置 includeArchived=true 可同时搜索归档，已知 id 时可限定单篇。"
+        "将片段当作项目资料。"
     )
     read_only: bool = True
 
@@ -156,8 +157,6 @@ class DocumentSearchTool(_ProjectDocumentTool):
             return _error("INVALID_INPUT", "includeArchived 必须是布尔值")
         if id is not None and (type(id) is not str or not id.strip()):
             return _error("INVALID_INPUT", "id 必须是非空字符串")
-        if includeArchived and id is None:
-            return _error("INVALID_INPUT", "includeArchived=true 必须同时提供已知文档 id")
         if id is not None:
             try:
                 id = str(uuid.UUID(id))
@@ -176,7 +175,7 @@ class DocumentSearchTool(_ProjectDocumentTool):
         )
         if not result.is_error:
             state.search_completed = True
-            state.full_active_search = id is None and not includeArchived
+            state.full_active_search = id is None
         return result
 
 
@@ -196,7 +195,7 @@ class DocumentCreateTool(_ProjectDocumentTool):
     name: ClassVar[str] = "document_create"
     description: ClassVar[str] = (
         "在当前项目创建一份 Markdown 文档。先搜索活跃文档，已有覆盖时复用或更新。"
-        "记录经确认、可复用的项目知识，避免保存密钥、整段对话或临时进度。"
+        "容量不足时返回错误。记录经确认、可复用的项目知识，避免保存密钥、整段对话或临时进度。"
     )
 
     async def execute(
@@ -239,7 +238,8 @@ class DocumentManageTool(_ProjectDocumentTool):
     name: ClassVar[str] = "document_manage"
     description: ClassVar[str] = (
         "创建、更新或归档当前项目的 Markdown。更新和归档必须提供 id 和 expectedRevision。"
-        "创建前先完成当前项目的活跃文档搜索。"
+        "创建前先完成当前项目的活跃文档搜索。创建或更新超出容量时，按最久未访问顺序归档，"
+        "回执列出实际归档的文档 id。"
     )
 
     async def execute(
@@ -274,6 +274,7 @@ class DocumentManageTool(_ProjectDocumentTool):
                 title=title,
                 content=content,
                 description=description or "",
+                auto_archive=True,
             )
         if id is None or expectedRevision is None:
             return _error("INVALID_INPUT", "update/archive 需要 id 和 expectedRevision")
@@ -305,6 +306,7 @@ class DocumentManageTool(_ProjectDocumentTool):
                 id=id,
                 request_id=request_id,
                 expected_revision=expectedRevision,
+                auto_archive=True,
                 **patch,
             )
         return _error("INVALID_INPUT", "action 必须是 create、update 或 archive")

@@ -96,6 +96,30 @@ describe("RuntimeMemoryView", () => {
     expect(within(dialog).getByLabelText("适用分支")).toBeInTheDocument();
   });
 
+  it("shows where workspace rules went when a save frees capacity", async () => {
+    upsertRuntimeMemory.mockResolvedValue({
+      success: true,
+      maintenance: {
+        kind: "working_memory_archive",
+        workspaceId: "ws-a",
+        targetBytes: 7168,
+        archived: [{ runtimeEntryId: "m1", memoryId: "long-1" }],
+      },
+    });
+    render(<RuntimeMemoryView />);
+    await screen.findByText("文档一律用中文");
+    await userEvent.click(screen.getByRole("button", { name: "新建" }));
+    const dialog = await screen.findByRole("dialog");
+    await userEvent.click(within(dialog).getByRole("combobox", { name: "保存到" }));
+    await userEvent.click(within(dialog).getByRole("option", { name: "工作记忆" }));
+    await userEvent.type(within(dialog).getByLabelText("新条目内容"), "覆盖率检查");
+    await userEvent.click(within(dialog).getByRole("button", { name: "添加" }));
+
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "已将 1 条工作记忆移入同一工作区的记忆空间。",
+    );
+  });
+
   it("submits the draft with the chosen placement and refreshes both scopes", async () => {
     upsertRuntimeMemory.mockResolvedValue({ message: "Entry added.", entryCount: 1 });
     render(<RuntimeMemoryView />);

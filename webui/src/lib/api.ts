@@ -160,14 +160,21 @@ export async function mutation<T>(
   try {
     return await transport.requestMutation<T>(action, payload, timeoutMs);
   } catch (reason) {
+    if (reason instanceof ApiError) throw reason;
     const status = (
       typeof reason === "object"
       && reason !== null
       && "status" in reason
       && typeof reason.status === "number"
     ) ? reason.status : 500;
+    const code = (
+      typeof reason === "object"
+      && reason !== null
+      && "code" in reason
+      && typeof reason.code === "string"
+    ) ? reason.code : undefined;
     const message = reason instanceof Error ? reason.message : "WebUI mutation failed";
-    throw new ApiError(status, message);
+    throw new ApiError(status, message, code);
   }
 }
 
@@ -2553,6 +2560,14 @@ export interface RuntimeMemoryMutationResult {
   target?: RuntimeMemoryTarget;
   entryCount?: number;
   usage?: RuntimeMemoryUsage;
+  maintenance?:
+    | { kind: "profile_compaction"; targetBytes: number; compactedEntryIds: string[] }
+    | {
+        kind: "working_memory_archive";
+        targetBytes: number;
+        workspaceId: string;
+        archived: Array<{ runtimeEntryId: string; memoryId: string }>;
+      };
 }
 
 export async function upsertRuntimeMemory(

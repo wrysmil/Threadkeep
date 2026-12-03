@@ -14,6 +14,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Callable, Generator, cast
 
+from loguru import logger
+
 from nanobot.memory.project_document_store import (
     ProjectDocumentStore,
     body_metadata,
@@ -156,6 +158,67 @@ class ProjectDocumentService:
             "activeCountLimit": ACTIVE_COUNT_LIMIT,
             "maxDocumentBytes": MAX_DOCUMENT_BYTES,
         }
+
+    def _maintain_capacity(
+        self,
+        conn: sqlite3.Connection,
+        *,
+        workspace_id: str,
+        size: int,
+        now: str,
+        current: sqlite3.Row | None,
+        auto_archive: bool,
+    ) -> list[str]:
+        usage = self._usage(conn, workspace_id)
+        projected_bytes = usage["activeBytes"] + size
+        projected_count = usage["activeCount"] + (1 if current is None else 0)
+        current_id = None
+        if current is not None:
+            projected_bytes -= int(current["size_bytes"])
+            current_id = str(current["id"])
+        if projected_bytes <= ACTIVE_LIMIT_BYTES and projected_count <= ACTIVE_COUNT_LIMIT:
+            return []
+
+        error = ProjectDocumentError("ACTIVE_CAPACITY_EXCEEDED", "项目活跃文档容量不足")
+        if not auto_archive or size > ACTIVE_LIMIT_BYTES or ACTIVE_COUNT_LIMIT < 1:
+            raise error
+        candidates = conn.execute(
+            "SELECT id, size_bytes FROM project_documents "
+            "WHERE workspace_id = ? AND status = 'active' AND id IS NOT ? "
+            "ORDER BY COALESCE(last_accessed_at, updated_at), updated_at, id",
+            (workspace_id, current_id),
+        )
+        archived_ids: list[str] = []
+        for row in candidates:
+            archived_ids.append(str(row["id"]))
+            projected_bytes -= int(row["size_bytes"])
+            projected_count -= 1
+            if projected_bytes <= ACTIVE_LIMIT_BYTES and projected_count <= ACTIVE_COUNT_LIMIT:
+                break
+        else:
+            raise error
+
+        conn.executemany(
+            "UPDATE project_documents SET status = 'archived', archived_at = ?, "
+            "updated_at = ?, revision = revision + 1 WHERE workspace_id = ? AND id = ?",
+            ((now, now, workspace_id, doc_id) for doc_id in archived_ids),
+        )
+        return archived_ids
+
+    def _record_access(self, workspace_id: str, ids: list[str], accessed_at: str) -> None:
+        if not ids:
+            return
+        try:
+            with self.store.connect(timeout=0.1) as conn:
+                conn.executemany(
+                    "UPDATE project_documents SET last_accessed_at = "
+                    "MAX(COALESCE(last_accessed_at, updated_at), ?) "
+                    "WHERE workspace_id = ? AND id = ? AND status = 'active'",
+                    ((accessed_at, workspace_id, doc_id) for doc_id in ids),
+                )
+        except sqlite3.Error as error:
+            # A busy or read-only store can still serve a verified document.
+            logger.debug("project documents: access time not recorded ({})", type(error).__name__)
 
     def _read_verified(self, row: sqlite3.Row) -> str:
         try:
@@ -366,15 +429,23 @@ class ProjectDocumentService:
             ).fetchone()
             if row is None:
                 raise ProjectDocumentError("DOCUMENT_NOT_FOUND", "文档不存在")
-            return {"document": {**self._summary(row), "content": self._read_verified(row)}}
+            result = {"document": {**self._summary(row), "content": self._read_verified(row)}}
+            accessed_at = utc_now()
+        if row["status"] == "active":
+            self._record_access(workspace_id, [id], accessed_at)
+        return result
 
     def _write(
-        self, *, workspace_id: str, request_id: str, payload: dict[str, Any], mode: str
+        self, *, workspace_id: str, request_id: str, payload: dict[str, Any],
+        mode: str, auto_archive: bool = False,
     ) -> dict[str, Any]:
         self._workspace(workspace_id)
         request_id = self._uuid(request_id, "requestId")
         payload = self._normalize_write_payload(mode, payload)
-        digest = request_hash({"action": mode, **payload})
+        digest_payload: dict[str, object] = {"action": mode, **payload}
+        if auto_archive:
+            digest_payload["auto_archive"] = True
+        digest = request_hash(digest_payload)
         with self._connect() as conn:
             conn.execute("BEGIN IMMEDIATE")
             self._prune_requests(conn)
@@ -382,6 +453,7 @@ class ProjectDocumentService:
             if replay is not None:
                 return replay
             now = utc_now()
+            archived_ids: list[str] = []
             current: sqlite3.Row | None = None
             if mode != "create":
                 current = conn.execute(
@@ -415,12 +487,10 @@ class ProjectDocumentService:
                         "同项目已有相同正文",
                         {"id": duplicate["id"], "status": duplicate["status"]},
                     )
-                usage = self._usage(conn, workspace_id)
-                if (
-                    usage["activeCount"] >= ACTIVE_COUNT_LIMIT
-                    or usage["activeBytes"] + size > ACTIVE_LIMIT_BYTES
-                ):
-                    raise ProjectDocumentError("ACTIVE_CAPACITY_EXCEEDED", "项目活跃文档容量不足")
+                archived_ids = self._maintain_capacity(
+                    conn, workspace_id=workspace_id, size=size, now=now,
+                    current=None, auto_archive=auto_archive,
+                )
                 body_key = self._write_body(content_bytes)
                 doc_id = str(uuid.uuid4())
                 conn.execute(
@@ -485,11 +555,10 @@ class ProjectDocumentService:
                             "同项目已有相同正文",
                             {"id": duplicate["id"], "status": duplicate["status"]},
                         )
-                    usage = self._usage(conn, workspace_id)
-                    if usage["activeBytes"] - current["size_bytes"] + size > ACTIVE_LIMIT_BYTES:
-                        raise ProjectDocumentError(
-                            "ACTIVE_CAPACITY_EXCEEDED", "项目活跃文档容量不足"
-                        )
+                    archived_ids = self._maintain_capacity(
+                        conn, workspace_id=workspace_id, size=size, now=now,
+                        current=current, auto_archive=auto_archive,
+                    )
                     if digest_content != current["content_hash"]:
                         body_key = self._write_body(content_bytes)
                 if (
@@ -501,8 +570,10 @@ class ProjectDocumentService:
                     row, outcome = current, "unchanged"
                 else:
                     conn.execute(
-                        "UPDATE project_documents SET title = ?, description = ?, body_key = ?, content_hash = ?, size_bytes = ?, source_paths = ?, revision = revision + 1, updated_at = ? WHERE id = ?",
-                        (title, description, body_key, digest_content, size, json.dumps(source_paths, ensure_ascii=False), now, current["id"]),
+                        "UPDATE project_documents SET title = ?, description = ?, body_key = ?, "
+                        "content_hash = ?, size_bytes = ?, source_paths = ?, revision = revision + 1, "
+                        "updated_at = ?, last_accessed_at = ? WHERE id = ?",
+                        (title, description, body_key, digest_content, size, json.dumps(source_paths, ensure_ascii=False), now, now, current["id"]),
                     )
                     row, outcome = (
                         conn.execute(
@@ -510,33 +581,40 @@ class ProjectDocumentService:
                         ).fetchone(),
                         "updated",
                     )
-            if outcome != "unchanged":
+            if outcome != "unchanged" or archived_ids:
                 self._bump_scope(conn, workspace_id)
-            result = {"outcome": outcome, "usage": self._usage(conn, workspace_id)}
+            result: dict[str, Any] = {"outcome": outcome, "usage": self._usage(conn, workspace_id)}
             if outcome == "deleted":
                 result["id"] = row["id"]
             else:
                 result["document"] = self._summary(row)
+            if archived_ids:
+                result["maintenance"] = {"archivedDocumentIds": archived_ids}
             self._save_request(conn, workspace_id, request_id, digest, result)
         self.store.cleanup_orphans()
         return result
 
     def create(
-        self, *, workspace_id: str, request_id: str, title: str, content: str, description: str = "", source_paths: list[str] | None = None
+        self, *, workspace_id: str, request_id: str, title: str, content: str,
+        description: str = "", source_paths: list[str] | None = None,
+        auto_archive: bool = False,
     ) -> dict[str, Any]:
         return self._write(
             workspace_id=workspace_id,
             request_id=request_id,
             payload={"title": title, "description": description, "content": content, "sourcePaths": [] if source_paths is None else source_paths},
             mode="create",
+            auto_archive=auto_archive,
         )
 
     def update(
-        self, *, workspace_id: str, id: str, request_id: str, expected_revision: int, **fields: Any
+        self, *, workspace_id: str, id: str, request_id: str,
+        expected_revision: int, auto_archive: bool = False, **fields: Any,
     ) -> dict[str, Any]:
         payload = {"id": id, "expectedRevision": expected_revision, **fields}
         return self._write(
-            workspace_id=workspace_id, request_id=request_id, payload=payload, mode="update"
+            workspace_id=workspace_id, request_id=request_id, payload=payload, mode="update",
+            auto_archive=auto_archive,
         )
 
     def archive(
@@ -573,14 +651,13 @@ class ProjectDocumentService:
         limit: int = 4,
         include_archived: bool = False,
         id: str | None = None,
+        record_access: bool = True,
     ) -> dict[str, Any]:
         self._workspace(workspace_id)
         query_norm = unicodedata.normalize("NFKC", query or "").casefold().strip()
         terms = query_norm.split()
         if not query_norm or len(query_norm) > 200 or len(terms) > 8 or not 1 <= limit <= 4:
             raise ProjectDocumentError("INVALID_INPUT", "query 和 limit 无效")
-        if include_archived and not id:
-            raise ProjectDocumentError("INVALID_INPUT", "查询归档文档必须指定 id")
         if id:
             id = self._uuid(id, "id")
         with self._connect() as conn:
@@ -603,14 +680,18 @@ class ProjectDocumentService:
                 ).fetchone()
                 if exists is None:
                     raise ProjectDocumentError("DOCUMENT_NOT_FOUND", "文档不存在")
-            candidates: list[tuple[int, str, sqlite3.Row, str, int]] = []
+            candidates: list[tuple[int, str, sqlite3.Row, str, int, int]] = []
             for row in rows:
                 content = self._read_verified(row)
+                title = str(row["title"])
+                normalized_title = unicodedata.normalize("NFKC", title).casefold()
                 best_score = 0
                 score = 0
                 best_line: tuple[int, str, str] | None = None
                 for index, line in enumerate(content.split("\n")):
                     normalized = unicodedata.normalize("NFKC", line).casefold()
+                    if normalized.lstrip("#").strip() == normalized_title:
+                        continue
                     counts = [normalized.count(term) for term in terms]
                     if 0 in counts:
                         continue
@@ -620,12 +701,36 @@ class ProjectDocumentService:
                         best_score = line_score
                         best_line = (index, line, normalized)
                 if best_line is None:
+                    if all(term in normalized_title for term in terms):
+                        score = sum(normalized_title.count(term) for term in terms)
+                        preview, preview_start, preview_end = title, 0, 0
+                        lines = content.split("\n")
+                        for preview_index, preview_line in enumerate(lines):
+                            candidate_preview = preview_line.strip()
+                            if (
+                                not candidate_preview
+                                or candidate_preview.lstrip("#").strip().casefold() == title.casefold()
+                            ):
+                                continue
+                            remaining = "\n".join(lines[preview_index:]).strip()
+                            preview = remaining if len(remaining) <= 240 else remaining[:239].rstrip() + "…"
+                            preview_start = preview_index
+                            preview_end = preview_start + preview.count("\n")
+                            break
+                        candidates.append((
+                            score,
+                            str(row["updated_at"]),
+                            row,
+                            preview,
+                            preview_start,
+                            preview_end,
+                        ))
                     continue
                 index, line, normalized_line = best_line
                 normalized_position = min(normalized_line.index(term) for term in terms)
                 original_position = self._original_position(line, normalized_position)
                 snippet = self._snippet(line, original_position)
-                candidates.append((score, str(row["updated_at"]), row, snippet, index))
+                candidates.append((score, str(row["updated_at"]), row, snippet, index, index))
             candidates.sort(key=lambda item: str(item[2]["id"]), reverse=True)
             candidates.sort(key=lambda item: item[1], reverse=True)
             candidates.sort(key=lambda item: item[0], reverse=True)
@@ -637,11 +742,18 @@ class ProjectDocumentService:
                     "status": row["status"],
                     "snippet": snippet,
                     "startLine": index + 1,
-                    "endLine": index + 1,
+                    "endLine": end_index + 1,
                 }
-                for _, _, row, snippet, index in candidates[:limit]
+                for _, _, row, snippet, index, end_index in candidates[:limit]
             ]
-            return {"items": items}
+            accessed_at = utc_now()
+        if record_access:
+            self._record_access(
+                workspace_id,
+                [str(item["id"]) for item in items if item["status"] == "active"],
+                accessed_at,
+            )
+        return {"items": items}
 
     @staticmethod
     def _original_position(line: str, normalized_position: int) -> int:

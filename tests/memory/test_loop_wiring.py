@@ -1,33 +1,21 @@
-"""WU-07 装配测试：Phase 2 记忆提取接入 AgentLoop / SessionManager。
-
-覆盖三块：
-- ``SessionManager`` 删除观察者：删除前捕获 Session、既有单槽位观察者不回归、
-  非阻塞派发、观察者异常与未缓存静默跳过。
-- ``AgentLoop`` 默认关闭：不注册 hook 工厂、不注册删除观察者、AutoCompact 无
-  Quick Facts 回调（零副作用）。
-- ``AgentLoop`` opt-in：注册 hook 工厂 / 删除观察者 / Quick Facts 回调，且删除
-  会话确实派发一个携带删除前转录的后台提取任务（source="deletion"）。
-
-extractor 在 opt-in 删除路径用假实例替换（``nanobot.memory.extractor.MemoryExtractor``），
-避免测试真的调 LLM；其余装配路径使用真实 ``MemoryDatabase``（``tmp_path``）。
-"""
+"""装配测试：会话删除观察者及真实聊天轮次的记忆写入策略。"""
 
 from __future__ import annotations
 
 import asyncio
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any, ClassVar
-from unittest.mock import MagicMock
+from typing import Any
+from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
 from nanobot.agent.hook import AgentTurnHookContext
-from nanobot.agent.hooks.memory_extraction import MemoryExtractionHook
 from nanobot.agent.loop import AgentLoop
 from nanobot.bus.queue import MessageBus
+from nanobot.memory.runtime import project_runtime_memory
 from nanobot.memory.scratchpad_writer import ScratchpadWriter
-from nanobot.providers.base import LLMProvider
+from nanobot.providers.base import LLMProvider, LLMResponse
 from nanobot.session.manager import Session, SessionManager
 from nanobot.webui.memory_services import MemoryServices
 
@@ -38,8 +26,6 @@ from nanobot.webui.memory_services import MemoryServices
 
 class _RecordingExtractor:
     """替代 MemoryExtractor：记录提取调用，不触达 LLM。"""
-
-    calls: ClassVar[list[tuple[str, str, list[dict[str, Any]]]]] = []
 
     def __init__(
         self,
@@ -52,14 +38,6 @@ class _RecordingExtractor:
         self.runtime = runtime
         self.workspace_id = workspace_id
         self.user_id = user_id
-
-    async def extract_session(self, session: Session, *, source: str = "session_end") -> Any:
-        type(self).calls.append((session.key, source, list(session.messages)))
-        return SimpleNamespace(memory_ids=[], episode_ids=[], skipped=0, failed_tracks=[])
-
-    def extract_quick_facts(self, session: Session) -> int:
-        return 0
-
 
 def _make_provider(default_model: str = "test-model") -> MagicMock:
     provider = MagicMock(spec=LLMProvider)
@@ -187,7 +165,7 @@ def test_memory_extraction_disabled_by_default(tmp_path: Path) -> None:
     loop = _make_loop(tmp_path)
 
     assert loop._hook_factories == []
-    assert loop._memory_extraction_tasks == set()
+    assert loop._memory_review is None
     assert loop.sessions._delete_session_observer is None
     assert loop.auto_compact._quick_facts_hook is None
     # 未启用抽取时 API 装配拿不到结束 flush 的 provider，端点按契约返回 503。
@@ -202,7 +180,7 @@ def test_memory_extraction_disabled_leaves_turn_hook_chain_clean(tmp_path: Path)
         factory(AgentTurnHookContext(session_key="websocket:abc"))
         for factory in loop._hook_factories
     ]
-    assert not any(isinstance(hook, MemoryExtractionHook) for hook in created)
+    assert created == []
 
 
 # ---------------------------------------------------------------------------
@@ -210,176 +188,59 @@ def test_memory_extraction_disabled_leaves_turn_hook_chain_clean(tmp_path: Path)
 # ---------------------------------------------------------------------------
 
 
-def test_memory_extraction_enabled_wires_all_three_points(tmp_path: Path) -> None:
-    """开启后：hook 工厂 / 删除观察者 / Quick Facts 回调三处均接线。"""
+async def test_memory_review_runs_from_normal_turn_and_skips_old_background_paths(
+    tmp_path: Path,
+) -> None:
     services = MemoryServices.for_workspace("default", tmp_path)
-    loop = _make_loop(
-        tmp_path,
-        memory_extraction_enabled=True,
-        memory_services=services,
-    )
+    provider = _make_provider()
+    available_tools: list[set[str]] = []
+    background_prompts: list[str] = []
 
-    assert len(loop._hook_factories) == 1
+    async def reply(**kwargs: Any) -> LLMResponse:
+        messages = kwargs["messages"]
+        if messages[0]["content"].startswith("审查新完成的对话"):
+            background_prompts.append(messages[1]["content"])
+            return LLMResponse(content=(
+                '{"profile":{"content":"Always prefer uv","turn":4,"evidence":"prefer uv"}}'
+            ))
+        available_tools.append({item["function"]["name"] for item in kwargs["tools"]})
+        return LLMResponse(content="OK")
+
+    provider.can_resume_conversation_state.return_value = False
+    provider.chat_with_retry = AsyncMock(side_effect=reply)
+    loop = _make_loop(tmp_path, provider=provider, memory_extraction_enabled=True,
+                      memory_services=services)
+    assert loop._memory_review is not None
+    loop._memory_review._idle_seconds = 0
     assert loop.sessions._delete_session_observer is not None
-    assert loop.auto_compact._quick_facts_hook is not None
-    # API 装配（nanobot api）用同一 provider 与作用域构造 SessionEndFlushConsumer。
-    assert loop.memory_extractor_provider is not None
-    assert loop.memory_extraction_workspace_id == "default"
+    assert loop.auto_compact._quick_facts_hook is None
+    key = "cli:review"
+    try:
+        await loop.process_direct("不要记住私密代号", key)
+        for _ in range(4):
+            await loop.process_direct("Hello", key)
+        await loop.process_direct("Remember: I always prefer uv", key)
+        await loop.finish_memory_review(key)
+        assert "runtime_memory" not in available_tools[0]
+        assert "memory_space_remember" not in available_tools[1]
+        assert "memory_space_remember" in available_tools[-1]
+        assert len(background_prompts) == 1
+        assert "私密代号" not in background_prompts[0]
+        with services.database.connect() as conn:
+            rows = project_runtime_memory(conn, target="user", workspace_ids=("default",), branch=None)
+        assert [row.content for row in rows] == ["Always prefer uv"]
+        assert loop.sessions.delete_session(key)
+        await loop.finish_memory_review(key)
+        assert len(background_prompts) == 1
+    finally:
+        await loop.aclose()
 
-    created = loop._hook_factories[0](AgentTurnHookContext(session_key="websocket:abc"))
-    assert isinstance(created, MemoryExtractionHook)
 
-
-async def test_deletion_dispatches_background_extraction(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
+def test_explicit_extractor_provider_preserves_session_identity(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """删除会话产生后台提取任务，任务携带删除前的转录且 source="deletion"。"""
-    _RecordingExtractor.calls = []
     monkeypatch.setattr("nanobot.memory.extractor.MemoryExtractor", _RecordingExtractor)
-
-    services = MemoryServices.for_workspace("default", tmp_path)
-    loop = _make_loop(
-        tmp_path,
-        memory_extraction_enabled=True,
-        memory_services=services,
-    )
-    key = "websocket:deleted"
-    _seed_session(loop.sessions, key, "remember: prefer ruff over flake8")
-
-    assert loop.sessions.delete_session(key) is True
-
-    tasks = list(loop._memory_extraction_tasks)
-    assert len(tasks) == 1, "删除应派发恰好一个提取任务"
-    await asyncio.gather(*tasks)
-
-    assert _RecordingExtractor.calls == [
-        (
-            key,
-            "deletion",
-            [
-                {
-                    "role": "user",
-                    "content": "remember: prefer ruff over flake8",
-                    "memory_seq": 1,
-                }
-            ],
-        ),
-    ]
-
-
-# ---------------------------------------------------------------------------
-# AgentLoop：MemoryExtractor 的 user_id 必须由 session_key 派生
-# ---------------------------------------------------------------------------
-
-
-class _UserIdCapturingExtractor(_RecordingExtractor):
-    """记录每次构造的 ``user_id``/``workspace_id``，用于校验装配侧传参。"""
-
-    built: ClassVar[list[tuple[str, str]]] = []
-
-    def __init__(
-        self,
-        database: Any,
-        runtime: Any,
-        workspace_id: str = "default",
-        user_id: str = "default",
-    ) -> None:
-        super().__init__(database, runtime, workspace_id=workspace_id, user_id=user_id)
-        type(self).built.append((user_id, workspace_id))
-
-
-def _make_wired_loop(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> AgentLoop:
-    """装配一个 opt-in 记忆提取的 loop，MemoryExtractor 替换为记录型替身。"""
-    _UserIdCapturingExtractor.built = []
-    _UserIdCapturingExtractor.calls = []
-    monkeypatch.setattr(
-        "nanobot.memory.extractor.MemoryExtractor",
-        _UserIdCapturingExtractor,
-    )
-    services = MemoryServices.for_workspace("default", tmp_path)
-    return _make_loop(
-        tmp_path,
-        memory_extraction_enabled=True,
-        memory_services=services,
-    )
-
-
-def test_hook_extractor_user_id_derived_from_session_key(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """调用点 1：hook 主路径的 extractor 按 session_key 派生 user_id。"""
-    loop = _make_wired_loop(tmp_path, monkeypatch)
-
-    hook = loop._hook_factories[0](AgentTurnHookContext(session_key="webui:12345"))
-    assert isinstance(hook, MemoryExtractionHook)
-
-    assert hook._extractor.user_id == ScratchpadWriter.user_id_for_key("webui:12345")
-    assert hook._extractor.user_id == "12345"
-    assert hook._extractor.user_id != "default"
-
-
-async def test_deletion_extractor_user_id_derived_from_session_key(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """调用点 2：删除会话路径的 extractor 用 ``session.key`` 派生 user_id。"""
-    loop = _make_wired_loop(tmp_path, monkeypatch)
-    key = "webui:777"
-    _seed_session(loop.sessions, key)
-
-    assert loop.sessions.delete_session(key) is True
-    await asyncio.gather(*loop._memory_extraction_tasks)
-
-    expected = ScratchpadWriter.user_id_for_key(key)
-    assert expected == "777"
-    assert _UserIdCapturingExtractor.built[-1] == (expected, "default")
-
-
-def test_quick_facts_hook_extractor_user_id_derived_from_session_key(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """调用点 3：Quick Facts 回调在收到 Session 后才建 extractor，user_id 取自其 key。"""
-    loop = _make_wired_loop(tmp_path, monkeypatch)
-    key = "webui:24680"
-    session = _seed_session(loop.sessions, key)
-
-    hook = loop.auto_compact._quick_facts_hook
-    assert hook is not None
-    assert hook(session) == 0
-
-    expected = ScratchpadWriter.user_id_for_key(key)
-    assert expected == "24680"
-    assert _UserIdCapturingExtractor.built[-1] == (expected, "default")
-
-
-async def test_deletion_extraction_failure_is_contained(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """提取任务失败不得冒泡；删除调用方无感。"""
-
-    class _FailingExtractor(_RecordingExtractor):
-        async def extract_session(self, session: Session, *, source: str = "session_end") -> Any:
-            raise RuntimeError("LLM down")
-
-    monkeypatch.setattr("nanobot.memory.extractor.MemoryExtractor", _FailingExtractor)
-
-    services = MemoryServices.for_workspace("default", tmp_path)
-    loop = _make_loop(
-        tmp_path,
-        memory_extraction_enabled=True,
-        memory_services=services,
-    )
-    _seed_session(loop.sessions, "websocket:failing")
-
-    assert loop.sessions.delete_session("websocket:failing") is True
-    tasks = list(loop._memory_extraction_tasks)
-    assert len(tasks) == 1
-    await asyncio.gather(*tasks)  # 异常被任务内部吞掉，不在此重抛
-    assert all(task.done() and task.exception() is None for task in tasks)
+    loop = _make_loop(tmp_path, memory_extraction_enabled=True)
+    provider = loop.memory_extractor_provider
+    assert provider is not None
+    assert provider("webui:12345").user_id == ScratchpadWriter.user_id_for_key("webui:12345")

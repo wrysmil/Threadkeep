@@ -334,6 +334,7 @@ class AgentDefaults(Base):
         validation_alias=AliasChoices("memoryEnabled", "memory_enabled"),
         serialization_alias="memoryEnabled",
     )  # 记忆常开：不再提供关闭入口，读取与写入始终可用。
+    memory_review_confirm_writes: bool = False  # 要求手动记录时跳过空闲审查。
     memory_idle_seconds: int = Field(
         default=120,
         ge=1,

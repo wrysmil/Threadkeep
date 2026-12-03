@@ -402,14 +402,13 @@ def serve(
     console.print()
 
     session_end_consumer = None
-    extractor_provider = agent_loop.memory_extractor_provider
-    if extractor_provider is not None:
-        from nanobot.memory.session_end_event import SessionEndFlushConsumer
+    if agent_loop.memory_extractor_provider is not None:
+        from nanobot.memory.session_end_event import SessionEndEvent
 
-        session_end_consumer = SessionEndFlushConsumer(
-            extractor_provider,
-            workspace_id=agent_loop.memory_extraction_workspace_id,
-        )
+        async def _finish_memory_review(event: SessionEndEvent) -> None:
+            await agent_loop.finish_memory_review(event.session_key)
+
+        session_end_consumer = _finish_memory_review
 
     api_app = create_app(
         agent_loop, model_name=model_name, request_timeout=timeout,

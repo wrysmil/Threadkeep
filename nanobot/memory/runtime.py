@@ -10,9 +10,12 @@ import hashlib
 import json
 import sqlite3
 import uuid
+from datetime import datetime, timezone
 from typing import Any, Iterable
 
 from nanobot.memory.models import (
+    Memory,
+    MemoryType,
     RuntimeMemoryEntry,
     RuntimeMemoryImportance,
     RuntimeMemoryTarget,
@@ -20,9 +23,12 @@ from nanobot.memory.models import (
 from nanobot.memory.repository import (
     add_runtime_memory,
     delete_runtime_memory,
+    get_current_memory,
     list_runtime_memory,
+    update_memory,
     update_runtime_memory,
 )
+from nanobot.memory.writer import MemoryChange, apply_memory_changes
 
 #: 单条正文上限（字节），与 Mnemon RUNTIME_ENTRY_MAX_BYTES 对齐。
 MAX_ENTRY_BYTES = 8 * 1024
@@ -30,6 +36,16 @@ MAX_ENTRY_BYTES = 8 * 1024
 LIMITS_BYTES = {"user": 4 * 1024, "memory": 10 * 1024}
 #: 条目分隔符；参与容量统计，且禁止出现在正文里。
 ENTRY_DELIMITER = "\u00a7"
+_DELIMITER_BYTES = len(ENTRY_DELIMITER.encode("utf-8"))
+_IMPORTANCE_RANK = {
+    RuntimeMemoryImportance.LOW: 0,
+    RuntimeMemoryImportance.NORMAL: 1,
+    RuntimeMemoryImportance.CRITICAL: 2,
+}
+_ARCHIVE_SCORES = {
+    RuntimeMemoryImportance.LOW: 0.4,
+    RuntimeMemoryImportance.NORMAL: 0.6,
+}
 
 
 class RuntimeMemoryError(ValueError):
@@ -64,7 +80,7 @@ def _canonical(rows: Iterable[RuntimeMemoryEntry]) -> str:
 def _usage(rows: list[RuntimeMemoryEntry], target: str) -> dict[str, int]:
     used = sum(len(row.content.encode("utf-8")) for row in rows)
     if rows:
-        used += len(ENTRY_DELIMITER.encode("utf-8")) * (len(rows) - 1)
+        used += _DELIMITER_BYTES * (len(rows) - 1)
     return {"used": used, "limit": LIMITS_BYTES[target]}
 
 
@@ -81,13 +97,137 @@ def _entry_payload(entry: RuntimeMemoryEntry) -> dict[str, Any]:
     }
 
 
-def _assert_capacity(rows: list[RuntimeMemoryEntry], target: str) -> None:
-    used = _usage(rows, target)["used"]
-    limit = LIMITS_BYTES[target]
-    if used > limit:
-        raise RuntimeMemoryError(
-            f"{target} 运行时记忆超出容量：{used} 字节，上限 {limit} 字节；请先合并或删除条目"
-        )
+def _capacity_error(target: str, used: int) -> RuntimeMemoryError:
+    return RuntimeMemoryError(
+        f"{target} 运行时记忆超出容量：{used} 字节，上限 {LIMITS_BYTES[target]} 字节。"
+        "当前条目无法安全整理，原记忆已保留，可先手动合并或删除条目。"
+    )
+
+
+def _compact_profile(
+    conn: sqlite3.Connection,
+    rows: list[RuntimeMemoryEntry],
+    protected: list[RuntimeMemoryEntry],
+    pending_id: str,
+    target_bytes: int,
+    used: int,
+) -> tuple[list[RuntimeMemoryEntry], dict[str, Any]]:
+    # Only original, whole records can cover an existing profile. Their bodies
+    # remain intact, including qualifiers shared with a different profile.
+    protected_ids = {row.id for row in protected}
+    existing = sorted(
+        (row for row in rows if row.id != pending_id),
+        key=lambda row: (
+            -_IMPORTANCE_RANK[row.importance],
+            row.id not in protected_ids,
+            len(row.content.encode("utf-8")),
+            row.created_at,
+            row.id,
+        ),
+    )
+    covered: set[tuple[str, tuple[str, ...]]] = set()
+    removed_ids: list[str] = []
+    for row in existing:
+        key = (row.content.strip(), tuple(row.branches))
+        if key in covered and row.id not in protected_ids:
+            removed_ids.append(row.id)
+        else:
+            covered.add(key)
+
+    removed = set(removed_ids)
+    projected = [row for row in rows if row.id not in removed]
+    if _usage(projected, "user")["used"] > target_bytes:
+        raise _capacity_error("user", used)
+
+    for entry_id in removed_ids:
+        delete_runtime_memory(conn, entry_id)
+    return projected, {
+        "kind": "profile_compaction",
+        "targetBytes": target_bytes,
+        "compactedEntryIds": removed_ids,
+    }
+
+
+def _archive_working_entry(conn: sqlite3.Connection, entry: RuntimeMemoryEntry) -> str:
+    now = datetime.now(timezone.utc).isoformat()
+    score = _ARCHIVE_SCORES[entry.importance]
+    change = MemoryChange(
+        memory=Memory(
+            id=uuid.uuid4().hex,
+            content=entry.content,
+            type=MemoryType.RULE,
+            created_at=now,
+            updated_at=now,
+            source="runtime_archive",
+            importance_score=score,
+            confidence=1.0,
+            workspace_id=entry.workspace_id,
+            scope_owner=entry.workspace_id,
+            metadata={
+                "runtime_entry_id": entry.id,
+                "runtime_importance": entry.importance.value,
+                "runtime_created_at": entry.created_at,
+                "runtime_updated_at": entry.updated_at,
+            },
+        ),
+        explicit=True,
+        evidence_key=f"runtime_archive:{entry.id}",
+    )
+    result = apply_memory_changes(conn, [change])
+    memory_id = result.outcomes[0].memory_id
+    record = get_current_memory(
+        conn, memory_id, workspace_ids=(entry.workspace_id,), type=MemoryType.RULE
+    ) if memory_id is not None else None
+    if record is None or record.content != entry.content:
+        raise RuntimeMemoryError("工作规则容量维护未取得可召回的原文，原记忆已保留。")
+    if record.importance_score < score:
+        update_memory(conn, record.id, importance_score=score)
+    return record.id
+
+
+def _maintain_capacity(
+    conn: sqlite3.Connection,
+    rows: list[RuntimeMemoryEntry],
+    pending: RuntimeMemoryEntry,
+) -> tuple[list[RuntimeMemoryEntry], dict[str, Any]]:
+    target = pending.target.value
+    usage = _usage(rows, target)
+    used, limit = usage["used"], usage["limit"]
+    if used <= limit:
+        return rows, {}
+
+    protected = [
+        row for row in rows
+        if row.id == pending.id or row.importance == RuntimeMemoryImportance.CRITICAL or row.branches
+    ]
+    protected_bytes = _usage(protected, target)["used"]
+    if protected_bytes > limit:
+        raise _capacity_error(target, used)
+    target_bytes = max(limit * 7 // 10, protected_bytes)
+    if target == "user":
+        return _compact_profile(conn, rows, protected, pending.id, target_bytes, used)
+
+    protected_ids = {row.id for row in protected}
+    candidates = sorted(
+        (row for row in rows if row.id not in protected_ids),
+        key=lambda row: (_IMPORTANCE_RANK[row.importance], row.updated_at, row.created_at, row.id),
+    )
+    archived: list[dict[str, str]] = []
+    remaining = used
+    for row in candidates:
+        semantic_id = _archive_working_entry(conn, row)
+        delete_runtime_memory(conn, row.id)
+        archived.append({"runtimeEntryId": row.id, "memoryId": semantic_id})
+        remaining -= len(row.content.encode("utf-8")) + _DELIMITER_BYTES
+        if remaining <= target_bytes:
+            break
+    archived_ids = {entry["runtimeEntryId"] for entry in archived}
+    return [row for row in rows if row.id not in archived_ids], {
+        "kind": "working_memory_archive",
+        "targetBytes": target_bytes,
+        "workspaceId": pending.workspace_id,
+        "archived": archived,
+    }
 
 
 def project_runtime_memory(
@@ -113,11 +253,35 @@ def apply_runtime_mutation(
     branch: str | None = None,
     branches: list[str] | None = None,
 ) -> dict[str, Any]:
-    """执行一次 add / replace / remove，返回可直接给模型看的回执。
+    """在同一写事务内执行单次变更及必要的容量维护。
 
-    设计约束：先算后写。容量、唯一匹配与重复检查全部在写之前完成，
-    任一失败都不留下部分写入。
+    读取容量前取得 SQLite 写锁。调用方捕获本次失败并继续使用连接时，
+    保存点也会撤销已经完成的归档或压缩。
     """
+    if not conn.in_transaction:
+        conn.execute("BEGIN IMMEDIATE")
+    conn.execute("SAVEPOINT runtime_memory_mutation")
+    try:
+        receipt = _apply_runtime_mutation(
+            conn, request, target=target, workspace_id=workspace_id, branches=branches
+        )
+    except BaseException:
+        if conn.in_transaction:
+            conn.execute("ROLLBACK TO runtime_memory_mutation")
+            conn.execute("RELEASE runtime_memory_mutation")
+        raise
+    conn.execute("RELEASE runtime_memory_mutation")
+    return receipt
+
+
+def _apply_runtime_mutation(
+    conn: sqlite3.Connection,
+    request: dict[str, Any],
+    *,
+    target: str,
+    workspace_id: str,
+    branches: list[str] | None,
+) -> dict[str, Any]:
     if target not in LIMITS_BYTES:
         raise RuntimeMemoryError("target 必须是 user 或 memory")
     action = request.get("action")
@@ -155,8 +319,7 @@ def apply_runtime_mutation(
             importance=RuntimeMemoryImportance(request.get("importance") or "normal"),
             branches=wanted_branches,
         )
-        projected = [*rows, entry]
-        _assert_capacity(projected, target)
+        projected, maintenance = _maintain_capacity(conn, [*rows, entry], entry)
         add_runtime_memory(conn, entry)
         return {
             "success": True,
@@ -167,6 +330,7 @@ def apply_runtime_mutation(
             "revision": _canonical(projected),
             "added": content,
             "entry": _entry_payload(entry),
+            **({"maintenance": maintenance} if maintenance else {}),
         }
 
     # replace / remove 共用的匹配逻辑：先整条精确命中，再退回唯一子串。
@@ -211,7 +375,7 @@ def apply_runtime_mutation(
     for row in projected:
         if row.id != updated.id and row.content == content and row.branches == updated.branches:
             raise RuntimeMemoryError("替换后与另一条条目重复，请先合并")
-    _assert_capacity(projected, target)
+    projected, maintenance = _maintain_capacity(conn, projected, updated)
     update_runtime_memory(conn, updated)
     return {
         "success": True,
@@ -223,6 +387,7 @@ def apply_runtime_mutation(
         "importance": updated.importance.value,
         "replaced": {"from": current.content, "to": content},
         "entry": _entry_payload(updated),
+        **({"maintenance": maintenance} if maintenance else {}),
     }
 
 

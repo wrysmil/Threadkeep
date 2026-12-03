@@ -107,6 +107,7 @@ async def test_create_requires_a_full_project_search():
     created = await _run(create, ctx=ctx, title="规则", content="# 内容")
     assert not created.is_error
     assert [name for name, _ in service.calls] == ["search", "create"]
+    assert "auto_archive" not in service.calls[-1][1]
 
 
 @pytest.mark.asyncio
@@ -120,6 +121,22 @@ async def test_update_and_archive_require_revision():
     archived = await _run(manage, action="archive", id="d1", expectedRevision=2)
     assert not updated.is_error and not archived.is_error
     assert [name for name, _ in service.calls] == ["search", "update", "archive"]
+    assert service.calls[1][1]["auto_archive"] is True
+    assert "auto_archive" not in service.calls[2][1]
+
+
+@pytest.mark.asyncio
+async def test_managed_create_enables_capacity_maintenance_after_archived_search():
+    search, service = _tool(kind="search")
+    manage, _ = _tool(service=service, kind="manage")
+    ctx = _ctx()
+    searched = await _run(search, ctx=ctx, query="网关", includeArchived=True)
+    assert not searched.is_error
+    assert service.calls[0][1]["include_archived"] is True
+    assert service.calls[0][1]["id"] is None
+    created = await _run(manage, ctx=ctx, action="create", title="规则", content="# 内容")
+    assert not created.is_error
+    assert service.calls[1][1]["auto_archive"] is True
 
 
 @pytest.mark.asyncio

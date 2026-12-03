@@ -1556,7 +1556,7 @@ export type InboundEvent =
       event: "webui_response";
       request_id: string;
       ok: false;
-      error: { status: number; message: string };
+      error: { status: number; message: string; code?: string };
     }
   | {
       event: "error";

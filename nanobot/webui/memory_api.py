@@ -1228,7 +1228,13 @@ def runtime_memory_upsert_payload(
                 branches=branches,
             )
     except RuntimeMemoryError as exc:
-        raise ValueError(str(exc)) from exc
+        message = str(exc)
+        capacity = "容量" in message or "超出容量" in message
+        raise WebUISettingsError(
+            message,
+            status=409 if capacity else 400,
+            code="RUNTIME_MEMORY_CAPACITY_EXCEEDED" if capacity else "RUNTIME_MEMORY_INVALID",
+        ) from exc
 
 
 def runtime_memory_delete_payload(services: MemoryServices, *, id: str) -> dict[str, Any]:
@@ -1239,6 +1245,7 @@ def runtime_memory_delete_payload(services: MemoryServices, *, id: str) -> dict[
     if not entry_id:
         raise ValueError("id 不能为空")
     with services.database.connect() as conn:
+        conn.execute("BEGIN IMMEDIATE")
         existing = conn.execute(
             "SELECT id FROM runtime_memory WHERE id = ?", (entry_id,)
         ).fetchone()
