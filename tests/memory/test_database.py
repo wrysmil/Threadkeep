@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from nanobot.memory.database import MemoryDatabase
+from nanobot.memory.database import _SCHEMA_VERSION, MemoryDatabase
 
 
 @pytest.fixture
@@ -105,7 +105,7 @@ class TestSchema:
             ver = conn.execute(
                 "SELECT value FROM _schema_meta WHERE key='version'"
             ).fetchone()[0]
-        assert ver == '3'
+        assert ver == _SCHEMA_VERSION
 
     def test_init_schema_is_idempotent(self, workspace: Path):
         db = MemoryDatabase(workspace)
@@ -150,7 +150,7 @@ class TestSchema:
                 "SELECT value FROM _schema_meta WHERE key='version'"
             ).fetchall()
             raw.commit()
-            assert rows and rows[0][0] == "3", "_schema_meta 应升至 v3"
+            assert rows and rows[0][0] == _SCHEMA_VERSION, "_schema_meta 应升至当前版本"
         # 关闭旧连接
         del db
 

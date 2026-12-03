@@ -86,7 +86,7 @@ async def test_engine_relevance_path_calls_two_channels():
     assert "相关记忆" in out
     assert "Python 爬虫" in out
     assert store.search_semantic_scored_called == 1
-    assert store.search_episodes_called >= 1  # keywords 兜底后可能有多个 entity
+    assert store.search_episodes_called == 0
     assert store.list_recent_memories_called == 0
 
 
@@ -119,7 +119,7 @@ async def test_engine_one_channel_failure_isolated():
     )
     assert isinstance(out, str)
     assert store.search_semantic_scored_called == 1
-    assert store.search_episodes_called >= 1
+    assert store.search_episodes_called == 0
 
 
 # ---- 去重 ----
@@ -142,23 +142,14 @@ async def test_engine_dedup_by_kind_and_id():
 
 @pytest.mark.asyncio
 async def test_engine_keeps_same_id_different_kind():
-    """事实与情节同裸 ID 不去重：按 (kind, id) 各自保留。"""
+    """历史情节不参与新回合召回。"""
     store = _StubStore()
     store.semantic_payload = [(_memory("shared", "事实内容"), 0.9)]
-    store.episodes_payload = [
-        SimpleNamespace(
-            id="shared",
-            summary="情节内容",
-            session_id="s-1",
-            workspace_id="default",
-            ended_at="2026-11-01T11:00:00+00:00",
-        )
-    ]
     engine = RetrievalEngine(store=store, brain=None)
     hits = await engine.search_hits(
         query="main.py 的历史", recent_messages=[], limit=10,
     )
-    assert {hit.key for hit in hits} == {("memory", "shared"), ("episode", "shared")}
+    assert {hit.key for hit in hits} == {("memory", "shared")}
 
 
 @pytest.mark.asyncio
@@ -166,22 +157,12 @@ async def test_engine_labels_episode_and_keeps_it_out_of_memory_ids():
     """注入块里情节标注为 Episode；第二个返回值只含事实 id。"""
     store = _StubStore()
     store.semantic_payload = [(_memory("m1", "事实内容"), 0.9)]
-    store.episodes_payload = [
-        SimpleNamespace(
-            id="e1",
-            summary="情节内容",
-            session_id="s-1",
-            workspace_id="default",
-            ended_at="2026-11-01T11:00:00+00:00",
-        )
-    ]
     engine = RetrievalEngine(store=store, brain=None)
     block, ids = await engine.retrieve_with_ids(
         query="main.py 的历史", recent_messages=[],
     )
-    assert "事实内容" in block and "情节内容" in block
+    assert "事实内容" in block and "情节内容" not in block
     assert "(ID: m1)" in block
-    assert "(Episode: e1)" in block
     assert ids == ["m1"]
 
 
@@ -303,4 +284,4 @@ async def test_engine_passes_workspace_ids_to_channels(method):
         query="创作灵感", recent_messages=[], precomputed_keywords=["创作灵感"],
         workspace_ids=("default", "ws-a"),
     )
-    assert seen == dict.fromkeys(("semantic", "episodes"), ("default", "ws-a"))
+    assert seen == {"semantic": ("default", "ws-a")}

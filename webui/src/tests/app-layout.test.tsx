@@ -543,7 +543,7 @@ describe("App layout", () => {
     );
 
     await waitFor(() => expect(window.location.hash).toBe("#/memory"));
-    expect(await screen.findByTestId("memory-master-toggle")).toBeInTheDocument();
+    expect(await screen.findByTestId("memory-always-on")).toBeInTheDocument();
   });
 
   it("highlights only the Agents rail item when the agents page is open", async () => {

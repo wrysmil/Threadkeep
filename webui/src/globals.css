@@ -2278,6 +2278,11 @@ html:is(:not([data-appearance-theme]), [data-appearance-theme="zhixu"]) .appeara
   .motion-hover-lift:hover {
     transform: none;
   }
+
+  .motion-hover-lift,
+  .motion-hover-glow {
+    transition: none;
+  }
 }
 @keyframes graph-flow {
   from { stroke-dashoffset: 0; }

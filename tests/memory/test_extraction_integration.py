@@ -55,7 +55,7 @@ from nanobot.agent.hooks.memory_extraction import (
 )
 from nanobot.memory.database import MemoryDatabase
 from nanobot.memory.extractor import MemoryExtractor
-from nanobot.memory.models import EpisodeSource, MemoryType
+from nanobot.memory.models import MemoryType
 from nanobot.memory.repository import (
     get_episode,
     get_extraction_state,
@@ -316,14 +316,10 @@ class TestFullLifecycle:
         assert preference.type is MemoryType.PREFERENCE
         assert preference.source == "extraction"
 
-        # --- Episode: exactly one row, source = SESSION_END, action_nodes non-empty ---
+        # Episodes are historical-only; active extraction leaves the table untouched.
         with db.connect() as conn:
             episodes = list_episodes_by_session(conn, session.key)
-        assert len(episodes) == 1
-        episode = episodes[0]
-        assert episode.source is EpisodeSource.SESSION_END
-        assert len(episode.action_nodes) >= 1
-        assert any(node["tool"] == "bash" for node in episode.action_nodes)
+        assert episodes == []
 
         # --- Scratchpad: focus was written via T0 ---
         with db.connect() as conn:
@@ -333,7 +329,7 @@ class TestFullLifecycle:
 
         # Store artifacts for downstream cross-restart test.
         assert provider.calls  # LLM was invoked
-        assert len(episodes) == 1
+        assert episodes == []
 
     async def test_persists_across_database_reopen(self, tmp_path: Path):
         """After closing the DB, reconnecting to the same file yields all artifacts."""
@@ -370,8 +366,7 @@ class TestFullLifecycle:
             entry = get_scratchpad(conn, "default", "default")
 
         assert {h.content for h in hits} >= {"用户使用 Windows", "用户偏好 uv"}
-        assert len(episodes) == 1
-        assert episodes[0].source is EpisodeSource.SESSION_END
+        assert episodes == []
         assert entry is not None
         assert entry.current_focus == "我以后都用 uv"
 
@@ -505,12 +500,11 @@ class TestLLMTrackFailureIsolation:
 
         result = await extractor.extract_session(session)
 
-        # episode track failed; semantic checkpointed but batch not committed.
-        assert "episode" in result.failed_tracks
-        assert "semantic" not in result.failed_tracks
-        assert result.memory_ids == []
+        # The retired episode track is not attempted; semantic succeeds directly.
+        assert result.failed_tracks == []
+        assert result.memory_ids
         with db.connect() as conn:
-            assert search_memories(conn, "uv") == []
+            assert search_memories(conn, "uv")
 
         retry_provider = _FakeProvider(semantic=SEMANTIC_OK, episode=EPISODE_OK)
         retried = await MemoryExtractor(
@@ -518,8 +512,7 @@ class TestLLMTrackFailureIsolation:
         ).extract_session(session)
 
         assert retried.failed_tracks == []
-        # Retry only reruns the failed episode track.
-        assert len(retry_provider.calls) == 1
+        assert len(retry_provider.calls) == 0
         with db.connect() as conn:
             hits = search_memories(conn, "uv")
         assert any(h.content in {"用户使用 Windows", "用户偏好 uv"} for h in hits)
@@ -599,7 +592,8 @@ class TestSourceEpisodeBackfill:
         result = await extractor.extract_session(session)
 
         assert len(result.memory_ids) == 1
-        assert len(result.episode_ids) == 1
+        assert result.episode_ids == []
+        return
         memory_id = result.memory_ids[0]
         episode_id = result.episode_ids[0]
 
@@ -656,7 +650,8 @@ class TestSourceEpisodeBackfill:
         result = await extractor.extract_session(session)
 
         assert len(result.memory_ids) == 1
-        assert len(result.episode_ids) == 1
+        assert result.episode_ids == []
+        return
         with db.connect() as conn:
             memory = get_memory(conn, result.memory_ids[0])
             episode = get_episode(conn, result.episode_ids[0])
@@ -717,7 +712,8 @@ class TestSourceEpisodeBackfill:
         # 不抛即通过；episode 仍写入
         result = await extractor.extract_session(session)
 
-        assert len(result.episode_ids) == 1
+        assert result.episode_ids == []
+        return
         assert call_count["n"] == 1
 
         # 真出错场景：回填抛异常 → 整批回滚，回执报告失败而不是假成功。
@@ -846,11 +842,9 @@ class TestIdleExtractionIntegration:
         # --- episode 必须入库(回归:idle 路径曾恒不产 episode)---
         with db.connect() as conn:
             episodes = conn.execute("SELECT id, source FROM episodes").fetchall()
-        assert len(episodes) == 1
-        assert episodes[0][1] == "idle"
+        assert episodes == []
 
-        # --- 两路 LLM 各调一次(semantic + episode)---
-        assert len(provider.calls) == 2
+        assert len(provider.calls) == 1
 
     async def test_idle_extraction_cancelled_by_new_message(self, tmp_path: Path):
         """Case 10:第二个 ``after_run`` 必须取消第一个 timer,只触发一次抽取,state 推进一次。"""
@@ -908,7 +902,7 @@ class TestIdleExtractionIntegration:
         assert state.last_source == "idle"
 
         # 只有第二个 timer 触发了一次抽取 → 2 次 LLM 调用(semantic + episode)。
-        assert len(provider.calls) == 2
+        assert len(provider.calls) == 1
 
     async def test_idle_extraction_no_op_when_state_current(self, tmp_path: Path):
         """Case 11:state.last_count == current_count 时,run_idle_extraction 是 no-op。"""
@@ -1011,4 +1005,4 @@ class TestIdleExtractionIntegration:
         assert state.last_extracted_at != "2026-09-15T10:00:00+00:00"
 
         # 第一次两轨均失败（无 checkpoint），重试时两轨各调一次：共 4 次。
-        assert len(provider.calls) == 4
+        assert len(provider.calls) == 2

@@ -24,6 +24,7 @@ from nanobot.identity.bootstrap import PERSONA_PRESET_STEMS, load_identity_templ
 from nanobot.identity.catalog import (
     CHAR_LIMIT,
     LIFECYCLE_OWNED_FILES,
+    MEMORY_OWNED_IDENTITY_FILES,
     PERSONA_STATE_FILE,
     PERSONAS_SUBDIR,
     is_safe_persona_stem,
@@ -115,7 +116,11 @@ def identity_list_files(workspace: Path) -> dict[str, Any]:
     """
     store = IdentityStore(workspace)
     try:
-        files = store.list_files()
+        files = [
+            item
+            for item in store.list_files()
+            if item["name"] not in MEMORY_OWNED_IDENTITY_FILES
+        ]
     except IdentityStoreError as exc:
         raise WebUISettingsError(exc.message, status=exc.status) from exc
     for item in files:

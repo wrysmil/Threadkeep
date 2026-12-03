@@ -7,7 +7,6 @@ import type {
   ChannelValidationPayload,
   ChatSummary,
   CliAppsPayload,
-  EpisodePayload,
   FilePreviewPayload,
   FileSavePayload,
   IdentityFileEntry,
@@ -21,6 +20,10 @@ import type {
   MemoryPriority,
   MemoryStats,
   MemoryType,
+  SemanticEntitiesPayload,
+  SemanticGraphPayload,
+  SemanticMemoryPayload,
+  SemanticRecallMode,
   ZhixuFeaturesPayload,
   ModelConfigurationCreate,
   ModelConfigurationUpdate,
@@ -32,7 +35,6 @@ import type {
   ProviderOAuthLoginResult,
   ProviderSettingsUpdate,
   RecoveryState,
-  ScratchpadPayload,
   SessionDeleteResult,
   SessionDirectoryPayload,
   SessionHandle,
@@ -76,10 +78,13 @@ function isSlashCommandLifecycle(value: unknown): value is SlashCommandLifecycle
   );
 }
 export class ApiError extends Error {
-  status: number;
-  constructor(status: number, message: string) {
+  constructor(
+    readonly status: number,
+    message: string,
+    readonly code?: string,
+    readonly details?: Record<string, unknown>,
+  ) {
     super(message);
-    this.status = status;
     this.name = "ApiError";
   }
 }
@@ -113,18 +118,24 @@ export async function request<T>(
   if (!res.ok) {
     const text = typeof res.text === "function" ? (await res.text()).trim() : "";
     let message = text;
+    let code: string | undefined;
+    let details: Record<string, unknown> | undefined;
     if (text.startsWith("{")) {
       try {
         const payload: unknown = JSON.parse(text);
         if (payload && typeof payload === "object") {
-          const error = (payload as { error?: unknown }).error;
+          const { error, code: errorCode, details: errorDetails } = payload as Record<string, unknown>;
           if (typeof error === "string" && error.trim()) message = error.trim();
+          if (typeof errorCode === "string") code = errorCode;
+          if (errorDetails && typeof errorDetails === "object" && !Array.isArray(errorDetails)) {
+            details = errorDetails as Record<string, unknown>;
+          }
         }
       } catch {
         // Preserve non-JSON error bodies exactly as returned by the gateway.
       }
     }
-    throw new ApiError(res.status, message || `HTTP ${res.status}`);
+    throw new ApiError(res.status, message || `HTTP ${res.status}`, code, details);
   }
   const contentType = res.headers?.get?.("content-type") ?? "";
   if (contentType && !contentType.toLowerCase().includes("application/json")) {
@@ -1230,6 +1241,38 @@ export async function updateTranscriptionSettings(
 
 const MEMORY_BASE = "/api/settings/memory";
 
+export async function recallSemanticMemories(token: string, query: string, opts: { mode?: SemanticRecallMode; type?: MemoryType; workspace?: string; limit?: number } = {}, base: string = ""): Promise<{ items: SemanticMemoryPayload[]; total: number; query: string; mode: SemanticRecallMode }> {
+  const params = new URLSearchParams({ q: query });
+  if (opts.mode) params.set("mode", opts.mode);
+  if (opts.type) params.set("type", opts.type);
+  if (opts.workspace) params.set("workspace", opts.workspace);
+  if (opts.limit != null) params.set("limit", String(opts.limit));
+  return request(base + MEMORY_BASE + "/semantic/recall?" + params.toString(), token, undefined, API_READ_TIMEOUT_MS);
+}
+
+export async function fetchSemanticGraph(token: string, opts: { workspace?: string; limit?: number } = {}, base: string = ""): Promise<SemanticGraphPayload> {
+  const params = new URLSearchParams();
+  if (opts.workspace) params.set("workspace", opts.workspace);
+  if (opts.limit != null) params.set("limit", String(opts.limit));
+  const qs = params.toString();
+  return request(base + MEMORY_BASE + "/semantic/graph" + (qs ? "?" + qs : ""), token, undefined, API_READ_TIMEOUT_MS);
+}
+
+export async function fetchRelatedMemories(token: string, id: string, opts: { workspace?: string; limit?: number } = {}, base: string = ""): Promise<SemanticGraphPayload> {
+  const params = new URLSearchParams({ id });
+  if (opts.workspace) params.set("workspace", opts.workspace);
+  if (opts.limit != null) params.set("limit", String(opts.limit));
+  return request(base + MEMORY_BASE + "/semantic/related?" + params.toString(), token, undefined, API_READ_TIMEOUT_MS);
+}
+
+export async function fetchSemanticEntities(token: string, opts: { workspace?: string; entity?: string } = {}, base: string = ""): Promise<SemanticEntitiesPayload> {
+  const params = new URLSearchParams();
+  if (opts.workspace) params.set("workspace", opts.workspace);
+  if (opts.entity) params.set("entity", opts.entity);
+  const qs = params.toString();
+  return request(base + MEMORY_BASE + "/semantic/entities" + (qs ? "?" + qs : ""), token, undefined, API_READ_TIMEOUT_MS);
+}
+
 export interface ListMemoriesOpts {
   type?: MemoryType;
   order?: "created" | "updated" | "importance";
@@ -1290,52 +1333,6 @@ export async function fetchMemory(
 ): Promise<{ memory: MemoryPayload }> {
   return request<{ memory: MemoryPayload }>(
     `${base}${MEMORY_BASE}/memories/get?id=${encodeURIComponent(id)}`,
-    token,
-    undefined,
-    API_READ_TIMEOUT_MS,
-  );
-}
-
-export async function listEpisodes(
-  token: string,
-  opts: { session_id?: string; limit?: number; origin?: MemoryOrigin; workspace?: string; q?: string; order?: "created" | "importance" } = {},
-  base: string = "",
-): Promise<MemoryListResult<EpisodePayload>> {
-  const params = new URLSearchParams();
-  if (opts.session_id) params.set("session_id", opts.session_id);
-  if (opts.order) params.set("order", opts.order);
-  if (opts.limit != null) params.set("limit", String(opts.limit));
-  if (opts.origin) params.set("origin", opts.origin);
-  if (opts.workspace) params.set("workspace", opts.workspace);
-  if (opts.q) params.set("q", opts.q);
-  const qs = params.toString();
-  return request<MemoryListResult<EpisodePayload>>(
-    `${base}${MEMORY_BASE}/episodes${qs ? `?${qs}` : ""}`,
-    token,
-    undefined,
-    API_READ_TIMEOUT_MS,
-  );
-}
-
-export async function fetchEpisode(
-  token: string,
-  id: string,
-  base: string = "",
-): Promise<{ episode: EpisodePayload }> {
-  return request<{ episode: EpisodePayload }>(
-    `${base}${MEMORY_BASE}/episodes/get?id=${encodeURIComponent(id)}`,
-    token,
-    undefined,
-    API_READ_TIMEOUT_MS,
-  );
-}
-
-export async function fetchScratchpad(
-  token: string,
-  base: string = "",
-): Promise<{ scratchpad: ScratchpadPayload | null }> {
-  return request<{ scratchpad: ScratchpadPayload | null }>(
-    `${base}${MEMORY_BASE}/scratchpad`,
     token,
     undefined,
     API_READ_TIMEOUT_MS,
@@ -1420,38 +1417,6 @@ export async function deleteMemory(
   id: string,
 ): Promise<{ ok: true }> {
   return mutation<{ ok: true }>(transport, "memory.delete", { id });
-}
-
-export async function deleteEpisode(
-  transport: WebUIMutationTransport,
-  id: string,
-): Promise<{ ok: true }> {
-  return mutation<{ ok: true }>(transport, "episode.delete", { id });
-}
-
-export interface SaveScratchpadInput {
-  content: string;
-  activeProjects?: string[];
-  currentFocus?: string;
-  openQuestions?: string[];
-  nextSteps?: string[];
-}
-
-export async function saveScratchpad(
-  transport: WebUIMutationTransport,
-  input: SaveScratchpadInput,
-): Promise<{ scratchpad: ScratchpadPayload }> {
-  return mutation<{ scratchpad: ScratchpadPayload }>(transport, "scratchpad.save", {
-    content: input.content,
-    ...(input.activeProjects !== undefined
-      ? { active_projects: input.activeProjects }
-      : {}),
-    ...(input.currentFocus !== undefined ? { current_focus: input.currentFocus } : {}),
-    ...(input.openQuestions !== undefined
-      ? { open_questions: input.openQuestions }
-      : {}),
-    ...(input.nextSteps !== undefined ? { next_steps: input.nextSteps } : {}),
-  });
 }
 
 // ── Identity Files ─────────────────────────────────────────────────────────────
@@ -2509,4 +2474,167 @@ export async function knowledgeGraphRebuild(
       ...(input.confirm !== undefined ? { confirm: input.confirm } : {}),
     },
   );
+}
+
+// ---- 运行时记忆（用户画像 / 工作记忆）------------------------------------
+//
+// 读走认证 HTTP GET（`/api/settings/memory/runtime-memory`），写走 WS mutation
+// （`memory.runtime_upsert` / `memory.runtime_delete`）。字段名与后端
+// `nanobot/webui/memory_api.py` 的线上格式保持一致（snake_case）。
+
+export type RuntimeMemoryTarget = "user" | "memory";
+export type RuntimeMemoryImportance = "critical" | "normal" | "low";
+
+export interface RuntimeMemoryEntry {
+  id: string;
+  target: RuntimeMemoryTarget;
+  content: string;
+  importance: RuntimeMemoryImportance;
+  workspace_id: string;
+  branches: string[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface RuntimeMemoryUsage {
+  used: number;
+  limit: number;
+}
+
+export interface RuntimeMemoryWorkspace {
+  id: string;
+  name: string;
+}
+
+export interface RuntimeMemoryListPayload {
+  target?: RuntimeMemoryTarget;
+  workspace_id?: string;
+  workspaces?: RuntimeMemoryWorkspace[];
+  items: RuntimeMemoryEntry[];
+  usage: RuntimeMemoryUsage;
+}
+
+export async function listRuntimeMemory(
+  token: string,
+  target: RuntimeMemoryTarget,
+  workspace?: string,
+): Promise<RuntimeMemoryListPayload> {
+  const params = new URLSearchParams({ target });
+  if (workspace) params.set("workspace", workspace);
+  return request<RuntimeMemoryListPayload>(
+    `${MEMORY_BASE}/runtime-memory?${params.toString()}`,
+    token,
+    undefined,
+    API_READ_TIMEOUT_MS,
+  );
+}
+
+export interface RuntimeMemoryUpsertInput {
+  act: "add" | "replace" | "remove";
+  target: RuntimeMemoryTarget;
+  content?: string;
+  old_text?: string;
+  importance?: RuntimeMemoryImportance;
+  branches?: string[];
+  workspace_id?: string;
+}
+
+export interface RuntimeMemoryMutationResult {
+  success?: boolean;
+  message?: string;
+  target?: RuntimeMemoryTarget;
+  entryCount?: number;
+  usage?: RuntimeMemoryUsage;
+}
+
+export async function upsertRuntimeMemory(
+  transport: WebUIMutationTransport,
+  input: RuntimeMemoryUpsertInput,
+): Promise<RuntimeMemoryMutationResult> {
+  return mutation<RuntimeMemoryMutationResult>(transport, "memory.runtime_upsert", {
+    act: input.act,
+    target: input.target,
+    ...(input.content !== undefined ? { content: input.content } : {}),
+    ...(input.old_text !== undefined ? { old_text: input.old_text } : {}),
+    ...(input.importance !== undefined ? { importance: input.importance } : {}),
+    ...(input.branches !== undefined ? { branches: input.branches } : {}),
+    ...(input.workspace_id !== undefined ? { workspace_id: input.workspace_id } : {}),
+  });
+}
+
+export async function deleteRuntimeMemory(
+  transport: WebUIMutationTransport,
+  id: string,
+): Promise<RuntimeMemoryMutationResult> {
+  return mutation<RuntimeMemoryMutationResult>(transport, "memory.runtime_delete", { id });
+}
+
+export type ProjectDocumentStatus = "active" | "archived";
+export interface ProjectDocumentSummary {
+  id: string; workspaceId: string; title: string; description: string;
+  status: ProjectDocumentStatus; revision: number; contentHash: string;
+  sizeBytes: number; createdAt: string; updatedAt: string; archivedAt: string | null;
+}
+export interface ProjectDocumentDetail extends ProjectDocumentSummary {
+  content: string;
+  storageRef?: string;
+  sourcePaths?: string[];
+}
+export interface ProjectDocumentUsage {
+  activeBytes: number; activeLimitBytes: number; activeCount: number;
+  activeCountLimit: number; maxDocumentBytes: number; archivedCount?: number;
+}
+export interface ProjectDocumentWorkspace { id: string; name: string }
+export interface ProjectDocumentListPayload {
+  items: ProjectDocumentSummary[]; nextCursor: string | null; usage: ProjectDocumentUsage;
+}
+export interface ProjectDocumentMutationResult {
+  outcome: "created" | "updated" | "archived" | "unchanged";
+  document: ProjectDocumentSummary; usage: ProjectDocumentUsage;
+}
+const PROJECT_DOCUMENTS_BASE = `${MEMORY_BASE}/project-documents`;
+
+export async function listProjectDocumentWorkspaces(token: string, signal?: AbortSignal): Promise<{ items: ProjectDocumentWorkspace[] }> {
+  return request(`${PROJECT_DOCUMENTS_BASE}/workspaces`, token, { signal }, API_READ_TIMEOUT_MS);
+}
+export async function listProjectDocuments(
+  token: string, opts: { workspaceId: string; status?: ProjectDocumentStatus; query?: string; cursor?: string; signal?: AbortSignal },
+): Promise<ProjectDocumentListPayload> {
+  const params = new URLSearchParams({ workspaceId: opts.workspaceId });
+  if (opts.status) params.set("status", opts.status);
+  if (opts.query) params.set("query", opts.query);
+  if (opts.cursor) params.set("cursor", opts.cursor);
+  return request(`${PROJECT_DOCUMENTS_BASE}?${params.toString()}`, token, { signal: opts.signal }, API_READ_TIMEOUT_MS);
+}
+export async function fetchProjectDocument(token: string, workspaceId: string, id: string, signal?: AbortSignal): Promise<{ document: ProjectDocumentDetail }> {
+  const params = new URLSearchParams({ workspaceId, id });
+  return request(`${PROJECT_DOCUMENTS_BASE}/detail?${params.toString()}`, token, { signal }, API_READ_TIMEOUT_MS);
+}
+export interface ProjectDocumentCreateInput { workspaceId: string; requestId: string; title: string; description?: string; content: string; sourcePaths?: string[] }
+export interface ProjectDocumentUpdateInput { workspaceId: string; id: string; requestId: string; expectedRevision: number; title?: string; description?: string; content?: string; sourcePaths?: string[] }
+export interface ProjectDocumentArchiveInput { workspaceId: string; id: string; requestId: string; expectedRevision: number }
+export interface ProjectDocumentDeleteResult { outcome: "deleted"; id: string; usage: ProjectDocumentUsage }
+async function projectDocumentMutation<T>(transport: WebUIMutationTransport, action: string, payload: Record<string, unknown>): Promise<T> {
+  const response = await mutation<
+    { ok: true; result: T }
+    | { ok: false; error: { code: string; message: string; details?: Record<string, unknown> } }
+  >(transport, action, payload);
+  if (response?.ok === true && response.result) return response.result;
+  if (response?.ok === false && response.error) {
+    const { code, message, details } = response.error;
+    throw new ApiError(409, message, code, details);
+  }
+  throw new ApiError(502, "Invalid project document response");
+}
+export function createProjectDocument(transport: WebUIMutationTransport, input: ProjectDocumentCreateInput) {
+  return projectDocumentMutation<ProjectDocumentMutationResult>(transport, "memory.project_document_create", { ...input });
+}
+export function updateProjectDocument(transport: WebUIMutationTransport, input: ProjectDocumentUpdateInput) {
+  return projectDocumentMutation<ProjectDocumentMutationResult>(transport, "memory.project_document_update", { ...input });
+}
+export function archiveProjectDocument(transport: WebUIMutationTransport, input: ProjectDocumentArchiveInput) {
+  return projectDocumentMutation<ProjectDocumentMutationResult>(transport, "memory.project_document_archive", { ...input });
+}
+export function deleteProjectDocument(transport: WebUIMutationTransport, input: ProjectDocumentArchiveInput) {
+  return projectDocumentMutation<ProjectDocumentDeleteResult>(transport, "memory.project_document_delete", { ...input });
 }

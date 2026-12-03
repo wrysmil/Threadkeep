@@ -1,0 +1,80 @@
+"""Structured semantic-memory recall shared by the Agent and WebUI."""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+
+from nanobot.memory import repository
+from nanobot.memory.database import MemoryDatabase
+from nanobot.memory.models import Memory, MemoryType
+from nanobot.memory.retrieval.store_adapter import MemoryStoreAdapter
+
+_MODES = frozenset({"smart", "keyword", "basic"})
+
+
+def recall_semantic(
+    database: MemoryDatabase,
+    query: str,
+    *,
+    mode: str = "smart",
+    limit: int = 10,
+    workspace_ids: Sequence[str] | None = None,
+    memory_type: str | MemoryType | None = None,
+) -> list[tuple[Memory, float]]:
+    """Return current memories ordered by the selected recall strategy."""
+    text = query.strip()
+    if not text:
+        return []
+    if mode not in _MODES:
+        raise ValueError("mode must be one of smart, keyword or basic")
+    cap = max(1, min(int(limit), 50))
+    type_value = MemoryType(memory_type) if isinstance(memory_type, str) else memory_type
+    fetch_limit = max(cap * 5, 50)
+
+    if mode == "smart":
+        from nanobot.memory.vector.indexer import get_active_store
+
+        candidates = MemoryStoreAdapter(
+            database, vector_store=get_active_store()
+        ).search_semantic_scored(
+            text,
+            limit=fetch_limit,
+            workspace_ids=workspace_ids,
+            memory_type=type_value,
+            include_inactive=False,
+        )
+    else:
+        with database.connect() as conn:
+            if mode == "keyword":
+                memories = repository.search_memories(
+                    conn,
+                    text,
+                    type=type_value,
+                    workspace_ids=workspace_ids,
+                    limit=fetch_limit,
+                    include_inactive=False,
+                )
+            else:
+                # basic is intentionally literal. It must not use the repository's
+                # Chinese four-character fallback or FTS query parser.
+                memories = [
+                    memory
+                    for memory in repository.list_memories(
+                        conn,
+                        workspace_ids=workspace_ids,
+                        type=type_value,
+                        order_by="importance",
+                        include_inactive=False,
+                    )
+                    if text.casefold() in memory.content.casefold()
+                ][:fetch_limit]
+        candidates = [(memory, 1.0 / (index + 1)) for index, memory in enumerate(memories)]
+
+    results: list[tuple[Memory, float]] = []
+    for memory, relevance in candidates:
+        if type_value is not None and memory.type != type_value:
+            continue
+        results.append((memory, float(relevance)))
+        if len(results) >= cap:
+            break
+    return results

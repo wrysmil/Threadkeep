@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import sqlite3
 import time
 from collections.abc import Awaitable, Mapping, Sequence
 from dataclasses import dataclass, replace
@@ -15,6 +16,8 @@ from loguru import logger as default_logger
 from nanobot.config.loader import get_config_path
 from nanobot.config.loader import load_config as _load_config
 from nanobot.memory.lifecycle import MemoryLifecycle
+from nanobot.memory.project_document_scopes import registered_project_scopes
+from nanobot.memory.project_documents import ProjectDocumentService
 from nanobot.teams.binding import SESSION_TEAM_BINDING_KEY, TeamBindingStore
 from nanobot.teams.runs import TeamRunController
 from nanobot.teams.service import TeamService
@@ -23,6 +26,7 @@ from nanobot.webui import (
     agents_api,
     identity_api,
     memory_api,
+    project_documents_api,
     teams_api,
     writing_api,
     writing_collab_api,
@@ -37,6 +41,7 @@ from nanobot.webui.memory_routes import MemorySettingsOperations
 from nanobot.webui.memory_services import MemoryServices
 from nanobot.webui.session_identity import webui_session_key
 from nanobot.webui.session_projection import WebUISessionProjection
+from nanobot.webui.settings_contracts import WebUISettingsError
 from nanobot.webui.settings_services import WebUISettingsServices
 from nanobot.webui.subagent_execution_routes import (
     SubagentExecutionSettingsOperations,
@@ -152,16 +157,81 @@ class GatewayServices:
     writing_team_id: str | None = None
 
 
+def project_scope_provider() -> Callable[[], list[dict[str, str]]]:
+    """侧栏「项目」列表 → 运行时记忆的工作区选项。
+
+    以侧栏登记的 ``project_entries`` 为准（用户在那里加过项目），而不是从
+    记忆表反推：新项目还没写过任何记忆时也要能选到。
+    """
+    def provider() -> list[dict[str, str]]:
+        from nanobot.memory.provenance import memory_workspace_id, workspace_from_path
+        from nanobot.webui.sidebar_state import read_webui_sidebar_state
+
+        try:
+            entries = read_webui_sidebar_state().get("project_entries") or []
+        except Exception:  # noqa: BLE001 - 目录只是展示
+            return []
+        out: dict[str, str] = {}
+        for entry in entries:
+            path = entry.get("path") if isinstance(entry, dict) else None
+            if not isinstance(path, str) or not path:
+                continue
+            try:
+                workspace_id = memory_workspace_id(path)
+                name = str(entry.get("name") or workspace_from_path(path)["name"])
+            except Exception:  # noqa: BLE001
+                continue
+            out.setdefault(workspace_id, name)
+        return [{"id": wid, "name": name} for wid, name in out.items()]
+
+    return provider
+
+
 def build_memory_operations(
     *,
     workspace_id: str,
     workspace_path: Path,
     session_metadata: Callable[[str], dict[str, Any] | None] | None = None,
+    project_scopes: Callable[[], list[dict[str, str]]] | None = None,
+    document_project_scopes: Callable[[], list[dict[str, str]]] | None = None,
 ) -> MemorySettingsOperations:
     """Wire the real ``memory_api`` actions to a workspace-scoped database."""
     services = MemoryServices.for_workspace(
-        workspace_id, workspace_path, session_metadata=session_metadata,
+        workspace_id,
+        workspace_path,
+        session_metadata=session_metadata,
+        project_scopes=project_scopes,
     )
+    document_service_ref: list[ProjectDocumentService | None] = [None]
+    document_scopes = document_project_scopes or project_scopes or registered_project_scopes
+
+    def document_service() -> ProjectDocumentService:
+        service = document_service_ref[0]
+        if service is None:
+            service = ProjectDocumentService(
+                workspace_path=workspace_path,
+                project_scopes=document_scopes,
+            )
+            document_service_ref[0] = service
+        return service
+
+    def document_workspaces() -> dict[str, Any]:
+        try:
+            return {"items": list(document_scopes())}
+        except Exception as exc:  # noqa: BLE001 - project directory is optional
+            default_logger.warning("project document scopes unavailable: {}", exc)
+            return {"items": []}
+
+    def document_operation(
+        operation: Callable[..., dict[str, Any]], **kwargs: Any
+    ) -> dict[str, Any]:
+        try:
+            return operation(document_service(), **kwargs)
+        except (OSError, sqlite3.Error) as exc:
+            raise WebUISettingsError(
+                "project document store is unavailable; retry in a moment",
+                status=503,
+            ) from exc
     return MemorySettingsOperations(
         list_memories=partial(memory_api.list_memories_payload, services),
         list_memories_by_session=partial(
@@ -169,16 +239,10 @@ def build_memory_operations(
         ),
         search_memories=partial(memory_api.search_memories_payload, services),
         fetch_memory=partial(memory_api.fetch_memory_payload, services),
-        list_episodes=partial(memory_api.list_episodes_payload, services),
-        fetch_episode=partial(memory_api.fetch_episode_payload, services),
-        fetch_scratchpad=partial(memory_api.scratchpad_payload, services),
         fetch_stats=partial(memory_api.stats_payload, services),
         create_memory=partial(memory_api.create_memory, services),
         update_memory=partial(memory_api.update_memory, services),
         delete_memory=partial(memory_api.delete_memory, services),
-        update_episode=partial(memory_api.update_episode, services),
-        delete_episode=partial(memory_api.delete_episode, services),
-        save_scratchpad=partial(memory_api.save_scratchpad, services),
         # reindex/sync 不注入 indexer/vector_runtime：由 memory_api 内部 fallback
         # 到进程级单例（get_active_indexer / get_active_store），与写路径钩子同构，
         # 规避双 VectorStore 撞 ChromaDB 内部 sqlite 锁。
@@ -186,6 +250,20 @@ def build_memory_operations(
         sync_vector=partial(memory_api.sync_vector, services),
         refresh_memory_md=partial(memory_api.refresh_memory_md, services),  # 🆕 WU-4
         get_memory_md_content=partial(memory_api.get_memory_md_content, services),  # 🆕 WU-6
+        semantic_recall=partial(memory_api.semantic_recall_payload, services),
+        semantic_graph=partial(memory_api.semantic_graph_payload, services),
+        semantic_related=partial(memory_api.semantic_related_payload, services),
+        semantic_entities=partial(memory_api.semantic_entities_payload, services),
+        runtime_memory_list=partial(memory_api.runtime_memory_list_payload, services),
+        runtime_memory_upsert=partial(memory_api.runtime_memory_upsert_payload, services),
+        runtime_memory_delete=partial(memory_api.runtime_memory_delete_payload, services),
+        project_documents_workspaces=document_workspaces,
+        project_documents_list=partial(document_operation, project_documents_api.list_project_documents),
+        project_document_detail=partial(document_operation, project_documents_api.project_document_detail),
+        project_document_create=partial(document_operation, project_documents_api.create_project_document),
+        project_document_update=partial(document_operation, project_documents_api.update_project_document),
+        project_document_archive=partial(document_operation, project_documents_api.archive_project_document),
+        project_document_delete=partial(document_operation, project_documents_api.delete_project_document),
     )
 
 
@@ -865,6 +943,8 @@ def build_gateway_services(
             session_metadata=(
                 session_manager.read_session_metadata if session_manager is not None else None
             ),
+            project_scopes=project_scope_provider(),
+            document_project_scopes=registered_project_scopes,
         ),
         identity_operations=build_identity_operations(
             workspace_id="default",

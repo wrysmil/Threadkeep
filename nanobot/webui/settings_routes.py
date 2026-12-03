@@ -34,6 +34,7 @@ from nanobot.webui import writing_collab_routes as writing_collab_domain
 from nanobot.webui import writing_routes as writing_domain
 from nanobot.webui.agents_routes import AgentSettingsOperations
 from nanobot.webui.cli_apps_api import cli_apps_action, cli_apps_payload
+from nanobot.webui.http_utils import http_json_response
 from nanobot.webui.http_utils import http_response as _http_response
 from nanobot.webui.http_utils import is_local_browser_request as _is_local_browser_request
 from nanobot.webui.identity_routes import IdentitySettingsOperations
@@ -167,21 +168,29 @@ _SYSTEM_ROUTES = {
     **knowledge_domain.WRITE_PATHS,
     "/api/settings/memory/memories": "memory-list",
     "/api/settings/memory/memories/search": "memory-search",
+    "/api/settings/memory/semantic/recall": "semantic-recall",
+    "/api/settings/memory/semantic/graph": "semantic-graph",
+    "/api/settings/memory/semantic/related": "semantic-related",
+    "/api/settings/memory/semantic/entities": "semantic-entities",
     "/api/settings/memory/memories/get": "memory-get",
     "/api/settings/memory/memories/create": "memory-create",
     "/api/settings/memory/memories/update": "memory-update",
     "/api/settings/memory/memories/delete": "memory-delete",
-    "/api/settings/memory/episodes": "episode-list",
-    "/api/settings/memory/episodes/get": "episode-get",
-    "/api/settings/memory/episodes/update": "episode-update",
-    "/api/settings/memory/episodes/delete": "episode-delete",
-    "/api/settings/memory/scratchpad": "scratchpad-get",
-    "/api/settings/memory/scratchpad/save": "scratchpad-save",
     "/api/settings/memory/stats": "memory-stats",
     "/api/settings/memory/vector/reindex": "vector-reindex",
     "/api/settings/memory/vector/sync": "vector-sync",
     "/api/settings/memory/refresh-md": "memory-refresh-md",  # 🆕 WU-4
     "/api/settings/memory/memory-md/content": "memory-get-md-content",  # 🆕 WU-6
+    "/api/settings/memory/runtime-memory": "runtime-memory-list",
+    "/api/settings/memory/runtime-memory/upsert": "runtime-memory-upsert",
+    "/api/settings/memory/runtime-memory/delete": "runtime-memory-delete",
+    "/api/settings/memory/project-documents/workspaces": "project-documents-workspaces",
+    "/api/settings/memory/project-documents": "project-documents-list",
+    "/api/settings/memory/project-documents/detail": "project-document-detail",
+    "/api/settings/memory/project-documents/create": "project-document-create",
+    "/api/settings/memory/project-documents/update": "project-document-update",
+    "/api/settings/memory/project-documents/archive": "project-document-archive",
+    "/api/settings/memory/project-documents/delete": "project-document-delete",
     "/api/settings/identity/files": "identity-list-files",
     "/api/settings/identity/file": "identity-read-file",
     "/api/settings/identity/file/save": "identity-write-file",
@@ -233,12 +242,15 @@ _MEMORY_MUTATION_PATHS = frozenset({
     "/api/settings/memory/memories/create",
     "/api/settings/memory/memories/update",
     "/api/settings/memory/memories/delete",
-    "/api/settings/memory/episodes/update",
-    "/api/settings/memory/episodes/delete",
-    "/api/settings/memory/scratchpad/save",
     "/api/settings/memory/vector/reindex",
     "/api/settings/memory/vector/sync",
     "/api/settings/memory/refresh-md",  # 🆕 WU-4
+    "/api/settings/memory/runtime-memory/upsert",
+    "/api/settings/memory/runtime-memory/delete",
+    "/api/settings/memory/project-documents/create",
+    "/api/settings/memory/project-documents/update",
+    "/api/settings/memory/project-documents/archive",
+    "/api/settings/memory/project-documents/delete",
 })
 
 _IDENTITY_MUTATION_PATHS = frozenset({
@@ -372,21 +384,29 @@ def _null_memory_operations() -> MemorySettingsOperations:
         list_memories=_unavailable,
         search_memories=_unavailable,
         fetch_memory=_unavailable,
-        list_episodes=_unavailable,
-        fetch_episode=_unavailable,
-        fetch_scratchpad=_unavailable,
         fetch_stats=_unavailable,
         create_memory=_unavailable,
         update_memory=_unavailable,
         delete_memory=_unavailable,
-        update_episode=_unavailable,
-        delete_episode=_unavailable,
-        save_scratchpad=_unavailable,
         reindex_vector=_unavailable,
         sync_vector=_unavailable,
         refresh_memory_md=_unavailable,  # 🆕 WU-4
         get_memory_md_content=_unavailable,  # 🆕 WU-6
         list_memories_by_session=_unavailable,
+        runtime_memory_list=_unavailable,
+        runtime_memory_upsert=_unavailable,
+        runtime_memory_delete=_unavailable,
+        semantic_recall=_unavailable,
+        semantic_graph=_unavailable,
+        semantic_related=_unavailable,
+        semantic_entities=_unavailable,
+        project_documents_workspaces=_unavailable,
+        project_documents_list=_unavailable,
+        project_document_detail=_unavailable,
+        project_document_create=_unavailable,
+        project_document_update=_unavailable,
+        project_document_archive=_unavailable,
+        project_document_delete=_unavailable,
     )
 
 
@@ -695,6 +715,17 @@ class WebUISettingsRouter:
             result = await asyncio.to_thread(
                 lambda: self._memory.handle(action, domain_request),
             )
+            if action in memory_domain.PROJECT_DOCUMENT_WRITE_ACTIONS:
+                if result.error is not None:
+                    return self._json_response({
+                        "ok": False,
+                        "error": {
+                            "code": result.code or "STORAGE_UNAVAILABLE",
+                            "message": result.error,
+                            "details": result.details or {},
+                        },
+                    })
+                return self._json_response({"ok": True, "result": result.payload})
         elif action in identity_domain.IDENTITY_ACTION_NAMES:
             # Identity lives under the system route table too; like memory it
             # gets its own transport-neutral handler with injected operations.
@@ -848,6 +879,12 @@ class WebUISettingsRouter:
 
     def _render_result(self, result: SettingsRouteResult) -> Response:
         if result.error is not None:
+            if result.code:
+                return http_json_response({
+                    "error": result.error,
+                    "code": result.code,
+                    "details": result.details or {},
+                }, status=result.status)
             return self._error_response(result.status, result.error)
         assert result.payload is not None
         payload = result.payload

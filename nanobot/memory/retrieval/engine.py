@@ -9,8 +9,8 @@
 处理链：
     1. ``MemoryQueryPreprocessor.prepare`` — Gate（空/控制词）+ 反注入清洗
     2. ``QueryDecomposer.decompose`` — 确定性查询准备（原句 + 实体词）
-    3. 两路并行召回（``asyncio.to_thread`` 包装同步通道）：semantic / episodes；
-       任一异常被隔离。「最近几天」不再是第三路无关键词召回（D09）：
+    3. 语义召回（``asyncio.to_thread`` 包装同步通道）；「最近几天」不再是
+       第三路无关键词召回（D09）：
        明确纯时间查询走受限时间列表（时间浏览），其余查询的时效只做次级排序
     4. ``Reranker.rerank`` — 跨通道 RRF 名次融合 + 相关性筛选 + 时效次级排序；
        事实与情节按 ``(kind, record_id)`` 去重
@@ -34,16 +34,14 @@ from nanobot.memory.retrieval.candidate import (
     RetrievalCandidate,
     hit_from_memory,
 )
-from nanobot.memory.retrieval.channels.episodes import search_episodes
 from nanobot.memory.retrieval.channels.semantic import search_semantic
 from nanobot.memory.retrieval.decomposer import QueryDecomposer
 from nanobot.memory.retrieval.formatter import RetrievalFormatter
 from nanobot.memory.retrieval.preprocessor import MemoryQueryPreprocessor
 from nanobot.memory.retrieval.reranker import Reranker
 
-# 两路通道各自的召回上限（与 plan T-12 §GROUP-B 一致）
+# 语义通道召回上限
 _SEMANTIC_LIMIT = 15
-_EPISODES_LIMIT = 5
 
 # max_tokens → formatter limit 的经验映射：每条候选约占 ~70 token
 _TOKENS_PER_CANDIDATE = 70
@@ -318,36 +316,21 @@ class RetrievalEngine:
                 workspace_ids=workspace_ids,
             )
         )
-        eps_task = asyncio.create_task(
-            asyncio.to_thread(
-                search_episodes,
-                self.store,
-                query=query,
-                keywords=keywords,
-                limit=_EPISODES_LIMIT,
-                workspace_ids=workspace_ids,
-            )
-        )
-        sem, eps = await asyncio.gather(sem_task, eps_task, return_exceptions=True)
+        sem = await asyncio.gather(sem_task, return_exceptions=True)
+        sem = sem[0]
 
         channel_items: dict[str, list[RetrievalCandidate]] = {}
         channel_errors: dict[str, str] = {}
-        for channel_name, chunk in zip(
-            ("semantic", "episodes"), (sem, eps), strict=True
-        ):
-            if isinstance(chunk, BaseException):
-                # 装配级故障（如 ``AttributeError: ... search_semantic_scored``）
-                # 必须留痕，否则「召回全废」表现为「记忆里是空的」。
-                logger.warning(
-                    "retrieval channel {} failed: {}: {!r}",
-                    channel_name,
-                    type(chunk).__name__,
-                    chunk,
-                )
-                channel_errors[channel_name] = f"{type(chunk).__name__}: {chunk}"
-                channel_items[channel_name] = []
-                continue
-            channel_items[channel_name] = list(chunk)
+        if isinstance(sem, BaseException):
+            logger.warning(
+                "retrieval channel semantic failed: {}: {!r}",
+                type(sem).__name__,
+                sem,
+            )
+            channel_errors["semantic"] = f"{type(sem).__name__}: {sem}"
+            channel_items["semantic"] = []
+        else:
+            channel_items["semantic"] = list(sem)
 
         trace.recall(
             query=query,

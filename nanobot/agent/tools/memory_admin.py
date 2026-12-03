@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from typing import TYPE_CHECKING, Any, Callable, ClassVar
 from uuid import uuid4
@@ -104,18 +105,22 @@ class _MemoryAdminBase(Tool):
     不一样；把服务挂实例上，两条路都只需要在构造时给对值。
     """
 
+    _request_scoped: ClassVar[bool] = False
+
     def __init__(
         self,
         services: "MemoryServices | Callable[[], MemoryServices | None] | None" = None,
         *,
         source: str = "manual",
         trigger: str = "tool",
+        workspace_ids_provider: Callable[[str], tuple[str, ...]] | None = None,
     ) -> None:
         self._services_holder = services
         #: 写入 ``memories.source`` 的值；Dream 覆写成 ``consolidation``。
         self.source_label = source
         #: ``provenance.trigger_reason``；Dream 覆写成 ``dream``。
         self.trigger_label = trigger
+        self._workspace_ids_provider = workspace_ids_provider
 
     # -- 装配 -------------------------------------------------------------
 
@@ -126,6 +131,7 @@ class _MemoryAdminBase(Tool):
             attrs.get("memory_services"),
             source=str(attrs.get("memory_write_source", "manual")),
             trigger=str(attrs.get("memory_write_trigger", "tool")),
+            workspace_ids_provider=attrs.get("memory_workspace_ids") if cls._request_scoped else None,
         )
 
     @classmethod
@@ -149,11 +155,29 @@ class _MemoryAdminBase(Tool):
             return None
         if callable(holder):
             try:
-                return holder()
+                services = holder()
             except Exception as exc:  # noqa: BLE001 - 解析失败不当成工具崩溃
                 logger.warning("memory tool: services resolution failed: {!r}", exc)
                 return None
-        return holder
+        else:
+            services = holder
+        if services is None:
+            return None
+        if self._workspace_ids_provider is None:
+            return services
+        session_key = current_request_session_key()
+        if not session_key:
+            return services
+        try:
+            workspace_ids = tuple(self._workspace_ids_provider(session_key))
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("memory tool: workspace scope resolution failed: {!r}", exc)
+            return None
+        if not workspace_ids:
+            return None
+        # The resolver returns global first and the concrete project second.
+        # Writes always target the most specific trusted scope.
+        return replace(services, workspace_id=workspace_ids[-1])
 
     def _fail(self, message: str) -> ToolResult:
         return ToolResult.error(f"记忆操作失败：{message}")
@@ -304,7 +328,13 @@ class AddMemoryTool(_MemoryAdminBase):
             workspace_id=services.workspace_id,
             expires_at=expires_at,
             metadata=self._provenance(services.workspace_id),
+            tags=[str(tag).strip() for tag in kwargs.get("tags", []) if str(tag).strip()],
         )
+        entities = [
+            str(entity).strip() for entity in kwargs.get("entities", []) if str(entity).strip()
+        ]
+        if entities:
+            memory.metadata["entities"] = entities
 
         # 幂等键：同一轮里重试同一条内容不重复入库（writer 的证据键机制）。
         session_key = current_request_session_key() or ""
@@ -363,6 +393,34 @@ class AddMemoryTool(_MemoryAdminBase):
                 f"（{reason}）。请告诉用户这条已删，不要再记。"
             )
         return f"未写入（{kind}：{reason}）。"
+
+
+class MemoryRememberTool(AddMemoryTool):
+    """语义记忆 API 的统一写入名称，保留 ``add_memory`` 作为兼容别名。"""
+
+    name: ClassVar[str] = "memory_remember"
+    _request_scoped: ClassVar[bool] = True
+    description: ClassVar[str] = (
+        "将用户明确要求长期保留的事实、偏好、规则或经验写入语义记忆。"
+        "同一内容会幂等处理，不会产生重复记录。"
+    )
+
+    @property
+    def parameters(self) -> dict[str, Any]:
+        schema = super().parameters
+        schema["properties"]["tags"] = {
+            "type": "array",
+            "items": {"type": "string"},
+            "maxItems": 32,
+            "description": "可选标签列表。",
+        }
+        schema["properties"]["entities"] = {
+            "type": "array",
+            "items": {"type": "string"},
+            "maxItems": 32,
+            "description": "可选实体名称列表，用于实体视图。",
+        }
+        return schema
 
 
 # ---------------------------------------------------------------------------
@@ -544,6 +602,108 @@ class MemoryDeleteTool(_MemoryAdminBase):
         return digest[:16]
 
 
+@tool_parameters(
+    tool_parameters_schema(
+        id=StringSchema("要遗忘的记忆稳定 ID", min_length=1, max_length=128),
+        confirm_token=StringSchema(
+            "预览返回的确认令牌。首次调用省略，获得预览后再带回。",
+            max_length=64,
+        ),
+        required=["id"],
+    )
+)
+class MemoryForgetTool(_MemoryAdminBase):
+    """按稳定 ID 两步确认遗忘单条记忆。"""
+
+    _request_scoped: ClassVar[bool] = True
+
+    @property
+    def name(self) -> str:
+        return "memory_forget"
+
+    @property
+    def description(self) -> str:
+        return (
+            "按稳定 ID 遗忘一条语义记忆。首次调用只返回内容和 confirm_token，"
+            "确认后带同一令牌再次调用。令牌绑定当前工作区、记忆 ID 和版本。"
+        )
+
+    @staticmethod
+    def _token(workspace_id: str, memory: Memory) -> str:
+        return hashlib.sha256(
+            f"{workspace_id}|{memory.id}|{memory.updated_at}".encode("utf-8")
+        ).hexdigest()[:16]
+
+    async def execute(self, *, id: str, confirm_token: str = "", **kwargs: Any) -> str:
+        services = self._services()
+        if services is None:
+            return self._fail("记忆库不可用（记忆功能可能已关闭）")
+        memory_id = (id or "").strip()
+        if not memory_id:
+            return self._fail("id 不能为空")
+        from nanobot.memory.repository import get_current_memory, get_memory
+
+        try:
+            with services.database.connect() as conn:
+                conn.execute("BEGIN IMMEDIATE")
+                memory = get_current_memory(
+                    conn, memory_id, workspace_ids=(services.workspace_id,)
+                )
+                if memory is None:
+                    return self._fail("找不到当前工作区内的有效记忆")
+                token = self._token(services.workspace_id, memory)
+                if not confirm_token:
+                    return (
+                        f"将遗忘记忆 [{memory.type.value}] {memory.content}\n"
+                        f"memory_id={memory.id}\nconfirm_token={token}"
+                    )
+                if confirm_token.strip() != token:
+                    return ToolResult.error(
+                        "拒绝遗忘：confirm_token 与记忆版本不匹配，请重新调用以获取预览。"
+                    )
+                latest = get_memory(conn, memory_id)
+                if (
+                    latest is None
+                    or latest.workspace_id != services.workspace_id
+                    or latest.updated_at != memory.updated_at
+                ):
+                    return ToolResult.error(
+                        "拒绝遗忘：记忆在确认期间已变化，请重新预览。"
+                    )
+                result = apply_memory_changes(
+                    conn,
+                    [
+                        MemoryChange(
+                            memory=latest,
+                            action="forget",
+                            target_id=latest.id,
+                            explicit=True,
+                            evidence_key=(
+                                f"memory_forget:{services.workspace_id}:{latest.id}:"
+                                f"{latest.updated_at}"
+                            ),
+                        )
+                    ],
+                )
+                outcome = result.outcomes[0] if result.outcomes else None
+                if outcome is None or outcome.kind != "forgotten":
+                    reason = outcome.reason if outcome is not None else "no outcome"
+                    return self._fail(f"遗忘未执行：{reason}")
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("memory_forget failed: {}: {!r}", type(exc).__name__, exc)
+            return self._fail(f"遗忘失败：{type(exc).__name__}")
+
+        self._record_audit(services, "deleted")
+        try:
+            from nanobot.memory.vector.indexer import remove_memory_best_effort
+
+            remove_memory_best_effort(memory_id)
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("memory_forget vector cleanup skipped: {!r}", exc)
+        self._refresh_derived(services)
+        return "已遗忘该记忆。"
+
+
 # ---------------------------------------------------------------------------
 # memory_stats
 # ---------------------------------------------------------------------------
@@ -695,7 +855,7 @@ def build_memory_admin_tools(
     source: str = "manual",
     trigger: str = "tool",
 ) -> list[Tool]:
-    """构造一套记忆工具，供主 Agent 与 Dream 共用。
+    """构造 Dream 的后台整理工具，沿用原有权限和名称。
 
     Args:
         services: 已构造好的 :class:`MemoryServices`，或按需解析它的 callable。
@@ -717,6 +877,8 @@ __all__ = [
     "AddMemoryTool",
     "ConsolidateMemoryTool",
     "MemoryDeleteTool",
+    "MemoryForgetTool",
+    "MemoryRememberTool",
     "MemoryStatsTool",
     "build_memory_admin_tools",
 ]

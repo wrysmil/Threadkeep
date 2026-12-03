@@ -162,6 +162,10 @@ def update_agent_system_settings(config: Config, query: QueryParams) -> tuple[bo
             parsed = _coerce_bool(memory_enabled)
         except ValueError:
             raise WebUISettingsError("memory_enabled must be a boolean (true/false/on/off/1/0)") from None
+        if not parsed:
+            raise WebUISettingsError(
+                "memory_enabled 已固定为开启，不支持关闭记忆",
+            )
         if defaults.memory_enabled != parsed:
             defaults.memory_enabled = parsed
             changed = True

@@ -48,7 +48,7 @@ async def test_recall_does_not_reextract_old_profile(tmp_path, evidence):
         rows = list_memories(conn)
     assert {row.content for row in rows} == set(old)
     assert not any(row.metadata.get("conflicts_with") for row in rows)
-    assert result.episode_ids  # 情节仍能记录此次检索与回答。
+    assert result.episode_ids == []
 
 
 @pytest.mark.parametrize(("user", "evidence", "accepted"), [
@@ -99,7 +99,7 @@ async def test_experiences_cannot_bypass_profile_evidence(tmp_path, type_name):
         {"role": "assistant", "content": "咪咪。"},
     ]))
     assert result.memory_ids == []
-    assert result.episode_ids
+    assert result.episode_ids == []
     with db.connect() as conn:
         assert list_memories(conn) == []
 

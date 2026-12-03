@@ -7,18 +7,12 @@ _MEMORY_ACTIONS = {
     "memory.create",
     "memory.update",
     "memory.delete",
-    "episode.update",
-    "episode.delete",
-    "scratchpad.save",
 }
 
 _MEMORY_PATHS = {
     "/api/settings/memory/memories/create",
     "/api/settings/memory/memories/update",
     "/api/settings/memory/memories/delete",
-    "/api/settings/memory/episodes/update",
-    "/api/settings/memory/episodes/delete",
-    "/api/settings/memory/scratchpad/save",
 }
 
 
@@ -48,3 +42,14 @@ def test_gateway_memory_operations_round_trip(tmp_path):
     stats = ops.fetch_stats()
     assert stats["total"] == 1
     assert stats["by_type"]["fact"] == 1
+
+
+def test_legacy_memory_routes_are_not_public():
+    from nanobot.webui.settings_routes import _SYSTEM_ROUTES
+
+    assert {"episode.update", "episode.delete", "scratchpad.save"}.isdisjoint(_WEBUI_MUTATION_PATHS)
+    for path in ("/episodes", "/episodes/get", "/episodes/update", "/episodes/delete",
+                 "/scratchpad", "/scratchpad/save"):
+        route = "/api/settings/memory" + path
+        assert route not in _SYSTEM_ROUTES
+        assert route not in _SETTINGS_MUTATION_PATHS

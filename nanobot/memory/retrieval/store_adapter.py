@@ -33,6 +33,7 @@ from loguru import logger
 
 from nanobot.memory import repository
 from nanobot.memory.database import MemoryDatabase
+from nanobot.memory.models import MemoryType
 from nanobot.memory.retrieval import trace
 from nanobot.memory.retrieval.candidate import MemoryHit
 from nanobot.memory.retrieval.reranker import rrf_scores
@@ -106,6 +107,7 @@ class MemoryStoreAdapter:
         keywords: list[str] | None = None,
         limit: int = 30,
         workspace_ids: Sequence[str] | None = None,
+        memory_type: MemoryType | None = None,
         include_inactive: bool = False,
     ) -> list[tuple[Any, float]]:
         """语义召回：FTS5/LIKE ∪ 向量，按 RRF 名次融合（spec §6.1）。
@@ -129,6 +131,7 @@ class MemoryStoreAdapter:
                 keywords=keywords,
                 limit=limit * 3,
                 workspace_ids=workspace_ids,
+                type=memory_type,
                 include_inactive=include_inactive,
             )
             fts5_ms = (time.perf_counter() - fts5_started) * 1000
@@ -149,7 +152,7 @@ class MemoryStoreAdapter:
             ],
             k=_RRF_K,
         )
-        ordered = sorted(rrf.items(), key=lambda kv: kv[1], reverse=True)[:limit]
+        ordered = sorted(rrf.items(), key=lambda kv: kv[1], reverse=True)
 
         out: list[tuple[Any, float]] = []
         fts5_by_id = {mem.id: mem for mem, _s in fts5_hits}
@@ -166,12 +169,14 @@ class MemoryStoreAdapter:
                         conn,
                         mid,
                         workspace_ids=workspace_ids,
+                        type=memory_type,
                         include_inactive=include_inactive,
                     )
                     if mem is None:
                         # 仅此诊断路径多一次查询：区分「被作用域挡掉」与「已失效」
                         visible_probe = repository.get_current_memory(
                             conn, mid, workspace_ids=None,
+                            type=memory_type,
                             include_inactive=include_inactive,
                         )
                         if visible_probe is not None:
@@ -182,6 +187,8 @@ class MemoryStoreAdapter:
                     content_by_id[mid] = mem.content
                 # 绝对归一化：单条候选 relevance < 1.0
                 out.append((mem, min(1.0, rrf_score / _RRF_MAX)))
+                if len(out) >= limit:
+                    break
 
         # 诊断：可见集合内一条都没有时，回答「是没匹配上还是被工作区挡掉」。
         # 文本侧的工作区过滤是 SQL 预过滤，被挡的行不进命中列表 → 只看结果

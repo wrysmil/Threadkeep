@@ -42,6 +42,19 @@ def episode_in_store(item: Episode, services: MemoryServices) -> bool:
     return owner is None or owner == services.workspace_id
 
 
+def _registered_workspaces(services: MemoryServices | None) -> dict[str, dict[str, str]]:
+    if services is None or services.project_scopes is None:
+        return {}
+    try:
+        return {
+            item["id"]: item for item in services.project_scopes()
+            if item.get("id") and item["id"] != "default" and item.get("name")
+        }
+    except Exception as exc:
+        logger.warning("memory project registry unavailable: {}", type(exc).__name__)
+        return {}
+
+
 class PresentationContext:
     """Request-local resolver, including one metadata lookup per linked session."""
 
@@ -53,6 +66,7 @@ class PresentationContext:
         self.linked_episodes: dict[str, list[Episode]] = {}
         self.session_workspaces: dict[str, list[dict[str, str]]] = {}
         self._session_titles: dict[str, str | None] = {}
+        self._project_options: dict[str, dict[str, str]] | None = None
         for episode in self.episodes.values():
             for memory_id in episode.linked_memory_ids:
                 self.linked_episodes.setdefault(memory_id, []).append(episode)
@@ -122,6 +136,11 @@ class PresentationContext:
         )
         if matched is not None:
             return [matched]
+        if self._project_options is None:
+            self._project_options = _registered_workspaces(self.services)
+        registered = self._project_options.get(row_workspace_id)
+        if registered is not None:
+            return [{"id": row_workspace_id, "name": registered["name"], "path": registered.get("path", "")}]
         return [
             {
                 "id": row_workspace_id,
@@ -206,6 +225,13 @@ def workspace_options(
         for workspace in item["workspaces"]:
             if workspace["id"] != "default":
                 options[workspace["id"]] = workspace
+    for workspace_id, project in _registered_workspaces(services).items():
+        existing = options.get(workspace_id, {})
+        options[workspace_id] = {
+            "id": workspace_id,
+            "name": project["name"],
+            "path": project.get("path") or existing.get("path", ""),
+        }
     with services.database.connect() as conn:
         for workspace_id in sorted(known_workspace_ids(conn)):
             if workspace_id not in options:

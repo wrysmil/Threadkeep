@@ -1,10 +1,7 @@
-import { Bookmark, History } from "lucide-react";
+import { Bookmark } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-/** A shared explanation of the two existing memory stores, without new capabilities. */
-export function MemoryGuide(props: { preview?: boolean }) {
-  // Preview and live surfaces now share the same localized explanation.
-  void props.preview;
+export function MemoryGuide() {
   const { t } = useTranslation();
 
   return (
@@ -25,13 +22,6 @@ export function MemoryGuide(props: { preview?: boolean }) {
             <div>
               <dt className="font-medium text-foreground">{t("settings.memory.tabSemantic")}</dt>
               <dd className="mt-0.5 text-muted-foreground">{t("settings.memory.guide.semanticDescription")}</dd>
-            </div>
-          </div>
-          <div className="flex items-start gap-2.5">
-            <History className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />
-            <div>
-              <dt className="font-medium text-foreground">{t("settings.memory.tabEpisode")}</dt>
-              <dd className="mt-0.5 text-muted-foreground">{t("settings.memory.guide.episodeDescription")}</dd>
             </div>
           </div>
         </dl>

@@ -200,7 +200,7 @@ class TestFlushSession:
         assert receipt.status == "completed"
         assert receipt.through_seq == 4
         assert len(receipt.memory_ids) == 1
-        assert len(receipt.episode_ids) == 1
+        assert len(receipt.episode_ids) == 0
         assert len(captured) == 1
         request = captured[0]
         assert request.flush is True

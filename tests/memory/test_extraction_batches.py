@@ -246,8 +246,8 @@ class TestIdempotencyAndContinuation:
         first = await extractor.process_request(request, session=session)
         assert first.status == "completed"
         assert len(first.memory_ids) == 1
-        assert len(first.episode_ids) == 1
-        assert provider.tracks == ["semantic", "episode"]
+        assert first.episode_ids == ()
+        assert provider.tracks == ["semantic"]
 
         calls_before = list(provider.tracks)
         second = await extractor.process_request(request, session=session)
@@ -287,7 +287,7 @@ class TestIdempotencyAndContinuation:
         session = _coordinated_session()
 
         partial = await extractor.process_request(_request(session, 2), session=session)
-        assert partial.status == "partial"
+        assert partial.status == "failed"
         assert partial.error_code == "SEMANTIC_TRACK_FAILED"
         assert _last_seq(db, session) == 0
 
@@ -296,15 +296,8 @@ class TestIdempotencyAndContinuation:
 
         assert resumed.status == "completed"
         assert resumed.through_seq == 4
-        # 第一段只重跑 semantic（episode 复用已 checkpoint 的输出），
-        # 第二段（2, 4] 两轨各跑一次。
-        assert provider.tracks == [
-            "semantic",
-            "episode",
-            "semantic",
-            "semantic",
-            "episode",
-        ]
+        # 两个批次均只重跑 semantic。
+        assert provider.tracks == ["semantic", "semantic", "semantic"]
         with db.connect() as conn:
             rows = _batch_rows(conn)
         assert [(start, end) for _, start, end, _, _ in rows] == [(0, 2), (2, 4)]
@@ -340,7 +333,7 @@ class TestFailureSemantics:
 
         receipt = await extractor.process_request(_request(session, 2), session=session)
 
-        assert receipt.status == "partial"
+        assert receipt.status == "failed"
         assert receipt.error_code == "SEMANTIC_TRACK_FAILED"
         assert receipt.memory_ids == ()
         assert receipt.episode_ids == ()
@@ -350,9 +343,9 @@ class TestFailureSemantics:
         with db.connect() as conn:
             row = get_extraction_batch(conn, receipt.batch_id)
             assert row is not None
-            assert row.status == "partial"
+            assert row.status == "failed"
             assert row.semantic_checkpoint_at == ""
-            assert row.episode_checkpoint_at != ""
+            assert row.episode_checkpoint_at == ""
 
     async def test_both_tracks_failed_returns_failed(self, db: MemoryDatabase):
         provider = _FakeProvider(
@@ -369,7 +362,7 @@ class TestFailureSemantics:
         with db.connect() as conn:
             row = get_extraction_batch(conn, receipt.batch_id)
             assert row is not None
-            assert "episode" in row.error_detail
+            assert "semantic" in row.error_detail
 
     async def test_model_error_text_is_not_empty_success(self, db: MemoryDatabase):
         provider = _FakeProvider(error_response=True)
@@ -408,9 +401,9 @@ class TestFailureSemantics:
         session = _coordinated_session()
 
         def _boom(*_args: Any, **_kwargs: Any) -> None:
-            raise RuntimeError("episode insert failed")
+            raise RuntimeError("semantic persistence failed")
 
-        monkeypatch.setattr(extractor_module, "add_episode", _boom)
+        monkeypatch.setattr(extractor_module, "apply_memory_changes", _boom)
         failed = await extractor.process_request(_request(session, 2), session=session)
 
         assert failed.status == "failed"
@@ -445,7 +438,7 @@ class TestFailureSemantics:
         session = _coordinated_session()
 
         first = await extractor.process_request(_request(session, 2), session=session)
-        assert first.status == "partial"
+        assert first.status == "failed"
 
         # 同一 seq 的内容被改写：同一 batch_id 对应了另一份证据。
         session.messages[0]["content"] = "以后都用 poetry 管理依赖"

@@ -75,7 +75,7 @@ const FILE_SEARCH_TOOLS = new Set([
 ]);
 const LIST_TOOLS = new Set(["list_dir", "list_directory", "list_files", "ls"]);
 const READ_TOOLS = new Set(["read", "read_file", "read_text_file"]);
-const MEMORY_TOOLS = new Set(["memory_search", "search_memory", "recall_memory"]);
+const MEMORY_TOOLS = new Set(["memory_recall", "memory_search", "search_memory", "recall_memory"]);
 const KNOWLEDGE_TOOLS = new Set(["knowledge_search", "knowledge_read"]);
 const EXCLUDED_TOOL_PREFIXES = ["mcp_"];
 const EXCLUDED_TOOLS = new Set([

@@ -1529,19 +1529,12 @@ class MemoryExtractor:
             chars=chars,
         )
 
-        tracks = [
-            track
-            for track, checkpoint in (
-                ("semantic", claim.semantic_checkpoint_at),
-                ("episode", claim.episode_checkpoint_at),
-            )
-            if not checkpoint
-        ]
+        tracks = ["semantic"] if not claim.semantic_checkpoint_at else []
         if tracks:
             # 模型只看到本批证据：切片会话与原会话同 key / 元数据，但 messages
             # 仅含 (start_seq, end_seq] 的原始消息（契约 §2.1「会话内顺序消费」）。
             evidence_session = self._evidence_session(session, evidence)
-            system = self._system_extract(evidence_session)
+            system = self._system_extract(evidence_session, include_scratchpad=False)
             llm_result = await self._llm_extract(
                 evidence_session,
                 system,
@@ -1709,10 +1702,12 @@ class MemoryExtractor:
         # 系统提取是确定性输入，不随 checkpoint 持久化；还原后补回，
         # 否则「有效空情节 + 工具动作」的重试批次会丢掉 action_nodes。
         evidence = self._slice_evidence(session, row.start_seq, row.end_seq)
+        # System extraction is retained for historical/offline helpers, but its
+        # action-node output belongs to the retired episode track.  Active batch
+        # finalization must never turn tool calls into an episode row.
         if evidence:
-            system = self._system_extract(self._evidence_session(session, evidence))
-            llm_result = dataclasses.replace(
-                llm_result, action_nodes=list(system.action_nodes)
+            self._system_extract(
+                self._evidence_session(session, evidence), include_scratchpad=False
             )
         filtered = self._apply_filters(llm_result)
         skipped = (
@@ -1979,14 +1974,10 @@ class MemoryExtractor:
         row = self._get_batch(batch_id)
         if row is None:
             return []
-        return [
-            track
-            for track, checkpoint in (
-                ("semantic", row.semantic_checkpoint_at),
-                ("episode", row.episode_checkpoint_at),
-            )
-            if not checkpoint
-        ]
+        # Active extraction owns only the semantic track.  The episode checkpoint
+        # column remains populated as a compatibility marker by finalization, but
+        # its absence must never make a current request report a retired track.
+        return ["semantic"] if not row.semantic_checkpoint_at else []
 
     # ------------------------------------------------------------------
     # Quick Facts：压缩后规则信号提取（无需 LLM；plan §10 Task 9）
@@ -2179,16 +2170,19 @@ class MemoryExtractor:
     # 阶段1：系统提取（无 LLM）
     # ------------------------------------------------------------------
 
-    def _system_extract(self, session: Session) -> SystemExtractionResult:
+    def _system_extract(
+        self, session: Session, *, include_scratchpad: bool = True
+    ) -> SystemExtractionResult:
         if not session.messages:
             return SystemExtractionResult()
         # 工具
         action_nodes = _collect_action_nodes(session.messages)
         # 对话内容
         rule_signals = _collect_rule_signals(session.messages)
-        with self.database.connect() as conn:
-            # 快照
-            snapshot = get_scratchpad(conn, self.user_id, self.workspace_id)
+        snapshot = None
+        if include_scratchpad:
+            with self.database.connect() as conn:
+                snapshot = get_scratchpad(conn, self.user_id, self.workspace_id)
         return SystemExtractionResult(
             action_nodes=action_nodes,
             rule_signals=rule_signals,
@@ -2563,6 +2557,9 @@ class MemoryExtractor:
                 memory_by_subject.setdefault(item.subject, outcome.memory_id)
 
         # 阶段 4b：反向关联
+        # The persistence helper retains historical episode write semantics for
+        # migrations and offline replay. Active batches never pass an episode
+        # track, so this branch is unreachable from the runtime path.
         episode = filtered.episode
         linked_ids: list[str] = []
         semantic_ids: list[str] = []

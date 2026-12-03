@@ -50,18 +50,18 @@ def _counts(database: MemoryDatabase) -> tuple[int, int, int]:
     return fact.access_count, other.access_count, episode.access_count
 
 
-async def test_tool_output_counts_facts_and_episodes(records):
+async def test_tool_output_counts_facts_without_recalling_episodes(records):
     database, *_ = records
     engine = RetrievalEngine(store=MemoryStoreAdapter(database))
     result = await MemorySearchTool(lambda: engine).execute(query="Python")
-    assert "Python preference" in result and "Python history" in result
-    assert _counts(database) == (1, 1, 1)
+    assert "Python preference" in result and "Python history" not in result
+    assert _counts(database) == (1, 1, 0)
 
 
 async def test_search_candidates_and_budget_drops_are_not_counted(records):
     database, *_ = records
     engine = RetrievalEngine(store=MemoryStoreAdapter(database))
-    assert len(await engine.search_hits(query="Python", recent_messages=[])) == 3
+    assert len(await engine.search_hits(query="Python", recent_messages=[])) == 2
     assert _counts(database) == (0, 0, 0)
     result = await engine.retrieve(query="Python", recent_messages=[], max_tokens=70)
     assert result
@@ -130,7 +130,7 @@ async def test_preliminary_context_selection_does_not_count(records, tmp_path):
     )
     assert _counts(database) == (0, 0, 0)
     builder.build_system_prompt(include_memory=False, retrieved_memory_section=section)
-    assert _counts(database) == (1, 1, 1)
+    assert _counts(database) == (1, 1, 0)
 
 
 def test_context_does_not_count_budget_dropped_hits(records, tmp_path, monkeypatch):

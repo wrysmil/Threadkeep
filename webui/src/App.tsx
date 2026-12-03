@@ -1311,6 +1311,10 @@ function Shell({
     text: string;
     token: number;
   } | null>(null);
+  // 「在项目中新建会话」会先 navigate 再写入项目作用域；hashchange 处理器若
+  // 无条件清空草稿作用域，会把这刚设好的项目抹掉，于是输入框退回「选择项目」。
+  const preserveDraftScopeRef = useRef(false);
+
   const [draftWorkspaceScope, setDraftWorkspaceScope] =
     useState<WorkspaceScopePayload | null>(null);
   // 只在还没发出第一条消息的聊天里存在的本地团队选择；生效与否由服务端确认的绑定决定。
@@ -1359,7 +1363,8 @@ function Shell({
       setSettingsInitialSection(route.settingsSection);
       setWorkspaceError(null);
       if (route.view === "chat" && !route.activeKey) {
-        setDraftWorkspaceScope(null);
+        if (preserveDraftScopeRef.current) preserveDraftScopeRef.current = false;
+        else setDraftWorkspaceScope(null);
       }
     };
     window.addEventListener("hashchange", applyRoute);
@@ -1829,6 +1834,8 @@ function Shell({
   }, [forkChat, navigate, sessions, sidebarState.title_overrides, t]);
 
   const onNewChat = useCallback(() => {
+    // 普通新建会话必须回到默认作用域：顺手清掉项目内新建留下的守卫。
+    preserveDraftScopeRef.current = false;
     navigate(newChatRoute());
     setTemporaryChatEnabled(false);
     setDraftWorkspaceScope(null);
@@ -1848,6 +1855,7 @@ function Shell({
         return;
       }
       setTemporaryChatEnabled(false);
+      preserveDraftScopeRef.current = true;
       navigate(newChatRoute());
       setDraftWorkspaceScope(normalizeWorkspaceScope({
         project_path: trimmed,
@@ -3298,10 +3306,7 @@ function Shell({
               >
                 <Suspense fallback={<SurfaceLoadingFallback />}>
                   {view === "memory" ? (
-                    <MemoryPage
-                      settingsSnapshot={settingsSnapshot}
-                      onSettingsChange={setSettingsSnapshot}
-                    />
+                    <MemoryPage />
                   ) : view === "knowledge" ? (
                     <KnowledgePage />
                   ) : view === "knowledge-eval" ? (

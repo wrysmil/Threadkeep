@@ -59,12 +59,14 @@ def path_fallback_id(workspace: Path) -> str:
     return hashlib.sha256(identity.encode("utf-8")).hexdigest()[:_FALLBACK_LEN]
 
 
-def workspace_identity_id(workspace: Path) -> str:
+def workspace_identity_id(workspace: Path, *, refresh_cached: bool = False) -> str:
     """Workspace -> stable identity id.
 
     Order: existing marker -> copy detection -> create marker -> path hash when
     the workspace is not writable. No exception may escape: the memory chain
     must not break because identity resolution failed.
+
+    Callers that detect a changed marker can refresh the entry for this path.
     """
     try:
         target = Path(workspace).expanduser()
@@ -72,11 +74,11 @@ def workspace_identity_id(workspace: Path) -> str:
             return _safe_fallback_id(target)
         cache_key = _canonical_key(target)
         cached = _CACHE.get(cache_key)
-        if cached is not None:
+        if cached is not None and not refresh_cached:
             return cached
         with _LOCK:
             cached = _CACHE.get(cache_key)
-            if cached is not None:
+            if cached is not None and not refresh_cached:
                 return cached
             value = _resolve(target)
             _CACHE[cache_key] = value
@@ -205,9 +207,9 @@ def _read_registry_path(workspace_id: str) -> str | None:
 
 
 def _is_claimed_by_other_path(workspace_id: str, workspace: Path) -> bool:
-    """Copy detection: the same id is held by another path that still exists.
+    """Copy detection: a different directory still holds the same marker.
 
-    A vanished path means the workspace was renamed or moved, so the id stays.
+    The old path may have been reused for another project after a move.
     """
     recorded_text = _read_registry_path(workspace_id)
     if recorded_text is None:
@@ -216,7 +218,7 @@ def _is_claimed_by_other_path(workspace_id: str, workspace: Path) -> bool:
     if _canonical_key(recorded) == _canonical_key(workspace):
         return False
     try:
-        if not recorded.exists():
+        if _read_marker(workspace_marker_path(recorded)) != workspace_id:
             return False
         return not recorded.samefile(workspace)
     except OSError:

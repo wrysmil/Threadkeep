@@ -26,11 +26,15 @@ class MemoryServices:
     workspace_id: str
     database: MemoryDatabase
     session_metadata: Callable[[str], dict[str, Any] | None] | None = None
+    #: 已登记的项目工作区（id/name/path）。运行时记忆的工作区下拉用它，
+    #: 否则只有写过记忆的项目才会出现，刚建的项目在页面上选不到。
+    project_scopes: Callable[[], list[dict[str, str]]] | None = None
 
     @classmethod
     def for_workspace(
         cls, workspace_id: str, workspace_path: Path,
         *, session_metadata: Callable[[str], dict[str, Any] | None] | None = None,
+        project_scopes: Callable[[], list[dict[str, str]]] | None = None,
     ) -> "MemoryServices":
         """Build a ready-to-use services instance for the given workspace path.
 
@@ -39,4 +43,9 @@ class MemoryServices:
         """
         database = MemoryDatabase(workspace_path)
         database.ensure_schema()
-        return cls(workspace_id=workspace_id, database=database, session_metadata=session_metadata)
+        return cls(
+            workspace_id=workspace_id,
+            database=database,
+            session_metadata=session_metadata,
+            project_scopes=project_scopes,
+        )

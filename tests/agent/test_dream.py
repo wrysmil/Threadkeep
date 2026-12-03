@@ -717,7 +717,12 @@ class TestEphemeralDirect:
         messages = captured["messages"]
         system_prompt = str(messages[0]["content"])
         request_text = "\n".join(str(message.get("content", "")) for message in messages)
-        for marker in [*markers.values(), "DREAM_AGENTS_MARKER", "DREAM_CORE_FACT_MARKER"]:
+        # SOUL / AGENTS 仍作为身份段落注入一次；USER.md 已改由运行时记忆提供，
+        # 不再出现在身份段落里（所以这里只断言 SOUL 与核心事实）。
+        assert markers["SOUL.md"] in system_prompt
+        assert request_text.count(markers["SOUL.md"]) == 1
+        assert markers["USER.md"] not in system_prompt
+        for marker in ["DREAM_AGENTS_MARKER", "DREAM_CORE_FACT_MARKER"]:
             assert marker in system_prompt
             assert request_text.count(marker) == 1
         assert "DREAM_MEMORY_FILE_MARKER" not in system_prompt

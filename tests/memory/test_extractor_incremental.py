@@ -204,17 +204,17 @@ class TestIncrementalSlice:
         assert "我叫小陈" not in joined
         assert "我是一名前端工程师" not in joined
 
-    async def test_calls_both_llm_tracks(self, db: MemoryDatabase):
-        """每次 idle 触发 = 2 次 LLM 调用（semantic + episode）。"""
+    async def test_calls_only_semantic_track(self, db: MemoryDatabase):
+        """每次 idle 触发只调用语义轨。"""
         provider = _FakeProvider()
         extractor = _make_extractor(db, provider)
 
         await extractor.run_idle_extraction(_make_session(_build_messages(), key="s_tracks"))
 
-        assert len(provider.calls) == 2
+        assert len(provider.calls) == 1
         joined = "\n".join(provider.prompts())
         assert _SEMANTIC_MARKER in joined
-        assert _EPISODE_MARKER in joined
+        assert _EPISODE_MARKER not in joined
 
 
 # ---------------------------------------------------------------------------
@@ -254,8 +254,8 @@ class TestPersistence:
         assert any("uv" in c for c in contents), "经验条目未落库"
         assert "experience" in types
 
-    async def test_persists_episode(self, db: MemoryDatabase):
-        """episode 轨的产物必须落进 ``episodes`` 表。
+    async def test_does_not_persist_episode(self, db: MemoryDatabase):
+        """active idle extraction leaves historical episode storage untouched.
 
         回归：idle 路径曾只喂 memories 给 ``_persist``，episode/action_nodes 皆空，
         ``if episode is not None or filtered.action_nodes`` 恒 False → episodes 表恒 0 行。
@@ -267,12 +267,8 @@ class TestPersistence:
             _make_session(_build_messages(), key="s_ep")
         )
 
-        assert len(result.episode_ids) == 1
-        assert _count(db, "episodes") == 1
-        with db.connect() as conn:
-            row = conn.execute("SELECT summary, source FROM episodes").fetchone()
-        assert row[0] == _EPISODE_PAYLOAD["summary"]
-        assert row[1] == "idle"
+        assert result.episode_ids == []
+        assert _count(db, "episodes") == 0
 
 
 # ---------------------------------------------------------------------------
@@ -317,7 +313,7 @@ class TestNoOpAndFailureIsolation:
         result = await extractor.run_idle_extraction(session)
 
         assert result.memory_ids
-        assert len(provider.calls) == 2
+        assert len(provider.calls) == 1
         with db.connect() as conn:
             post = get_extraction_state(conn, "s_first")
         assert post is not None
@@ -370,7 +366,7 @@ class TestNoOpAndFailureIsolation:
 
         assert result.memory_ids == []
         assert result.episode_ids == []
-        assert set(result.failed_tracks) == {"semantic", "episode"}
+        assert result.failed_tracks == ["semantic"]
         # 契约 §2.6：模型失败不算空成功 → 进度不推进，等重试完成
         with db.connect() as conn:
             post = get_extraction_state(conn, "s_llm_fail")

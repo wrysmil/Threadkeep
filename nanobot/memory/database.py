@@ -18,7 +18,7 @@ from nanobot.memory.repository import (
     update_memory_source_episode,
 )
 
-_SCHEMA_VERSION = "3"
+_SCHEMA_VERSION = "5"
 
 _SCHEMA_STATEMENTS = [
     # ----- _schema_meta -----
@@ -258,6 +258,43 @@ _SCHEMA_STATEMENTS = [
     )
     """,
     "CREATE INDEX IF NOT EXISTS idx_consolidate_runs_scope ON memory_consolidate_runs(workspace_id, started_at DESC)",
+    # ----- runtime_memory（运行时记忆：用户画像 / 工作规则） -----
+    # 与 memories / episodes 不同，这里是「每轮注入的热记忆」：内容短、条目少、
+    # 有硬容量上限，因此唯一索引直接承担并发下的精确去重。
+    """
+    CREATE TABLE IF NOT EXISTS runtime_memory (
+        id           TEXT    PRIMARY KEY,
+        target       TEXT    NOT NULL CHECK (target IN ('user', 'memory')),
+        content      TEXT    NOT NULL,
+        importance   TEXT    NOT NULL DEFAULT 'normal'
+                     CHECK (importance IN ('critical', 'normal', 'low')),
+        workspace_id TEXT    NOT NULL DEFAULT 'default',
+        branches     TEXT    NOT NULL DEFAULT '[]',
+        created_at   TEXT    NOT NULL,
+        updated_at   TEXT    NOT NULL
+    )
+    """,
+    "CREATE UNIQUE INDEX IF NOT EXISTS idx_runtime_memory_unique ON runtime_memory(target, workspace_id, content, branches)",
+    "CREATE INDEX IF NOT EXISTS idx_runtime_memory_scope ON runtime_memory(target, workspace_id)",
+    # ----- semantic memory graph -----
+    # Directed, user-authored links between current semantic memories.  Historical
+    # memory rows remain untouched so this migration is additive and reversible.
+    """
+    CREATE TABLE IF NOT EXISTS memory_relations (
+        source_id TEXT NOT NULL,
+        target_id TEXT NOT NULL,
+        relation  TEXT NOT NULL DEFAULT 'related',
+        weight    REAL NOT NULL DEFAULT 1.0 CHECK (weight >= 0 AND weight <= 1),
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        PRIMARY KEY (source_id, target_id, relation),
+        CHECK (source_id <> target_id),
+        FOREIGN KEY (source_id) REFERENCES memories(id) ON DELETE CASCADE,
+        FOREIGN KEY (target_id) REFERENCES memories(id) ON DELETE CASCADE
+    )
+    """,
+    "CREATE INDEX IF NOT EXISTS idx_memory_relations_target ON memory_relations(target_id)",
+    "CREATE INDEX IF NOT EXISTS idx_memory_relations_source ON memory_relations(source_id)",
 ]
 
 

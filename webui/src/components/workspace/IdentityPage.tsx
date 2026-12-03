@@ -43,9 +43,6 @@ const HIGH_RISK_FILES = new Set(["SOUL.md", "AGENT.md", "AGENTS.md"]);
 const WARNING_KEYS: Record<string, string> = {
   "SOUL.md": "soulWarning",
   "AGENT.md": "agentWarning",
-  "USER.md": "userWarning",
-  "MEMORY.md": "memoryWarning",
-  "prompts/policies.md": "policiesMdWarning",
 };
 
 /** 粗估 token 数：CJK 按 1.5 字/token，其余按 4 字符/token。 */

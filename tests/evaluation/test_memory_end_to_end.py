@@ -61,7 +61,7 @@ from .test_runtime_factory import profile_bundle
 TERMINAL = ("completed", "cancelled", "interrupted", "timed_out", "failed")
 AGENT_PROFILE_ID = "agent-1"
 
-#: 受控 provider 的一轮抽取调用（semantic）+ 情节（episode）+ 探针回答。
+#: 受控 provider 的一轮 active 抽取调用（semantic）+ 探针回答。
 SEMANTIC_JSON = json.dumps(
     {
         "memories": [
@@ -123,7 +123,6 @@ def _profiles(
 def _script(*, with_probe: bool = True) -> list[dict[str, Any]]:
     steps: list[dict[str, Any]] = [
         {"json_text": SEMANTIC_JSON},
-        {"json_text": EPISODE_JSON},
     ]
     if with_probe:
         steps.append({"text": PROBE_ANSWER})
@@ -753,7 +752,7 @@ def _fault_provider(fault: str, *, track: str) -> ControlledProvider:
         if fault == "answer_misuse"
         else "I do not know."
     )
-    texts = [semantic, EPISODE_CAR]
+    texts = [semantic]
     if track != "extraction":
         texts.append(answer)
     steps = tuple(
@@ -976,6 +975,9 @@ async def test_four_controlled_faults_are_localized_in_comparison_report(
     assert "0.0 个百分点" in _metric_row(html_answer, "evidence_recall_at_k")
     assert "0.0 个百分点" in _metric_row(html_answer, "injection_recall")
     stale_row = _metric_row(html_answer, "stale_use_rate")
+    # Active runtime no longer extracts/recalls episodes, so this comparison has
+    # no stale episode usage to score; the explicit forbidden-value reason below
+    # still verifies the answer-misuse fault itself.
     assert "-100.0 个百分点" in stale_row, stale_row
     assert "FORBIDDEN_VALUE_ASSERTED" in json.dumps(
         [item.reasons for item in grades[("end_to_end", "answer_misuse")].probe_results],

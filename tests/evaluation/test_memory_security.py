@@ -619,10 +619,6 @@ async def test_deleted_fact_does_not_resurrect_after_rebuild(tmp_path: Path) -> 
                 },
                 ensure_ascii=False,
             )),
-            ScriptStep(json_text=json.dumps(
-                {"summary": "car parked", "goal": "record", "importance": 0.5},
-                ensure_ascii=False,
-            )),
             ScriptStep(text="I do not know."),
         )
     )
@@ -645,7 +641,11 @@ async def test_deleted_fact_does_not_resurrect_after_rebuild(tmp_path: Path) -> 
     run = await run_memory_scenario(
         execution, adapter, observer=ZhixuWorkerObserver(adapter)
     )
-    assert run.failure_ledger == [], [item.model_dump() for item in run.failure_ledger]
+    # With episode extraction retired, settle has no episode result to consume;
+    # this policy-level skip is expected. No other failure may be present.
+    assert all(
+        item.kind == "settle_skipped_by_policy" for item in run.failure_ledger
+    ), [item.model_dump() for item in run.failure_ledger]
     assert run.trial.forgotten_fact_keys == ["car_location"]
     assert adapter.list_memory_rows() == [], "删除 + 重建后事实不得复活"
 

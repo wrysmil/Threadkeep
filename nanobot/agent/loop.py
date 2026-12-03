@@ -37,10 +37,20 @@ from nanobot.agent.runner import (
     AgentRunSpec,
 )
 from nanobot.agent.subagent import SubagentManager
-from nanobot.agent.tools.context import RequestContext, bind_request_context, reset_request_context
+from nanobot.agent.tools.context import (
+    RequestContext,
+    bind_request_context,
+    current_request_context,
+    reset_request_context,
+)
 from nanobot.agent.tools.exec_session import ExecSessionManager
 from nanobot.agent.tools.file_state import FileStateStore, bind_file_states, reset_file_states
 from nanobot.agent.tools.message import capture_message_deliveries
+from nanobot.agent.tools.project_documents import (
+    PROJECT_DOCUMENT_STATE,
+    PROJECT_DOCUMENT_TOOL_NAMES,
+    ProjectDocumentTurnState,
+)
 from nanobot.agent.tools.registry import ToolRegistry
 from nanobot.agent.tools.runtime_control import AgentRuntimeControl
 from nanobot.agent.turn_delivery import (
@@ -81,6 +91,7 @@ from nanobot.runtime_context import (
     runtime_context_blocks_from_metadata,
 )
 from nanobot.security.workspace_access import (
+    WORKSPACE_SCOPE_METADATA_KEY,
     WorkspaceScopeResolver,
     bind_workspace_scope,
     reset_workspace_scope,
@@ -137,6 +148,8 @@ if TYPE_CHECKING:
         ToolsConfig,
     )
     from nanobot.cron.service import CronService
+    from nanobot.memory.database import MemoryDatabase
+    from nanobot.memory.project_documents import ProjectDocumentService
     from nanobot.triggers.local_store import LocalTriggerStore
     from nanobot.webui.memory_services import MemoryServices
 
@@ -609,6 +622,7 @@ class AgentLoop:
         # ``_compute_working_memory_section``。
         self._memory_extraction_enabled = memory_extraction_enabled
         self._memory_services = memory_services
+        self._project_document_service: ProjectDocumentService | None = None
         self._memory_enabled_provider = memory_enabled_provider
         self._fallback_memory_services: MemoryServices | None = None
         # 知识域装配态：只保存配置，服务在第一次用到时才构造（避免未启用时导入
@@ -631,7 +645,6 @@ class AgentLoop:
                 workspace_scopes=self.workspace_scopes,
                 unified_session=unified_session,
             ),
-            working_memory_section_for_key=self._compute_working_memory_section,
         )
         # Phase 2 memory extraction is opt-in (plan §12): with the flag off, no
         # hook factory is registered, no deletion observer is installed and
@@ -716,6 +729,99 @@ class AgentLoop:
             logger.warning("memory tools: services resolution failed: {!r}", exc)
             return None
 
+    def _project_document_service_for_tools(self) -> ProjectDocumentService | None:
+        """按需创建项目文档服务，避免关闭记忆时产生目录副作用。"""
+        try:
+            from nanobot.memory.project_document_scopes import registered_project_scopes
+            from nanobot.memory.project_documents import ProjectDocumentService
+
+            cached = self._project_document_service
+            if cached is None:
+                cached = ProjectDocumentService(self.workspace, registered_project_scopes)
+                self._project_document_service = cached
+            return cached
+        except Exception as exc:  # noqa: BLE001 - 工具侧 fail closed
+            logger.warning("project documents: service resolution failed: {!r}", exc)
+            return None
+
+    def _runtime_memory_database_for_tools(self) -> "MemoryDatabase | None":
+        """运行时记忆工具与管理页共用的数据库句柄；解析失败返回 None。"""
+        try:
+            return self._resolve_memory_services(self._memory_services).database
+        except Exception as exc:  # noqa: BLE001 - 记忆库不可用不该拖垮一次调用
+            logger.warning("runtime memory: database resolution failed: {!r}", exc)
+            return None
+
+    def _runtime_memory_scope_for_tools(self) -> tuple[str, str | None]:
+        """返回 (workspace_id, branch)。
+
+        工作规则的作用域只认会话显式记录的工作区；没有归属的会话回落到
+        ``default``（全局）。用户画像在存储层恒为全局，这里不区分。
+        """
+        ctx = current_request_context()
+        session_key = ctx.session_key if ctx is not None else None
+        try:
+            workspace_ids = (
+                self._memory_workspace_ids_for_key(session_key)
+                if session_key
+                else self._memory_workspace_ids_for_path(None)
+            )
+        except Exception as exc:  # noqa: BLE001 - 作用域解析失败按全局处理
+            logger.warning("runtime memory: scope resolution failed: {!r}", exc)
+            workspace_ids = ("default",)
+        return workspace_ids[-1], self._current_git_branch()
+
+    def _current_git_branch(self) -> str | None:
+        """读取工作区 Git 分支；无仓库、分离 HEAD 或探测失败返回 None。
+
+        每轮注入都会问一次，因此缓存 30 秒，避免每次对话都起一个子进程。
+        """
+        import time
+
+        cached = getattr(self, "_git_branch_cache", None)
+        if cached is not None and time.monotonic() - cached[0] < 30:
+            return cached[1]
+        branch: str | None = None
+        try:
+            import subprocess
+
+            result = subprocess.run(
+                ["git", "-C", str(self.workspace), "rev-parse", "--abbrev-ref", "HEAD"],
+                capture_output=True,
+                text=True,
+                timeout=2,
+                check=False,
+            )
+            name = result.stdout.strip()
+            if result.returncode == 0 and name and name != "HEAD":
+                branch = name
+        except Exception:  # noqa: BLE001 - 分支探测失败按无分支处理
+            branch = None
+        self._git_branch_cache = (time.monotonic(), branch)
+        return branch
+
+    def _compute_runtime_memory_section(self, ctx: "TurnContext") -> str:
+        """门控后拼接本轮运行时记忆；任何异常都只跳过该段。"""
+        try:
+            if self._memory_enabled_provider is not None and not self._memory_enabled_provider():
+                return ""
+            if getattr(self, "_memory_extraction_enabled", True) is False:
+                return ""
+            database = self._runtime_memory_database_for_tools()
+            if database is None:
+                return ""
+            from nanobot.memory.runtime import render_runtime_memory_section
+
+            with database.connect() as conn:
+                return render_runtime_memory_section(
+                    conn,
+                    workspace_ids=self._memory_workspace_ids_for_turn(ctx),
+                    branch=self._current_git_branch(),
+                )
+        except Exception as exc:  # noqa: BLE001 - 注入失败不打断对话
+            logger.warning("runtime memory section failed: {!r}", exc)
+            return ""
+
     # ---------- 知识域（RAG） ----------
 
     @property
@@ -789,74 +895,6 @@ class AgentLoop:
         except Exception as exc:  # noqa: BLE001 - 停机阶段不让知识域拖垮整体关闭
             logger.warning("knowledge service stop failed: {!r}", exc)
 
-    def _compute_working_memory_section(
-        self,
-        session_key: str,
-        *,
-        is_subagent: bool = False,
-    ) -> str:
-        """门控后取出本会话的工作记忆 markdown；不满足门控或出错时返回空串。
-
-        门控全部在 loop 侧求值，只把最终字符串传给 ``build_system_prompt``：
-        builder 是同步纯函数，读侧若把门控闭包留到那里求值，provider 抛异常
-        会击穿 prompt 构建——而写侧是有 try/except 兜底的，读侧没有。
-
-        短路顺序：
-        1. 抽取总开关。注意判据是布尔标志而非 ``memory_services is not None``：
-           缺 services 时 ``_wire_memory_extraction`` 会回退装配，抽取照跑，
-           用后者当门会漏判。
-        2. 用户记忆总开关（热切换，provider 为 None 时保持旧的常开语义）。
-        3. subagent：子代理复用父 session_key，会拿到父任务焦点——独立委派的
-           子任务带父任务语境是错的。
-        4. dream：固化任务不该被工作记忆干扰。其 key 格式恰好查不到行是巧合
-           不是设计，故显式跳过。
-
-        同步是刻意的：``Consolidator.estimate_session_prompt_tokens`` 是同步方法，
-        D5 需要同步 callable。
-
-        Args:
-            session_key: 本轮会话 key（``channel:chat_id``）。
-            is_subagent: 本轮是否为 subagent turn（复用 ``_build_turn`` 的判据）。
-
-        Returns:
-            可直接注入 system prompt 的 markdown 片段；不注入时为空串。
-        """
-        try:
-            if not self._memory_extraction_enabled:
-                return ""
-            if self._memory_enabled_provider is not None:
-                if not self._memory_enabled_provider():
-                    return ""
-            if is_subagent:
-                return ""
-            if session_key.startswith("dream:"):
-                return ""
-
-            from nanobot.memory.repository import get_scratchpad
-            from nanobot.memory.scratchpad_writer import (
-                ScratchpadWriter,
-                render_working_memory_markdown,
-            )
-
-            services = self._resolve_memory_services(self._memory_services)
-            with services.database.connect() as conn:
-                entry = get_scratchpad(
-                    conn,
-                    # 与写入侧同一个派生函数，保证查的是同一行。
-                    ScratchpadWriter.user_id_for_key(session_key),
-                    services.workspace_id,
-                )
-            if entry is None:
-                return ""
-            return render_working_memory_markdown(entry)
-        except Exception:
-            logger.warning(
-                "Working memory read failed for session {}; "
-                "system prompt will omit the Working Memory block",
-                session_key,
-            )
-            return ""
-
     def _wire_memory_extraction(
         self,
         memory_services: MemoryServices | None,
@@ -879,19 +917,11 @@ class AgentLoop:
             create_memory_extraction_hook_factory,
         )
         from nanobot.memory.extractor import MemoryExtractor
-        from nanobot.memory.scratchpad_writer import ScratchpadWriter
 
         services = self._resolve_memory_services(memory_services)
         # FIX-1 Sec-C-α：ScratchpadWriter 改为 per-session_key 闭包工厂，
         # 从 session_key（格式 ``channel:chat_id``）派生 user_id，避免跨用户串数据。
         # ``_scratchpad_writer_for_key`` 接受 ``session_key`` 返回 ``ScratchpadWriter``。
-        def _scratchpad_writer_for_key(session_key: str) -> ScratchpadWriter:
-            return ScratchpadWriter(
-                services.database,
-                user_id=ScratchpadWriter.user_id_for_key(session_key),
-                workspace_id=services.workspace_id,
-            )
-
         def _build_extractor(runtime: LLMRuntime, session_key: str) -> MemoryExtractor:
             # ``user_id`` 必须与 ``ScratchpadWriter`` 写入时同源（从 session_key
             # 派生），否则读取的是另一行，工作记忆快照恒为空。
@@ -899,7 +929,7 @@ class AgentLoop:
                 services.database,
                 runtime,
                 workspace_id=services.workspace_id,
-                user_id=ScratchpadWriter.user_id_for_key(session_key),
+                user_id="default",
             )
 
         def _runtime_for_key(session_key: str) -> LLMRuntime | None:
@@ -949,11 +979,11 @@ class AgentLoop:
         self._hook_factories.append(
             create_memory_extraction_hook_factory(
                 extractor_provider=_extractor_provider,
-                scratchpad_writer_for_key=_scratchpad_writer_for_key,
                 runtime_provider=_runtime_for_key,
                 memory_enabled_provider=_memory_enabled_provider,
                 label_provider=_session_label_for_key,
                 workspace_scope_provider=self._memory_workspace_scope_for_context,
+                scratchpad_enabled=False,
             )
         )
 
@@ -1227,6 +1257,12 @@ class AgentLoop:
                 # 总开关关着时工具根本不注册，与 memory_search 同模式。
                 "memory_services": self._memory_services_for_tools,
                 "memory_write_enabled": self._memory_write_enabled,
+                # 运行时记忆（热记忆）：数据库与作用域都按需解析，注册期不建库。
+                "runtime_memory_database": self._runtime_memory_database_for_tools,
+                "runtime_memory_scope": self._runtime_memory_scope_for_tools,
+                "runtime_memory_write_enabled": self._memory_write_enabled,
+                "project_documents_service": self._project_document_service_for_tools,
+                "project_documents_enabled": self._memory_write_enabled,
                 # 知识工具（RAG）：与 memory_search 同模式注入；值是可调用的惰性
                 # provider，注册期不构造服务（服务构造会建库目录、导入 Chroma）。
                 "knowledge_service": self._knowledge_service_for_tools,
@@ -1329,13 +1365,35 @@ class AgentLoop:
             runtime_context_blocks=ctx.runtime_context_blocks,
         )
 
-    def _request_context_for_turn(self, ctx: TurnContext) -> RequestContext:
+    async def _request_context_for_turn(self, ctx: TurnContext) -> RequestContext:
         assert ctx.session is not None
         scope = self.workspace_scopes.for_turn(
             channel=ctx.delivery.route.channel,
             message_metadata=ctx.msg.metadata,
             session_metadata=ctx.session.metadata,
         )
+        attributes = dict(ctx.attributes)
+        attributes.pop(PROJECT_DOCUMENT_STATE, None)
+        if (
+            ctx.kind is TurnKind.USER
+            and ctx.original_user_text is not None
+            and self._memory_write_enabled()
+        ):
+            metadata = ctx.session.metadata
+            if (
+                ctx.delivery.route.channel == self.workspace_scopes.scoped_channel
+                and WORKSPACE_SCOPE_METADATA_KEY in ctx.msg.metadata
+            ):
+                metadata = ctx.msg.metadata
+            raw_scope: object = metadata.get(WORKSPACE_SCOPE_METADATA_KEY)
+            if isinstance(raw_scope, dict):
+                raw_path = cast(dict[str, object], raw_scope).get("project_path")
+                if isinstance(raw_path, str):
+                    from nanobot.memory.project_document_scopes import registered_project_id
+
+                    workspace_id = await asyncio.to_thread(registered_project_id, raw_path)
+                    if workspace_id is not None:
+                        attributes[PROJECT_DOCUMENT_STATE] = ProjectDocumentTurnState(workspace_id)
         return RequestContext(
             channel=ctx.delivery.route.channel,
             chat_id=ctx.delivery.route.chat_id,
@@ -1344,7 +1402,7 @@ class AgentLoop:
             original_user_text=ctx.original_user_text,
             runtime=ctx.runtime,
             metadata=dict(ctx.msg.metadata or {}),
-            attributes=dict(ctx.attributes),
+            attributes=attributes,
             sender_id=ctx.msg.sender_id,
             turn_id=ctx.turn_id,
             workspace=scope.project_path,
@@ -2754,7 +2812,14 @@ class AgentLoop:
             ctx.input_persisted_early = True
         await ctx.delivery.runtime_admitted(runtime)
 
-        ctx.request_context = self._request_context_for_turn(ctx)
+        ctx.request_context = await self._request_context_for_turn(ctx)
+        if PROJECT_DOCUMENT_STATE not in ctx.request_context.attributes and ctx.tools is not None:
+            tools = ToolRegistry()
+            for name in ctx.tools.tool_names:
+                tool = ctx.tools.get(name)
+                if name not in PROJECT_DOCUMENT_TOOL_NAMES and tool is not None:
+                    tools.register(tool)
+            ctx.tools = tools
         if ctx.kind is TurnKind.USER:
             ctx.runtime_context_blocks = await self._resolve_runtime_context_for_turn(ctx)
         staged_provider_state = False
@@ -2827,10 +2892,7 @@ class AgentLoop:
         )
         # Working Memory: 同样在 BUILD 阶段预计算并门控完毕，只把最终字符串
         # 交给同步的 transcript_builder 透传。失败隔离在方法内部。
-        ctx.pending_working_memory_section = self._compute_working_memory_section(
-            ctx.session_key,
-            is_subagent=is_subagent,
-        )
+        ctx.pending_working_memory_section = self._compute_runtime_memory_section(ctx)
 
     @staticmethod
     def _memory_workspace_ids_for_path(path: str | None) -> tuple[str, ...]:

@@ -212,8 +212,12 @@ class ZhixuMemoryAdapter:
         return MemoryCapabilities(
             extraction=MemoryCapability(status="supported", detail="MemoryExtractor idle pipeline"),
             semantic_recall=semantic,
-            episodes=MemoryCapability(status="supported", detail="episode track"),
-            working_memory=MemoryCapability(status="supported", detail="scratchpad"),
+            episodes=MemoryCapability(
+                status="unsupported", detail="retired from active runtime; historical rows remain readable"
+            ),
+            working_memory=MemoryCapability(
+                status="unsupported", detail="retired from active runtime; historical rows remain readable"
+            ),
             profile=MemoryCapability(status="supported", detail="MemoryLifecycle derived MEMORY.md"),
             delete=MemoryCapability(status="supported", detail="product_request=webui delete; admin_delete=repository delete"),
             rebuild=MemoryCapability(

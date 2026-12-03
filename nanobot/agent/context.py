@@ -24,12 +24,10 @@ from nanobot.bus.events import (
 from nanobot.identity.catalog import (
     PERSONA_STATE_FILE,
     PERSONAS_SUBDIR,
-    POLICIES_MD_NAME,
     is_safe_persona_stem,
     resolve_identity_dir,
 )
 from nanobot.identity.compiler import read_compiled
-from nanobot.identity.store import IdentityStore, IdentityStoreError
 from nanobot.memory import obs
 from nanobot.memory.context import (
     RecalledMemorySection,
@@ -139,7 +137,9 @@ class TranscriptInput:
 class ContextBuilder:
     """Builds the context (system prompt + messages) for the agent."""
 
-    BOOTSTRAP_FILES = ["AGENTS.md", "SOUL.md", "AGENT.md", "USER.md"]
+    # USER.md 不再作为身份段落注入：用户画像改由运行时记忆（mnemon 同款）提供，
+    # 见 _compute_runtime_memory_section。
+    BOOTSTRAP_FILES = ["AGENTS.md", "SOUL.md", "AGENT.md"]
     # 出厂模板也照常注入的文件：SOUL.md（本体）与 AGENT.md（方法论）是知序出厂
     # 就带的行为基线，不该因为「用户没改过」而从系统提示里消失——没改过正是
     # 出厂状态的定义。AGENTS.md 是项目级指令，USER.md 是派生档案，两者仍跳过
@@ -430,9 +430,6 @@ class ContextBuilder:
         if bootstrap:
             parts.append(bootstrap)
 
-        policies = self._load_policies_section()
-        if policies:
-            parts.append(policies)
 
         parts.append(render_template("agent/tool_contract.md"))
 
@@ -571,11 +568,6 @@ class ContextBuilder:
                 "identity_core",
             ),
             ("AGENT.md", identity_dir, "agent_behavior"),
-            (
-                "USER.md",
-                identity_dir if (identity_dir / "USER.md").exists() else self.workspace,
-                "user_profile_core",
-            ),
         ]
 
         for filename, root, compiled_key in sources:
@@ -651,23 +643,6 @@ class ContextBuilder:
         if not body:
             return ""
         return f"{PERSONA_HEADING}：{stem}\n\n{body}"
-
-    def _load_policies_section(self) -> str:
-        """注入 ``identity/prompts/policies.md`` 作为策略段落。
-
-        出厂模板是空壳（只有引导语），按模板跳过——所以未定制过的 workspace 零成本。
-        只做追加，不实现文件自称的「覆写内置默认」：知序 没有可被覆写的内置默认
-        节，建一套没有对手的覆盖机制是空转。语义写清楚比假装支持更诚实。
-        """
-        try:
-            content = IdentityStore(self.workspace).read_file(POLICIES_MD_NAME)
-        except IdentityStoreError:
-            return ""
-        if not content.strip():
-            return ""
-        if self._is_template_content(content, POLICIES_MD_NAME):
-            return ""
-        return f"## Policies\n\n{content}"
 
     @staticmethod
     def _is_template_content(content: str, template_path: str) -> bool:

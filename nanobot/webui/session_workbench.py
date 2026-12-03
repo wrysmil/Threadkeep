@@ -14,7 +14,6 @@ from loguru import logger
 from nanobot.agent.tools.mcp import _tool_prefix  # pyright: ignore[reportPrivateUsage]
 from nanobot.agent.tools.update_plan import MAX_PLAN_STEPS, PLAN_KEY, PLAN_STATUSES
 from nanobot.memory.provenance import memory_visibility_ids, session_memory_workspace_id
-from nanobot.memory.scratchpad_writer import ScratchpadWriter
 from nanobot.session.goal_state import goal_state_raw, parse_goal_state
 from nanobot.session.manager import Session
 from nanobot.webui.memory_routes import MemorySettingsOperations
@@ -232,87 +231,35 @@ def session_workbench_payload(
             unavailable("subagent_executions")
 
     memories: list[dict[str, Any]] = []
-    if memory_operations is None:
+    resolver = memory_operations.list_memories_by_session if memory_operations else None
+    if resolver is None:
         limitations.append("memory_unavailable")
     else:
         try:
-            row = _mapping(memory_operations.fetch_scratchpad(
-                user_id=ScratchpadWriter.user_id_for_key(session.key),
-            ).get("scratchpad"))
-            if row is not None:
-                parts = [_text(row.get("content")), _text(row.get("current_focus"))]
-                for key in ("active_projects", "open_questions", "next_steps"):
-                    items = row.get(key)
-                    if isinstance(items, list):
-                        parts.extend(_text(item, 300) for item in cast(list[Any], items)[:10])
-                content = "\n".join(dict.fromkeys(part for part in parts if part))[:_MAX_CONTENT]
-                if content:
-                    memories.append({"id": "working:" + session.key, "kind": "working",
-                                     "title": _text(row.get("current_focus"), 100) or "工作记忆",
-                                     "content": content, "source": "session_scratchpad",
-                                     "updated_at": _text(row.get("updated_at"), 80) or None,
-                                     "persisted": True,
-                                     "workspace_id": "default", "is_global": True})
-        except Exception:
-            unavailable("working_memory")
-        # 本会话产出的长期记忆：优先按 provenance.session_id 反查（抽取器直接写入，
-        # 带工作区可见性过滤）；episode 的 linked_memory_ids 仅作兜底——那条链路
-        # 历史上因模型不填 subject 而恒为空，且原有实现按 id 直取、不带可见性判定。
-        seen: set[str] = set()
-
-        def _append_long_term(row: dict[str, Any], source: str) -> None:
-            content = _text(row.get("content"))
-            memory_id = _text(row.get("id"), 100)
-            if not content or not memory_id or memory_id in seen or len(memories) >= 20:
-                return
-            seen.add(memory_id)
-            workspace_id = _text(row.get("workspace_id"), 64) or "default"
-            memories.append({
-                "id": memory_id,
-                "kind": "long_term",
-                "title": content[:80],
-                "content": content,
-                "source": source,
-                "updated_at": _text(row.get("updated_at"), 80) or None,
-                "persisted": True,
-                "workspace_id": workspace_id,
-                "is_global": workspace_id == "default",
-            })
-
-        resolver = getattr(memory_operations, "list_memories_by_session", None)
-        if resolver is not None:
-            try:
-                # 可见集合按**会话自身作用域**算：网关把记忆服务绑在 "default"，
-                # 而记忆行按会话的项目工作区打标，用 store 作用域会漏掉本会话的记忆。
-                session_workspace = session_memory_workspace_id(session)
-                session_rows = resolver(
-                    session_id=session.key,
-                    limit=20,
-                    workspace_ids=memory_visibility_ids(session_workspace),
-                ).get("items", [])
-                for row in _rows(session_rows, 20):
-                    _append_long_term(row, "session:" + session.key)
-            except Exception:
-                unavailable("session_memories")
-
-        try:
-            episodes = memory_operations.list_episodes(session_id=session.key, limit=20)
-            for episode in _rows(episodes.get("items"), 20):
-                linked = episode.get("linked_memory_ids")
-                if not isinstance(linked, list):
+            workspace_id = session_memory_workspace_id(session)
+            rows = resolver(
+                session_id=session.key, limit=20,
+                workspace_ids=memory_visibility_ids(workspace_id),
+            ).get("items", [])
+            seen: set[str] = set()
+            for row in _rows(rows, 20):
+                content = _text(row.get("content"))
+                memory_id = _text(row.get("id"), 100)
+                if not content or not memory_id or memory_id in seen:
                     continue
-                for memory_id in cast(list[Any], linked)[:20]:
-                    if len(memories) >= 20:
-                        break
-                    if not isinstance(memory_id, str) or memory_id in seen:
-                        continue
-                    try:
-                        row = _mapping(memory_operations.fetch_memory(memory_id).get("memory"))
-                    except Exception:
-                        unavailable("linked_memory")
-                        continue
-                    if row is not None:
-                        _append_long_term(row, "episode:" + _text(episode.get("id"), 100))
+                seen.add(memory_id)
+                row_workspace = _text(row.get("workspace_id"), 64) or "default"
+                memories.append({
+                    "id": memory_id,
+                    "kind": "long_term",
+                    "title": content[:80],
+                    "content": content,
+                    "source": "session:" + session.key,
+                    "updated_at": _text(row.get("updated_at"), 80) or None,
+                    "persisted": True,
+                    "workspace_id": row_workspace,
+                    "is_global": row_workspace == "default",
+                })
         except Exception:
             unavailable("session_memories")
 

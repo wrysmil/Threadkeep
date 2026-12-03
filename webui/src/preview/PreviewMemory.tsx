@@ -1,14 +1,11 @@
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
-import { Bookmark, FileText, History, Search, SlidersHorizontal, X } from "lucide-react";
+import { Bookmark, Search, SlidersHorizontal, X } from "lucide-react";
 
 import { MemoryGuide } from "@/components/settings/memory/MemoryGuide";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { SegmentedControl } from "@/components/ui/segmented-control";
 import { cn } from "@/lib/utils";
 
-type MemoryTab = "semantic" | "episode";
 type Category = "preference" | "fact" | "rule";
 
 const CATEGORY_LABELS: Record<Category, string> = { preference: "偏好", fact: "事实", rule: "约定" };
@@ -19,16 +16,8 @@ const SAMPLE_MEMORIES: Array<{ id: string; content: string; category: Category; 
   { id: "sample-4", content: "每周日晚上留出时间，回顾这一周的笔记。", category: "preference", tags: ["复盘", "习惯"] },
   { id: "sample-5", content: "个人笔记按主题整理，而不是按日期分文件夹。", category: "fact", tags: ["笔记", "整理"] },
 ];
-const SAMPLE_EPISODES = [
-  { id: "sample-episode-1", content: "整理每周阅读清单", detail: "挑选了三篇文章，并按主题整理为下次阅读的参考。", date: "10 月 14 日 · 示例对话" },
-  { id: "sample-episode-2", content: "一起调整项目说明", detail: "将长段说明拆成操作步骤，保留了需要进一步确认的问题。", date: "10 月 13 日 · 示例对话" },
-  { id: "sample-episode-3", content: "回顾一周的随手笔记", detail: "把零散想法归入阅读、工作与生活三个主题。", date: "10 月 12 日 · 示例对话" },
-];
-
 /** Deliberately local: no client/provider import and no business requests. */
 export function PreviewMemory() {
-  const { t } = useTranslation();
-  const [tab, setTab] = useState<MemoryTab>("semantic");
   const [enabled, setEnabled] = useState(true);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<Category | "">("");
@@ -37,12 +26,11 @@ export function PreviewMemory() {
     (!category || memory.category === category)
     && `${memory.content} ${memory.tags.join(" ")}`.toLocaleLowerCase().includes(needle)
   ));
-  const episodes = SAMPLE_EPISODES.filter((episode) => `${episode.content} ${episode.detail}`.toLocaleLowerCase().includes(needle));
-  const count = tab === "semantic" ? memories.length : episodes.length;
+  const count = memories.length;
 
   return (
     <div className="space-y-6">
-      <MemoryGuide preview />
+      <MemoryGuide />
       <div className="flex items-start justify-between gap-4 rounded-xl border border-border/65 bg-card/70 px-5 py-4">
         <div className="min-w-0">
           <p className="text-[13px] font-medium text-foreground">自动记住有用的信息</p>
@@ -65,18 +53,6 @@ export function PreviewMemory() {
 
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 pb-4">
-          <SegmentedControl
-            mode="tabs"
-            ariaLabel="记忆分类"
-            value={tab}
-            onChange={setTab}
-            options={[
-              { value: "semantic", label: <span className="inline-flex items-center gap-1.5"><Bookmark className="h-3.5 w-3.5" aria-hidden />长期信息</span> },
-              { value: "episode", label: <span className="inline-flex items-center gap-1.5"><History className="h-3.5 w-3.5" aria-hidden />{t("settings.memory.tabEpisode")}</span> },
-            ]}
-            className="bg-primary/[0.06]"
-            itemClassName="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          />
           <span className="text-[11px] tracking-wide text-muted-foreground">示例记忆 · 仅在当前页面演示</span>
         </div>
 
@@ -85,7 +61,6 @@ export function PreviewMemory() {
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
             <Input type="search" value={query} onChange={(event) => setQuery(event.target.value)} aria-label="搜索示例记忆" placeholder="搜索内容或标签" className="h-10 bg-card/75 pl-9" />
           </div>
-          {tab === "semantic" ? (
             <label className="flex h-10 items-center gap-2 rounded-control border border-input bg-card/75 px-3 text-[12px]">
               <SlidersHorizontal className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
               <select aria-label="筛选记忆分类" value={category} onChange={(event) => setCategory(event.target.value as Category | "")} className="min-w-0 bg-transparent pr-1 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -93,11 +68,10 @@ export function PreviewMemory() {
                 {Object.entries(CATEGORY_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
               </select>
             </label>
-          ) : null}
         </div>
 
         <div className="flex min-h-5 items-center justify-between gap-3 text-[11px] text-muted-foreground">
-          <span role="status">{count} 条示例{tab === "semantic" ? "信息" : "记录"}</span>
+          <span role="status">{count} 条示例信息</span>
           {(query || category) ? <Button type="button" variant="ghost" size="sm" onClick={() => { setQuery(""); setCategory(""); }} className="h-6 px-1.5 text-[11px]"><X className="mr-1 h-3 w-3" aria-hidden />清除筛选</Button> : null}
         </div>
 
@@ -109,7 +83,7 @@ export function PreviewMemory() {
           </div>
         ) : (
           <ul aria-label="示例记忆列表" className="divide-y divide-border/60 overflow-hidden rounded-xl border border-border/65 bg-card/65">
-            {tab === "semantic" ? memories.map((memory) => (
+            {memories.map((memory) => (
               <li key={memory.id} className="flex gap-3 px-4 py-4 sm:px-5">
                 <Bookmark className="mt-0.5 h-4 w-4 shrink-0 text-primary/70" aria-hidden />
                 <div className="min-w-0 flex-1">
@@ -121,16 +95,7 @@ export function PreviewMemory() {
                   </div>
                 </div>
               </li>
-            )) : episodes.map((episode) => (
-              <li key={episode.id} className="flex gap-3 px-4 py-4 sm:px-5">
-                <FileText className="mt-1 h-4 w-4 shrink-0 text-primary/70" aria-hidden />
-                <div className="min-w-0">
-                  <p className="text-[13px] font-medium leading-6 text-foreground">{episode.content}</p>
-                  <p className="mt-1 text-[12px] leading-5 text-muted-foreground">{episode.detail}</p>
-                  <p className="mt-2 text-[10px] text-muted-foreground">{episode.date}</p>
-                </div>
-              </li>
-            ))}
+                        ))}
           </ul>
         )}
         <p className="text-[11px] leading-5 text-muted-foreground">这里展示的是虚构示例。搜索、筛选和开关仅用于体验，刷新后重置。</p>

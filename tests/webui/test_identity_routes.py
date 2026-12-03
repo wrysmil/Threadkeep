@@ -625,3 +625,12 @@ def test_reload_failure_is_reported_not_raised(workspace: Path):
 
     assert result.error is None
     assert result.payload == {"status": "error"}
+
+
+def test_listing_hides_memory_owned_files(tmp_path):
+    """用户画像 / 工作记忆 / policies 已下线到记忆中心，不在身份页清单里。"""
+    from nanobot.webui.identity_api import identity_list_files
+
+    names = {item["name"] for item in identity_list_files(tmp_path)["files"]}
+    assert names.isdisjoint({"USER.md", "MEMORY.md", "prompts/policies.md"})
+    assert {"SOUL.md", "AGENT.md"} <= names
