@@ -2334,4 +2334,56 @@ describe("AgentActivityCluster", () => {
     expect(container.textContent).not.toMatch(/run_cli_app\(|browser_fill\(|third_party_sync\(/);
     expect(container.textContent).toMatch(/<redacted>|••••/);
   });
+
+  it("expands and collapses an activity row when the row itself is clicked", () => {
+    render(
+      <AgentActivityCluster
+        messages={[{
+          id: "row-click",
+          role: "tool",
+          kind: "trace",
+          content: 'exec({"command":"ls"})',
+          traces: ['exec({"command":"ls"})'],
+          createdAt: 1,
+        }]}
+        isTurnStreaming={false}
+        hasBodyBelow={false}
+      />,
+    );
+
+    const row = screen.getByTestId("activity-step");
+    const label = screen.getByTestId("activity-line");
+    expect(screen.queryByTestId("activity-step-detail")).not.toBeInTheDocument();
+
+    fireEvent.click(label);
+    expect(screen.getByTestId("activity-step-detail")).toBeInTheDocument();
+    expect(screen.getByTestId("activity-step-details-toggle")).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+
+    fireEvent.click(row);
+    expect(screen.queryByTestId("activity-step-detail")).not.toBeInTheDocument();
+  });
+
+  it("keeps the detail readable when the expanded body is clicked", () => {
+    render(
+      <AgentActivityCluster
+        messages={[{
+          id: "row-detail-click",
+          role: "tool",
+          kind: "trace",
+          content: 'exec({"command":"ls"})',
+          traces: ['exec({"command":"ls"})'],
+          createdAt: 1,
+        }]}
+        isTurnStreaming={false}
+        hasBodyBelow={false}
+      />,
+    );
+
+    fireEvent.click(screen.getByTestId("activity-line"));
+    fireEvent.click(screen.getByTestId("activity-step-detail"));
+    expect(screen.getByTestId("activity-step-detail")).toBeInTheDocument();
+  });
 });

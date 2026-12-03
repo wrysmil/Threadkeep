@@ -60,6 +60,7 @@ export function ActivityStep({
     setInternalDetailOpen(open);
     onDetailExpandedChange?.(open);
   };
+  const toggleDetail = () => setDetailOpen(!detailOpen);
   const toggleLabel = detailOpen ? t("thread.activity.hideDetails") : t("thread.activity.viewDetails");
   const state = tone === "neutral" ? null : toolStates[tone];
   const statusLabel = state ? t(`thread.subagentExecution.activityStatus.${state.key}`) : undefined;
@@ -73,7 +74,12 @@ export function ActivityStep({
     <div
       data-testid="activity-step"
       aria-label={ariaLabel}
-      className={cn("grid min-w-0 grid-cols-[1.125rem_minmax(0,1fr)] gap-2 py-1 text-[13px] leading-6", className)}
+      onClick={detail ? toggleDetail : undefined}
+      className={cn(
+        "grid min-w-0 grid-cols-[1.125rem_minmax(0,1fr)] gap-2 py-1 text-[13px] leading-6",
+        detail && "cursor-pointer rounded-control transition-colors hover:bg-muted/45",
+        className,
+      )}
       style={style}
     >
       <span className="flex h-6 items-center justify-center text-muted-foreground" aria-hidden>
@@ -100,7 +106,6 @@ export function ActivityStep({
               aria-label={toggleLabel}
               aria-expanded={detailOpen}
               data-testid="activity-step-details-toggle"
-              onClick={() => setDetailOpen(!detailOpen)}
               className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-control text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <ChevronRight className={cn("h-3.5 w-3.5 transition-transform motion-reduce:transition-none", detailOpen && "rotate-90")} aria-hidden />
@@ -111,6 +116,7 @@ export function ActivityStep({
           <div
             data-testid="activity-step-detail"
             ref={detailBoxRef}
+            onClick={(event) => event.stopPropagation()}
             className={cn("mt-1 max-h-96 min-w-0 overflow-y-auto whitespace-pre-wrap border-l border-border pl-3 text-[13px] leading-relaxed text-muted-foreground [overflow-wrap:anywhere] scrollbar-thin scrollbar-track-transparent", detailClassName)}
           >
             {detail}
