@@ -321,7 +321,7 @@ export function ProjectDocumentsView({ onDirtyChange, onBusyChange }: {
 
   return (
     <div className="motion-stagger min-w-0 space-y-4" data-testid="project-documents-view">
-      <header className={cn("flex flex-wrap items-end justify-between gap-x-6 gap-y-3 pb-0.5", detailTarget && "hidden lg:flex")}>
+      <header className={cn("relative z-10 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 pb-0.5", detailTarget && "hidden lg:flex")}>
         <div>
           <h2 className="text-base font-semibold tracking-tight">{text("heading")}</h2>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{text("subtitle")}</p>

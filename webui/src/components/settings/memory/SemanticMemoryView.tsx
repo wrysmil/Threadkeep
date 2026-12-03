@@ -34,21 +34,32 @@ export function SemanticMemoryView() {
   const { text } = useMemoryCopy();
   const { token } = useClient();
   const [tab, setTab] = useState<ViewTab>("overview");
-  const [workspace, setWorkspace] = useState("");
-  const [workspaces, setWorkspaces] = useState<MemoryWorkspace[]>([]);
+  const [selectedId, setSelectedId] = useState("");
+  const [workspaces, setWorkspaces] = useState<MemoryWorkspace[] | null>(null);
+  const [workspaceError, setWorkspaceError] = useState<string | null>(null);
+  const [workspaceReload, setWorkspaceReload] = useState(0);
   const [recallSeed, setRecallSeed] = useState("");
   const [editing, setEditing] = useState(false);
   const [revision, setRevision] = useState(0);
 
   useEffect(() => {
     let current = true;
-    void fetchSemanticGraph(token, { limit: 1 }).then((result) => {
-      if (current) setWorkspaces(result.workspace_options ?? []);
-    }).catch(() => undefined);
+    void fetchSemanticGraph(token, { workspace: "default", limit: 1 }).then((result) => {
+      if (!current) return;
+      const available = result.workspace_options ?? [];
+      setWorkspaces([
+        ...available.filter((item) => item.id !== "default"),
+        ...available.filter((item) => item.id === "default"),
+      ]);
+      setWorkspaceError(null);
+    }).catch((reason: unknown) => {
+      if (current) setWorkspaceError(String(reason));
+    });
     return () => { current = false; };
-  }, [token]);
+  }, [token, workspaceReload]);
 
-  const allWorkspaces = text("全部工作区", "All workspaces");
+  const selectedWorkspace = workspaces?.find((item) => item.id === selectedId) ?? workspaces?.[0];
+  const workspace = selectedWorkspace?.id ?? "";
   const options = [
     { value: "overview", label: text("概览", "Overview") },
     { value: "recall", label: text("检索", "Recall") },
@@ -77,16 +88,15 @@ export function SemanticMemoryView() {
               ariaLabel={text("记忆工作区", "Memory workspace")}
               className="w-52"
               value={workspace}
-              options={[
-                { value: "", label: allWorkspaces },
-                ...workspaces
-                  .filter((item) => item.id !== "default")
-                  .map((item) => ({ value: item.id, label: item.name, hint: item.path })),
-              ]}
-              onChange={(next) => { setWorkspace(next); setRecallSeed(""); }}
+              disabled={!selectedWorkspace}
+              placeholder={workspaces === null && !workspaceError
+                ? text("加载中", "Loading")
+                : text("无可用工作区", "No available workspaces")}
+              options={(workspaces ?? []).map((item) => ({ value: item.id, label: item.name, hint: item.path }))}
+              onChange={(next) => { setSelectedId(next); setRecallSeed(""); }}
             />
           </label>
-          <Button size="sm" onClick={() => setEditing(true)}>
+          <Button size="sm" disabled={!selectedWorkspace} onClick={() => setEditing(true)}>
             <Plus className="mr-1.5 h-4 w-4" aria-hidden />
             {text("存入记忆", "Remember")}
           </Button>
@@ -100,7 +110,13 @@ export function SemanticMemoryView() {
         onChange={(next) => { setRecallSeed(""); setTab(next); }}
       />
 
-      <div key={tab + "-" + workspace} className="motion-fade-in-up min-w-0">
+      {workspaceError && <ErrorState error={workspaceError} onRetry={() => {
+        setWorkspaceError(null);
+        setWorkspaceReload((value) => value + 1);
+      }} />}
+      {!workspaceError && workspaces === null && <Loading />}
+      {workspaces?.length === 0 && <Empty>{text("暂无工作区", "No workspaces yet")}</Empty>}
+      {selectedWorkspace && <div key={tab + "-" + workspace} className="motion-fade-in-up min-w-0">
         {tab === "overview" && (
           <OverviewView key={workspace} workspace={workspace} revision={revision} onOpenRecall={openRecall} />
         )}
@@ -108,14 +124,14 @@ export function SemanticMemoryView() {
           <RecallView
             key={workspace}
             workspace={workspace}
-            scopeName={workspaces.find((item) => item.id === workspace)?.name || allWorkspaces}
+            scopeName={selectedWorkspace.name}
             seed={recallSeed}
           />
         )}
         {tab === "content" && <MemoryListView key={workspace + "-" + revision} workspaceOverride={workspace} />}
         {tab === "entities" && <EntitiesView key={workspace + "-" + revision} workspace={workspace} />}
-      </div>
-      {editing && (
+      </div>}
+      {editing && workspaces && selectedWorkspace && (
         <MemoryEditDialog
           memory={null}
           workspaces={workspaces}
@@ -198,7 +214,7 @@ function OverviewView({ workspace, revision, onOpenRecall }: {
 
   useEffect(() => {
     let current = true;
-    void fetchSemanticGraph(token, { workspace: workspace || undefined }).then((result) => {
+    void fetchSemanticGraph(token, { workspace }).then((result) => {
       if (current) { setData(result); setError(null); }
     }).catch((reason: unknown) => {
       if (current) setError(String(reason));
@@ -298,7 +314,7 @@ function RecallView({ workspace, scopeName, seed }: { workspace: string; scopeNa
     let current = true;
     void recallSemanticMemories(token, submitted.query, {
       mode: submitted.mode, type: submitted.type || undefined,
-      workspace: workspace || undefined, limit: 10,
+      workspace, limit: 10,
     }).then((result) => {
       if (current) setItems(result.items);
     }).catch((reason: unknown) => {
@@ -409,7 +425,7 @@ function EntitiesView({ workspace }: { workspace: string }) {
     setLoading(true);
     setError(null);
     try {
-      const result = await fetchSemanticEntities(token, { workspace: workspace || undefined, entity: name || undefined });
+      const result = await fetchSemanticEntities(token, { workspace, entity: name || undefined });
       if (request === requestId.current) setData(result);
     } catch (reason) {
       if (request === requestId.current) setError(String(reason));
@@ -487,7 +503,7 @@ function RelatedMemories({ id, workspace }: { id: string; workspace: string }) {
 
   useEffect(() => {
     let current = true;
-    void fetchRelatedMemories(token, id, { workspace: workspace || undefined, limit: 8 }).then((result) => {
+    void fetchRelatedMemories(token, id, { workspace, limit: 8 }).then((result) => {
       if (current) setData(result);
     }).catch((reason: unknown) => {
       if (current) setError(String(reason));
