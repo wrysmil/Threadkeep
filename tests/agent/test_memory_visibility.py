@@ -71,7 +71,7 @@ def test_channel_without_workspace_sees_only_global(tmp_path: Path) -> None:
 
 @pytest.mark.asyncio
 async def test_retrieval_section_forwards_visibility_to_engine(tmp_path: Path) -> None:
-    """loop → context → engine 的自动注入保留可见集合。"""
+    """按需召回入口保留可见集合（每轮自动注入已移除）。"""
     from nanobot.memory.retrieval.candidate import MemoryHit
 
     seen = []
@@ -88,11 +88,10 @@ async def test_retrieval_section_forwards_visibility_to_engine(tmp_path: Path) -
                 )
             ]
 
-    loop = object.__new__(AgentLoop)
-    loop.context = ContextBuilder(
+    builder = ContextBuilder(
         tmp_path, active_retrieval_enabled=True, retrieval_engine=cast(Any, _Engine()),
     )
-    section = await loop._compute_retrieval_section(
+    section, _ids = await builder._build_memory_section_with_ids(
         query="创作灵感", recent_messages=[], workspace_ids=("default", "ws-a"),
     )
     assert "命中" in section

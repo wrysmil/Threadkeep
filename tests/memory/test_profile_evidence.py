@@ -39,7 +39,7 @@ async def test_recall_does_not_reextract_old_profile(tmp_path, evidence):
     extractor = MemoryExtractor(db, _runtime(items))
     session = Session(key="recall-only", messages=[
         {"role": "user", "content": "还记得我养的猫吗"},
-        {"role": "assistant", "tool_calls": [{"id": "c", "function": {"name": "memory_search", "arguments": '{"query":"猫"}'}}]},
+        {"role": "assistant", "tool_calls": [{"id": "c", "function": {"name": "memory_space_recall", "arguments": '{"query":"猫"}'}}]},
         {"role": "tool", "tool_call_id": "c", "content": "；".join(old)},
         {"role": "assistant", "content": "记得，咪咪。你住杭州，做后端，咖啡不加糖。"},
     ])

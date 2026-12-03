@@ -8,7 +8,6 @@ import pytest
 
 from nanobot.agent.context import ContextBuilder
 from nanobot.agent.memory import Consolidator, MemoryStore
-from nanobot.agent.tools.memory_search import MemorySearchTool
 from nanobot.memory.context import RecalledMemorySection
 from nanobot.memory.database import MemoryDatabase
 from nanobot.memory.models import Episode, Memory
@@ -53,7 +52,7 @@ def _counts(database: MemoryDatabase) -> tuple[int, int, int]:
 async def test_tool_output_counts_facts_without_recalling_episodes(records):
     database, *_ = records
     engine = RetrievalEngine(store=MemoryStoreAdapter(database))
-    result = await MemorySearchTool(lambda: engine).execute(query="Python")
+    result = await engine.retrieve(query="Python", recent_messages=[], max_tokens=500)
     assert "Python preference" in result and "Python history" not in result
     assert _counts(database) == (1, 1, 0)
 
@@ -116,7 +115,7 @@ def test_final_context_counts_once_after_core_recall_deduplication(records, tmp_
         include_memory=True, retrieved_memory_section=recalled,
     )
     assert result.count(fact.content) == 1
-    assert _counts(database) == (1, 1, 1)
+    assert _counts(database) == (1, 0, 1)
 
 
 async def test_preliminary_context_selection_does_not_count(records, tmp_path):
@@ -152,7 +151,7 @@ async def test_statistics_failure_does_not_break_tool_or_context(records, tmp_pa
 
     monkeypatch.setattr(MemoryStoreAdapter, "record_accesses", fail)
     engine = RetrievalEngine(store=MemoryStoreAdapter(database))
-    assert fact.content in await MemorySearchTool(lambda: engine).execute(query="Python")
+    assert fact.content in await engine.retrieve(query="Python", recent_messages=[], max_tokens=500)
     result = ContextBuilder(workspace=tmp_path).build_system_prompt(
         include_memory=False,
         retrieved_memory_section=RecalledMemorySection("", [hit_from_memory(fact)]),
@@ -160,7 +159,7 @@ async def test_statistics_failure_does_not_break_tool_or_context(records, tmp_pa
     assert fact.content in result
 
 
-def test_token_estimate_includes_memory_without_recording_access(records, tmp_path, monkeypatch):
+def test_token_estimate_does_not_auto_inject_semantic_memory(records, tmp_path, monkeypatch):
     database, fact, *_ = records
     builder = ContextBuilder(workspace=tmp_path)
     probe_prompts = []
@@ -178,8 +177,8 @@ def test_token_estimate_includes_memory_without_recording_access(records, tmp_pa
     session.add_message("user", "hello")
     runtime = SimpleNamespace(provider=None, model="test")
     assert consolidator.estimate_session_prompt_tokens(session, runtime=runtime) == (123, "test")
-    assert fact.content in probe_prompts[0]
+    # 语义记忆不再每轮自动注入：探测与真实 prompt 都不应带上核心事实，也不计访问。
+    assert fact.content not in probe_prompts[0]
     assert _counts(database) == (0, 0, 0)
-    # 同一条真实 prompt 路径仍然计数，探测开关不应修改共享 builder 状态。
     builder.build_messages(history=[], current_message="hello")
-    assert _counts(database) == (1, 1, 0)
+    assert _counts(database) == (0, 0, 0)

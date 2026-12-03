@@ -80,6 +80,16 @@ class WebUIMemoryError(WebUISettingsError):
 # ---- payload converters -----------------------------------------------------
 
 
+def _review_due(memory: Memory) -> bool:
+    """是否已到复核期（engram 式：到期只是待复核，不是失效）。"""
+    from nanobot.memory.decay import review_due
+
+    try:
+        return review_due(memory, now=datetime.now(timezone.utc))
+    except Exception:  # noqa: BLE001 - 复核状态读不到不该影响整页渲染
+        return False
+
+
 def memory_payload(m: Memory, context: PresentationContext | None = None) -> dict[str, Any]:
     """Serialise a ``Memory`` to the JSON shape the WebUI expects."""
     presentation = context or PresentationContext(None, [])
@@ -102,6 +112,9 @@ def memory_payload(m: Memory, context: PresentationContext | None = None) -> dic
         "decay_rate": m.decay_rate,
         "expires_at": m.expires_at,
         "last_accessed_at": m.last_accessed_at,
+        "review_after": m.review_after,
+        "last_reviewed_at": m.last_reviewed_at,
+        "review_due": _review_due(m),
         "superseded_by": m.superseded_by,
         "source_episode_id": m.source_episode_id,
         "scope": m.scope,
@@ -916,6 +929,21 @@ def update_memory(
     _refresh_memory_md_after_mutation(services.workspace_id, services)
     _, _, context = _read_presentation(services)
     return {"memory": memory_payload(updated, context)}
+
+
+def mark_memory_reviewed(services: MemoryServices, memory_id: str) -> dict[str, Any]:
+    """复核一条记忆：重置 ``last_reviewed_at`` 并把复核期排到下一个周期。"""
+    from nanobot.memory.decay import mark_reviewed
+
+    with services.database.connect() as conn:
+        existing = get_memory(conn, memory_id)
+        if existing is None:
+            raise WebUIMemoryError("memory not found", status=404)
+        if not mark_reviewed(conn, memory_id):
+            raise WebUIMemoryError("memory not found", status=404)
+        updated = get_memory(conn, memory_id)
+    assert updated is not None
+    return {"memory": memory_payload(updated), "ok": True}
 
 
 def delete_memory(services: MemoryServices, memory_id: str) -> dict[str, Any]:

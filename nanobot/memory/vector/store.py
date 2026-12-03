@@ -102,16 +102,17 @@ class VectorStore:
         os.environ.setdefault("ANONYMIZED_TELEMETRY", "False")
         os.environ.setdefault("CHROMA_TELEMETRY", "False")
 
+        # 先探测重依赖：缺失时立即 ImportError 进入冷却，不触发模型下载。
+        import chromadb
+        from chromadb.config import Settings as ChromaSettings
+        from sentence_transformers import SentenceTransformer
+
         model_hub.apply_source_env(self._settings.download_source)
         model_path = model_hub.ensure_model(
             self._settings.model,
             source=self._settings.download_source,
             local_dir=self._settings.local_model_dir,
         )
-
-        import chromadb
-        from chromadb.config import Settings as ChromaSettings
-        from sentence_transformers import SentenceTransformer
 
         model = SentenceTransformer(model_path, device=self._settings.device)
 

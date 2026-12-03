@@ -136,7 +136,7 @@ class _MemoryAdminBase(Tool):
 
     @classmethod
     def enabled(cls, ctx: ToolContext) -> bool:
-        """记忆总开关关着时，工具根本不出现（与 ``memory_search`` 同模式）。"""
+        """记忆总开关关着时，工具根本不出现（与 ``memory_space_recall`` 同模式）。"""
         attrs = getattr(ctx, "attributes", {}) or {}
         gate = attrs.get("memory_write_enabled")
         if callable(gate):
@@ -398,7 +398,7 @@ class AddMemoryTool(_MemoryAdminBase):
 class MemoryRememberTool(AddMemoryTool):
     """语义记忆 API 的统一写入名称，保留 ``add_memory`` 作为兼容别名。"""
 
-    name: ClassVar[str] = "memory_remember"
+    name: ClassVar[str] = "memory_space_remember"
     _request_scoped: ClassVar[bool] = True
     description: ClassVar[str] = (
         "将用户明确要求长期保留的事实、偏好、规则或经验写入语义记忆。"
@@ -619,7 +619,7 @@ class MemoryForgetTool(_MemoryAdminBase):
 
     @property
     def name(self) -> str:
-        return "memory_forget"
+        return "memory_space_forget"
 
     @property
     def description(self) -> str:

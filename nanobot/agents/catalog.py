@@ -54,7 +54,7 @@ TOOL_CATEGORIES: dict[str, str] = {
     "notebook_edit": "execution",
     "web_search": "web",
     "web_fetch": "web",
-    "memory_search": "memory",
+    "memory_space_recall": "memory",
     "cron": "scheduling",
     "session_messages": "session",
     "sessions": "session",

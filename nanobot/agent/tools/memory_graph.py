@@ -46,7 +46,7 @@ def _visibility_provider(ctx: ToolContext) -> Callable[[], Sequence[str]]:
 class MemoryLinkTool(Tool):
     @property
     def name(self) -> str:
-        return "memory_link"
+        return "memory_space_link"
 
     @property
     def description(self) -> str:
@@ -93,7 +93,7 @@ class MemoryLinkTool(Tool):
 class MemoryRelatedTool(Tool):
     @property
     def name(self) -> str:
-        return "memory_related"
+        return "memory_space_related"
 
     @property
     def description(self) -> str:
@@ -133,3 +133,51 @@ class MemoryRelatedTool(Tool):
             "edges": edges,
             "total": total,
         }, ensure_ascii=False)
+
+
+@tool_parameters(
+    tool_parameters_schema(
+        id=StringSchema("要复核的记忆稳定 ID", min_length=1),
+    )
+)
+class MemoryReviewTool(Tool):
+    """复核一条记忆：确认它仍然有效，重置复核期。"""
+
+    @property
+    def name(self) -> str:
+        return "memory_space_review"
+
+    @property
+    def description(self) -> str:
+        return (
+            "确认一条长期记忆仍然有效并重置它的复核期。"
+            "记忆到期后只是待复核，不会失效；复核后下一个复核期重新开始。"
+        )
+
+    def __init__(self, database: Callable[[], Any | None]) -> None:
+        self._database = database
+
+    @classmethod
+    def create(cls, ctx: ToolContext) -> Tool:
+        return cls(_provider(ctx, "runtime_memory_database"))
+
+    @classmethod
+    def enabled(cls, ctx: ToolContext) -> bool:
+        return ctx.attributes.get("runtime_memory_database") is not None
+
+    async def execute(self, *, id: str, **kwargs: Any) -> str:
+        database = self._database()
+        if database is None:
+            return ToolResult.error("语义记忆存储不可用")
+        from nanobot.memory.decay import mark_reviewed
+
+        memory_id = (id or "").strip()
+        if not memory_id:
+            return ToolResult.error("id 不能为空")
+        try:
+            with database.connect() as conn:
+                if not mark_reviewed(conn, memory_id):
+                    return ToolResult.error("找不到该记忆")
+        except Exception as exc:  # noqa: BLE001 - 复核失败不该打断对话
+            return ToolResult.error(f"复核失败：{exc}")
+        return json.dumps({"ok": True, "id": memory_id}, ensure_ascii=False)

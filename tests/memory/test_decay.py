@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import uuid
 from dataclasses import replace
 from datetime import datetime, timedelta, timezone
@@ -42,7 +43,7 @@ def _mem(
     *,
     importance: float = 0.3,
     decay_rate: float = 0.1,
-    created_days_ago: float = 60,
+    created_days_ago: float = 400,
     last_accessed_days_ago: float | None = None,
 ) -> Memory:
     created = _iso(created_days_ago)
@@ -232,9 +233,9 @@ def test_run_writes_audit_row(services):
 
 
 def test_interrupted_run_resumes_from_checkpoint(services, monkeypatch):
-    first = _mem("第一条老事实", created_days_ago=90)
-    second = _mem("第二条老事实", created_days_ago=80)
-    third = _mem("第三条老事实", created_days_ago=70)
+    first = _mem("第一条老事实", created_days_ago=420)
+    second = _mem("第二条老事实", created_days_ago=410)
+    third = _mem("第三条老事实", created_days_ago=400)
     _seed(services, first, second, third)
 
     monkeypatch.setattr(decay, "_SCAN_BATCH", 1)
@@ -320,3 +321,122 @@ def test_run_consolidation_for_all_workspaces_accepts_explicit_ids(services):
 
     assert [ws for ws, _ in results] == [WS]
     assert results[0][1].stats.archived == 1
+
+
+# ---------------------------------------------------------------------------
+# engram 式复核排期：到期只是待复核，不直接归档
+# ---------------------------------------------------------------------------
+
+
+def test_young_fact_is_not_review_due_or_archived(services):
+    memory = _mem("刚记不久的普通事实", importance=0.3, created_days_ago=30)
+    _seed(services, memory)
+
+    report = decay.run_consolidation(services.database, workspace_id=WS)
+
+    assert report.stats.review_due == 0
+    assert report.stats.archived == 0
+    assert _get(services, memory.id).expires_at is None
+
+
+def test_old_fact_is_review_due_before_archive_threshold(services):
+    #  importance 0.9 以下、到期但留存仍高于阈值 → 待复核而不归档。
+    memory = _mem("到期但还值得保留的事实", importance=0.8, created_days_ago=200)
+    _seed(services, memory)
+
+    report = decay.run_consolidation(services.database, workspace_id=WS)
+
+    assert report.stats.review_due == 1
+    assert report.stats.archived == 0
+    assert _get(services, memory.id).expires_at is None
+
+
+def test_mark_reviewed_resets_schedule(services):
+    memory = _mem("需要复核的老事实", importance=0.3, created_days_ago=400)
+    _seed(services, memory)
+
+    with services.database.connect() as conn:
+        assert decay.mark_reviewed(conn, memory.id) is True
+
+    stored = _get(services, memory.id)
+    assert stored.last_reviewed_at is not None
+    assert stored.review_after is not None
+    report = decay.run_consolidation(services.database, workspace_id=WS)
+    assert report.stats.archived == 0
+    assert report.stats.review_due == 0
+
+
+# ---------------------------------------------------------------------------
+# 复核排期接线：写入即排期、复核重置、恢复旧规则误归档
+# ---------------------------------------------------------------------------
+
+
+def test_new_memory_gets_review_schedule_on_write(services):
+    memory = _mem("新写入的事实", importance=0.5, created_days_ago=1)
+    _seed(services, memory)
+
+    stored = _get(services, memory.id)
+    assert stored.review_after
+    # 复核期以创建时间为基点：1 天前创建的 fact → 约 180 天后到期。
+    due = datetime.fromisoformat(stored.review_after)
+    assert 175 <= (due - datetime.now(timezone.utc)).days <= 181
+
+
+def test_mark_reviewed_resets_schedule_and_clears_due(services):
+    memory = _mem("需要复核的事实", importance=0.5, created_days_ago=200)
+    _seed(services, memory)
+    assert decay.review_due(_get(services, memory.id), now=datetime.now(timezone.utc))
+
+    with services.database.connect() as conn:
+        assert decay.mark_reviewed(conn, memory.id) is True
+
+    reviewed = _get(services, memory.id)
+    assert reviewed.last_reviewed_at is not None
+    assert reviewed.review_after > datetime.now(timezone.utc).isoformat()
+    assert decay.review_due(reviewed, now=datetime.now(timezone.utc)) is False
+
+
+def test_restore_legacy_archives_only_touches_old_rule_rows(services):
+    legacy = _mem("旧规则误归档的事实", importance=0.3, created_days_ago=400)
+    _seed(services, legacy)
+    with services.database.connect() as conn:
+        conn.execute(
+            "UPDATE memories SET expires_at = ?, metadata = ? WHERE id = ?",
+            (
+                _iso(1),
+                json.dumps(
+                    {"decay_archived": {"at": _iso(1), "importance_score": 0.3, "decay_rate": 0.1}},
+                    ensure_ascii=False,
+                ),
+                legacy.id,
+            ),
+        )
+
+    stats = decay.restore_legacy_archives(services.database, workspace_id=WS)
+    assert stats == {"scanned": 1, "restored": 1}
+
+    restored = _get(services, legacy.id)
+    assert restored.expires_at is None
+    assert "decay_archived" not in restored.metadata
+    assert restored.metadata["decay_restored"]["importance_score"] == 0.3
+
+
+def test_restore_legacy_archives_skips_new_rule_rows(services):
+    memory = _mem("新规则归档的事实", importance=0.3, created_days_ago=400)
+    _seed(services, memory)
+    with services.database.connect() as conn:
+        conn.execute(
+            "UPDATE memories SET expires_at = ?, metadata = ? WHERE id = ?",
+            (
+                _iso(1),
+                json.dumps(
+                    {"decay_archived": {"at": _iso(1), "effective_importance": 0.01}},
+                    ensure_ascii=False,
+                ),
+                memory.id,
+            ),
+        )
+
+    stats = decay.restore_legacy_archives(services.database, workspace_id=WS)
+    assert stats["restored"] == 0
+    assert _get(services, memory.id).expires_at is not None

@@ -585,8 +585,8 @@ def _run_gateway(
     _memory_services = MemoryServices.for_workspace(
         _MEMORY_WORKSPACE_ID, config.workspace_path,
     )
-    # 向量层：默认 search_backend="fts5" → VectorSettings.enabled=False →
-    # 不建目录、不起线程、不联网（D5）。启用时才构造 store。
+    # 向量层：默认 search_backend="chromadb" → 启用向量层；依赖缺失或初始化
+    # 失败时自动降级 FTS5。显式配置其它后端时不建目录、不起线程、不联网。
     _vector_settings = config.agents.defaults.memory_vector.to_vector_settings(
         enabled=(config.agents.defaults.memory_search_backend == "chromadb")
     )
@@ -632,7 +632,7 @@ def _run_gateway(
         recovery_admission=recovery,
         memory_extraction_enabled=True,
         memory_services=_memory_services,
-        active_retrieval_enabled=True,
+        active_retrieval_enabled=False,
         retrieval_engine=_retrieval_engine,
         memory_enabled_provider=_memory_enabled_provider,
     )

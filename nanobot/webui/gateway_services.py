@@ -243,6 +243,7 @@ def build_memory_operations(
         create_memory=partial(memory_api.create_memory, services),
         update_memory=partial(memory_api.update_memory, services),
         delete_memory=partial(memory_api.delete_memory, services),
+        review_memory=partial(memory_api.mark_memory_reviewed, services),
         # reindex/sync 不注入 indexer/vector_runtime：由 memory_api 内部 fallback
         # 到进程级单例（get_active_indexer / get_active_store），与写路径钩子同构，
         # 规避双 VectorStore 撞 ChromaDB 内部 sqlite 锁。

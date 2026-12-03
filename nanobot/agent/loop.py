@@ -10,7 +10,7 @@ import inspect
 import os
 import time
 import weakref
-from collections.abc import Coroutine, Iterable, Mapping, Sequence
+from collections.abc import Coroutine, Iterable, Mapping
 from contextlib import AbstractContextManager, ExitStack, nullcontext, suppress
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -1254,7 +1254,7 @@ class AgentLoop:
                 "retrieval_engine": self._retrieval_engine,
                 "memory_workspace_ids": self._memory_workspace_ids_for_key,
                 # 记忆写入工具（P1）：服务按需解析 + 用户侧总开关门控。
-                # 总开关关着时工具根本不注册，与 memory_search 同模式。
+                # 总开关关着时工具根本不注册，与 memory_space_recall 同模式。
                 "memory_services": self._memory_services_for_tools,
                 "memory_write_enabled": self._memory_write_enabled,
                 # 运行时记忆（热记忆）：数据库与作用域都按需解析，注册期不建库。
@@ -1263,7 +1263,7 @@ class AgentLoop:
                 "runtime_memory_write_enabled": self._memory_write_enabled,
                 "project_documents_service": self._project_document_service_for_tools,
                 "project_documents_enabled": self._memory_write_enabled,
-                # 知识工具（RAG）：与 memory_search 同模式注入；值是可调用的惰性
+                # 知识工具（RAG）：与 memory_space_recall 同模式注入；值是可调用的惰性
                 # provider，注册期不构造服务（服务构造会建库目录、导入 Chroma）。
                 "knowledge_service": self._knowledge_service_for_tools,
                 "knowledge_workspace_ids": self._memory_workspace_ids_for_key,
@@ -2881,15 +2881,9 @@ class AgentLoop:
             # prompt assembly and the first model checkpoint.
             self.sessions.save(session)
         ctx.transcript_input = self._build_transcript_input(ctx)
-        # Phase 3 Layer 4 Active Retrieval (T-13): pre-compute the retrieval
-        # block here so the sync ``transcript_builder`` partial inside
-        # ``_run_agent_loop`` can pick it up via ``build_system_prompt``.
-        # Failure-isolated — never breaks BUILD even if retrieval errors out.
-        ctx.pending_retrieved_memory_section = await self._compute_retrieval_section(
-            query=ctx.msg.content,
-            recent_messages=list(ctx.history),
-            workspace_ids=self._memory_workspace_ids_for_turn(ctx),
-        )
+        # 语义记忆不再每轮自动注入：常驻上下文只由运行时记忆提供，
+        # 长期证据交给 memory_space_recall 按需检索。
+        ctx.pending_retrieved_memory_section = ""
         # Working Memory: 同样在 BUILD 阶段预计算并门控完毕，只把最终字符串
         # 交给同步的 transcript_builder 透传。失败隔离在方法内部。
         ctx.pending_working_memory_section = self._compute_runtime_memory_section(ctx)
@@ -2984,36 +2978,6 @@ class AgentLoop:
         return self._memory_workspace_ids_for_path(
             project_path if isinstance(project_path, str) else None
         )
-
-    async def _compute_retrieval_section(
-        self,
-        *,
-        query: str,
-        recent_messages: list[dict[str, Any]],
-        workspace_ids: Sequence[str] | None = None,
-    ) -> str:
-        """Compute the Layer 4 retrieval markdown block (T-13).
-
-        Returns ``""`` when the feature is disabled, when the engine is not
-        wired, when the preprocessor gate short-circuits, or when retrieval
-        raises. Never propagates exceptions to the caller — failures must not
-        block the BUILD stage.
-        """
-        try:
-            section, _injected_ids = await self.context._build_memory_section_with_ids(
-                query=query,
-                recent_messages=recent_messages,
-                workspace_ids=workspace_ids,
-            )
-            return section
-        except Exception as exc:  # noqa: BLE001 - 记忆注入失败不该打断对话
-            logger.warning(
-                "Active retrieval failed during _build_turn; "
-                "system prompt will omit the Layer 4 block: {}: {!r}",
-                type(exc).__name__,
-                exc,
-            )
-            return ""
 
     async def _run_turn(self, ctx: TurnContext) -> None:
         runtime = ctx.require_runtime()

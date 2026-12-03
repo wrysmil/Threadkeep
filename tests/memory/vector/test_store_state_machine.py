@@ -32,6 +32,12 @@ def _settings(**kw) -> VectorSettings:
     return VectorSettings(**base)
 
 
+@pytest.fixture(autouse=True)
+def _no_background_load(monkeypatch):
+    """状态机测试只验证状态迁移，不真正启动模型加载线程。"""
+    monkeypatch.setattr(VectorStore, "_start_background_load", lambda self: None)
+
+
 def test_disabled_store_is_inert(tmp_path):
     """D5：enabled=False 时不建目录、不起线程、不联网。"""
     s = VectorStore(_settings(enabled=False), workspace=tmp_path)

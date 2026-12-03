@@ -314,7 +314,7 @@ def _memory_loop_wiring(
     return {
         "memory_extraction_enabled": True,
         "memory_services": services,
-        "active_retrieval_enabled": True,
+        "active_retrieval_enabled": False,
         "retrieval_engine": engine,
         "memory_enabled_provider": lambda: True,
     }

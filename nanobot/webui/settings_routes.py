@@ -176,6 +176,7 @@ _SYSTEM_ROUTES = {
     "/api/settings/memory/memories/create": "memory-create",
     "/api/settings/memory/memories/update": "memory-update",
     "/api/settings/memory/memories/delete": "memory-delete",
+    "/api/settings/memory/memories/review": "memory-review",
     "/api/settings/memory/stats": "memory-stats",
     "/api/settings/memory/vector/reindex": "vector-reindex",
     "/api/settings/memory/vector/sync": "vector-sync",
@@ -388,6 +389,7 @@ def _null_memory_operations() -> MemorySettingsOperations:
         create_memory=_unavailable,
         update_memory=_unavailable,
         delete_memory=_unavailable,
+        review_memory=_unavailable,
         reindex_vector=_unavailable,
         sync_vector=_unavailable,
         refresh_memory_md=_unavailable,  # 🆕 WU-4

@@ -317,8 +317,11 @@ class ContextBuilder:
                 "recalled memory must come from the retrieval engine"
             )
         hits = list(cast(Sequence[MemoryHit], recalled)) if recalled is not None else []
+        # 核心事实不再每轮注入：常驻上下文只保留运行时记忆（working_text），
+        # 长期证据由 memory_space_recall 按需检索。select_core_facts 仍保留
+        # 给索引渲染/管理面使用。
         selection = select_memory_context(
-            core_hits=self._load_core_hits() if include_memory else [],
+            core_hits=[],
             working_text=working_text,
             recalled_hits=hits,
             max_tokens=MEMORY_CONTEXT_MAX_TOKENS,

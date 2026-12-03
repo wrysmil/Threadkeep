@@ -8,9 +8,9 @@ from nanobot.memory.vector.settings import VectorSettings
 from nanobot.memory.vector.store import VectorStore
 
 
-def test_default_config_creates_no_vector_artifacts(tmp_path):
-    """D5：默认配置下不建 chromadb 目录、不起线程、无网络。"""
-    d = AgentDefaults()
+def test_disabled_backend_creates_no_vector_artifacts(tmp_path):
+    """显式关闭向量后端时不建 chromadb 目录、不起线程、无网络。"""
+    d = AgentDefaults(memorySearchBackend="fts5")
     s = d.memory_vector.to_vector_settings(
         enabled=(d.memory_search_backend == "chromadb")
     )

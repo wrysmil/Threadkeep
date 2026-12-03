@@ -57,6 +57,7 @@ _INSERT_MEMORY_SQL = """
         id, content, type, priority, source,
         importance_score, access_count, tags, subject, predicate,
         confidence, decay_rate, expires_at, last_accessed_at,
+        review_after, last_reviewed_at,
         superseded_by, source_episode_id,
         scope, scope_owner, agent_id, user_id, workspace_id, metadata,
         created_at, updated_at
@@ -64,6 +65,7 @@ _INSERT_MEMORY_SQL = """
         :id, :content, :type, :priority, :source,
         :importance_score, :access_count, :tags, :subject, :predicate,
         :confidence, :decay_rate, :expires_at, :last_accessed_at,
+        :review_after, :last_reviewed_at,
         :superseded_by, :source_episode_id,
         :scope, :scope_owner, :agent_id, :user_id, :workspace_id, :metadata,
         :created_at, :updated_at
@@ -72,7 +74,16 @@ _INSERT_MEMORY_SQL = """
 
 
 def add_memory(conn: sqlite3.Connection, memory: Memory) -> None:
-    """插入一条 memory 行。"""
+    """插入一条 memory 行。
+
+    写入即排上第一次复核期（``review_after``）：engram 式生命周期要求每条记忆
+    都有明确的复核日期，否则盘账只能靠 ``created_at`` 兜底推算，编辑过的时间
+    会让复核期漂移。
+    """
+    if not memory.review_after:
+        from nanobot.memory.decay import schedule_review
+
+        memory.review_after = schedule_review(memory)
     conn.execute(_INSERT_MEMORY_SQL, memory.to_row())
 
 
@@ -80,6 +91,7 @@ _SELECT_MEMORY_COLUMNS = """
     id, content, type, priority, source,
     importance_score, access_count, tags, subject, predicate,
     confidence, decay_rate, expires_at, last_accessed_at,
+    review_after, last_reviewed_at,
     superseded_by, source_episode_id,
     scope, scope_owner, agent_id, user_id, workspace_id, metadata,
     created_at, updated_at
@@ -104,6 +116,8 @@ def _row_to_memory(row: sqlite3.Row) -> Memory:
         decay_rate=row['decay_rate'],
         expires_at=row['expires_at'],
         last_accessed_at=row['last_accessed_at'],
+        review_after=row['review_after'] if 'review_after' in row.keys() else None,
+        last_reviewed_at=row['last_reviewed_at'] if 'last_reviewed_at' in row.keys() else None,
         superseded_by=row['superseded_by'],
         source_episode_id=row['source_episode_id'],
         scope=row['scope'],

@@ -149,6 +149,7 @@ def test_memory_admin_registers_new_names_and_legacy_aliases(services):
             tools[tool.name] = tool
     assert isinstance(tools["add_memory"], AddMemoryTool)
     assert isinstance(tools["memory_delete"], MemoryDeleteTool)
-    assert isinstance(tools["memory_remember"], MemoryRememberTool)
-    assert isinstance(tools["memory_forget"], MemoryForgetTool)
-    assert {"memory_recall", "memory_related", "memory_link", "memory_search"} <= tools.keys()
+    assert isinstance(tools["memory_space_remember"], MemoryRememberTool)
+    assert isinstance(tools["memory_space_forget"], MemoryForgetTool)
+    assert {"memory_space_recall", "memory_space_related", "memory_space_link"} <= tools.keys()
+    assert "memory_search" not in tools

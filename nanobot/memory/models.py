@@ -62,6 +62,8 @@ class Memory:
     decay_rate: float = 0.1
     expires_at: str | None = None
     last_accessed_at: str | None = None
+    review_after: str | None = None
+    last_reviewed_at: str | None = None
     superseded_by: str | None = None
     source_episode_id: str | None = None
     scope: str = 'global'
@@ -90,6 +92,8 @@ class Memory:
             'decay_rate': self.decay_rate,
             'expires_at': self.expires_at,
             'last_accessed_at': self.last_accessed_at,
+            'review_after': self.review_after,
+            'last_reviewed_at': self.last_reviewed_at,
             'superseded_by': self.superseded_by,
             'source_episode_id': self.source_episode_id,
             'scope': self.scope,
@@ -121,6 +125,8 @@ class Memory:
             decay_rate=row['decay_rate'],
             expires_at=row['expires_at'],
             last_accessed_at=row['last_accessed_at'],
+            review_after=row.get('review_after'),
+            last_reviewed_at=row.get('last_reviewed_at'),
             superseded_by=row['superseded_by'],
             source_episode_id=row['source_episode_id'],
             scope=row['scope'],

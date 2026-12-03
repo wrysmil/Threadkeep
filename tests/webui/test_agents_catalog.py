@@ -119,7 +119,7 @@ def _real_tool_names() -> set[str]:
 
     ``name`` 是实例属性，不实例化拿不到。但改走 ``ToolLoader.load`` 也不
     行：那条路要过 ``enabled()`` 门禁、还要能构造出依赖注入的服务对象，
-    默认配置下 cron / memory_search / spawn 等会直接被筛掉，得到的不是全集。
+    默认配置下 cron / memory_space_recall / spawn 等会直接被筛掉，得到的不是全集。
 
     所以取 ``discover()`` 拿到的类，用 ``object.__new__`` 绕开 ``__init__``
     只读 ``name``——这些 name 都是字面量，不依赖实例状态。

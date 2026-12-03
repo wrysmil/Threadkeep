@@ -223,17 +223,17 @@ async def test_core_fact_and_recalled_hit_injected_once(tmp_path: Path):
     )
 
     assert prompt.count("用户偏好中文回答") == 1
-    assert "## 核心事实（当前有效记录）" in prompt
+    assert "## 核心事实（当前有效记录）" not in prompt
 
 
-def test_core_facts_injected_without_retrieval(tmp_path: Path):
+def test_core_facts_not_auto_injected(tmp_path: Path):
     _seed_fact(tmp_path, "用户使用 Windows 11")
     builder = _builder(tmp_path)
 
     prompt = builder.build_system_prompt(workspace=tmp_path, include_memory=True)
 
-    assert "用户使用 Windows 11" in prompt
-    assert "## 核心事实（当前有效记录）" in prompt
+    assert "用户使用 Windows 11" not in prompt
+    assert "## 核心事实（当前有效记录）" not in prompt
 
 
 def test_include_memory_false_omits_core_facts(tmp_path: Path):

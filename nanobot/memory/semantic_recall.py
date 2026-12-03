@@ -20,8 +20,14 @@ def recall_semantic(
     limit: int = 10,
     workspace_ids: Sequence[str] | None = None,
     memory_type: str | MemoryType | None = None,
+    record_access: bool = False,
 ) -> list[tuple[Memory, float]]:
-    """Return current memories ordered by the selected recall strategy."""
+    """Return current memories ordered by the selected recall strategy.
+
+    ``record_access=True`` 供 Agent 按需召回使用：命中即刷新
+    ``last_accessed_at`` / ``access_count``，让衰减把「刚查过」的记忆排除在
+    归档线外。管理页检索默认 ``False``，只读快照不计访问。
+    """
     text = query.strip()
     if not text:
         return []
@@ -77,4 +83,7 @@ def recall_semantic(
         results.append((memory, float(relevance)))
         if len(results) >= cap:
             break
+    if record_access and results:
+        with database.connect() as conn:
+            repository.touch_memories(conn, [memory.id for memory, _ in results])
     return results

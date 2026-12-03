@@ -1,44 +1,50 @@
-"""每日盘账（``memory_consolidate``）：规则级去重 + 衰减 + 归档（P2）。
+"""每日盘账（``memory_consolidate``）：规则级去重 + 复核排期 + 留存衰减 + 归档。
 
 与 Dream 的分工：Dream（每 2h）做增量抽取；本模块（每天 1 次）扫全库，只做
 规则级运算——零 LLM 调用，带时限与 checkpoint，超时下次续跑。Dream 的
 ``interval_h`` 降频会放大单次增量导致上下文截断，所以两件事永远分开跑。
 
-衰减公式::
+engram 式生命周期（Gentleman 复核排期 + Raya 留存曲线）::
 
-    effective = importance_score - decay_rate * days_since_last_access
+    review_due = now >= review_after（按类型周期，到期只是「待复核」）
+    retention  = huber(age_days / half_life_days)
+    effective  = importance_score * retention
 
-- ``days_since_last_access`` 按 ``last_accessed_at`` 算，无值回退 ``created_at``；
-- ``effective`` 低于 :data:`DECAY_ARCHIVE_THRESHOLD` → **归档**（不删除）：
-  ``expires_at`` 拨到当前时刻，``current_memory_sql`` 随之判它无效——检索、
-  注入、投影全部自然消失；行与归档原因仍在，清掉 ``expires_at`` 即可还原；
+- ``age_days`` 按 ``last_accessed_at`` 算，无值回退 ``created_at``；
+- 到期且未复核 → 计入 ``review_due``，**不直接归档**；
+- 仅当到期、未复核且 ``effective`` 低于 :data:`DECAY_ARCHIVE_THRESHOLD` 才归档
+  （不删除）：``expires_at`` 拨到当前时刻，``current_memory_sql`` 随之判它无效；
 - ``PREFERENCE`` / ``RULE`` 不衰减（用户偏好与规则没有「过期」概念）；
 - ``importance_score >= 0.9`` 豁免（永久化的门槛要高）；
 - 检索命中刷新 ``last_accessed_at``（见 ``repository.touch_memories``），
-  「常用的东西自动变重要」由这条热路径完成。
+  「常用的东西自动变重要」由这条热路径完成；
+- ``mark_reviewed`` 重置 ``review_after`` / ``last_reviewed_at``，把到期条目
+  重新排入下一个复核周期。
 
 去重两档：内容哈希完全一致的重复行确定性合并（保留重要性最高的一条，其余
 ``superseded_by`` 指向它）；向量索引可用时再做一轮语义近重复合并，同一事实
 的不同措辞也能收拢。两档都是幂等操作，中断后重跑不会产生二次副作用。
 
-审计：每次运行写一行 ``memory_consolidate_runs``（处理/合并/衰减/归档计数），
-页面与「上次运行结果」都读它——记忆凭空消失必须有账可查。
+审计：每次运行写一行 ``memory_consolidate_runs``（处理/合并/衰减/待复核/归档
+计数），页面与「上次运行结果」都读它——记忆凭空消失必须有账可查。
 
 Public API:
     run_consolidation                       执行一次全库盘账（dry_run 支持预演）
     run_consolidation_for_all_workspaces    按工作区逐个盘账（每日 job 用）
     latest_interrupted_run                  读取上次中断的 checkpoint
     list_recent_runs                        最近运行记录（WebUI 用）
+    mark_reviewed                           复核一条记忆，重置复核排期
 """
 
 from __future__ import annotations
 
 import json
+import math
 import sqlite3
 import time
 from collections.abc import Iterable
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any
 from uuid import uuid4
 
@@ -59,6 +65,24 @@ DECAY_EXEMPT_MIN_IMPORTANCE = 0.9
 DECAY_EXEMPT_TYPES: frozenset[MemoryType] = frozenset(
     {MemoryType.PREFERENCE, MemoryType.RULE}
 )
+
+#: engram 式按类型复核周期（天）。到期只是「待复核」，不是失效。
+REVIEW_PERIODS_DAYS: dict[MemoryType, int] = {
+    MemoryType.PREFERENCE: 90,
+    MemoryType.FACT: 180,
+    MemoryType.EXPERIENCE: 180,
+    MemoryType.SKILL: 180,
+    MemoryType.RULE: 365,
+    MemoryType.ERROR: 365,
+}
+
+#: 留存半衰期（天），与复核周期同量级；huber 曲线在远端转线性避免断崖。
+HALF_LIFE_DAYS: dict[MemoryType, int] = dict(REVIEW_PERIODS_DAYS)
+
+#: huber 曲线分段点：t <= delta 走指数，之后转线性。
+_HUBER_DELTA = 0.5
+#: 线性尾段在 t = tail_end（即 2 倍半衰期）处归零，避免到期即断崖。
+_HUBER_TAIL_END = 2.0
 
 #: 每批扫描条数（keyset 分页）。
 _SCAN_BATCH = 200
@@ -95,11 +119,111 @@ def days_since_last_access(memory: Memory, *, now: datetime) -> float:
     return max(0.0, (now - then).total_seconds() / 86400)
 
 
+def retention_huber(age_days: float, half_life_days: float, *, delta: float = _HUBER_DELTA) -> float:
+    """Raya 式 huber 留存：前段指数衰减，远端转线性，避免老记忆过早归零。"""
+    if half_life_days <= 0:
+        return 1.0
+    t = max(0.0, age_days) / half_life_days
+    if t <= delta:
+        return math.exp(-math.log(2.0) * t)
+    transition = math.exp(-math.log(2.0) * delta)
+    span = max(1e-6, _HUBER_TAIL_END - delta)
+    slope = transition / span
+    return max(0.0, transition - slope * (t - delta))
+
+
 def effective_importance(memory: Memory, *, now: datetime) -> float:
-    """衰减后的有效重要性。"""
-    return memory.importance_score - memory.decay_rate * days_since_last_access(
-        memory, now=now
+    """留存衰减后的有效重要性（只用于生命周期判定，不进检索排序）。"""
+    half_life = HALF_LIFE_DAYS.get(memory.type, 180)
+    retention = retention_huber(days_since_last_access(memory, now=now), half_life)
+    return memory.importance_score * retention
+
+
+def review_period_days(memory: Memory) -> int:
+    return REVIEW_PERIODS_DAYS.get(memory.type, 180)
+
+
+def schedule_review(memory: Memory, *, now: datetime | None = None) -> str:
+    """按类型复核周期算出 ``review_after``（ISO 时间）。
+
+    基点是记忆的**创建时间**而不是当下：老记忆补排期时不能把复核期推到
+    未来，否则它们会被当成刚写入、永远等不到复核。``created_at`` 不可解析时
+    才退回当前时间。
+    """
+    base = now or datetime.now(timezone.utc)
+    try:
+        created = datetime.fromisoformat(memory.created_at.replace("Z", "+00:00"))
+    except (ValueError, AttributeError):
+        created = base
+    if created.tzinfo is None:
+        created = created.replace(tzinfo=timezone.utc)
+    return (created + timedelta(days=review_period_days(memory))).isoformat()
+
+
+def apply_review_schedule(conn: sqlite3.Connection, memory_id: str, *, now: str | None = None) -> bool:
+    """给一条记忆排上复核期（写入路径调用）。已排过则不动。"""
+    now_iso = now or _now_iso()
+    row = conn.execute(
+        "SELECT type, created_at, review_after FROM memories WHERE id = ?", (memory_id,)
+    ).fetchone()
+    if row is None:
+        return False
+    if row["review_after"]:
+        return False
+    try:
+        mtype = MemoryType(row["type"])
+    except ValueError:
+        mtype = MemoryType.FACT
+    period = REVIEW_PERIODS_DAYS.get(mtype, 180)
+    base = _parse_now(now_iso)
+    conn.execute(
+        "UPDATE memories SET review_after = ? WHERE id = ?",
+        ((base + timedelta(days=period)).isoformat(), memory_id),
     )
+    return True
+
+
+def review_due(memory: Memory, *, now: datetime) -> bool:
+    """是否已到复核期。``review_after`` 为空时按 created_at + 类型周期推导。"""
+    raw = memory.review_after
+    if not raw:
+        try:
+            created = datetime.fromisoformat(memory.created_at.replace("Z", "+00:00"))
+        except (ValueError, AttributeError):
+            return False
+        if created.tzinfo is None:
+            created = created.replace(tzinfo=timezone.utc)
+        due = created + timedelta(days=review_period_days(memory))
+        return now >= due
+    try:
+        due = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+    except (ValueError, AttributeError):
+        return False
+    if due.tzinfo is None:
+        due = due.replace(tzinfo=timezone.utc)
+    return now >= due
+
+
+def mark_reviewed(conn: sqlite3.Connection, memory_id: str, *, now: str | None = None) -> bool:
+    """复核一条记忆：重置 ``last_reviewed_at`` 并把 ``review_after`` 排到下一周期。"""
+    now_iso = now or _now_iso()
+    now_dt = _parse_now(now_iso)
+    row = conn.execute(
+        "SELECT type, created_at FROM memories WHERE id = ?", (memory_id,)
+    ).fetchone()
+    if row is None:
+        return False
+    try:
+        mtype = MemoryType(row["type"])
+    except ValueError:
+        mtype = MemoryType.FACT
+    period = REVIEW_PERIODS_DAYS.get(mtype, 180)
+    next_review = (now_dt + timedelta(days=period)).isoformat()
+    conn.execute(
+        "UPDATE memories SET last_reviewed_at = ?, review_after = ? WHERE id = ?",
+        (now_iso, next_review, memory_id),
+    )
+    return True
 
 
 def is_decay_exempt(memory: Memory) -> bool:
@@ -120,6 +244,7 @@ class ConsolidationStats:
     processed: int = 0
     merged: int = 0
     decayed: int = 0
+    review_due: int = 0
     archived: int = 0
 
     def as_dict(self) -> dict[str, int]:
@@ -127,6 +252,7 @@ class ConsolidationStats:
             "processed": self.processed,
             "merged": self.merged,
             "decayed": self.decayed,
+            "review_due": self.review_due,
             "archived": self.archived,
         }
 
@@ -188,6 +314,7 @@ class ConsolidationReport:
             stats.processed == 0
             and stats.merged == 0
             and stats.decayed == 0
+            and stats.review_due == 0
             and stats.archived == 0
         ):
             return prefix + "没有需要处理的记忆"
@@ -196,6 +323,8 @@ class ConsolidationReport:
             parts.append(f"合并 {stats.merged} 条")
         if stats.decayed:
             parts.append(f"衰减 {stats.decayed} 条")
+        if stats.review_due:
+            parts.append(f"待复核 {stats.review_due} 条")
         if stats.archived:
             parts.append(f"归档 {stats.archived} 条")
         return prefix + "、".join(parts) + "。"
@@ -216,7 +345,9 @@ def _archive_row(conn: sqlite3.Connection, memory: Memory, *, now: str) -> None:
     metadata["decay_archived"] = {
         "at": now,
         "importance_score": memory.importance_score,
-        "decay_rate": memory.decay_rate,
+        "effective_importance": round(
+            effective_importance(memory, now=_parse_now(now)), 4
+        ),
         "days_since_last_access": round(
             days_since_last_access(memory, now=_parse_now(now)), 2
         ),
@@ -227,6 +358,49 @@ def _archive_row(conn: sqlite3.Connection, memory: Memory, *, now: str) -> None:
         "UPDATE memories SET expires_at = ?, metadata = ? WHERE id = ?",
         (now, json.dumps(metadata, ensure_ascii=False), memory.id),
     )
+
+
+def restore_legacy_archives(
+    database: Any, *, workspace_id: str | None = None, dry_run: bool = False
+) -> dict[str, int]:
+    """恢复旧版线性衰减误归档的记忆。
+
+    旧规则（``importance - 0.1 × 天数``）在 5–8 天内就会把普通事实归档，
+    归档量远超预期。这些行带着旧格式的 ``decay_archived`` 元数据
+    （有 ``decay_rate``、没有 ``effective_importance``），据此可以精确识别。
+
+    恢复动作：清空 ``expires_at``，并把归档原因挪进 ``decay_restored``，
+    让审计可追溯。数据本身从未被删除，所以恢复是纯撤销。
+    """
+    stats = {"scanned": 0, "restored": 0}
+    with database.connect() as conn:
+        rows = conn.execute(
+            "SELECT id, metadata FROM memories "
+            "WHERE expires_at IS NOT NULL AND expires_at != '' "
+            + ("AND workspace_id = ? " if workspace_id else "")
+            + "AND (superseded_by IS NULL OR superseded_by = '')",
+            (workspace_id,) if workspace_id else (),
+        ).fetchall()
+        stats["scanned"] = len(rows)
+        now = _now_iso()
+        for row in rows:
+            metadata = json.loads(row["metadata"] or "{}")
+            archived = metadata.get("decay_archived")
+            if not isinstance(archived, dict):
+                continue
+            # 新规则的归档元数据带 effective_importance；旧规则没有 → 只恢复旧的。
+            if "effective_importance" in archived:
+                continue
+            stats["restored"] += 1
+            if dry_run:
+                continue
+            metadata.pop("decay_archived", None)
+            metadata["decay_restored"] = {**archived, "restored_at": now}
+            conn.execute(
+                "UPDATE memories SET expires_at = NULL, metadata = ? WHERE id = ?",
+                (json.dumps(metadata, ensure_ascii=False), row["id"]),
+            )
+    return stats
 
 
 def _supersede_row(
@@ -320,7 +494,7 @@ def _semantic_dedup_pass(
         from nanobot.memory.vector.indexer import get_active_store
 
         store = get_active_store()
-        if store is None or not store.enabled() or not store._ready():  # noqa: SLF001
+        if store is None or not store.enabled or not store._ready():  # noqa: SLF001
             return "skipped:vector_unavailable"
     except Exception as exc:  # noqa: BLE001
         return f"failed:{type(exc).__name__}"
@@ -442,10 +616,13 @@ def _decay_pass(
             if is_decay_exempt(memory):
                 continue
             effective = effective_importance(memory, now=now_dt)
-            if effective >= memory.importance_score:
-                continue  # 还没开始衰减（刚被访问/创建）
-            stats.decayed += 1
-            if effective < archive_threshold:
+            if effective < memory.importance_score:
+                stats.decayed += 1
+            due = review_due(memory, now=now_dt)
+            if due:
+                stats.review_due += 1
+            # 到期只是待复核；只有到期且留存跌破阈值才归档。
+            if due and effective < archive_threshold:
                 stats.archived += 1
                 if dry_run:
                     if len(report.archived_preview) < _PREVIEW_LIMIT:
@@ -688,13 +865,14 @@ def _finish_run_row(
     try:
         conn.execute(
             "UPDATE memory_consolidate_runs SET status = ?, processed = ?, merged = ?, "
-            "decayed = ?, archived = ?, checkpoint = ?, error = ?, semantic_dedup = ?, "
+            "decayed = ?, review_due = ?, archived = ?, checkpoint = ?, error = ?, semantic_dedup = ?, "
             "finished_at = ? WHERE run_id = ?",
             (
                 status,
                 stats.processed,
                 stats.merged,
                 stats.decayed,
+                stats.review_due,
                 stats.archived,
                 checkpoint.as_json() if status == "interrupted" else "",
                 error[:2000],
@@ -760,10 +938,18 @@ __all__ = [
     "DECAY_ARCHIVE_THRESHOLD",
     "DECAY_EXEMPT_MIN_IMPORTANCE",
     "DECAY_EXEMPT_TYPES",
+    "HALF_LIFE_DAYS",
+    "REVIEW_PERIODS_DAYS",
+    "apply_review_schedule",
     "days_since_last_access",
     "effective_importance",
     "is_decay_exempt",
     "latest_interrupted_run",
     "list_recent_runs",
+    "mark_reviewed",
+    "retention_huber",
+    "review_due",
+    "review_period_days",
     "run_consolidation",
+    "schedule_review",
 ]

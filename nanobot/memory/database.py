@@ -45,6 +45,8 @@ _SCHEMA_STATEMENTS = [
         decay_rate      REAL    NOT NULL DEFAULT 0.1,
         expires_at      TEXT,
         last_accessed_at TEXT,
+        review_after    TEXT,
+        last_reviewed_at TEXT,
         superseded_by   TEXT,
         source_episode_id TEXT,
         scope           TEXT    NOT NULL DEFAULT 'global',
@@ -250,6 +252,7 @@ _SCHEMA_STATEMENTS = [
         merged        INTEGER NOT NULL DEFAULT 0,
         decayed       INTEGER NOT NULL DEFAULT 0,
         archived      INTEGER NOT NULL DEFAULT 0,
+        review_due    INTEGER NOT NULL DEFAULT 0,
         checkpoint    TEXT    NOT NULL DEFAULT '',
         error         TEXT    NOT NULL DEFAULT '',
         semantic_dedup TEXT   NOT NULL DEFAULT '',
@@ -423,6 +426,20 @@ class MemoryDatabase:
                     "ALTER TABLE memory_consolidate_runs "
                     "ADD COLUMN semantic_dedup TEXT NOT NULL DEFAULT ''"
                 )
+            if "review_due" not in run_columns:
+                conn.execute(
+                    "ALTER TABLE memory_consolidate_runs "
+                    "ADD COLUMN review_due INTEGER NOT NULL DEFAULT 0"
+                )
+            # engram 式复核排期：旧库补列，历史行 review_after 为空时由盘账
+            # 按 created_at + 类型周期回填。
+            memory_columns = {
+                row[1] for row in conn.execute("PRAGMA table_info(memories)")
+            }
+            if "review_after" not in memory_columns:
+                conn.execute("ALTER TABLE memories ADD COLUMN review_after TEXT")
+            if "last_reviewed_at" not in memory_columns:
+                conn.execute("ALTER TABLE memories ADD COLUMN last_reviewed_at TEXT")
             conn.execute(
                 "INSERT OR REPLACE INTO _schema_meta (key, value) VALUES (?, ?)",
                 ("version", _SCHEMA_VERSION),

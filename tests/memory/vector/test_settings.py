@@ -5,13 +5,13 @@ from nanobot.config.schema import AgentDefaults
 from nanobot.memory.vector.settings import VectorSettings
 
 
-def test_default_backend_is_fts5_and_vector_disabled():
-    """默认配置下向量层完全不启用 —— 升级后行为零改变（D5/R6）。"""
+def test_default_backend_is_chromadb_and_vector_enabled():
+    """默认配置启用向量层；依赖缺失时由 VectorStore 自行降级。"""
     d = AgentDefaults()
-    assert d.memory_search_backend == "fts5"
+    assert d.memory_search_backend == "chromadb"
     s = d.memory_vector.to_vector_settings(enabled=(d.memory_search_backend == "chromadb"))
     assert isinstance(s, VectorSettings)
-    assert s.enabled is False
+    assert s.enabled is True
 
 
 def test_enabling_chromadb_backend_enables_vector():

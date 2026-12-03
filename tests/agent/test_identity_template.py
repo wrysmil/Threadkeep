@@ -8,14 +8,14 @@ IDENTITY = Path("nanobot/templates/agent/identity.md")
 
 
 class TestIdentityTemplate:
-    def test_memory_search_tool_documented(self) -> None:
+    def test_memory_recall_tool_documented(self) -> None:
         text = IDENTITY.read_text(encoding="utf-8")
-        assert "memory_search" in text
+        assert "memory_space_recall" in text
 
-    def test_memory_search_has_description(self) -> None:
+    def test_memory_recall_has_description(self) -> None:
         text = IDENTITY.read_text(encoding="utf-8")
-        # Must explain proactive vs passive retrieval
-        assert "proactive" in text.lower() or "检索" in text
+        # Must explain on-demand retrieval
+        assert "on-demand" in text.lower() or "检索" in text
 
     def test_add_memory_tool_documented(self) -> None:
         text = IDENTITY.read_text(encoding="utf-8")

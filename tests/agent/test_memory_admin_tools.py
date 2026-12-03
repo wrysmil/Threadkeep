@@ -60,7 +60,7 @@ def _fresh_lifecycle_singletons():
 
 
 def _stale_memory(*, workspace_id: str) -> Memory:
-    old = (datetime.now(timezone.utc) - timedelta(days=60)).isoformat()
+    old = (datetime.now(timezone.utc) - timedelta(days=400)).isoformat()
     return Memory(
         id=f"stale-{workspace_id}",
         content=f"{workspace_id} 两个月没用的普通事实",

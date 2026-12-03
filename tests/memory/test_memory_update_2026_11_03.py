@@ -203,7 +203,7 @@ def test_consolidation_expires_row_and_exposes_stats(services):
         "两个月没人提起的一条普通事实",
         importance=0.3,
         decay_rate=0.1,
-        created_at=(datetime.now(timezone.utc) - timedelta(days=60)).isoformat(),
+        created_at=(datetime.now(timezone.utc) - timedelta(days=400)).isoformat(),
     )
 
     report = decay.run_consolidation(services.database, workspace_id=WS)
@@ -232,7 +232,7 @@ def test_consolidation_dry_run_does_not_write(services):
         "dry run 预演用的一条事实",
         importance=0.2,
         decay_rate=0.1,
-        created_at=(datetime.now(timezone.utc) - timedelta(days=90)).isoformat(),
+        created_at=(datetime.now(timezone.utc) - timedelta(days=400)).isoformat(),
     )
 
     report = decay.run_consolidation(services.database, workspace_id=WS, dry_run=True)

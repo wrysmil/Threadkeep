@@ -40,7 +40,7 @@ class MemoryQueryPreprocessor:
     def should_skip_retrieval(cls, query: str | None) -> tuple[bool, str]:
         """只拦「空文本」与「纯控制词」。
 
-        不再按长度拒绝短查询（D10 / spec §6.2）：``memory_search`` 是模型
+        不再按长度拒绝短查询（D10 / spec §6.2）：``memory_space_recall`` 是模型
         明确发起的检索调用，是否值得检索由调用方决定；长度规则会把「知序」
         「健身」这类中文子串查询整类挡掉。
         """

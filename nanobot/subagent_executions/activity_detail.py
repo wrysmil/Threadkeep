@@ -28,7 +28,7 @@ _DETAIL_KEYS: Final[dict[str, tuple[str, ...]]] = {
     "web_search": ("query", "q"),
     "x_search": ("query", "q"),
     "web_fetch": ("url",),
-    "memory_search": ("query", "q"),
+    "memory_space_recall": ("query", "q"),
     "exec": ("command", "cmd"),
     "exec_session": ("command", "cmd", "session_id"),
     "run_cli_app": ("app", "name", "command", "args"),

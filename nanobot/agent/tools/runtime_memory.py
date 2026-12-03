@@ -73,7 +73,7 @@ class RuntimeMemoryTool(Tool):
 
     @classmethod
     def enabled(cls, ctx: object) -> bool:
-        """记忆总开关关着时工具不出现（与 memory_search / 记忆管理工具同模式）。"""
+        """记忆总开关关着时工具不出现（与 memory_space_recall / 记忆管理工具同模式）。"""
         attrs = getattr(ctx, "attributes", {}) or {}
         gate = attrs.get("runtime_memory_write_enabled")
         if callable(gate):
