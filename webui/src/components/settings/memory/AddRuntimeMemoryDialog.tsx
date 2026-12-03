@@ -10,6 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { SelectMenu } from "@/components/ui/select-menu";
 import { Textarea } from "@/components/ui/textarea";
 import type { RuntimeMemoryImportance, RuntimeMemoryTarget } from "@/lib/api";
 import { cn } from "@/lib/utils";
@@ -135,35 +136,21 @@ export function AddRuntimeMemoryDialog({
         >
           <label className="flex flex-col gap-1">
             <span className="text-[11px] text-muted-foreground">保存到</span>
-            <select
-              aria-label="保存到"
+            <SelectMenu
+              ariaLabel="保存到"
               value={target}
-              onChange={(event) => setTarget(event.target.value as RuntimeMemoryTarget)}
-              className={cn(fieldClassName, "transition-colors duration-150")}
-            >
-              {TARGET_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
+              options={TARGET_OPTIONS.map((option) => ({ value: option.value, label: option.label }))}
+              onChange={(next) => setTarget(next as RuntimeMemoryTarget)}
+            />
           </label>
           <label className="flex flex-col gap-1">
             <span className="text-[11px] text-muted-foreground">重要性</span>
-            <select
-              aria-label="重要性"
+            <SelectMenu
+              ariaLabel="重要性"
               value={importance}
-              onChange={(event) =>
-                setImportance(event.target.value as RuntimeMemoryImportance)
-              }
-              className={cn(fieldClassName, "transition-colors duration-150")}
-            >
-              {IMPORTANCE_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
+              options={IMPORTANCE_OPTIONS.map((option) => ({ value: option.value, label: option.label }))}
+              onChange={(next) => setImportance(next as RuntimeMemoryImportance)}
+            />
           </label>
           {target === "memory" ? (
             <label className="flex flex-col gap-1">

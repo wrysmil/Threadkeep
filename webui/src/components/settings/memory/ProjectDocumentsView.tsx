@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Archive, ChevronLeft, FileText, Plus, RefreshCw, Search, Trash2 } from "lucide-react";
+import { Archive, ChevronLeft, Copy, FileText, Plus, RefreshCw, Search, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -10,6 +10,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { SegmentedControl } from "@/components/ui/segmented-control";
+import { SelectMenu } from "@/components/ui/select-menu";
 import {
   ApiError, archiveProjectDocument, createProjectDocument, deleteProjectDocument, fetchProjectDocument,
   listProjectDocumentWorkspaces, listProjectDocuments, updateProjectDocument,
@@ -106,6 +107,12 @@ export function ProjectDocumentsView({ onDirtyChange, onBusyChange }: {
     });
     return () => controller.abort();
   }, [token, workspaceReload]);
+
+  // 默认落到第一个项目：不让页面停在「选择项目」的空态。
+  useEffect(() => {
+    if (!workspaces?.length || workspaceId) return;
+    setWorkspaceId(workspaces[0].id);
+  }, [workspaces, workspaceId]);
 
   const loadList = useCallback(async (cursor?: string) => {
     if (!workspaceId) return;
@@ -321,22 +328,27 @@ export function ProjectDocumentsView({ onDirtyChange, onBusyChange }: {
         </div>
         <div className="flex max-w-full flex-wrap items-end gap-2">
           <label className="flex min-w-0 max-w-full flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">{text("project")}
-            <select className="h-9 max-w-full rounded-control border border-input bg-background px-2.5 text-sm text-foreground sm:w-[12rem]"
-              value={workspaceId} disabled={saving || !workspaces?.length} onChange={(event) => {
+            <SelectMenu
+              ariaLabel={text("project")}
+              className="w-[12rem]"
+              value={workspaceId}
+              disabled={saving || !workspaces?.length}
+              placeholder={text("choose")}
+              options={(workspaces ?? []).map(({ id, name }) => ({
+                value: id,
+                label: (workspaces ?? []).filter((project) => project.name === name).length > 1
+                  ? name + " · " + id.slice(0, 8)
+                  : name,
+              }))}
+              onChange={(next) => {
                 if (!canLeaveEditor()) return;
                 clearSelection();
-                setWorkspaceId(event.target.value);
+                setWorkspaceId(next);
                 setStatus("active");
                 setQuery("");
                 setSearchInput("");
-              }}>
-              <option value="">{text("choose")}</option>
-              {workspaces?.map(({ id, name }) => (
-                <option key={id} value={id}>
-                  {workspaces.filter((project) => project.name === name).length > 1 ? name + " · " + id.slice(0, 8) : name}
-                </option>
-              ))}
-            </select>
+              }}
+            />
           </label>
           {usage && <span className="hidden h-9 items-center rounded-full border px-2.5 text-xs tabular-nums text-muted-foreground sm:flex">
             {formatBytes(usage.activeBytes)} / {formatBytes(usage.activeLimitBytes)}
@@ -363,9 +375,11 @@ export function ProjectDocumentsView({ onDirtyChange, onBusyChange }: {
       </header>
 
       {workspaceError && <p role="alert" className="text-sm text-destructive">{text("workspaceError")}</p>}
-      {!workspaceId && <div className="rounded-control border border-dashed px-6 py-12 text-center text-sm text-muted-foreground">
-        {text(workspaces?.length === 0 ? "noProjects" : "choose")}
-      </div>}
+      {!workspaceId && workspaces !== null && !workspaces.length && (
+        <div className="rounded-control border border-dashed px-6 py-12 text-center text-sm text-muted-foreground">
+          {text("noProjects")}
+        </div>
+      )}
       {workspaceId && <div className={cn("grid grid-cols-2 gap-2.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,2fr)]", detailTarget && "hidden lg:grid")}>
         <div className="rounded-xl border bg-card px-3.5 py-3 sm:px-4">
           <p className="text-xs text-muted-foreground">{text("activeMetric")}</p>
@@ -464,13 +478,13 @@ export function ProjectDocumentsView({ onDirtyChange, onBusyChange }: {
           }}>{text("retryDetail")}</Button>}
           {selected && !detailError && (
             <div key={`${selected.id}:${selected.revision}`}
-              className="motion-fade-in-up min-w-0 rounded-xl border bg-card" data-testid="project-document-details">
+              className="motion-fade-in-up ms-panel min-w-0 overflow-hidden rounded-xl border bg-card" data-testid="project-document-details">
               <div className="border-b px-4 py-4 sm:px-5">
                 <div className="flex flex-col items-start justify-between gap-3 sm:flex-row">
                   <div className="min-w-0 flex-1">
                     <p className="inline-flex rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">{text(selected.status)}</p>
-                    <h3 className="mt-2 break-words text-base font-semibold tracking-tight">{selected.title}</h3>
-                    {selected.description && <p className="mt-1 break-words text-xs leading-relaxed text-muted-foreground">{selected.description}</p>}
+                    <h3 className="mt-2 break-words text-xl font-semibold tracking-tight leading-snug">{selected.title}</h3>
+                    {selected.description && <p className="mt-1.5 max-w-prose break-words text-sm leading-relaxed text-muted-foreground">{selected.description}</p>}
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     {selected.status === "active" && <Button type="button" size="sm" variant="outline" disabled={saving || !!pending || detailLoading}
@@ -490,20 +504,20 @@ export function ProjectDocumentsView({ onDirtyChange, onBusyChange }: {
                     </Button>
                   </div>
                 </div>
-                <dl className="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded-lg bg-border/60 text-xs sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1fr)]">
-                  <div className="min-w-0 bg-muted/60 px-2.5 py-2">
+                <dl className="mt-4 grid gap-px overflow-hidden rounded-lg bg-border/60 text-xs sm:grid-cols-2">
+                  <div className="min-w-0 bg-muted/60 px-3 py-2">
                     <dt className="text-muted-foreground">{text("managedPath")}</dt>
                     <dd className="mt-0.5 truncate font-mono" title={selected.storageRef}>{selected.storageRef ?? "—"}</dd>
                   </div>
-                  <div className="bg-muted/60 px-2.5 py-2">
-                    <dt className="text-muted-foreground">{text("revisionLabel")}</dt>
-                    <dd className="mt-0.5 tabular-nums" aria-label={t("settings.memory.projectDocuments.revision", { version: selected.revision })}>{selected.revision}</dd>
-                  </div>
-                  <div className="min-w-0 bg-muted/60 px-2.5 py-2">
+                  <div className="min-w-0 bg-muted/60 px-3 py-2">
                     <dt className="text-muted-foreground">{text("hash")}</dt>
                     <dd className="mt-0.5 truncate font-mono" title={selected.contentHash}>{selected.contentHash.slice(0, 12)}</dd>
                   </div>
-                  <div className="bg-muted/60 px-2.5 py-2">
+                  <div className="bg-muted/60 px-3 py-2">
+                    <dt className="text-muted-foreground">{text("revisionLabel")}</dt>
+                    <dd className="mt-0.5 tabular-nums" aria-label={t("settings.memory.projectDocuments.revision", { version: selected.revision })}>{selected.revision}</dd>
+                  </div>
+                  <div className="bg-muted/60 px-3 py-2">
                     <dt className="text-muted-foreground">{text("size")}</dt>
                     <dd className="mt-0.5 tabular-nums">{formatBytes(selected.sizeBytes)}</dd>
                   </div>
@@ -514,8 +528,13 @@ export function ProjectDocumentsView({ onDirtyChange, onBusyChange }: {
                 </div>}
               </div>
               <div className="min-w-0 px-4 py-4 sm:px-5"><ProjectDocumentPreview content={selected.content} /></div>
-              <footer className="flex justify-end border-t px-3 py-1.5">
-                <Button type="button" size="sm" variant="ghost" onClick={() => void copy(selected.content)}>{text("copy")}</Button>
+              <footer className="flex items-center justify-between gap-2 border-t px-3 py-2">
+                <span className="text-[11px] text-muted-foreground">
+                  {text("revisionLabel")} {selected.revision} · {formatBytes(selected.sizeBytes)}
+                </span>
+                <Button type="button" size="sm" variant="ghost" onClick={() => void copy(selected.content)}>
+                  <Copy size={13} aria-hidden="true" />{text("copy")}
+                </Button>
               </footer>
             </div>
           )}

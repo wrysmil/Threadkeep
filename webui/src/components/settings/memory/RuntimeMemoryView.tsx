@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SelectMenu } from "@/components/ui/select-menu";
 import {
   deleteRuntimeMemory,
   listRuntimeMemory,
@@ -236,31 +237,19 @@ export function RuntimeMemoryView() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <label className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-            查看工作区
-            <select
-              aria-label="查看工作区"
-              value={workspace}
-              onChange={(event) => {
-                const next = event.target.value;
-                setWorkspace(next);
-                const name = workspaceOptions.find((option) => option.id === next)?.name;
-                setSwitchNotice(name ? `已切换到「${name}」的工作记忆` : null);
-              }}
-              disabled={filter === "user"}
-              title={filter === "user" ? "用户画像对所有工作区生效" : undefined}
-              className="h-7 w-[260px] max-w-[46vw] rounded-md border border-input bg-background px-2 text-[11px] text-foreground transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
-            >
-              {workspaceOptions.length === 0 ? (
-                <option value="">（暂无项目）</option>
-              ) : null}
-              {workspaceOptions.map((option) => (
-                <option key={option.id} value={option.id}>
-                  {option.name}
-                </option>
-              ))}
-            </select>
-          </label>
+          <SelectMenu
+            ariaLabel="查看工作区"
+            className="w-[260px] max-w-[46vw]"
+            value={workspace}
+            disabled={filter === "user"}
+            options={workspaceOptions.map((option) => ({ value: option.id, label: option.name }))}
+            placeholder="（暂无项目）"
+            onChange={(next) => {
+              setWorkspace(next);
+              const name = workspaceOptions.find((option) => option.id === next)?.name;
+              setSwitchNotice(name ? `已切换到「${name}」的工作记忆` : null);
+            }}
+          />
           <span className="rounded-full border border-border/60 px-2 py-0.5 text-[11px] tabular-nums text-muted-foreground transition-colors duration-150">
             {total} 条记忆
           </span>

@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { formControlFocusClassName } from "@/components/ui/form-control";
 import { Input } from "@/components/ui/input";
+import { SelectMenu } from "@/components/ui/select-menu";
 import type { MemoryListResult, MemoryOrigin, MemoryPresentation, MemoryWorkspace } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -116,10 +117,16 @@ export function MemoryFilters({ query, onQuery, origin, onOrigin, workspace, onW
       </div>
       {onWorkspace && <label className="flex h-8 min-w-0 items-center gap-2 rounded-control border border-input bg-background px-2 text-[12px] text-muted-foreground">
         <span className="shrink-0">{text("工作区", "Workspace")}</span>
-        <select aria-label={text("工作区", "Workspace")} className="min-w-0 max-w-36 bg-transparent text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" value={workspace} onChange={(event) => onWorkspace(event.target.value)}>
-          <option value="">{text("全部工作区", "All workspaces")}</option>
-          {result.workspace_options?.map((option) => <option key={option.id} value={option.id} title={option.path}>{option.name}</option>)}
-        </select>
+        <SelectMenu
+          ariaLabel={text("工作区", "Workspace")}
+          className="min-w-36 flex-1"
+          value={workspace}
+          options={[
+            { value: "", label: text("全部工作区", "All workspaces") },
+            ...(result.workspace_options ?? []).map((option) => ({ value: option.id, label: option.name, hint: option.path })),
+          ]}
+          onChange={(next) => onWorkspace(next)}
+        />
       </label>}
       {children}
       <div className="ml-auto inline-flex shrink-0 items-center gap-3">

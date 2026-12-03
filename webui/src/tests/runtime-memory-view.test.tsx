@@ -91,7 +91,8 @@ describe("RuntimeMemoryView", () => {
     expect(within(dialog).queryByLabelText("适用分支")).not.toBeInTheDocument();
     expect(within(dialog).getByRole("button", { name: "添加" })).toBeDisabled();
 
-    await userEvent.selectOptions(within(dialog).getByLabelText("保存到"), "memory");
+    await userEvent.click(within(dialog).getByRole("combobox", { name: "保存到" }));
+    await userEvent.click(within(dialog).getByRole("option", { name: "工作记忆" }));
     expect(within(dialog).getByLabelText("适用分支")).toBeInTheDocument();
   });
 
@@ -103,7 +104,8 @@ describe("RuntimeMemoryView", () => {
     await userEvent.click(screen.getByRole("button", { name: "新建" }));
     const dialog = await screen.findByRole("dialog");
     await userEvent.type(within(dialog).getByLabelText("新条目内容"), "文档一律中文");
-    await userEvent.selectOptions(within(dialog).getByLabelText("保存到"), "memory");
+    await userEvent.click(within(dialog).getByRole("combobox", { name: "保存到" }));
+    await userEvent.click(within(dialog).getByRole("option", { name: "工作记忆" }));
     await userEvent.type(within(dialog).getByLabelText("适用分支"), "main, dev");
     await userEvent.click(within(dialog).getByRole("button", { name: "添加" }));
 
@@ -148,9 +150,10 @@ describe("RuntimeMemoryView", () => {
     render(<RuntimeMemoryView />);
     await screen.findByText("回复先给结论");
 
-    const select = screen.getByLabelText("查看工作区");
-    expect(within(select).queryByRole("option", { name: "默认工作区" })).not.toBeInTheDocument();
-    expect(within(select).getByRole("option", { name: "工作区 A" })).toBeInTheDocument();
+    const picker = screen.getByRole("combobox", { name: "查看工作区" });
+    await userEvent.click(picker);
+    expect(screen.queryByRole("option", { name: "默认工作区" })).not.toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "工作区 A" })).toBeInTheDocument();
     await waitFor(() =>
       expect(listRuntimeMemory).toHaveBeenCalledWith("test-token", "memory", "ws-a"),
     );
@@ -160,7 +163,8 @@ describe("RuntimeMemoryView", () => {
     render(<RuntimeMemoryView />);
     await screen.findByText("回复先给结论");
 
-    await userEvent.selectOptions(screen.getByLabelText("查看工作区"), "ws-a");
+    await userEvent.click(screen.getByRole("combobox", { name: "查看工作区" }));
+    await userEvent.click(screen.getByRole("option", { name: "工作区 A" }));
 
     await waitFor(() =>
       expect(listRuntimeMemory).toHaveBeenCalledWith("test-token", "memory", "ws-a"),
@@ -171,7 +175,8 @@ describe("RuntimeMemoryView", () => {
     render(<RuntimeMemoryView />);
     await screen.findByText("回复先给结论");
 
-    await userEvent.selectOptions(screen.getByLabelText("查看工作区"), "ws-a");
+    await userEvent.click(screen.getByRole("combobox", { name: "查看工作区" }));
+    await userEvent.click(screen.getByRole("option", { name: "工作区 A" }));
 
     expect(await screen.findByText("已切换到「工作区 A」的工作记忆")).toBeInTheDocument();
   });

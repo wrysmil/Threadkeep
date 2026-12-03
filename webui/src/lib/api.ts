@@ -1419,6 +1419,14 @@ export async function deleteMemory(
   return mutation<{ ok: true }>(transport, "memory.delete", { id });
 }
 
+/** 复核一条记忆：重置复核期（到期只是待复核，不会失效）。 */
+export async function reviewMemory(
+  transport: WebUIMutationTransport,
+  id: string,
+): Promise<{ ok: true; memory: MemoryPayload }> {
+  return mutation<{ ok: true; memory: MemoryPayload }>(transport, "memory.review", { id });
+}
+
 // ── Identity Files ─────────────────────────────────────────────────────────────
 
 const IDENTITY_BASE = "/api/settings/identity";

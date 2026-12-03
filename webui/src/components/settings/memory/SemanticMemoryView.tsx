@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Loader2, Plus, RefreshCcw, Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
@@ -6,7 +6,7 @@ import { DeleteConfirm } from "@/components/DeleteConfirm";
 import { Button } from "@/components/ui/button";
 import { ForceGraph } from "@/components/ui/force-graph";
 import { Input } from "@/components/ui/input";
-import { SegmentedControl } from "@/components/ui/segmented-control";
+import { SelectMenu } from "@/components/ui/select-menu";
 import {
   deleteMemory,
   fetchRelatedMemories,
@@ -23,12 +23,12 @@ import { useClient } from "@/providers/ClientProvider";
 import { MemoryEditDialog } from "./MemoryEditDialog";
 import { MemoryListView } from "./MemoryListView";
 import {
-  ImportanceBadge, MemoryTime, WorkspaceLabels, memorySelectClass, useMemoryCopy,
+  ImportanceBadge, MemoryTime, WorkspaceLabels, useMemoryCopy,
 } from "./MemoryPresentation";
 
 type ViewTab = "overview" | "recall" | "content" | "entities";
 const TYPES: MemoryType[] = ["fact", "preference", "rule", "skill", "experience", "error"];
-const PANEL = "min-w-0 rounded-xl border border-border/70 bg-card";
+const PANEL = "ms-panel min-w-0 rounded-xl border border-border/70 bg-card";
 
 export function SemanticMemoryView() {
   const { text } = useMemoryCopy();
@@ -65,7 +65,7 @@ export function SemanticMemoryView() {
     <div className="flex min-w-0 flex-col gap-4" data-testid="semantic-memory-view">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-base font-semibold">{text("记忆空间", "Memory space")}</h2>
+          <h2 className="text-lg font-semibold tracking-tight">{text("记忆空间", "Memory space")}</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             {text("检索长期记忆、查看关系，并按工作区管理内容。", "Search, inspect, and manage long-term memory by workspace.")}
           </p>
@@ -73,19 +73,18 @@ export function SemanticMemoryView() {
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <label className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
             {text("范围", "Scope")}
-            <select
-              aria-label={text("记忆工作区", "Memory workspace")}
-              className={memorySelectClass + " max-w-48"}
+            <SelectMenu
+              ariaLabel={text("记忆工作区", "Memory workspace")}
+              className="w-52"
               value={workspace}
-              onChange={(event) => { setWorkspace(event.target.value); setRecallSeed(""); }}
-            >
-              <option value="">{allWorkspaces}</option>
-              {workspaces.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.id === "default" ? text("全局记忆", "Global memory") : item.name}
-                </option>
-              ))}
-            </select>
+              options={[
+                { value: "", label: allWorkspaces },
+                ...workspaces
+                  .filter((item) => item.id !== "default")
+                  .map((item) => ({ value: item.id, label: item.name, hint: item.path })),
+              ]}
+              onChange={(next) => { setWorkspace(next); setRecallSeed(""); }}
+            />
           </label>
           <Button size="sm" onClick={() => setEditing(true)}>
             <Plus className="mr-1.5 h-4 w-4" aria-hidden />
@@ -94,31 +93,28 @@ export function SemanticMemoryView() {
         </div>
       </div>
 
-      <div className="border-b border-border/60">
-        <SegmentedControl
-          mode="tabs"
-          ariaLabel={text("语义记忆页面", "Semantic memory views")}
-          value={tab}
-          options={options}
-          onChange={(next) => { setRecallSeed(""); setTab(next); }}
-          className="w-fit gap-3 rounded-none bg-transparent p-0"
-          itemClassName="rounded-none border-b-2 border-transparent bg-transparent px-1.5 py-2 aria-selected:border-primary aria-selected:bg-transparent"
-        />
-      </div>
+      <MemoryTabs
+        ariaLabel={text("语义记忆页面", "Semantic memory views")}
+        value={tab}
+        options={options}
+        onChange={(next) => { setRecallSeed(""); setTab(next); }}
+      />
 
-      {tab === "overview" && (
-        <OverviewView key={workspace} workspace={workspace} revision={revision} onOpenRecall={openRecall} />
-      )}
-      {tab === "recall" && (
-        <RecallView
-          key={workspace}
-          workspace={workspace}
-          scopeName={workspaces.find((item) => item.id === workspace)?.name || allWorkspaces}
-          seed={recallSeed}
-        />
-      )}
-      {tab === "content" && <MemoryListView key={workspace + "-" + revision} workspaceOverride={workspace} />}
-      {tab === "entities" && <EntitiesView key={workspace + "-" + revision} workspace={workspace} />}
+      <div key={tab + "-" + workspace} className="motion-fade-in-up min-w-0">
+        {tab === "overview" && (
+          <OverviewView key={workspace} workspace={workspace} revision={revision} onOpenRecall={openRecall} />
+        )}
+        {tab === "recall" && (
+          <RecallView
+            key={workspace}
+            workspace={workspace}
+            scopeName={workspaces.find((item) => item.id === workspace)?.name || allWorkspaces}
+            seed={recallSeed}
+          />
+        )}
+        {tab === "content" && <MemoryListView key={workspace + "-" + revision} workspaceOverride={workspace} />}
+        {tab === "entities" && <EntitiesView key={workspace + "-" + revision} workspace={workspace} />}
+      </div>
       {editing && (
         <MemoryEditDialog
           memory={null}
@@ -128,6 +124,61 @@ export function SemanticMemoryView() {
           onSaved={() => { setEditing(false); setRevision((value) => value + 1); }}
         />
       )}
+    </div>
+  );
+}
+
+function MemoryTabs<T extends string>({ value, options, onChange, ariaLabel }: {
+  value: T;
+  options: Array<{ value: T; label: string }>;
+  onChange: (value: T) => void;
+  ariaLabel: string;
+}) {
+  const listRef = useRef<HTMLDivElement>(null);
+  const [indicator, setIndicator] = useState({ left: 0, width: 0 });
+
+  const measure = useCallback(() => {
+    const active = listRef.current?.querySelector<HTMLButtonElement>(`[data-value="${value}"]`);
+    if (active) setIndicator({ left: active.offsetLeft, width: active.offsetWidth });
+  }, [value]);
+
+  useLayoutEffect(measure, [measure]);
+  useEffect(() => {
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [measure]);
+
+  return (
+    <div
+      ref={listRef}
+      role="tablist"
+      aria-label={ariaLabel}
+      className="ms-tabs flex w-fit gap-3 border-b border-border/60"
+    >
+      {options.map((option) => {
+        const selected = value === option.value;
+        return (
+          <button
+            key={option.value}
+            type="button"
+            role="tab"
+            data-value={option.value}
+            aria-selected={selected}
+            onClick={() => onChange(option.value)}
+            className={
+              "shrink-0 whitespace-nowrap px-1.5 py-2 text-sm font-medium transition-colors " +
+              (selected ? "text-foreground" : "text-muted-foreground hover:text-foreground")
+            }
+          >
+            {option.label}
+          </button>
+        );
+      })}
+      <span
+        aria-hidden
+        className="ms-tab-indicator"
+        style={{ transform: `translateX(${indicator.left}px)`, width: indicator.width }}
+      />
     </div>
   );
 }
@@ -269,7 +320,7 @@ function RecallView({ workspace, scopeName, seed }: { workspace: string; scopeNa
   return (
     <div className="space-y-4">
       <form
-        className={PANEL + " space-y-3 p-4"}
+        className={PANEL + " space-y-3 p-4 transition-shadow focus-within:shadow-md"}
         onSubmit={(event) => { event.preventDefault(); search(); }}
       >
         <div className="relative">
@@ -285,20 +336,33 @@ function RecallView({ workspace, scopeName, seed }: { workspace: string; scopeNa
         <div className="flex flex-wrap items-end justify-end gap-2">
           <label className="grid gap-1 text-xs text-muted-foreground">
             {text("分类", "Type")}
-            <select className={memorySelectClass} value={type} onChange={(event) => setType(event.target.value as MemoryType | "")}>
-              <option value="">{text("全部分类", "All types")}</option>
-              {TYPES.map((value) => (
-                <option value={value} key={value}>{t("settings.memory.type." + value, { defaultValue: value })}</option>
-              ))}
-            </select>
+            <SelectMenu
+              ariaLabel={text("分类", "Type")}
+              className="w-32"
+              value={type}
+              options={[
+                { value: "", label: text("全部分类", "All types") },
+                ...TYPES.map((value) => ({
+                  value,
+                  label: t("settings.memory.type." + value, { defaultValue: value }),
+                })),
+              ]}
+              onChange={(next) => setType(next as MemoryType | "")}
+            />
           </label>
           <label className="grid gap-1 text-xs text-muted-foreground">
             {text("模式", "Mode")}
-            <select className={memorySelectClass} value={mode} onChange={(event) => setMode(event.target.value as SemanticRecallMode)}>
-              <option value="smart">{text("智能召回", "Smart")}</option>
-              <option value="keyword">{text("关键词", "Keyword")}</option>
-              <option value="basic">{text("基础匹配", "Basic")}</option>
-            </select>
+            <SelectMenu
+              ariaLabel={text("模式", "Mode")}
+              className="w-32"
+              value={mode}
+              options={[
+                { value: "smart", label: text("智能召回", "Smart") },
+                { value: "keyword", label: text("关键词", "Keyword") },
+                { value: "basic", label: text("基础匹配", "Basic") },
+              ]}
+              onChange={(next) => setMode(next as SemanticRecallMode)}
+            />
           </label>
           <Button size="sm" type="submit" disabled={!query.trim() || loading}>
             {loading && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" aria-hidden />}
@@ -312,7 +376,7 @@ function RecallView({ workspace, scopeName, seed }: { workspace: string; scopeNa
       </div>
       {error && <ErrorState error={error} onRetry={search} />}
       {submitted && !error && !loading && (
-        <section className="space-y-2">
+        <section className="motion-stagger space-y-2">
           <div className="flex justify-between gap-2 text-sm">
             <h3 className="font-medium">{text("原始召回内容", "Recalled evidence")}</h3>
             <span role="status" className="text-muted-foreground">{items.length} {text("条结果", "results")}</span>
@@ -402,9 +466,11 @@ function EntitiesView({ workspace }: { workspace: string }) {
               {selected ? text("实体相关记忆", "Memories for this entity") : text("选择实体查看相关记忆", "Select an entity to view related memories")}
             </h3>
             {selected && !data?.items.length && <Empty>{text("没有匹配的记忆。", "No matching memories.")}</Empty>}
-            {data?.items.map((item) => (
-              <MemoryCard key={item.id} memory={item} workspace={workspace} onForget={() => void load(selected)} />
-            ))}
+            <div className="motion-stagger space-y-2">
+              {data?.items.map((item) => (
+                <MemoryCard key={item.id} memory={item} workspace={workspace} onForget={() => void load(selected)} />
+              ))}
+            </div>
           </>
         )}
       </section>
@@ -484,7 +550,7 @@ function MemoryCard({ memory, workspace, onForget }: {
   };
 
   return (
-    <article className={PANEL + " p-4"}>
+    <article className={PANEL + " motion-hover-lift p-4"}>
       <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
         <span className="rounded-md bg-muted px-1.5 py-0.5">
           {t("settings.memory.type." + memory.type, { defaultValue: memory.type })}
@@ -531,20 +597,21 @@ function MemoryCard({ memory, workspace, onForget }: {
 function Loading() {
   const { text } = useMemoryCopy();
   return (
-    <div role="status" className="flex justify-center py-12">
-      <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" aria-label={text("加载中", "Loading")} />
+    <div role="status" aria-label={text("加载中", "Loading")} className="space-y-3 py-2">
+      <div className="ms-skeleton motion-shimmer h-20 w-full" />
+      <div className="ms-skeleton motion-shimmer h-44 w-full" />
     </div>
   );
 }
 
 function Empty({ children }: { children: string }) {
-  return <p className={PANEL + " px-4 py-10 text-center text-sm text-muted-foreground"}>{children}</p>;
+  return <p className={PANEL + " motion-fade-in-up px-4 py-10 text-center text-sm text-muted-foreground"}>{children}</p>;
 }
 
 function ErrorState({ error, onRetry }: { error: string; onRetry: () => void }) {
   const { text } = useMemoryCopy();
   return (
-    <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
+    <div role="alert" className="motion-scale-in rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
       <p className="break-words">{error}</p>
       <Button size="sm" variant="ghost" onClick={onRetry}>{text("重试", "Retry")}</Button>
     </div>

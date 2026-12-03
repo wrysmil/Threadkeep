@@ -1885,6 +1885,12 @@ export interface MemoryPayload extends MemoryPresentation {
   decay_rate: number;
   expires_at: string | null;
   last_accessed_at: string | null;
+  /** 下次复核时间（engram 式复核排期）。 */
+  review_after?: string | null;
+  /** 上次复核时间。 */
+  last_reviewed_at?: string | null;
+  /** 是否已到复核期（到期只是待复核，不会失效）。 */
+  review_due?: boolean;
   superseded_by: string | null;
   source_episode_id: string | null;
   scope: string;

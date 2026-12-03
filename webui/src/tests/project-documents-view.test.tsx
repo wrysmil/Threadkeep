@@ -24,9 +24,9 @@ const first: ProjectDocumentDetail = {
 const usage = { activeBytes: 12, activeLimitBytes: 10240, activeCount: 1, archivedCount: 0, activeCountLimit: 500, maxDocumentBytes: 256 * 1024 };
 const page = (items: ProjectDocumentDetail[]) => ({ items, nextCursor: null, usage });
 
-async function chooseProject(user: ReturnType<typeof userEvent.setup>) {
-  await screen.findByRole("option", { name: "Project A" });
-  await user.selectOptions(screen.getByRole("combobox", { name: "Project" }), "ws");
+async function chooseProject(user: ReturnType<typeof userEvent.setup>, name = "Project A") {
+  await user.click(screen.getByRole("combobox", { name: "Project" }));
+  await user.click(await screen.findByRole("option", { name }));
 }
 
 describe("ProjectDocumentsView", () => {
@@ -67,7 +67,8 @@ describe("ProjectDocumentsView", () => {
     render(<ProjectDocumentsView />);
     await chooseProject(user);
     await user.click(await screen.findByRole("button", { name: /^Guide\b/ }));
-    await user.selectOptions(screen.getByRole("combobox", { name: "Project" }), "other");
+    await user.click(screen.getByRole("combobox", { name: "Project" }));
+    await user.click(await screen.findByRole("option", { name: "Project B" }));
     await screen.findByText("No documents in this project yet.");
     await act(async () => { resolveDetail({ document: first }); });
     expect(screen.queryByRole("heading", { name: "Guide body" })).not.toBeInTheDocument();

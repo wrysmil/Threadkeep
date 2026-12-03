@@ -32,7 +32,8 @@ beforeEach(async () => {
 });
 afterEach(cleanup);
 
-it("工作区筛选包含全局记忆项", () => {
+it("工作区筛选包含全局记忆项", async () => {
+  const user = userEvent.setup();
   render(<MemoryFilters
     query="" onQuery={vi.fn()} origin="" onOrigin={vi.fn()}
     workspace="" onWorkspace={vi.fn()} onClear={vi.fn()} active={false}
@@ -40,8 +41,9 @@ it("工作区筛选包含全局记忆项", () => {
       workspace_options: [workspaces[1]], scope: "current_store" }} loading={false}
   />);
 
-  expect(screen.getByRole("option", { name: "全局记忆" })).toHaveValue("default");
-  expect(screen.getByRole("option", { name: "全部工作区" })).toHaveValue("");
+  await user.click(screen.getByRole("combobox", { name: "工作区" }));
+  expect(screen.getByRole("option", { name: "全局记忆" })).toBeInTheDocument();
+  expect(screen.getByRole("option", { name: "全部工作区" })).toBeInTheDocument();
   expect(screen.queryByRole("option", { name: "默认工作区" })).not.toBeInTheDocument();
 });
 
@@ -50,10 +52,12 @@ it("编辑态可以选择归属工作区并提交", async () => {
   render(<MemoryEditDialog memory={memory} workspaces={workspaces}
     initialWorkspace="default" onClose={vi.fn()} onSaved={vi.fn()} />);
 
-  expect(screen.getByLabelText("工作区")).toHaveValue("ws-a");
-  expect(screen.getByRole("option", { name: "全局记忆" })).toHaveValue("default");
+  const picker = screen.getByRole("combobox", { name: "工作区" });
+  expect(picker).toHaveTextContent("项目A");
+  await user.click(picker);
+  expect(screen.getByRole("option", { name: "全局记忆" })).toBeInTheDocument();
   expect(screen.queryByRole("option", { name: "默认工作区" })).not.toBeInTheDocument();
-  await user.selectOptions(screen.getByLabelText("工作区"), "default");
+  await user.click(screen.getByRole("option", { name: "全局记忆" }));
   await user.click(screen.getByRole("button", { name: /保存|Save/ }));
 
   expect(api.updateMemory).toHaveBeenCalledWith(
@@ -66,7 +70,8 @@ it.each(["ws-a", "default", undefined])("编辑未改归属时仍提交当前工
   render(<MemoryEditDialog memory={{ ...memory, workspace_id: workspaceId }}
     workspaces={workspaces} initialWorkspace="ws-a" onClose={vi.fn()} onSaved={vi.fn()} />);
 
-  expect(screen.getByLabelText("工作区")).toHaveValue(workspaceId ?? "default");
+  const picker = screen.getByRole("combobox", { name: "工作区" });
+  expect(picker).toHaveTextContent(workspaceId === "ws-a" ? "项目A" : "全局记忆");
   await user.click(screen.getByRole("button", { name: /保存|Save/ }));
   expect(api.updateMemory).toHaveBeenCalledWith(
     expect.anything(), "m-1", expect.objectContaining({ workspace: workspaceId ?? "default" }),
@@ -78,7 +83,8 @@ it.each([undefined, "", "default", "ws-a"])("新增记忆按选择提交归属 %
   render(<MemoryEditDialog memory={null} workspaces={workspaces}
     initialWorkspace={initialWorkspace} onClose={vi.fn()} onSaved={vi.fn()} />);
 
-  expect(screen.getByLabelText("工作区")).toHaveValue(initialWorkspace || "default");
+  const picker = screen.getByRole("combobox", { name: "工作区" });
+  expect(picker).toHaveTextContent(initialWorkspace === "ws-a" ? "项目A" : "全局记忆");
   await user.type(screen.getAllByRole("textbox")[0], "新增内容");
   await user.click(screen.getByRole("button", { name: /保存|Save/ }));
   expect(api.createMemory).toHaveBeenCalledWith(

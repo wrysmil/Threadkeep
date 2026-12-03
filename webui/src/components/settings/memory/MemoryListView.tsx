@@ -5,12 +5,13 @@ import { useTranslation } from "react-i18next";
 import { DeleteConfirm } from "@/components/DeleteConfirm";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { deleteMemory, fetchMemory, listMemories, type ListMemoriesOpts } from "@/lib/api";
+import { SelectMenu } from "@/components/ui/select-menu";
+import { deleteMemory, fetchMemory, listMemories, reviewMemory, type ListMemoriesOpts } from "@/lib/api";
 import type { MemoryOrigin, MemoryPayload, MemoryPriority, MemoryType } from "@/lib/types";
 import { useClient } from "@/providers/ClientProvider";
 import { MemoryCharts } from "./MemoryCharts";
 import { MemoryEditDialog } from "./MemoryEditDialog";
-import { DetailFields, DetailProvenance, ImportanceBadge, MemoryActions, MemoryFilters, MemoryLoadState, MemoryTime, SessionBadge, SourceBadge, WorkspaceLabels, memoryRowClass, memorySelectClass, useMemoryCopy, useMemoryDetails, useMemoryList } from "./MemoryPresentation";
+import { DetailFields, DetailProvenance, ImportanceBadge, MemoryActions, MemoryFilters, MemoryLoadState, MemoryTime, SessionBadge, SourceBadge, WorkspaceLabels, memoryRowClass, useMemoryCopy, useMemoryDetails, useMemoryList } from "./MemoryPresentation";
 
 const TYPES: MemoryType[] = ["fact", "preference", "skill", "error", "rule", "experience"];
 
@@ -47,19 +48,55 @@ export function MemoryListView({ workspaceOverride }: { workspaceOverride?: stri
     finally { deletingRef.current = false; setDeleting(false); }
   };
 
+  const review = async (memory: MemoryPayload) => {
+    setMutationError(null);
+    try {
+      await reviewMemory(client, memory.id);
+      refresh();
+    } catch (reason) { setMutationError(reason instanceof Error ? reason.message : String(reason)); }
+  };
+
   return <div className="flex flex-col gap-2.5">
     <MemoryCharts items={result.items} />
     <MemoryFilters query={query} onQuery={setQuery} origin={origin} onOrigin={setOrigin} workspace={selectedWorkspace} onWorkspace={workspaceOverride === undefined ? setWorkspace : undefined} result={result} onClear={clear} active={filtered} loading={loading} actions={workspaceOverride === undefined ? <Button onClick={() => setEditing("new")} size="sm"><Plus className="mr-1.5 h-4 w-4" aria-hidden />{t("settings.memory.actions.newMemory")}</Button> : undefined}>
-      <label className="flex items-center gap-2">{text("类型", "Type")}<select className={memorySelectClass} value={type} onChange={(event) => setType(event.target.value as MemoryType | "")}><option value="">{text("全部", "All")}</option>{TYPES.map((value) => <option key={value} value={value}>{t(`settings.memory.type.${value}`, { defaultValue: value })}</option>)}</select></label>
-      <label className="flex items-center gap-2">{text("保留时长", "Retention")}<select className={memorySelectClass} value={priority} onChange={(event) => setPriority(event.target.value as MemoryPriority | "")}><option value="">{text("全部", "All")}</option>{(["long_term", "short_term"] as const).map((value) => <option key={value} value={value}>{t(`settings.memory.priority.${value}`, { defaultValue: value })}</option>)}</select></label>
-      <label className="flex items-center gap-2">{text("排序", "Sort")}<select className={memorySelectClass} value={order} onChange={(event) => setOrder(event.target.value as typeof order)}><option value="created">{text("创建时间 · 最新在前", "Created · newest first")}</option><option value="updated">{text("更新时间 · 最新在前", "Updated · newest first")}</option><option value="importance">{text("重要性 · 从高到低", "Importance · highest first")}</option></select></label>
+      <label className="flex items-center gap-2">{text("类型", "Type")}<SelectMenu
+        ariaLabel={text("类型", "Type")}
+        className="w-32"
+        value={type}
+        options={[
+          { value: "", label: text("全部", "All") },
+          ...TYPES.map((value) => ({ value, label: t(`settings.memory.type.${value}`, { defaultValue: value }) })),
+        ]}
+        onChange={(next) => setType(next as MemoryType | "")}
+      /></label>
+      <label className="flex items-center gap-2">{text("保留时长", "Retention")}<SelectMenu
+        ariaLabel={text("保留时长", "Retention")}
+        className="w-28"
+        value={priority}
+        options={[
+          { value: "", label: text("全部", "All") },
+          ...(["long_term", "short_term"] as const).map((value) => ({ value, label: t(`settings.memory.priority.${value}`, { defaultValue: value }) })),
+        ]}
+        onChange={(next) => setPriority(next as MemoryPriority | "")}
+      /></label>
+      <label className="flex items-center gap-2">{text("排序", "Sort")}<SelectMenu
+        ariaLabel={text("排序", "Sort")}
+        className="w-44"
+        value={order}
+        options={[
+          { value: "created", label: text("创建时间 · 最新在前", "Created · newest first") },
+          { value: "updated", label: text("更新时间 · 最新在前", "Updated · newest first") },
+          { value: "importance", label: text("重要性 · 从高到低", "Importance · highest first") },
+        ]}
+        onChange={(next) => setOrder(next as typeof order)}
+      /></label>
     </MemoryFilters>
     {mutationError && <p role="alert" className="text-[12px] text-destructive">{mutationError}</p>}
     <MemoryLoadState error={error} loading={loading} empty={result.items.length === 0} filtered={filtered} onRetry={refresh} />
     {!error && result.items.length > 0 && <ul className="divide-y divide-border/55" aria-label={text("长期信息列表", "Saved memories")} aria-busy={loading}>{result.items.map((memory) => <li key={memory.id} className={memoryRowClass}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
-          <div className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px]"><SourceBadge record={memory} /><WorkspaceLabels workspaces={memory.workspaces} />{memory.session_id && <SessionBadge record={memory} />}<span className="text-muted-foreground">{t(`settings.memory.type.${memory.type}`, { defaultValue: memory.type })}</span><span className="text-muted-foreground">{t(`settings.memory.priority.${memory.priority}`, { defaultValue: memory.priority })}</span>{memory.superseded_by && <span className="text-amber-700 dark:text-amber-400">{text("已被替代", "Superseded")}</span>}{memory.expires_at && new Date(memory.expires_at).getTime() < Date.now() && <span className="text-amber-700 dark:text-amber-400">{text("已过期", "Expired")}</span>}</div>
+          <div className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px]"><SourceBadge record={memory} /><WorkspaceLabels workspaces={memory.workspaces} />{memory.session_id && <SessionBadge record={memory} />}<span className="text-muted-foreground">{t(`settings.memory.type.${memory.type}`, { defaultValue: memory.type })}</span><span className="text-muted-foreground">{t(`settings.memory.priority.${memory.priority}`, { defaultValue: memory.priority })}</span>{memory.superseded_by && <span className="text-amber-700 dark:text-amber-400">{text("已被替代", "Superseded")}</span>}{memory.expires_at && new Date(memory.expires_at).getTime() < Date.now() && <span className="text-amber-700 dark:text-amber-400">{text("已过期", "Expired")}</span>}{memory.review_due && !memory.expires_at && <button type="button" onClick={() => void review(memory)} className="rounded bg-amber-100/80 px-1.5 py-0.5 text-[11px] text-amber-800 transition-colors hover:bg-amber-200/80 dark:bg-amber-500/15 dark:text-amber-300" title={text("复核后重新计入留存，并排到下一个复核期", "Reviewing resets retention and schedules the next review")}>{text("待复核", "Due for review")}</button>}</div>
           <p className="line-clamp-3 max-w-[68ch] whitespace-pre-wrap break-words text-[13px] font-normal leading-6 text-foreground [overflow-wrap:anywhere]">{memory.content}</p>
         </div>
         <MemoryActions onDetails={() => void details.open(memory)} onEdit={() => setEditing(memory)} onDelete={() => { setMutationError(null); setDeleteCandidate(memory); }} busy={deleting} />
@@ -89,6 +126,8 @@ function MemoryDetailFields({ memory }: { memory: MemoryPayload }) {
     [text("引用次数", "Reference count"), String(memory.access_count)],
     [text("最近引用", "Last referenced"), memory.last_accessed_at ? <MemoryTime value={memory.last_accessed_at} detailed /> : "—"],
     [text("过期时间", "Expires"), memory.expires_at ? <MemoryTime value={memory.expires_at} detailed /> : "—"],
+    [text("下次复核", "Next review"), memory.review_after ? <MemoryTime value={memory.review_after} detailed /> : "—"],
+    [text("上次复核", "Last review"), memory.last_reviewed_at ? <MemoryTime value={memory.last_reviewed_at} detailed /> : "—"],
     [text("标签", "Tags"), memory.tags.join(" · ")],
     [text("主体", "Subject"), memory.subject], [text("关系", "Predicate"), memory.predicate],
     [text("来源对话记录", "Source episode"), memory.source_episode_id],

@@ -85,7 +85,8 @@ describe("记忆页面信息与筛选", () => {
     render(<MemoryListView />);
     await screen.findByText(memory.content);
     fireEvent.click(screen.getByRole("button", { name: /手动触发/ }));
-    fireEvent.change(screen.getByRole("combobox", { name: "工作区" }), { target: { value: workspace.id } });
+    fireEvent.click(screen.getByRole("combobox", { name: "工作区" }));
+    fireEvent.click(screen.getByRole("option", { name: /Zhixu/ }));
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "边界" } });
     await waitFor(() => expect(api.listMemories).toHaveBeenLastCalledWith("token", expect.objectContaining({ origin: "manual", workspace: workspace.id, q: "边界" })));
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "" } });
@@ -107,7 +108,8 @@ describe("记忆页面信息与筛选", () => {
   it("内容列表支持按重要程度从高到低排序", async () => {
     render(<MemoryListView />);
     await screen.findByText(memory.content);
-    fireEvent.change(screen.getByRole("combobox", { name: "排序" }), { target: { value: "importance" } });
+    fireEvent.click(screen.getByRole("combobox", { name: "排序" }));
+    fireEvent.click(screen.getByRole("option", { name: "重要性 · 从高到低" }));
     await waitFor(() => expect(api.listMemories).toHaveBeenLastCalledWith("token", expect.objectContaining({ order: "importance" })));
   });
 

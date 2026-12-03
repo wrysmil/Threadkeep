@@ -56,7 +56,8 @@ describe("SemanticMemoryView", () => {
     render(<SemanticMemoryView />);
 
     const scope = await screen.findByLabelText("Memory workspace");
-    fireEvent.change(scope, { target: { value: "project-b" } });
+    fireEvent.click(scope);
+    fireEvent.click(await screen.findByRole("option", { name: "项目 B" }));
     fireEvent.click(screen.getByRole("tab", { name: "Recall" }));
     fireEvent.change(screen.getByLabelText("Search semantic memory"), { target: { value: "部署" } });
     fireEvent.click(screen.getByRole("button", { name: "Recall" }));

@@ -23,6 +23,7 @@ describe("generic tool activity semantics", () => {
     ['read_file({"path":"docs/guide.md"})', "Read file", "docs/guide.md"],
     ['memory_search({"query":"launch date"})', "Searched memory", "“launch date”"],
     ['memory_recall({"query":"launch date"})', "Searched memory", "“launch date”"],
+    ['memory_space_recall({"query":"launch date"})', "Searched memory", "“launch date”"],
     ['knowledge_search({"query":"回滚流程"})', "Searched knowledge base", "“回滚流程”"],
     ['knowledge_read({"handle":"chunk://abc"})', "Read source", "chunk://abc"],
     ['generate_image({"prompt":"private launch art"})', "Generated image", ""],
