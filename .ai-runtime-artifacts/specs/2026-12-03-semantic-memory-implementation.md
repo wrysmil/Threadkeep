@@ -15,6 +15,8 @@ skills_evidence:
 
 ## 调研结论
 
+实施前的两份调研保留了当时的代码对照与候选方案。本次交付的行为以本页和接口契约为准。[Engram 衰减分析](../research/2026-12-03-engram-decay-analysis.md) · [语义记忆集成分析](../research/2026-12-03-semantic-memory-integration.md)
+
 - Gentleman Engram 使用 SQLite FTS5 与 BM25。Raya Engram 同时使用关键词、向量与实体图，并额外调整留存与排序。知序复用已有 FTS5、中文词窗口降级及 Chroma 向量的 RRF，继续以相关性排序。重要性和访问次数用于展示、维护与评测，衰减继续服务归档。衰减曲线和复核策略属于独立评测，保留当前线上基线。[Gentleman Engram](https://github.com/Gentleman-Programming/engram) · [Raya Engram](https://github.com/raya-ac/engram)
 - DSH 的运行时记忆、项目档案、记忆空间分别承担常驻指引、文档检索和长期证据。记忆空间采用「概览、检索、内容、实体」四个页签，支持按需召回、证据原文和真实关系。知序沿用本地库及现有工作区，不增加 Provider 配置。页面参考开源 dsh-mnemon `88576d4a` 的截图，适配知序导航、主题和窄屏。[DSH 记忆系统](https://github.com/omdsh-dev/dsh-mnemon)
 
