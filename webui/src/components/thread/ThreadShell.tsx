@@ -2101,13 +2101,6 @@ export function ThreadShell({
               active={threadView === "trajectory"}
               getToken={getToken}
               wsClient={client}
-              composer={
-                threadView === "trajectory"
-                && composerPortalTarget === undefined
-                && !showHeroComposer
-                  ? composer
-                  : undefined
-              }
             />
           </div>
         ) : null}
@@ -2232,9 +2225,11 @@ export function ThreadShell({
         : null}
       {composerPortalTarget && !showHeroComposer ? createPortal(
         <div
-          hidden={!composerActive}
-          aria-hidden={!composerActive}
-          data-testid={composerActive ? "active-pane-composer" : undefined}
+          hidden={!composerActive || threadView === "trajectory"}
+          aria-hidden={!composerActive || threadView === "trajectory"}
+          data-testid={
+            composerActive && threadView === "chat" ? "active-pane-composer" : undefined
+          }
         >
           {composer}
         </div>,

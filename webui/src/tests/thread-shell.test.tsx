@@ -4489,6 +4489,7 @@ describe("ThreadShell", () => {
     fireEvent.click(screen.getByRole("tab", { name: "Trajectory" }));
     expect(screen.queryByTestId("session-workbench")).toBeNull();
     expect(screen.queryByRole("button", { name: "Tools sidebar" })).toBeNull();
+    expect(screen.queryByLabelText("Message input")).toBeNull();
 
     fireEvent.click(screen.getByRole("tab", { name: "Chat" }));
     expect(screen.getByTestId("session-workbench")).toBeInTheDocument();

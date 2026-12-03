@@ -7,7 +7,6 @@ import "../globals.css";
 import { initializeI18n } from "../i18n";
 import { TrajectoryPanel } from "@/components/thread/trajectory/TrajectoryPanel";
 import { SegmentedControl } from "@/components/ui/segmented-control";
-import { cn } from "@/lib/utils";
 
 const BASE = new Date(2026, 10, 13, 16, 12, 30).getTime();
 
@@ -273,11 +272,6 @@ function PreviewTrajectory() {
           sessionKey="websocket:preview-chat"
           active
           getToken={() => "preview"}
-          composer={(
-            <div className={cn("mx-3 mb-3 mt-2 rounded-2xl border border-border/60 bg-background px-4 py-3 text-[13px] text-muted-foreground shadow-sm")}>
-              输入消息…（界面预览，不连接模型）
-            </div>
-          )}
         />
       </div>
     </div>

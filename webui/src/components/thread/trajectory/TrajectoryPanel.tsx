@@ -1,5 +1,5 @@
 import { Activity, RefreshCw } from "lucide-react";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { cn } from "@/lib/utils";
@@ -17,7 +17,6 @@ interface TrajectoryPanelProps {
   active: boolean;
   getToken: () => string;
   wsClient?: TrajectoryWsClient | null;
-  composer?: ReactNode;
 }
 
 export function TrajectoryPanel({
@@ -25,7 +24,6 @@ export function TrajectoryPanel({
   active,
   getToken,
   wsClient = null,
-  composer,
 }: TrajectoryPanelProps) {
   const { t } = useTranslation();
   const trajectory = useTrajectory({ sessionKey, active, getToken, wsClient });
@@ -213,7 +211,6 @@ export function TrajectoryPanel({
           </>
         ) : null}
       </div>
-      {composer ? <div className="shrink-0">{composer}</div> : null}
     </div>
   );
 }
