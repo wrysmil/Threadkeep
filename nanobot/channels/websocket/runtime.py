@@ -363,6 +363,10 @@ class WebSocketChannel(BaseChannel):
     name = "websocket"
     display_name = "WebSocket"
 
+    def progress_transport_defaults(self) -> tuple[bool, bool]:
+        """Keep WebUI activity visible even when other channels mute tool hints."""
+        return True, True
+
     def __init__(
         self,
         config: Any,

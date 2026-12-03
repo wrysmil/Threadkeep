@@ -6398,3 +6398,9 @@ def test_handle_webui_thread_get_does_not_backfill_hidden_subagent_result(
     body = json.loads(resp.body.decode())
     assert [message["role"] for message in body["messages"]] == ["assistant"]
     assert [message["content"] for message in body["messages"]] == ["subagent summary"]
+
+
+def test_websocket_keeps_tool_starts_enabled_for_webui() -> None:
+    channel = WebSocketChannel.__new__(WebSocketChannel)
+
+    assert channel.progress_transport_defaults() == (True, True)
