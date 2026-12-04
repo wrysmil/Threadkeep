@@ -194,3 +194,17 @@ async def test_invalid_search_does_not_claim_slot_and_registry_rejects_extra_fie
             {"action": "archive", "id": "d1", "expectedRevision": 1, "unexpected": True},
         )
     assert result.is_error
+
+
+@pytest.mark.asyncio
+async def test_create_attaches_document_receipt():
+    create, service = _tool(kind="create")
+    search, _ = _tool(service=service, kind="search")
+    ctx = _ctx()
+    await _run(search, ctx=ctx, query="网关")
+    created = await _run(create, ctx=ctx, title="网关", content="# 启动网关")
+    assert not created.is_error
+    assert created.receipt["layer"] == "document"
+    assert created.receipt["action"] == "create"
+    assert created.receipt["status"] == "written"
+    assert created.receipt["memory_id"] == "d2"
