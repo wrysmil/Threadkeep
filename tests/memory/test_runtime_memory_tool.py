@@ -115,3 +115,31 @@ async def test_tool_is_awaitable_through_registry(database):
         )
     assert not result.is_error, str(result)
     assert '"Entry added."' in result
+
+
+async def test_add_attaches_written_receipt(database):
+    result = await _run(_tool(database), action="add", target="user", content="回复先给结论")
+    assert not result.is_error
+    receipt = result.receipt
+    assert receipt is not None
+    assert receipt["layer"] == "runtime"
+    assert receipt["action"] == "add"
+    assert receipt["status"] == "written"
+    assert receipt["summary"] == "回复先给结论"
+    assert receipt["target"] == "user"
+    assert receipt["memory_id"]
+
+
+async def test_remove_attaches_removed_summary(database):
+    tool = _tool(database)
+    await _run(tool, action="add", target="memory", content="旧规则")
+    result = await _run(tool, action="remove", target="memory", old_text="旧规则")
+    assert result.receipt["status"] == "written"
+    assert result.receipt["summary"] == "旧规则"
+
+
+async def test_failed_write_attaches_failed_receipt(database):
+    result = await _run(_tool(database), action="add", target="user")
+    assert result.is_error
+    assert result.receipt["status"] == "failed"
+    assert result.receipt["summary"]
