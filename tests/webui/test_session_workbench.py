@@ -6,6 +6,7 @@ import json
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 from urllib.parse import quote
+from uuid import uuid4
 
 import pytest
 from websockets.datastructures import Headers
@@ -412,3 +413,19 @@ def test_workbench_reports_truncated_runtime_memory(tmp_path):
     )
     result = session_workbench_payload(session, memory_operations=memory)
     assert result["runtime_memory_truncated"] == 8
+
+
+def test_git_branch_probe_is_cached(monkeypatch):
+    from nanobot.webui import session_workbench
+
+    calls = []
+
+    def fake_run(*args, **kwargs):
+        calls.append(args)
+        return SimpleNamespace(returncode=0, stdout="main\n")
+
+    monkeypatch.setattr("subprocess.run", fake_run)
+    path = f"/tmp/branch-cache-{uuid4().hex}"
+    assert session_workbench._git_branch(path) == "main"
+    assert session_workbench._git_branch(path) == "main"
+    assert len(calls) == 1

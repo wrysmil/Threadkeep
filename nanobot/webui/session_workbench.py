@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import time
 from collections import Counter
 from collections.abc import Mapping
 from html import unescape
@@ -65,9 +66,17 @@ def _session_project_path(session: Session) -> str | None:
     return project_path if isinstance(project_path, str) and project_path.strip() else None
 
 
+_GIT_BRANCH_TTL_SECONDS = 30.0
+_git_branch_cache: dict[str, tuple[float, str | None]] = {}
+
+
 def _git_branch(path: str | None) -> str | None:
     if not path:
         return None
+    now = time.monotonic()
+    cached = _git_branch_cache.get(path)
+    if cached is not None and now - cached[0] < _GIT_BRANCH_TTL_SECONDS:
+        return cached[1]
     try:
         import subprocess
 
@@ -79,10 +88,13 @@ def _git_branch(path: str | None) -> str | None:
             check=False,
         )
     except Exception:
+        _git_branch_cache[path] = (now, None)
         return None
     name = result.stdout.strip()
     if result.returncode != 0 or not name or name == "HEAD":
+        _git_branch_cache[path] = (now, None)
         return None
+    _git_branch_cache[path] = (now, name)
     return name
 
 
@@ -334,8 +346,12 @@ def session_workbench_payload(
                             str(item) for item in cast(list[Any], row.get("branches") or [])
                         ][:8],
                     })
-                counts = projection.get("counts")
-                total = counts.get(key) if isinstance(counts, dict) else None
+                runtime_counts = projection.get("counts")
+                total: Any = (
+                    cast(dict[str, Any], runtime_counts).get(key)
+                    if isinstance(runtime_counts, dict)
+                    else None
+                )
                 if isinstance(total, int):
                     runtime_memory_truncated += max(0, total - runtime_shown)
         except Exception:
