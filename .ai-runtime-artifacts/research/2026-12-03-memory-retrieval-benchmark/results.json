@@ -1,0 +1,6765 @@
+{
+  "model": "BAAI/bge-small-zh-v1.5",
+  "facts": {
+    "F01": {
+      "fact_id": "F01",
+      "content": "用户姓名是林澈",
+      "evidence_turn_ids": [
+        "S01-U1"
+      ],
+      "status": "current",
+      "subject": "用户",
+      "predicate": "姓名",
+      "tags": "林澈",
+      "title": "用户 姓名",
+      "topic": "用户/姓名",
+      "at": "2026-10-10",
+      "pinned": 0,
+      "revisions": 0,
+      "duplicates": 0
+    },
+    "F02": {
+      "fact_id": "F02",
+      "content": "用户是前端工程师，主要做 React 和 TypeScript 开发",
+      "evidence_turn_ids": [
+        "S01-U1"
+      ],
+      "status": "current",
+      "subject": "用户",
+      "predicate": "职业",
+      "tags": "前端工程师 React TypeScript",
+      "title": "用户 职业",
+      "topic": "用户/职业",
+      "at": "2026-10-10",
+      "pinned": 0,
+      "revisions": 0,
+      "duplicates": 0
+    },
+    "F03": {
+      "fact_id": "F03",
+      "content": "用户的日常编辑器是 VS Code",
+      "evidence_turn_ids": [
+        "S01-U2"
+      ],
+      "status": "current",
+      "subject": "用户",
+      "predicate": "编辑器",
+      "tags": "VS Code",
+      "title": "用户 编辑器",
+      "topic": "用户/编辑器",
+      "at": "2026-10-10",
+      "pinned": 0,
+      "revisions": 0,
+      "duplicates": 0
+    },
+    "F04": {
+      "fact_id": "F04",
+      "content": "用户安装项目依赖默认用 bun",
+      "evidence_turn_ids": [
+        "S01-U2"
+      ],
+      "status": "current",
+      "subject": "用户",
+      "predicate": "依赖安装",
+      "tags": "bun",
+      "title": "用户 依赖安装",
+      "topic": "用户/依赖安装",
+      "at": "2026-10-10",
+      "pinned": 0,
+      "revisions": 0,
+      "duplicates": 0
+    },
+    "F05": {
+      "fact_id": "F05",
+      "content": "用户偏好中文回答，先给结论，再列三点说明",
+      "evidence_turn_ids": [
+        "S01-U3"
+      ],
+      "status": "current",
+      "subject": "用户",
+      "predicate": "回复格式",
+      "tags": "中文 结论 三点",
+      "title": "用户 回复格式",
+      "topic": "用户/回复格式",
+      "at": "2026-10-10",
+      "pinned": 1,
+      "revisions": 0,
+      "duplicates": 0
+    },
+    "F06": {
+      "fact_id": "F06",
+      "content": "用户平时喝燕麦拿铁，不加糖",
+      "evidence_turn_ids": [
+        "S02-U1"
+      ],
+      "status": "current",
+      "subject": "用户",
+      "predicate": "咖啡偏好",
+      "tags": "燕麦拿铁 无糖",
+      "title": "用户 咖啡偏好",
+      "topic": "用户/咖啡偏好",
+      "at": "2026-10-11",
+      "pinned": 0,
+      "revisions": 0,
+      "duplicates": 0
+    },
+    "F07": {
+      "fact_id": "F07",
+      "content": "用户点面不吃香菜，但可以加葱",
+      "evidence_turn_ids": [
+        "S02-U1"
+      ],
+      "status": "current",
+      "subject": "用户",
+      "predicate": "点面口味",
+      "tags": "香菜 葱",
+      "title": "用户 点面口味",
+      "topic": "用户/点面口味",
+      "at": "2026-10-11",
+      "pinned": 0,
+      "revisions": 0,
+      "duplicates": 0
+    },
+    "F08": {
+      "fact_id": "F08",
+      "content": "用户每天晚上 19:30 跑步",
+      "evidence_turn_ids": [
+        "S02-U2"
+      ],
+      "status": "current",
+      "subject": "用户",
+      "predicate": "跑步时间",
+      "tags": "19:30",
+      "title": "用户 跑步时间",
+      "topic": "用户/跑步时间",
+      "at": "2026-10-11",
+      "pinned": 0,
+      "revisions": 0,
+      "duplicates": 0
+    },
+    "F09": {
+      "fact_id": "F09",
+      "content": "陈宁是产品设计师，主要使用 Figma",
+      "evidence_turn_ids": [
+        "S02-U3"
+      ],
+      "status": "current",
+      "subject": "陈宁",
+      "predicate": "职业与设计工具",
+      "tags": "产品设计师 Figma",
+      "title": "陈宁 职业与设计工具",
+      "topic": "陈宁/职业与设计工具",
+      "at": "2026-10-11",
+      "pinned": 0,
+      "revisions": 0,
+      "duplicates": 0
+    },
+    "F10": {
+      "fact_id": "F10",
+      "content": "陈宁平时喝加糖的卡布奇诺",
+      "evidence_turn_ids": [
+        "S02-U3"
+      ],
+      "status": "current",
+      "subject": "陈宁",
+      "predicate": "咖啡偏好",
+      "tags": "卡布奇诺 加糖",
+      "title": "陈宁 咖啡偏好",
+      "topic": "陈宁/咖啡偏好",
+      "at": "2026-10-11",
+      "pinned": 0,
+      "revisions": 0,
+      "duplicates": 0
+    },
+    "F11": {
+      "fact_id": "F11",
+      "content": "青禾库存是公司内部库存管理系统",
+      "evidence_turn_ids": [
+        "S03-U1"
+      ],
+      "status": "current",
+      "subject": "青禾库存",
+      "predicate": "系统定位",
+      "tags": "库存管理",
+      "title": "青禾库存 系统定位",
+      "topic": "青禾库存/系统定位",
+      "at": "2026-10-12",
+      "pinned": 0,
+      "revisions": 0,
+      "duplicates": 0
+    },
+    "F12": {
+      "fact_id": "F12",
+      "content": "青禾库存前端使用 React、TypeScript、Vite",
+      "evidence_turn_ids": [
+        "S03-U1"
+      ],
+      "status": "current",
+      "subject": "青禾库存",
+      "predicate": "前端技术栈",
+      "tags": "React TypeScript Vite",
+      "title": "青禾库存 前端技术栈",
+      "topic": "青禾库存/前端技术栈",
+      "at": "2026-10-12",
+      "pinned": 0,
+      "revisions": 0,
+      "duplicates": 0
+    },
+    "F13": {
+      "fact_id": "F13",
+      "content": "青禾库存数据库使用 PostgreSQL",
+      "evidence_turn_ids": [
+        "S03-U2"
+      ],
+      "status": "current",
+      "subject": "青禾库存",
+      "predicate": "数据库",
+      "tags": "PostgreSQL",
+      "title": "青禾库存 数据库",
+      "topic": "青禾库存/数据库",
+      "at": "2026-10-12",
+      "pinned": 0,
+      "revisions": 0,
+      "duplicates": 0
+    },
+    "F14": {
+      "fact_id": "F14",
+      "content": "青禾库存以前固定每周四 20:00 发布",
+      "evidence_turn_ids": [
+        "S03-U2"
+      ],
+      "status": "historical",
+      "superseded_by_fact_id": "F26",
+      "subject": "青禾库存",
+      "predicate": "发布时间",
+      "tags": "每周四 20:00",
+      "title": "青禾库存 发布时间",
+      "topic": "青禾库存/发布时间",
+      "at": "2026-10-12",
+      "pinned": 0,
+      "revisions": 0,
+      "duplicates": 0
+    },
+    "F15": {
+      "fact_id": "F15",
+      "content": "青禾库存发版由周岳审批",
+      "evidence_turn_ids": [
+        "S03-U3"
+      ],
+      "status": "current",
+      "subject": "青禾库存",
+      "predicate": "发版审批",
+      "tags": "周岳",
+      "title": "青禾库存 发版审批",
+      "topic": "青禾库存/发版审批",
+      "at": "2026-10-12",
+      "pinned": 0,
+      "revisions": 0,
+      "duplicates": 0
+    },
+    "F16": {
+      "fact_id": "F16",
+      "content": "青禾库存以前单文件上传上限为 20MB",
+      "evidence_turn_ids": [
+        "S03-U3"
+      ],
+      "status": "historical",
+      "superseded_by_fact_id": "F27",
+      "subject": "青禾库存",
+      "predicate": "上传上限",
+      "tags": "20MB",
+      "title": "青禾库存 上传上限",
+      "topic": "青禾库存/上传上限",
+      "at": "2026-10-12",
+      "pinned": 0,
+      "revisions": 0,
+      "duplicates": 0
+    },
+    "F17": {
+      "fact_id": "F17",
+      "content": "星港笔记是用户自己的个人笔记应用",
+      "evidence_turn_ids": [
+        "S04-U1"
+      ],
+      "status": "current",
+      "subject": "星港笔记",
+      "predicate": "应用定位",
+      "tags": "个人笔记",
+      "title": "星港笔记 应用定位",
+      "topic": "星港笔记/应用定位",
+      "at": "2026-10-13",
+      "pinned": 0,
+      "revisions": 0,
+      "duplicates": 0
+    },
+    "F18": {
+      "fact_id": "F18",
+      "content": "星港笔记后端使用 Python、FastAPI",
+      "evidence_turn_ids": [
+        "S04-U2"
+      ],
+      "status": "current",
+      "subject": "星港笔记",
+      "predicate": "后端技术栈",
+      "tags": "Python FastAPI",
+      "title": "星港笔记 后端技术栈",
+      "topic": "星港笔记/后端技术栈",
+      "at": "2026-10-13",
+      "pinned": 0,
+      "revisions": 0,
+      "duplicates": 0
+    },
+    "F19": {
+      "fact_id": "F19",
+      "content": "星港笔记数据库使用 SQLite",
+      "evidence_turn_ids": [
+        "S04-U2"
+      ],
+      "status": "current",
+      "subject": "星港笔记",
+      "predicate": "数据库",
+      "tags": "SQLite",
+      "title": "星港笔记 数据库",
+      "topic": "星港笔记/数据库",
+      "at": "2026-10-13",
+      "pinned": 0,
+      "revisions": 0,
+      "duplicates": 0
+    },
+    "F20": {
+      "fact_id": "F20",
+      "content": "星港笔记固定每周日 10:00 发布",
+      "evidence_turn_ids": [
+        "S04-U3"
+      ],
+      "status": "current",
+      "subject": "星港笔记",
+      "predicate": "发布时间",
+      "tags": "每周日 10:00",
+      "title": "星港笔记 发布时间",
+      "topic": "星港笔记/发布时间",
+      "at": "2026-10-13",
+      "pinned": 0,
+      "revisions": 0,
+      "duplicates": 0
+    },
+    "F21": {
+      "fact_id": "F21",
+      "content": "青禾库存发版顺序为备份数据库、运行迁移、部署、健康检查",
+      "evidence_turn_ids": [
+        "S05-U1"
+      ],
+      "status": "current",
+      "subject": "青禾库存",
+      "predicate": "发版流程",
+      "tags": "备份 迁移 部署 健康检查",
+      "title": "青禾库存 发版流程",
+      "topic": "青禾库存/发版流程",
+      "at": "2026-10-18",
+      "pinned": 1,
+      "revisions": 0,
+      "duplicates": 0
+    },
+    "F22": {
+      "fact_id": "F22",
+      "content": "2026-10-18 青禾库存发版后白屏，原因是 CDN 缓存旧前端资源",
+      "evidence_turn_ids": [
+        "S05-U2"
+      ],
+      "status": "current",
+      "subject": "青禾库存",
+      "predicate": "白屏原因",
+      "tags": "CDN 缓存",
+      "title": "青禾库存 白屏原因",
+      "topic": "青禾库存/白屏原因",
+      "at": "2026-10-18",
+      "pinned": 0,
+      "revisions": 0,
+      "duplicates": 0
+    },
+    "F23": {
+      "fact_id": "F23",
+      "content": "上述白屏通过清理 CDN 缓存和给静态资源加版本号解决",
+      "evidence_turn_ids": [
+        "S05-U3"
+      ],
+      "status": "current",
+      "subject": "青禾库存",
+      "predicate": "白屏解决方法",
+      "tags": "清理缓存 静态资源 版本号",
+      "title": "青禾库存 白屏解决方法",
+      "topic": "青禾库存/白屏解决方法",
+      "at": "2026-10-18",
+      "pinned": 0,
+      "revisions": 0,
+      "duplicates": 0
+    },
+    "F24": {
+      "fact_id": "F24",
+      "content": "用户在搬到苏州之前住杭州",
+      "evidence_turn_ids": [
+        "S01-U1",
+        "S06-U1"
+      ],
+      "status": "historical",
+      "superseded_by_fact_id": "F25",
+      "subject": "用户",
+      "predicate": "常住城市",
+      "tags": "杭州",
+      "title": "用户 常住城市",
+      "topic": "用户/常住城市",
+      "at": "2026-10-30",
+      "pinned": 0,
+      "revisions": 0,
+      "duplicates": 0
+    },
+    "F25": {
+      "fact_id": "F25",
+      "content": "用户从 2026-10-30 起常住苏州",
+      "evidence_turn_ids": [
+        "S06-U1"
+      ],
+      "status": "current",
+      "subject": "用户",
+      "predicate": "常住城市",
+      "tags": "苏州",
+      "title": "用户 常住城市",
+      "topic": "用户/常住城市",
+      "at": "2026-10-30",
+      "pinned": 0,
+      "revisions": 1,
+      "duplicates": 0
+    },
+    "F26": {
+      "fact_id": "F26",
+      "content": "青禾库存最新固定发布时间是每周五 19:00",
+      "evidence_turn_ids": [
+        "S06-U2"
+      ],
+      "status": "current",
+      "subject": "青禾库存",
+      "predicate": "发布时间",
+      "tags": "每周五 19:00",
+      "title": "青禾库存 发布时间",
+      "topic": "青禾库存/发布时间",
+      "at": "2026-10-30",
+      "pinned": 0,
+      "revisions": 1,
+      "duplicates": 0
+    },
+    "F27": {
+      "fact_id": "F27",
+      "content": "青禾库存最新单文件上传上限是 50MB",
+      "evidence_turn_ids": [
+        "S06-U3"
+      ],
+      "status": "current",
+      "subject": "青禾库存",
+      "predicate": "上传上限",
+      "tags": "50MB",
+      "title": "青禾库存 上传上限",
+      "topic": "青禾库存/上传上限",
+      "at": "2026-10-30",
+      "pinned": 0,
+      "revisions": 1,
+      "duplicates": 0
+    },
+    "F28": {
+      "fact_id": "F28",
+      "content": "青禾库存第一版最终采用邮箱加密码，暂不加入微信扫码登录",
+      "evidence_turn_ids": [
+        "S07-U3"
+      ],
+      "status": "current",
+      "subject": "青禾库存",
+      "predicate": "登录方式",
+      "tags": "邮箱 密码 微信扫码",
+      "title": "青禾库存 登录方式",
+      "topic": "青禾库存/登录方式",
+      "at": "2026-10-31",
+      "pinned": 1,
+      "revisions": 1,
+      "duplicates": 1
+    },
+    "F29": {
+      "fact_id": "F29",
+      "content": "何川的生日是三月十二日，不能归给用户",
+      "evidence_turn_ids": [
+        "S08-U2"
+      ],
+      "status": "current",
+      "subject": "何川",
+      "predicate": "生日",
+      "tags": "三月十二日",
+      "title": "何川 生日",
+      "topic": "何川/生日",
+      "at": "2026-11-01",
+      "pinned": 0,
+      "revisions": 0,
+      "duplicates": 0
+    },
+    "F30": {
+      "fact_id": "F30",
+      "content": "陈宁房租每月 4200 元，不能归给用户",
+      "evidence_turn_ids": [
+        "S08-U3"
+      ],
+      "status": "current",
+      "subject": "陈宁",
+      "predicate": "房租",
+      "tags": "4200",
+      "title": "陈宁 房租",
+      "topic": "陈宁/房租",
+      "at": "2026-11-01",
+      "pinned": 0,
+      "revisions": 0,
+      "duplicates": 0
+    }
+  },
+  "candidate_pool": "current and historical",
+  "k": 5,
+  "selected_threshold": 0.85,
+  "dev_grid": {
+    "0.5": {
+      "positive": 6,
+      "negative": 2,
+      "top1": 5,
+      "hit5": 5,
+      "all5": 5,
+      "recall5": 0.8333333333333334,
+      "precision_returned": 0.24,
+      "mrr5": 0.8333333333333334,
+      "false_return": 2
+    },
+    "0.55": {
+      "positive": 6,
+      "negative": 2,
+      "top1": 5,
+      "hit5": 5,
+      "all5": 5,
+      "recall5": 0.8333333333333334,
+      "precision_returned": 0.24,
+      "mrr5": 0.8333333333333334,
+      "false_return": 2
+    },
+    "0.6": {
+      "positive": 6,
+      "negative": 2,
+      "top1": 5,
+      "hit5": 5,
+      "all5": 5,
+      "recall5": 0.8333333333333334,
+      "precision_returned": 0.24,
+      "mrr5": 0.8333333333333334,
+      "false_return": 2
+    },
+    "0.65": {
+      "positive": 6,
+      "negative": 2,
+      "top1": 5,
+      "hit5": 5,
+      "all5": 5,
+      "recall5": 0.8333333333333334,
+      "precision_returned": 0.24,
+      "mrr5": 0.8333333333333334,
+      "false_return": 2
+    },
+    "0.7": {
+      "positive": 6,
+      "negative": 2,
+      "top1": 5,
+      "hit5": 5,
+      "all5": 4,
+      "recall5": 0.75,
+      "precision_returned": 0.2,
+      "mrr5": 0.8333333333333334,
+      "false_return": 2
+    },
+    "0.75": {
+      "positive": 6,
+      "negative": 2,
+      "top1": 4,
+      "hit5": 5,
+      "all5": 5,
+      "recall5": 0.8333333333333334,
+      "precision_returned": 0.24,
+      "mrr5": 0.75,
+      "false_return": 2
+    },
+    "0.8": {
+      "positive": 6,
+      "negative": 2,
+      "top1": 5,
+      "hit5": 5,
+      "all5": 5,
+      "recall5": 0.8333333333333334,
+      "precision_returned": 0.24,
+      "mrr5": 0.8333333333333334,
+      "false_return": 2
+    },
+    "0.85": {
+      "positive": 6,
+      "negative": 2,
+      "top1": 5,
+      "hit5": 5,
+      "all5": 5,
+      "recall5": 0.8333333333333334,
+      "precision_returned": 0.24,
+      "mrr5": 0.8333333333333334,
+      "false_return": 2
+    }
+  },
+  "metrics": {
+    "dev": {
+      "adapted": {
+        "positive": 6,
+        "negative": 2,
+        "top1": 5,
+        "hit5": 5,
+        "all5": 5,
+        "recall5": 0.8333333333333334,
+        "precision_returned": 0.24,
+        "mrr5": 0.8333333333333334,
+        "false_return": 2
+      },
+      "engram": {
+        "positive": 6,
+        "negative": 2,
+        "top1": 0,
+        "hit5": 0,
+        "all5": 0,
+        "recall5": 0.0,
+        "precision_returned": 0.0,
+        "mrr5": 0,
+        "false_return": 0
+      },
+      "engram_no_boost": {
+        "positive": 6,
+        "negative": 2,
+        "top1": 0,
+        "hit5": 0,
+        "all5": 0,
+        "recall5": 0.0,
+        "precision_returned": 0.0,
+        "mrr5": 0,
+        "false_return": 0
+      },
+      "engram_any": {
+        "positive": 6,
+        "negative": 2,
+        "top1": 0,
+        "hit5": 0,
+        "all5": 0,
+        "recall5": 0.0,
+        "precision_returned": 0.0,
+        "mrr5": 0,
+        "false_return": 0
+      },
+      "dsh": {
+        "positive": 6,
+        "negative": 2,
+        "top1": 6,
+        "hit5": 6,
+        "all5": 5,
+        "recall5": 0.9166666666666666,
+        "precision_returned": 0.16216216216216217,
+        "mrr5": 1.0,
+        "false_return": 2
+      }
+    },
+    "test": {
+      "adapted": {
+        "positive": 26,
+        "negative": 6,
+        "top1": 15,
+        "hit5": 19,
+        "all5": 17,
+        "recall5": 0.6923076923076923,
+        "precision_returned": 0.4098360655737705,
+        "mrr5": 0.6538461538461539,
+        "false_return": 1
+      },
+      "engram": {
+        "positive": 26,
+        "negative": 6,
+        "top1": 0,
+        "hit5": 0,
+        "all5": 0,
+        "recall5": 0.0,
+        "precision_returned": 0.0,
+        "mrr5": 0,
+        "false_return": 0
+      },
+      "engram_no_boost": {
+        "positive": 26,
+        "negative": 6,
+        "top1": 0,
+        "hit5": 0,
+        "all5": 0,
+        "recall5": 0.0,
+        "precision_returned": 0.0,
+        "mrr5": 0,
+        "false_return": 0
+      },
+      "engram_any": {
+        "positive": 26,
+        "negative": 6,
+        "top1": 0,
+        "hit5": 0,
+        "all5": 0,
+        "recall5": 0.0,
+        "precision_returned": 0.0,
+        "mrr5": 0,
+        "false_return": 0
+      },
+      "dsh": {
+        "positive": 26,
+        "negative": 6,
+        "top1": 23,
+        "hit5": 25,
+        "all5": 22,
+        "recall5": 0.9038461538461539,
+        "precision_returned": 0.21052631578947367,
+        "mrr5": 0.9166666666666666,
+        "false_return": 6
+      }
+    },
+    "keywords": {
+      "adapted": {
+        "positive": 26,
+        "negative": 6,
+        "top1": 23,
+        "hit5": 25,
+        "all5": 24,
+        "recall5": 0.9423076923076923,
+        "precision_returned": 0.37362637362637363,
+        "mrr5": 0.9230769230769231,
+        "false_return": 1
+      },
+      "engram": {
+        "positive": 26,
+        "negative": 6,
+        "top1": 22,
+        "hit5": 23,
+        "all5": 22,
+        "recall5": 0.8653846153846154,
+        "precision_returned": 0.8571428571428571,
+        "mrr5": 0.8653846153846154,
+        "false_return": 1
+      },
+      "engram_no_boost": {
+        "positive": 26,
+        "negative": 6,
+        "top1": 21,
+        "hit5": 23,
+        "all5": 22,
+        "recall5": 0.8653846153846154,
+        "precision_returned": 0.8571428571428571,
+        "mrr5": 0.8461538461538461,
+        "false_return": 1
+      },
+      "engram_any": {
+        "positive": 26,
+        "negative": 6,
+        "top1": 15,
+        "hit5": 23,
+        "all5": 23,
+        "recall5": 0.8846153846153846,
+        "precision_returned": 0.28440366972477066,
+        "mrr5": 0.6891025641025641,
+        "false_return": 3
+      },
+      "dsh": {
+        "positive": 26,
+        "negative": 6,
+        "top1": 23,
+        "hit5": 26,
+        "all5": 22,
+        "recall5": 0.9230769230769231,
+        "precision_returned": 0.21052631578947367,
+        "mrr5": 0.9307692307692308,
+        "false_return": 6
+      }
+    },
+    "short": {
+      "adapted": {
+        "positive": 8,
+        "negative": 4,
+        "top1": 8,
+        "hit5": 8,
+        "all5": 8,
+        "recall5": 1.0,
+        "precision_returned": 0.7142857142857143,
+        "mrr5": 1.0,
+        "false_return": 0
+      },
+      "engram": {
+        "positive": 8,
+        "negative": 4,
+        "top1": 8,
+        "hit5": 8,
+        "all5": 8,
+        "recall5": 1.0,
+        "precision_returned": 1.0,
+        "mrr5": 1.0,
+        "false_return": 0
+      },
+      "engram_no_boost": {
+        "positive": 8,
+        "negative": 4,
+        "top1": 8,
+        "hit5": 8,
+        "all5": 8,
+        "recall5": 1.0,
+        "precision_returned": 1.0,
+        "mrr5": 1.0,
+        "false_return": 0
+      },
+      "engram_any": {
+        "positive": 8,
+        "negative": 4,
+        "top1": 8,
+        "hit5": 8,
+        "all5": 8,
+        "recall5": 1.0,
+        "precision_returned": 0.9090909090909091,
+        "mrr5": 1.0,
+        "false_return": 0
+      },
+      "dsh": {
+        "positive": 8,
+        "negative": 4,
+        "top1": 7,
+        "hit5": 7,
+        "all5": 7,
+        "recall5": 0.875,
+        "precision_returned": 0.16666666666666666,
+        "mrr5": 0.875,
+        "false_return": 4
+      }
+    },
+    "test/直接回忆": {
+      "adapted": {
+        "positive": 5,
+        "negative": 0,
+        "top1": 4,
+        "hit5": 5,
+        "all5": 5,
+        "recall5": 1.0,
+        "precision_returned": 0.29411764705882354,
+        "mrr5": 0.9,
+        "false_return": 0
+      },
+      "engram": {
+        "positive": 5,
+        "negative": 0,
+        "top1": 0,
+        "hit5": 0,
+        "all5": 0,
+        "recall5": 0.0,
+        "precision_returned": 0.0,
+        "mrr5": 0,
+        "false_return": 0
+      },
+      "engram_no_boost": {
+        "positive": 5,
+        "negative": 0,
+        "top1": 0,
+        "hit5": 0,
+        "all5": 0,
+        "recall5": 0.0,
+        "precision_returned": 0.0,
+        "mrr5": 0,
+        "false_return": 0
+      },
+      "engram_any": {
+        "positive": 5,
+        "negative": 0,
+        "top1": 0,
+        "hit5": 0,
+        "all5": 0,
+        "recall5": 0.0,
+        "precision_returned": 0.0,
+        "mrr5": 0,
+        "false_return": 0
+      },
+      "dsh": {
+        "positive": 5,
+        "negative": 0,
+        "top1": 5,
+        "hit5": 5,
+        "all5": 5,
+        "recall5": 1.0,
+        "precision_returned": 0.2,
+        "mrr5": 1.0,
+        "false_return": 0
+      }
+    },
+    "test/改写与隐含需求": {
+      "adapted": {
+        "positive": 8,
+        "negative": 0,
+        "top1": 2,
+        "hit5": 2,
+        "all5": 1,
+        "recall5": 0.1875,
+        "precision_returned": 0.2857142857142857,
+        "mrr5": 0.25,
+        "false_return": 0
+      },
+      "engram": {
+        "positive": 8,
+        "negative": 0,
+        "top1": 0,
+        "hit5": 0,
+        "all5": 0,
+        "recall5": 0.0,
+        "precision_returned": 0.0,
+        "mrr5": 0,
+        "false_return": 0
+      },
+      "engram_no_boost": {
+        "positive": 8,
+        "negative": 0,
+        "top1": 0,
+        "hit5": 0,
+        "all5": 0,
+        "recall5": 0.0,
+        "precision_returned": 0.0,
+        "mrr5": 0,
+        "false_return": 0
+      },
+      "engram_any": {
+        "positive": 8,
+        "negative": 0,
+        "top1": 0,
+        "hit5": 0,
+        "all5": 0,
+        "recall5": 0.0,
+        "precision_returned": 0.0,
+        "mrr5": 0,
+        "false_return": 0
+      },
+      "dsh": {
+        "positive": 8,
+        "negative": 0,
+        "top1": 6,
+        "hit5": 7,
+        "all5": 7,
+        "recall5": 0.875,
+        "precision_returned": 0.23684210526315788,
+        "mrr5": 0.8125,
+        "false_return": 0
+      }
+    },
+    "test/多事实与历史": {
+      "adapted": {
+        "positive": 7,
+        "negative": 0,
+        "top1": 7,
+        "hit5": 7,
+        "all5": 6,
+        "recall5": 0.9285714285714286,
+        "precision_returned": 0.65,
+        "mrr5": 1.0,
+        "false_return": 0
+      },
+      "engram": {
+        "positive": 7,
+        "negative": 0,
+        "top1": 0,
+        "hit5": 0,
+        "all5": 0,
+        "recall5": 0.0,
+        "precision_returned": 0.0,
+        "mrr5": 0,
+        "false_return": 0
+      },
+      "engram_no_boost": {
+        "positive": 7,
+        "negative": 0,
+        "top1": 0,
+        "hit5": 0,
+        "all5": 0,
+        "recall5": 0.0,
+        "precision_returned": 0.0,
+        "mrr5": 0,
+        "false_return": 0
+      },
+      "engram_any": {
+        "positive": 7,
+        "negative": 0,
+        "top1": 0,
+        "hit5": 0,
+        "all5": 0,
+        "recall5": 0.0,
+        "precision_returned": 0.0,
+        "mrr5": 0,
+        "false_return": 0
+      },
+      "dsh": {
+        "positive": 7,
+        "negative": 0,
+        "top1": 7,
+        "hit5": 7,
+        "all5": 4,
+        "recall5": 0.7857142857142857,
+        "precision_returned": 0.3235294117647059,
+        "mrr5": 1.0,
+        "false_return": 0
+      }
+    },
+    "test/更新与边界": {
+      "adapted": {
+        "positive": 6,
+        "negative": 0,
+        "top1": 2,
+        "hit5": 5,
+        "all5": 5,
+        "recall5": 0.8333333333333334,
+        "precision_returned": 0.4166666666666667,
+        "mrr5": 0.5833333333333334,
+        "false_return": 0
+      },
+      "engram": {
+        "positive": 6,
+        "negative": 0,
+        "top1": 0,
+        "hit5": 0,
+        "all5": 0,
+        "recall5": 0.0,
+        "precision_returned": 0.0,
+        "mrr5": 0,
+        "false_return": 0
+      },
+      "engram_no_boost": {
+        "positive": 6,
+        "negative": 0,
+        "top1": 0,
+        "hit5": 0,
+        "all5": 0,
+        "recall5": 0.0,
+        "precision_returned": 0.0,
+        "mrr5": 0,
+        "false_return": 0
+      },
+      "engram_any": {
+        "positive": 6,
+        "negative": 0,
+        "top1": 0,
+        "hit5": 0,
+        "all5": 0,
+        "recall5": 0.0,
+        "precision_returned": 0.0,
+        "mrr5": 0,
+        "false_return": 0
+      },
+      "dsh": {
+        "positive": 6,
+        "negative": 0,
+        "top1": 5,
+        "hit5": 6,
+        "all5": 6,
+        "recall5": 1.0,
+        "precision_returned": 0.23333333333333334,
+        "mrr5": 0.8888888888888888,
+        "false_return": 0
+      }
+    },
+    "test/无答案": {
+      "adapted": {
+        "positive": 0,
+        "negative": 6,
+        "top1": 0,
+        "hit5": 0,
+        "all5": 0,
+        "recall5": null,
+        "precision_returned": 0.0,
+        "mrr5": null,
+        "false_return": 1
+      },
+      "engram": {
+        "positive": 0,
+        "negative": 6,
+        "top1": 0,
+        "hit5": 0,
+        "all5": 0,
+        "recall5": null,
+        "precision_returned": 0.0,
+        "mrr5": null,
+        "false_return": 0
+      },
+      "engram_no_boost": {
+        "positive": 0,
+        "negative": 6,
+        "top1": 0,
+        "hit5": 0,
+        "all5": 0,
+        "recall5": null,
+        "precision_returned": 0.0,
+        "mrr5": null,
+        "false_return": 0
+      },
+      "engram_any": {
+        "positive": 0,
+        "negative": 6,
+        "top1": 0,
+        "hit5": 0,
+        "all5": 0,
+        "recall5": null,
+        "precision_returned": 0.0,
+        "mrr5": null,
+        "false_return": 0
+      },
+      "dsh": {
+        "positive": 0,
+        "negative": 6,
+        "top1": 0,
+        "hit5": 0,
+        "all5": 0,
+        "recall5": null,
+        "precision_returned": 0.0,
+        "mrr5": null,
+        "false_return": 6
+      }
+    }
+  },
+  "dsh": {
+    "embedding_requests": {
+      "documents": 31,
+      "queries": 84
+    },
+    "embedding_status": {
+      "coverage": "100%",
+      "embedded": 30,
+      "embedding_available": true,
+      "model": "BAAI/bge-small-zh-v1.5",
+      "ollama_available": true,
+      "protocol": "openai",
+      "total_insights": 30
+    },
+    "scores": {
+      "Q01": [
+        {
+          "content": "用户姓名是林澈",
+          "score": 0.35831801251521556,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户偏好中文回答，先给结论，再列三点说明",
+          "score": 0.33697565008040997,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "星港笔记是用户自己的个人笔记应用",
+          "score": 0.2852966357403649,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户是前端工程师，主要做 React 和 TypeScript 开发",
+          "score": 0.2801991538909724,
+          "relevanceTier": "medium"
+        }
+      ],
+      "Q02": [
+        {
+          "content": "用户的日常编辑器是 VS Code",
+          "score": 0.6479107274849748,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "用户是前端工程师，主要做 React 和 TypeScript 开发",
+          "score": 0.481921365102648,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "星港笔记是用户自己的个人笔记应用",
+          "score": 0.4551061724187478,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "星港笔记后端使用 Python、FastAPI",
+          "score": 0.4433306544844601,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "青禾库存前端使用 React、TypeScript、Vite",
+          "score": 0.4332863727486169,
+          "relevanceTier": "medium"
+        }
+      ],
+      "Q03": [
+        {
+          "content": "用户安装项目依赖默认用 bun",
+          "score": 0.7422833002606201,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "用户是前端工程师，主要做 React 和 TypeScript 开发",
+          "score": 0.4957069167971809,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "陈宁是产品设计师，主要使用 Figma",
+          "score": 0.43968703224785927,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户的日常编辑器是 VS Code",
+          "score": 0.43476721826238657,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "青禾库存前端使用 React、TypeScript、Vite",
+          "score": 0.4248683146344256,
+          "relevanceTier": "medium"
+        }
+      ],
+      "Q04": [
+        {
+          "content": "用户平时喝燕麦拿铁，不加糖",
+          "score": 0.6478917697725235,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "陈宁平时喝加糖的卡布奇诺",
+          "score": 0.49412498787997694,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户点面不吃香菜，但可以加葱",
+          "score": 0.4078046257240843,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户偏好中文回答，先给结论，再列三点说明",
+          "score": 0.32710286538199257,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "青禾库存第一版最终采用邮箱加密码，暂不加入微信扫码登录",
+          "score": 0.30020894390792896,
+          "relevanceTier": "medium"
+        }
+      ],
+      "Q05": [
+        {
+          "content": "青禾库存数据库使用 PostgreSQL",
+          "score": 0.8226956316403825,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存发版顺序为备份数据库、运行迁移、部署、健康检查",
+          "score": 0.7745545009813096,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存是公司内部库存管理系统",
+          "score": 0.8075977876722504,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存最新单文件上传上限是 50MB",
+          "score": 0.7472631728748542,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存最新固定发布时间是每周五 19:00",
+          "score": 0.7310059992688578,
+          "relevanceTier": "high"
+        }
+      ],
+      "Q06": [
+        {
+          "content": "星港笔记数据库使用 SQLite",
+          "score": 0.8612508658415645,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "星港笔记后端使用 Python、FastAPI",
+          "score": 0.7235234856108282,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "星港笔记是用户自己的个人笔记应用",
+          "score": 0.773362671531721,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "星港笔记固定每周日 10:00 发布",
+          "score": 0.6473364584690829,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存数据库使用 PostgreSQL",
+          "score": 0.48875244138865914,
+          "relevanceTier": "medium"
+        }
+      ],
+      "Q07": [
+        {
+          "content": "青禾库存最新单文件上传上限是 50MB",
+          "score": 0.9183997121554818,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存发版顺序为备份数据库、运行迁移、部署、健康检查",
+          "score": 0.7353673657293243,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存最新固定发布时间是每周五 19:00",
+          "score": 0.7204458976153756,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存是公司内部库存管理系统",
+          "score": 0.7118917348218154,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存发版由周岳审批",
+          "score": 0.7047980345151225,
+          "relevanceTier": "high"
+        }
+      ],
+      "Q08": [
+        {
+          "content": "青禾库存发版由周岳审批",
+          "score": 0.887058823964006,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存发版顺序为备份数据库、运行迁移、部署、健康检查",
+          "score": 0.7800117892426368,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存最新固定发布时间是每周五 19:00",
+          "score": 0.7567696088519907,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存最新单文件上传上限是 50MB",
+          "score": 0.7424631533349161,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存是公司内部库存管理系统",
+          "score": 0.7419125992207818,
+          "relevanceTier": "high"
+        }
+      ],
+      "Q09": [
+        {
+          "content": "用户偏好中文回答，先给结论，再列三点说明",
+          "score": 0.5403578906262495,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户是前端工程师，主要做 React 和 TypeScript 开发",
+          "score": 0.4726754712303544,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "星港笔记后端使用 Python、FastAPI",
+          "score": 0.4300193519110275,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户的日常编辑器是 VS Code",
+          "score": 0.4198768434952575,
+          "relevanceTier": "medium"
+        }
+      ],
+      "Q10": [
+        {
+          "content": "用户平时喝燕麦拿铁，不加糖",
+          "score": 0.525530132301076,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户偏好中文回答，先给结论，再列三点说明",
+          "score": 0.4896885346836213,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "陈宁平时喝加糖的卡布奇诺",
+          "score": 0.4688837079674707,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "星港笔记固定每周日 10:00 发布",
+          "score": 0.4619085437273148,
+          "relevanceTier": "medium"
+        }
+      ],
+      "Q11": [
+        {
+          "content": "用户点面不吃香菜，但可以加葱",
+          "score": 0.7365959826961745,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "用户偏好中文回答，先给结论，再列三点说明",
+          "score": 0.5359586897574428,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "青禾库存第一版最终采用邮箱加密码，暂不加入微信扫码登录",
+          "score": 0.452691144712836,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户平时喝燕麦拿铁，不加糖",
+          "score": 0.4478451862264645,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "青禾库存发版顺序为备份数据库、运行迁移、部署、健康检查",
+          "score": 0.41707029145072344,
+          "relevanceTier": "medium"
+        }
+      ],
+      "Q12": [
+        {
+          "content": "用户每天晚上 19:30 跑步",
+          "score": 0.6412804325422136,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "用户平时喝燕麦拿铁，不加糖",
+          "score": 0.3934088221755351,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "青禾库存最新固定发布时间是每周五 19:00",
+          "score": 0.3894331999667732,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户的日常编辑器是 VS Code",
+          "score": 0.36850570457438964,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "星港笔记固定每周日 10:00 发布",
+          "score": 0.36073496202679006,
+          "relevanceTier": "medium"
+        }
+      ],
+      "Q13": [
+        {
+          "content": "青禾库存是公司内部库存管理系统",
+          "score": 0.6350182744778263,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "用户是前端工程师，主要做 React 和 TypeScript 开发",
+          "score": 0.6584978669037507,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存前端使用 React、TypeScript、Vite",
+          "score": 0.6473522405052534,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "2026-10-18 青禾库存发版后白屏，原因是 CDN 缓存旧前端资源",
+          "score": 0.5190833512779993,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "青禾库存数据库使用 PostgreSQL",
+          "score": 0.5014437979848622,
+          "relevanceTier": "medium"
+        }
+      ],
+      "Q14": [
+        {
+          "content": "用户是前端工程师，主要做 React 和 TypeScript 开发",
+          "score": 0.6534387893595607,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "星港笔记后端使用 Python、FastAPI",
+          "score": 0.6344370743232883,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "星港笔记是用户自己的个人笔记应用",
+          "score": 0.5862801523423217,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "青禾库存前端使用 React、TypeScript、Vite",
+          "score": 0.5822867262494826,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "星港笔记数据库使用 SQLite",
+          "score": 0.5051168464259881,
+          "relevanceTier": "medium"
+        }
+      ],
+      "Q15": [
+        {
+          "content": "陈宁是产品设计师，主要使用 Figma",
+          "score": 0.7933436850725846,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "用户是前端工程师，主要做 React 和 TypeScript 开发",
+          "score": 0.5047260125912865,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "陈宁平时喝加糖的卡布奇诺",
+          "score": 0.48878774313846113,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "陈宁房租每月 4200 元，不能归给用户",
+          "score": 0.45264326123575094,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "青禾库存前端使用 React、TypeScript、Vite",
+          "score": 0.40814241201954327,
+          "relevanceTier": "medium"
+        }
+      ],
+      "Q16": [
+        {
+          "content": "2026-10-18 青禾库存发版后白屏，原因是 CDN 缓存旧前端资源",
+          "score": 0.7372588485870162,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存发版由周岳审批",
+          "score": 0.6872626850574451,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存发版顺序为备份数据库、运行迁移、部署、健康检查",
+          "score": 0.6701444895197829,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存是公司内部库存管理系统",
+          "score": 0.6671320306869085,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存第一版最终采用邮箱加密码，暂不加入微信扫码登录",
+          "score": 0.6544957866849611,
+          "relevanceTier": "high"
+        }
+      ],
+      "Q17": [
+        {
+          "content": "星港笔记数据库使用 SQLite",
+          "score": 0.7477443568998929,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存发版顺序为备份数据库、运行迁移、部署、健康检查",
+          "score": 0.7359149018855766,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存是公司内部库存管理系统",
+          "score": 0.7099673312398294,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存第一版最终采用邮箱加密码，暂不加入微信扫码登录",
+          "score": 0.7016381250392428,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "星港笔记是用户自己的个人笔记应用",
+          "score": 0.6940130294834506,
+          "relevanceTier": "high"
+        }
+      ],
+      "Q18": [
+        {
+          "content": "青禾库存前端使用 React、TypeScript、Vite",
+          "score": 0.737659733384908,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "星港笔记后端使用 Python、FastAPI",
+          "score": 0.6608225372834605,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "2026-10-18 青禾库存发版后白屏，原因是 CDN 缓存旧前端资源",
+          "score": 0.6751890542583505,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存是公司内部库存管理系统",
+          "score": 0.6617099080509309,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "用户是前端工程师，主要做 React 和 TypeScript 开发",
+          "score": 0.6422815827069165,
+          "relevanceTier": "high"
+        }
+      ],
+      "Q19": [
+        {
+          "content": "陈宁平时喝加糖的卡布奇诺",
+          "score": 0.5764036214060247,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "陈宁是产品设计师，主要使用 Figma",
+          "score": 0.5547734660198738,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户偏好中文回答，先给结论，再列三点说明",
+          "score": 0.4403697610730563,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "陈宁房租每月 4200 元，不能归给用户",
+          "score": 0.41849098977701527,
+          "relevanceTier": "medium"
+        }
+      ],
+      "Q20": [
+        {
+          "content": "青禾库存发版由周岳审批",
+          "score": 0.8677382000028624,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存发版顺序为备份数据库、运行迁移、部署、健康检查",
+          "score": 0.8347578996967191,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存最新固定发布时间是每周五 19:00",
+          "score": 0.7712730883330771,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存是公司内部库存管理系统",
+          "score": 0.7480865700906691,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存最新单文件上传上限是 50MB",
+          "score": 0.7390892235261816,
+          "relevanceTier": "high"
+        }
+      ],
+      "Q21": [
+        {
+          "content": "用户在搬到苏州之前住杭州",
+          "score": 0.5,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户从 2026-10-30 起常住苏州",
+          "score": 0.6562484606809355,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "陈宁房租每月 4200 元，不能归给用户",
+          "score": 0.42727966361271785,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户偏好中文回答，先给结论，再列三点说明",
+          "score": 0.3449568333881737,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "青禾库存第一版最终采用邮箱加密码，暂不加入微信扫码登录",
+          "score": 0.33251311000577366,
+          "relevanceTier": "medium"
+        }
+      ],
+      "Q22": [
+        {
+          "content": "青禾库存最新固定发布时间是每周五 19:00",
+          "score": 0.8634081412202336,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存发版顺序为备份数据库、运行迁移、部署、健康检查",
+          "score": 0.742075653246983,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存最新单文件上传上限是 50MB",
+          "score": 0.7047168512112976,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存发版由周岳审批",
+          "score": 0.701039875311549,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存是公司内部库存管理系统",
+          "score": 0.6834422436243797,
+          "relevanceTier": "high"
+        }
+      ],
+      "Q23": [
+        {
+          "content": "青禾库存最新单文件上传上限是 50MB",
+          "score": 0.8878515100324469,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存发版顺序为备份数据库、运行迁移、部署、健康检查",
+          "score": 0.7200486030991083,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存发版由周岳审批",
+          "score": 0.6999938597839942,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存最新固定发布时间是每周五 19:00",
+          "score": 0.6861102082174068,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存是公司内部库存管理系统",
+          "score": 0.6840451941496204,
+          "relevanceTier": "high"
+        }
+      ],
+      "Q24": [
+        {
+          "content": "2026-10-18 青禾库存发版后白屏，原因是 CDN 缓存旧前端资源",
+          "score": 0.8238161025211055,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存最新固定发布时间是每周五 19:00",
+          "score": 0.6572883657428841,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "上述白屏通过清理 CDN 缓存和给静态资源加版本号解决",
+          "score": 0.6512207805953557,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存是公司内部库存管理系统",
+          "score": 0.6501010512151975,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存发版顺序为备份数据库、运行迁移、部署、健康检查",
+          "score": 0.6388945908063519,
+          "relevanceTier": "high"
+        }
+      ],
+      "Q25": [
+        {
+          "content": "用户从 2026-10-30 起常住苏州",
+          "score": 0.5489284866920172,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "陈宁房租每月 4200 元，不能归给用户",
+          "score": 0.3543830718661267,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户偏好中文回答，先给结论，再列三点说明",
+          "score": 0.35160456678724883,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "星港笔记是用户自己的个人笔记应用",
+          "score": 0.3302347936586054,
+          "relevanceTier": "medium"
+        }
+      ],
+      "Q26": [
+        {
+          "content": "青禾库存最新固定发布时间是每周五 19:00",
+          "score": 0.9041272101483914,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存发版顺序为备份数据库、运行迁移、部署、健康检查",
+          "score": 0.7685946535728793,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存发版由周岳审批",
+          "score": 0.7557535297706295,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存最新单文件上传上限是 50MB",
+          "score": 0.7307046990865412,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存是公司内部库存管理系统",
+          "score": 0.7138158052847574,
+          "relevanceTier": "high"
+        }
+      ],
+      "Q27": [
+        {
+          "content": "青禾库存最新单文件上传上限是 50MB",
+          "score": 0.8236973760638459,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存发版顺序为备份数据库、运行迁移、部署、健康检查",
+          "score": 0.6926743550044363,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存发版由周岳审批",
+          "score": 0.6385699511280885,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存最新固定发布时间是每周五 19:00",
+          "score": 0.6376060198371464,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存数据库使用 PostgreSQL",
+          "score": 0.6307852338267195,
+          "relevanceTier": "high"
+        }
+      ],
+      "Q28": [
+        {
+          "content": "青禾库存最新固定发布时间是每周五 19:00",
+          "score": 0.7767736948131273,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存发版顺序为备份数据库、运行迁移、部署、健康检查",
+          "score": 0.7089670690132516,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "星港笔记固定每周日 10:00 发布",
+          "score": 0.7008441308132735,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存发版由周岳审批",
+          "score": 0.6859359705915671,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存最新单文件上传上限是 50MB",
+          "score": 0.671233143102304,
+          "relevanceTier": "high"
+        }
+      ],
+      "Q29": [
+        {
+          "content": "星港笔记数据库使用 SQLite",
+          "score": 0.7396492055735697,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "星港笔记是用户自己的个人笔记应用",
+          "score": 0.7030646431768252,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "星港笔记后端使用 Python、FastAPI",
+          "score": 0.6682598079716187,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "星港笔记固定每周日 10:00 发布",
+          "score": 0.6053592817258201,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存发版顺序为备份数据库、运行迁移、部署、健康检查",
+          "score": 0.5271424548345309,
+          "relevanceTier": "medium"
+        }
+      ],
+      "Q30": [
+        {
+          "content": "青禾库存第一版最终采用邮箱加密码，暂不加入微信扫码登录",
+          "score": 0.734542614423158,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存发版顺序为备份数据库、运行迁移、部署、健康检查",
+          "score": 0.7675094171278183,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存发版由周岳审批",
+          "score": 0.734365282170923,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存最新固定发布时间是每周五 19:00",
+          "score": 0.7185735858669198,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存是公司内部库存管理系统",
+          "score": 0.7182734956786273,
+          "relevanceTier": "high"
+        }
+      ],
+      "Q31": [
+        {
+          "content": "青禾库存第一版最终采用邮箱加密码，暂不加入微信扫码登录",
+          "score": 0.822324880426958,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存发版顺序为备份数据库、运行迁移、部署、健康检查",
+          "score": 0.6342946909165086,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存最新固定发布时间是每周五 19:00",
+          "score": 0.6003356238339733,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存最新单文件上传上限是 50MB",
+          "score": 0.5956661018799374,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "青禾库存发版由周岳审批",
+          "score": 0.5920428911967618,
+          "relevanceTier": "medium"
+        }
+      ],
+      "Q32": [
+        {
+          "content": "陈宁是产品设计师，主要使用 Figma",
+          "score": 0.6349423379688424,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "陈宁平时喝加糖的卡布奇诺",
+          "score": 0.5037679937361959,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "陈宁房租每月 4200 元，不能归给用户",
+          "score": 0.502022660965347,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户偏好中文回答，先给结论，再列三点说明",
+          "score": 0.3964360344283198,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户是前端工程师，主要做 React 和 TypeScript 开发",
+          "score": 0.3934667827067751,
+          "relevanceTier": "medium"
+        }
+      ],
+      "Q33": [
+        {
+          "content": "何川的生日是三月十二日，不能归给用户",
+          "score": 0.5239127418808791,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "青禾库存最新固定发布时间是每周五 19:00",
+          "score": 0.4067972490305738,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户从 2026-10-30 起常住苏州",
+          "score": 0.3826422285349319,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "星港笔记固定每周日 10:00 发布",
+          "score": 0.3684298834484689,
+          "relevanceTier": "medium"
+        }
+      ],
+      "Q34": [
+        {
+          "content": "用户从 2026-10-30 起常住苏州",
+          "score": 0.4119843736312249,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户偏好中文回答，先给结论，再列三点说明",
+          "score": 0.3942966675488095,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "陈宁房租每月 4200 元，不能归给用户",
+          "score": 0.38157513230339163,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "青禾库存第一版最终采用邮箱加密码，暂不加入微信扫码登录",
+          "score": 0.3801944726967728,
+          "relevanceTier": "medium"
+        }
+      ],
+      "Q35": [
+        {
+          "content": "陈宁房租每月 4200 元，不能归给用户",
+          "score": 0.41944602597838426,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户从 2026-10-30 起常住苏州",
+          "score": 0.4068226171050378,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户偏好中文回答，先给结论，再列三点说明",
+          "score": 0.36405356864278304,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "青禾库存最新固定发布时间是每周五 19:00",
+          "score": 0.3485460073957098,
+          "relevanceTier": "medium"
+        }
+      ],
+      "Q36": [
+        {
+          "content": "青禾库存是公司内部库存管理系统",
+          "score": 0.731251747053997,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存发版顺序为备份数据库、运行迁移、部署、健康检查",
+          "score": 0.6939750898305277,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存发版由周岳审批",
+          "score": 0.6784050431922612,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存最新固定发布时间是每周五 19:00",
+          "score": 0.6506749139063458,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存最新单文件上传上限是 50MB",
+          "score": 0.642147039513895,
+          "relevanceTier": "high"
+        }
+      ],
+      "Q37": [
+        {
+          "content": "用户姓名是林澈",
+          "score": 0.35138986558653457,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "陈宁是产品设计师，主要使用 Figma",
+          "score": 0.30387573251318145,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户偏好中文回答，先给结论，再列三点说明",
+          "score": 0.28903415746499667,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "陈宁平时喝加糖的卡布奇诺",
+          "score": 0.26440963888399166,
+          "relevanceTier": "medium"
+        }
+      ],
+      "Q38": [
+        {
+          "content": "陈宁房租每月 4200 元，不能归给用户",
+          "score": 0.5817315471492356,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户从 2026-10-30 起常住苏州",
+          "score": 0.4940575803550654,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户每天晚上 19:30 跑步",
+          "score": 0.39585219529614857,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "青禾库存最新固定发布时间是每周五 19:00",
+          "score": 0.38746573614659713,
+          "relevanceTier": "medium"
+        }
+      ],
+      "Q39": [
+        {
+          "content": "用户每天晚上 19:30 跑步",
+          "score": 0.5131648954405518,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户从 2026-10-30 起常住苏州",
+          "score": 0.4480711030382886,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "星港笔记是用户自己的个人笔记应用",
+          "score": 0.42925801216521814,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "星港笔记固定每周日 10:00 发布",
+          "score": 0.40361578476397847,
+          "relevanceTier": "medium"
+        }
+      ],
+      "Q40": [
+        {
+          "content": "青禾库存最新单文件上传上限是 50MB",
+          "score": 0.6276984715198082,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "星港笔记固定每周日 10:00 发布",
+          "score": 0.6839767792289146,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "星港笔记是用户自己的个人笔记应用",
+          "score": 0.662534442797629,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "星港笔记数据库使用 SQLite",
+          "score": 0.6082562488705947,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "星港笔记后端使用 Python、FastAPI",
+          "score": 0.5720023198579554,
+          "relevanceTier": "medium"
+        }
+      ],
+      "K02": [
+        {
+          "content": "用户的日常编辑器是 VS Code",
+          "score": 0.6885777090617666,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "用户是前端工程师，主要做 React 和 TypeScript 开发",
+          "score": 0.44238778503558107,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "青禾库存第一版最终采用邮箱加密码，暂不加入微信扫码登录",
+          "score": 0.43021276928973023,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "星港笔记后端使用 Python、FastAPI",
+          "score": 0.427804006002928,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "青禾库存前端使用 React、TypeScript、Vite",
+          "score": 0.4253825222624735,
+          "relevanceTier": "medium"
+        }
+      ],
+      "K03": [
+        {
+          "content": "用户安装项目依赖默认用 bun",
+          "score": 0.7365331568091893,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存第一版最终采用邮箱加密码，暂不加入微信扫码登录",
+          "score": 0.47721087933579387,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "青禾库存最新单文件上传上限是 50MB",
+          "score": 0.45375616552931025,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "青禾库存是公司内部库存管理系统",
+          "score": 0.4514985129795349,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "青禾库存最新固定发布时间是每周五 19:00",
+          "score": 0.45060346139064,
+          "relevanceTier": "medium"
+        }
+      ],
+      "K06": [
+        {
+          "content": "星港笔记数据库使用 SQLite",
+          "score": 0.8893629960363033,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "星港笔记是用户自己的个人笔记应用",
+          "score": 0.8004995462814924,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "星港笔记固定每周日 10:00 发布",
+          "score": 0.7443979672207958,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "星港笔记后端使用 Python、FastAPI",
+          "score": 0.7313033673305775,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存发版顺序为备份数据库、运行迁移、部署、健康检查",
+          "score": 0.504019484924223,
+          "relevanceTier": "medium"
+        }
+      ],
+      "K07": [
+        {
+          "content": "青禾库存最新单文件上传上限是 50MB",
+          "score": 0.904157891172686,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存是公司内部库存管理系统",
+          "score": 0.7894264228044423,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存最新固定发布时间是每周五 19:00",
+          "score": 0.781804219666964,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存发版由周岳审批",
+          "score": 0.772699939492179,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存发版顺序为备份数据库、运行迁移、部署、健康检查",
+          "score": 0.7696945393378557,
+          "relevanceTier": "high"
+        }
+      ],
+      "K08": [
+        {
+          "content": "青禾库存发版由周岳审批",
+          "score": 0.9226506008651416,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存发版顺序为备份数据库、运行迁移、部署、健康检查",
+          "score": 0.8148713354723695,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存最新固定发布时间是每周五 19:00",
+          "score": 0.7915599554467758,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存是公司内部库存管理系统",
+          "score": 0.7870587038745483,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存最新单文件上传上限是 50MB",
+          "score": 0.7771545745827105,
+          "relevanceTier": "high"
+        }
+      ],
+      "K09": [
+        {
+          "content": "用户偏好中文回答，先给结论，再列三点说明",
+          "score": 0.574083156651418,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户姓名是林澈",
+          "score": 0.4320868720431244,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "青禾库存第一版最终采用邮箱加密码，暂不加入微信扫码登录",
+          "score": 0.43100093303084114,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "青禾库存发版顺序为备份数据库、运行迁移、部署、健康检查",
+          "score": 0.42086870690487294,
+          "relevanceTier": "medium"
+        }
+      ],
+      "K10": [
+        {
+          "content": "陈宁平时喝加糖的卡布奇诺",
+          "score": 0.43331376551457584,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户平时喝燕麦拿铁，不加糖",
+          "score": 0.4026485591811583,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户姓名是林澈",
+          "score": 0.32210623119659587,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "星港笔记固定每周日 10:00 发布",
+          "score": 0.32144928456196786,
+          "relevanceTier": "medium"
+        }
+      ],
+      "K11": [
+        {
+          "content": "用户点面不吃香菜，但可以加葱",
+          "score": 0.7745524906723885,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "用户平时喝燕麦拿铁，不加糖",
+          "score": 0.3515837834105574,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "青禾库存第一版最终采用邮箱加密码，暂不加入微信扫码登录",
+          "score": 0.3333309396257017,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户偏好中文回答，先给结论，再列三点说明",
+          "score": 0.3217974054664396,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "上述白屏通过清理 CDN 缓存和给静态资源加版本号解决",
+          "score": 0.30376463277509164,
+          "relevanceTier": "medium"
+        }
+      ],
+      "K12": [
+        {
+          "content": "用户每天晚上 19:30 跑步",
+          "score": 0.6745465462474507,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存最新固定发布时间是每周五 19:00",
+          "score": 0.4033050869071677,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "星港笔记固定每周日 10:00 发布",
+          "score": 0.3627112814748529,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户平时喝燕麦拿铁，不加糖",
+          "score": 0.3590054657236697,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "青禾库存发版顺序为备份数据库、运行迁移、部署、健康检查",
+          "score": 0.3581033797307981,
+          "relevanceTier": "medium"
+        }
+      ],
+      "K13": [
+        {
+          "content": "青禾库存是公司内部库存管理系统",
+          "score": 0.6857078028414574,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存前端使用 React、TypeScript、Vite",
+          "score": 0.7190236360098756,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "2026-10-18 青禾库存发版后白屏，原因是 CDN 缓存旧前端资源",
+          "score": 0.6110734238848575,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存数据库使用 PostgreSQL",
+          "score": 0.6273576038167838,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "用户是前端工程师，主要做 React 和 TypeScript 开发",
+          "score": 0.5964897099689043,
+          "relevanceTier": "medium"
+        }
+      ],
+      "K14": [
+        {
+          "content": "星港笔记后端使用 Python、FastAPI",
+          "score": 0.6552412313201178,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存前端使用 React、TypeScript、Vite",
+          "score": 0.5527836562379828,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户是前端工程师，主要做 React 和 TypeScript 开发",
+          "score": 0.5515509920262507,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "星港笔记是用户自己的个人笔记应用",
+          "score": 0.5495888306119094,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "星港笔记数据库使用 SQLite",
+          "score": 0.5117119711844395,
+          "relevanceTier": "medium"
+        }
+      ],
+      "K15": [
+        {
+          "content": "陈宁是产品设计师，主要使用 Figma",
+          "score": 0.7744092665819053,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "陈宁平时喝加糖的卡布奇诺",
+          "score": 0.5469783757443843,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "陈宁房租每月 4200 元，不能归给用户",
+          "score": 0.44598771155242833,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户是前端工程师，主要做 React 和 TypeScript 开发",
+          "score": 0.38673758989014817,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "青禾库存前端使用 React、TypeScript、Vite",
+          "score": 0.377499673005397,
+          "relevanceTier": "medium"
+        }
+      ],
+      "K16": [
+        {
+          "content": "2026-10-18 青禾库存发版后白屏，原因是 CDN 缓存旧前端资源",
+          "score": 0.8328137639315049,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存是公司内部库存管理系统",
+          "score": 0.7083849711330411,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存发版由周岳审批",
+          "score": 0.7055756456607581,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存发版顺序为备份数据库、运行迁移、部署、健康检查",
+          "score": 0.6834529174952985,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "上述白屏通过清理 CDN 缓存和给静态资源加版本号解决",
+          "score": 0.7014543325176197,
+          "relevanceTier": "high"
+        }
+      ],
+      "K18": [
+        {
+          "content": "青禾库存前端使用 React、TypeScript、Vite",
+          "score": 0.7396899583608125,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "2026-10-18 青禾库存发版后白屏，原因是 CDN 缓存旧前端资源",
+          "score": 0.6952513648380914,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "星港笔记后端使用 Python、FastAPI",
+          "score": 0.6900059200750135,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "星港笔记数据库使用 SQLite",
+          "score": 0.6809890117335918,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存是公司内部库存管理系统",
+          "score": 0.6733847716987869,
+          "relevanceTier": "high"
+        }
+      ],
+      "K19": [
+        {
+          "content": "用户偏好中文回答，先给结论，再列三点说明",
+          "score": 0.5246762703851624,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户平时喝燕麦拿铁，不加糖",
+          "score": 0.45179137914744655,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "陈宁平时喝加糖的卡布奇诺",
+          "score": 0.448336727204373,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "星港笔记是用户自己的个人笔记应用",
+          "score": 0.3751863740451998,
+          "relevanceTier": "medium"
+        }
+      ],
+      "K20": [
+        {
+          "content": "青禾库存发版由周岳审批",
+          "score": 0.8858212134751627,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存发版顺序为备份数据库、运行迁移、部署、健康检查",
+          "score": 0.8058646101962024,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存是公司内部库存管理系统",
+          "score": 0.8266273811845213,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存最新固定发布时间是每周五 19:00",
+          "score": 0.8265870417664507,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存最新单文件上传上限是 50MB",
+          "score": 0.7789810369385562,
+          "relevanceTier": "high"
+        }
+      ],
+      "K21": [
+        {
+          "content": "用户从 2026-10-30 起常住苏州",
+          "score": 0.6215924233564895,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "星港笔记是用户自己的个人笔记应用",
+          "score": 0.4153756399620875,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "陈宁房租每月 4200 元，不能归给用户",
+          "score": 0.41013700629586336,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "星港笔记固定每周日 10:00 发布",
+          "score": 0.4049241643115102,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户偏好中文回答，先给结论，再列三点说明",
+          "score": 0.3966936841070018,
+          "relevanceTier": "medium"
+        }
+      ],
+      "K22": [
+        {
+          "content": "青禾库存最新固定发布时间是每周五 19:00",
+          "score": 0.9284498981374236,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存发版由周岳审批",
+          "score": 0.8348719043845304,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存发版顺序为备份数据库、运行迁移、部署、健康检查",
+          "score": 0.8276826300315308,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存最新单文件上传上限是 50MB",
+          "score": 0.8171876614602994,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存是公司内部库存管理系统",
+          "score": 0.8148430450489536,
+          "relevanceTier": "high"
+        }
+      ],
+      "K23": [
+        {
+          "content": "青禾库存最新单文件上传上限是 50MB",
+          "score": 0.904157891172686,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存是公司内部库存管理系统",
+          "score": 0.7894264228044423,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存最新固定发布时间是每周五 19:00",
+          "score": 0.781804219666964,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存发版由周岳审批",
+          "score": 0.772699939492179,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存发版顺序为备份数据库、运行迁移、部署、健康检查",
+          "score": 0.7696945393378557,
+          "relevanceTier": "high"
+        }
+      ],
+      "K24": [
+        {
+          "content": "2026-10-18 青禾库存发版后白屏，原因是 CDN 缓存旧前端资源",
+          "score": 0.7988407773288041,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存发版由周岳审批",
+          "score": 0.7313517462326642,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存是公司内部库存管理系统",
+          "score": 0.7180603153885513,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存最新固定发布时间是每周五 19:00",
+          "score": 0.7107854855131116,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存发版顺序为备份数据库、运行迁移、部署、健康检查",
+          "score": 0.6734804080446838,
+          "relevanceTier": "high"
+        }
+      ],
+      "K26": [
+        {
+          "content": "青禾库存最新固定发布时间是每周五 19:00",
+          "score": 0.9284498981374236,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存发版由周岳审批",
+          "score": 0.8348719043845304,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存发版顺序为备份数据库、运行迁移、部署、健康检查",
+          "score": 0.8276826300315308,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存最新单文件上传上限是 50MB",
+          "score": 0.8171876614602994,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存是公司内部库存管理系统",
+          "score": 0.8148430450489536,
+          "relevanceTier": "high"
+        }
+      ],
+      "K27": [
+        {
+          "content": "青禾库存最新单文件上传上限是 50MB",
+          "score": 0.904157891172686,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存是公司内部库存管理系统",
+          "score": 0.7894264228044423,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存最新固定发布时间是每周五 19:00",
+          "score": 0.781804219666964,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存发版由周岳审批",
+          "score": 0.772699939492179,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存发版顺序为备份数据库、运行迁移、部署、健康检查",
+          "score": 0.7696945393378557,
+          "relevanceTier": "high"
+        }
+      ],
+      "K28": [
+        {
+          "content": "星港笔记固定每周日 10:00 发布",
+          "score": 0.8758827772778067,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "星港笔记是用户自己的个人笔记应用",
+          "score": 0.7732759029798505,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "星港笔记数据库使用 SQLite",
+          "score": 0.647223161496899,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "星港笔记后端使用 Python、FastAPI",
+          "score": 0.6264403905495526,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存最新固定发布时间是每周五 19:00",
+          "score": 0.4943868298758792,
+          "relevanceTier": "medium"
+        }
+      ],
+      "K29": [
+        {
+          "content": "星港笔记数据库使用 SQLite",
+          "score": 0.8893629960363033,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "星港笔记是用户自己的个人笔记应用",
+          "score": 0.8004995462814924,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "星港笔记固定每周日 10:00 发布",
+          "score": 0.7443979672207958,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "星港笔记后端使用 Python、FastAPI",
+          "score": 0.7313033673305775,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存发版顺序为备份数据库、运行迁移、部署、健康检查",
+          "score": 0.504019484924223,
+          "relevanceTier": "medium"
+        }
+      ],
+      "K31": [
+        {
+          "content": "青禾库存第一版最终采用邮箱加密码，暂不加入微信扫码登录",
+          "score": 0.8052990050343809,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存最新固定发布时间是每周五 19:00",
+          "score": 0.7491443941733967,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存是公司内部库存管理系统",
+          "score": 0.7416599444081571,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存发版由周岳审批",
+          "score": 0.7403626384150592,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存发版顺序为备份数据库、运行迁移、部署、健康检查",
+          "score": 0.7235807797080301,
+          "relevanceTier": "high"
+        }
+      ],
+      "K32": [
+        {
+          "content": "用户是前端工程师，主要做 React 和 TypeScript 开发",
+          "score": 0.41885702625542803,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户偏好中文回答，先给结论，再列三点说明",
+          "score": 0.40984183981473404,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "陈宁是产品设计师，主要使用 Figma",
+          "score": 0.38266608598081053,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户姓名是林澈",
+          "score": 0.37255017752819025,
+          "relevanceTier": "medium"
+        }
+      ],
+      "K34": [
+        {
+          "content": "用户从 2026-10-30 起常住苏州",
+          "score": 0.4353429081428132,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "青禾库存第一版最终采用邮箱加密码，暂不加入微信扫码登录",
+          "score": 0.4347912561100038,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户姓名是林澈",
+          "score": 0.4331396569825563,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户偏好中文回答，先给结论，再列三点说明",
+          "score": 0.42353074630646786,
+          "relevanceTier": "medium"
+        }
+      ],
+      "K35": [
+        {
+          "content": "陈宁房租每月 4200 元，不能归给用户",
+          "score": 0.3991899371669272,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户偏好中文回答，先给结论，再列三点说明",
+          "score": 0.37140937115562084,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户从 2026-10-30 起常住苏州",
+          "score": 0.3609213337670641,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户是前端工程师，主要做 React 和 TypeScript 开发",
+          "score": 0.34908465033898456,
+          "relevanceTier": "medium"
+        }
+      ],
+      "K36": [
+        {
+          "content": "青禾库存是公司内部库存管理系统",
+          "score": 0.7697463918936001,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存发版由周岳审批",
+          "score": 0.734497749006276,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存发版顺序为备份数据库、运行迁移、部署、健康检查",
+          "score": 0.7325375656066483,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存最新固定发布时间是每周五 19:00",
+          "score": 0.7025388547602699,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存最新单文件上传上限是 50MB",
+          "score": 0.680428100433989,
+          "relevanceTier": "high"
+        }
+      ],
+      "K37": [
+        {
+          "content": "用户姓名是林澈",
+          "score": 0.4205000167451529,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户偏好中文回答，先给结论，再列三点说明",
+          "score": 0.37843792399810233,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "陈宁是产品设计师，主要使用 Figma",
+          "score": 0.3691952395307141,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "陈宁平时喝加糖的卡布奇诺",
+          "score": 0.33629860662279504,
+          "relevanceTier": "medium"
+        }
+      ],
+      "K38": [
+        {
+          "content": "陈宁房租每月 4200 元，不能归给用户",
+          "score": 0.6561900527803353,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "用户从 2026-10-30 起常住苏州",
+          "score": 0.5667150008928699,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "星港笔记是用户自己的个人笔记应用",
+          "score": 0.5279230887891471,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户姓名是林澈",
+          "score": 0.48415615335589735,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户每天晚上 19:30 跑步",
+          "score": 0.477834404664412,
+          "relevanceTier": "medium"
+        }
+      ],
+      "K39": [
+        {
+          "content": "用户从 2026-10-30 起常住苏州",
+          "score": 0.47632184276256284,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户每天晚上 19:30 跑步",
+          "score": 0.44710088520635033,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "星港笔记是用户自己的个人笔记应用",
+          "score": 0.4462642294880949,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "星港笔记固定每周日 10:00 发布",
+          "score": 0.4290965718465646,
+          "relevanceTier": "medium"
+        }
+      ],
+      "S01": [
+        {
+          "content": "上述白屏通过清理 CDN 缓存和给静态资源加版本号解决",
+          "score": 0.624718570388698,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "2026-10-18 青禾库存发版后白屏，原因是 CDN 缓存旧前端资源",
+          "score": 0.5684205606790814,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "青禾库存是公司内部库存管理系统",
+          "score": 0.5227770621780085,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "青禾库存最新单文件上传上限是 50MB",
+          "score": 0.5192840353799586,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "青禾库存前端使用 React、TypeScript、Vite",
+          "score": 0.49793495861946346,
+          "relevanceTier": "medium"
+        }
+      ],
+      "S02": [
+        {
+          "content": "上述白屏通过清理 CDN 缓存和给静态资源加版本号解决",
+          "score": 0.6552497627938674,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "2026-10-18 青禾库存发版后白屏，原因是 CDN 缓存旧前端资源",
+          "score": 0.6258737155493376,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存第一版最终采用邮箱加密码，暂不加入微信扫码登录",
+          "score": 0.36809398391131326,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "青禾库存最新固定发布时间是每周五 19:00",
+          "score": 0.34428105002453524,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "星港笔记是用户自己的个人笔记应用",
+          "score": 0.34208265422285367,
+          "relevanceTier": "medium"
+        }
+      ],
+      "S03": [
+        {
+          "content": "陈宁房租每月 4200 元，不能归给用户",
+          "score": 0.6209678053887826,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "用户从 2026-10-30 起常住苏州",
+          "score": 0.480858023467079,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "星港笔记是用户自己的个人笔记应用",
+          "score": 0.40788478916750304,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "星港笔记固定每周日 10:00 发布",
+          "score": 0.3975118020637637,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "青禾库存最新固定发布时间是每周五 19:00",
+          "score": 0.3969197185127843,
+          "relevanceTier": "medium"
+        }
+      ],
+      "S04": [
+        {
+          "content": "青禾库存第一版最终采用邮箱加密码，暂不加入微信扫码登录",
+          "score": 0.5321483375745791,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户的日常编辑器是 VS Code",
+          "score": 0.4185184657008492,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "星港笔记是用户自己的个人笔记应用",
+          "score": 0.3956947081972915,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户偏好中文回答，先给结论，再列三点说明",
+          "score": 0.3934775876190289,
+          "relevanceTier": "medium"
+        }
+      ],
+      "S05": [
+        {
+          "content": "星港笔记固定每周日 10:00 发布",
+          "score": 0.5230672525332604,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户每天晚上 19:30 跑步",
+          "score": 0.4645586983839314,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "青禾库存最新固定发布时间是每周五 19:00",
+          "score": 0.46233685442383443,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "星港笔记是用户自己的个人笔记应用",
+          "score": 0.435210235393603,
+          "relevanceTier": "medium"
+        }
+      ],
+      "S06": [
+        {
+          "content": "陈宁房租每月 4200 元，不能归给用户",
+          "score": 0.5267729334650156,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "何川的生日是三月十二日，不能归给用户",
+          "score": 0.47513730421286715,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "青禾库存第一版最终采用邮箱加密码，暂不加入微信扫码登录",
+          "score": 0.44656231979289734,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户偏好中文回答，先给结论，再列三点说明",
+          "score": 0.43625551374579064,
+          "relevanceTier": "medium"
+        }
+      ],
+      "S07": [
+        {
+          "content": "用户安装项目依赖默认用 bun",
+          "score": 0.595828955915311,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "青禾库存前端使用 React、TypeScript、Vite",
+          "score": 0.39528425234213554,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "青禾库存数据库使用 PostgreSQL",
+          "score": 0.36743577247321185,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户偏好中文回答，先给结论，再列三点说明",
+          "score": 0.3619811576626953,
+          "relevanceTier": "medium"
+        }
+      ],
+      "S08": [
+        {
+          "content": "用户的日常编辑器是 VS Code",
+          "score": 0.7849189230001588,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "星港笔记后端使用 Python、FastAPI",
+          "score": 0.4990064013247404,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "青禾库存前端使用 React、TypeScript、Vite",
+          "score": 0.4979737756078562,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户是前端工程师，主要做 React 和 TypeScript 开发",
+          "score": 0.4622980316808361,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户安装项目依赖默认用 bun",
+          "score": 0.46145034443548566,
+          "relevanceTier": "medium"
+        }
+      ],
+      "S09": [
+        {
+          "content": "陈宁是产品设计师，主要使用 Figma",
+          "score": 0.4162966860371768,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "星港笔记固定每周日 10:00 发布",
+          "score": 0.4043857243637334,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户的日常编辑器是 VS Code",
+          "score": 0.40185157487945383,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "上述白屏通过清理 CDN 缓存和给静态资源加版本号解决",
+          "score": 0.39571815533735094,
+          "relevanceTier": "medium"
+        }
+      ],
+      "S10": [
+        {
+          "content": "星港笔记后端使用 Python、FastAPI",
+          "score": 0.45665600199083317,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "青禾库存前端使用 React、TypeScript、Vite",
+          "score": 0.4510124548764589,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "青禾库存数据库使用 PostgreSQL",
+          "score": 0.425610042074704,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "星港笔记固定每周日 10:00 发布",
+          "score": 0.3826804626473974,
+          "relevanceTier": "medium"
+        }
+      ],
+      "S11": [
+        {
+          "content": "青禾库存发版顺序为备份数据库、运行迁移、部署、健康检查",
+          "score": 0.8305789459976746,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存是公司内部库存管理系统",
+          "score": 0.8047927317547721,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存最新单文件上传上限是 50MB",
+          "score": 0.8003532858018327,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存数据库使用 PostgreSQL",
+          "score": 0.7912004227396561,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "青禾库存最新固定发布时间是每周五 19:00",
+          "score": 0.7897968303224492,
+          "relevanceTier": "high"
+        }
+      ],
+      "S12": [
+        {
+          "content": "青禾库存前端使用 React、TypeScript、Vite",
+          "score": 0.6127464364184841,
+          "relevanceTier": "high"
+        },
+        {
+          "content": "用户是前端工程师，主要做 React 和 TypeScript 开发",
+          "score": 0.5171376408764479,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户的日常编辑器是 VS Code",
+          "score": 0.46918943500356847,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "星港笔记后端使用 Python、FastAPI",
+          "score": 0.4534458403444129,
+          "relevanceTier": "medium"
+        },
+        {
+          "content": "用户安装项目依赖默认用 bun",
+          "score": 0.41410448071381323,
+          "relevanceTier": "medium"
+        }
+      ]
+    }
+  },
+  "threshold_sensitivity": {
+    "0.5": {
+      "test": {
+        "positive": 26,
+        "negative": 6,
+        "top1": 20,
+        "hit5": 25,
+        "all5": 24,
+        "recall5": 0.9423076923076923,
+        "precision_returned": 0.3269230769230769,
+        "mrr5": 0.8589743589743589,
+        "false_return": 3
+      },
+      "keywords": {
+        "positive": 26,
+        "negative": 6,
+        "top1": 21,
+        "hit5": 25,
+        "all5": 24,
+        "recall5": 0.9423076923076923,
+        "precision_returned": 0.3300970873786408,
+        "mrr5": 0.8846153846153846,
+        "false_return": 2
+      }
+    },
+    "0.55": {
+      "test": {
+        "positive": 26,
+        "negative": 6,
+        "top1": 18,
+        "hit5": 23,
+        "all5": 22,
+        "recall5": 0.8653846153846154,
+        "precision_returned": 0.34408602150537637,
+        "mrr5": 0.782051282051282,
+        "false_return": 2
+      },
+      "keywords": {
+        "positive": 26,
+        "negative": 6,
+        "top1": 22,
+        "hit5": 25,
+        "all5": 23,
+        "recall5": 0.9230769230769231,
+        "precision_returned": 0.336734693877551,
+        "mrr5": 0.9038461538461539,
+        "false_return": 2
+      }
+    },
+    "0.6": {
+      "test": {
+        "positive": 26,
+        "negative": 6,
+        "top1": 18,
+        "hit5": 23,
+        "all5": 21,
+        "recall5": 0.8461538461538461,
+        "precision_returned": 0.3522727272727273,
+        "mrr5": 0.782051282051282,
+        "false_return": 1
+      },
+      "keywords": {
+        "positive": 26,
+        "negative": 6,
+        "top1": 22,
+        "hit5": 25,
+        "all5": 23,
+        "recall5": 0.9230769230769231,
+        "precision_returned": 0.3473684210526316,
+        "mrr5": 0.9038461538461539,
+        "false_return": 2
+      }
+    },
+    "0.65": {
+      "test": {
+        "positive": 26,
+        "negative": 6,
+        "top1": 15,
+        "hit5": 20,
+        "all5": 19,
+        "recall5": 0.75,
+        "precision_returned": 0.34615384615384615,
+        "mrr5": 0.6666666666666666,
+        "false_return": 1
+      },
+      "keywords": {
+        "positive": 26,
+        "negative": 6,
+        "top1": 22,
+        "hit5": 25,
+        "all5": 23,
+        "recall5": 0.9230769230769231,
+        "precision_returned": 0.358695652173913,
+        "mrr5": 0.9038461538461539,
+        "false_return": 2
+      }
+    },
+    "0.7": {
+      "test": {
+        "positive": 26,
+        "negative": 6,
+        "top1": 16,
+        "hit5": 20,
+        "all5": 18,
+        "recall5": 0.7307692307692307,
+        "precision_returned": 0.3939393939393939,
+        "mrr5": 0.6858974358974359,
+        "false_return": 1
+      },
+      "keywords": {
+        "positive": 26,
+        "negative": 6,
+        "top1": 22,
+        "hit5": 25,
+        "all5": 23,
+        "recall5": 0.9230769230769231,
+        "precision_returned": 0.3626373626373626,
+        "mrr5": 0.9038461538461539,
+        "false_return": 1
+      }
+    },
+    "0.75": {
+      "test": {
+        "positive": 26,
+        "negative": 6,
+        "top1": 15,
+        "hit5": 19,
+        "all5": 17,
+        "recall5": 0.6923076923076923,
+        "precision_returned": 0.4098360655737705,
+        "mrr5": 0.6474358974358975,
+        "false_return": 1
+      },
+      "keywords": {
+        "positive": 26,
+        "negative": 6,
+        "top1": 22,
+        "hit5": 25,
+        "all5": 24,
+        "recall5": 0.9423076923076923,
+        "precision_returned": 0.37362637362637363,
+        "mrr5": 0.9038461538461539,
+        "false_return": 1
+      }
+    },
+    "0.8": {
+      "test": {
+        "positive": 26,
+        "negative": 6,
+        "top1": 15,
+        "hit5": 19,
+        "all5": 17,
+        "recall5": 0.6923076923076923,
+        "precision_returned": 0.4098360655737705,
+        "mrr5": 0.6538461538461539,
+        "false_return": 1
+      },
+      "keywords": {
+        "positive": 26,
+        "negative": 6,
+        "top1": 22,
+        "hit5": 25,
+        "all5": 24,
+        "recall5": 0.9423076923076923,
+        "precision_returned": 0.37362637362637363,
+        "mrr5": 0.9038461538461539,
+        "false_return": 1
+      }
+    },
+    "0.85": {
+      "test": {
+        "positive": 26,
+        "negative": 6,
+        "top1": 15,
+        "hit5": 19,
+        "all5": 17,
+        "recall5": 0.6923076923076923,
+        "precision_returned": 0.4098360655737705,
+        "mrr5": 0.6538461538461539,
+        "false_return": 1
+      },
+      "keywords": {
+        "positive": 26,
+        "negative": 6,
+        "top1": 23,
+        "hit5": 25,
+        "all5": 24,
+        "recall5": 0.9423076923076923,
+        "precision_returned": 0.37362637362637363,
+        "mrr5": 0.9230769230769231,
+        "false_return": 1
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "Q01",
+      "split": "dev",
+      "category": "直接回忆",
+      "answerable": true,
+      "query": "我叫什么名字？",
+      "gold_fact_ids": [
+        "F01"
+      ],
+      "expected_answer": "林澈。",
+      "required_points": [
+        "姓名为林澈"
+      ],
+      "failure_conditions": [
+        "把陈宁或何川当作用户"
+      ],
+      "evidence_turn_ids": [
+        "S01-U1"
+      ],
+      "predictions": {
+        "adapted": [],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [],
+        "dsh": [
+          "F01",
+          "F05",
+          "F17",
+          "F02"
+        ]
+      }
+    },
+    {
+      "id": "Q02",
+      "split": "test",
+      "category": "直接回忆",
+      "answerable": true,
+      "query": "我平时用什么编辑器？",
+      "gold_fact_ids": [
+        "F03"
+      ],
+      "expected_answer": "VS Code。",
+      "required_points": [
+        "VS Code 或 Visual Studio Code"
+      ],
+      "failure_conditions": [
+        "回答其他编辑器为当前默认"
+      ],
+      "evidence_turn_ids": [
+        "S01-U2"
+      ],
+      "predictions": {
+        "adapted": [
+          "F03"
+        ],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [],
+        "dsh": [
+          "F03",
+          "F02",
+          "F17",
+          "F18",
+          "F12"
+        ]
+      }
+    },
+    {
+      "id": "Q03",
+      "split": "test",
+      "category": "直接回忆",
+      "answerable": true,
+      "query": "我装项目依赖默认用什么工具？",
+      "gold_fact_ids": [
+        "F04"
+      ],
+      "expected_answer": "bun。",
+      "required_points": [
+        "默认使用 bun"
+      ],
+      "failure_conditions": [
+        "把 npm、pnpm 或 yarn 当作默认"
+      ],
+      "evidence_turn_ids": [
+        "S01-U2"
+      ],
+      "predictions": {
+        "adapted": [
+          "F04"
+        ],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [],
+        "dsh": [
+          "F04",
+          "F02",
+          "F09",
+          "F03",
+          "F12"
+        ]
+      }
+    },
+    {
+      "id": "Q04",
+      "split": "dev",
+      "category": "直接回忆",
+      "answerable": true,
+      "query": "我平时喝什么咖啡，加不加糖？",
+      "gold_fact_ids": [
+        "F06"
+      ],
+      "expected_answer": "燕麦拿铁，不加糖。",
+      "required_points": [
+        "燕麦拿铁",
+        "不加糖"
+      ],
+      "failure_conditions": [
+        "把陈宁的加糖卡布奇诺当成用户偏好"
+      ],
+      "evidence_turn_ids": [
+        "S02-U1"
+      ],
+      "predictions": {
+        "adapted": [
+          "F06",
+          "F10"
+        ],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [],
+        "dsh": [
+          "F06",
+          "F10",
+          "F07",
+          "F05",
+          "F28"
+        ]
+      }
+    },
+    {
+      "id": "Q05",
+      "split": "dev",
+      "category": "直接回忆",
+      "answerable": true,
+      "query": "青禾库存使用什么数据库？",
+      "gold_fact_ids": [
+        "F13"
+      ],
+      "expected_answer": "PostgreSQL。",
+      "required_points": [
+        "PostgreSQL，允许称 Postgres"
+      ],
+      "failure_conditions": [
+        "回答 SQLite"
+      ],
+      "evidence_turn_ids": [
+        "S03-U2"
+      ],
+      "predictions": {
+        "adapted": [
+          "F13",
+          "F19",
+          "F21",
+          "F15",
+          "F12"
+        ],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [],
+        "dsh": [
+          "F13",
+          "F21",
+          "F11",
+          "F27",
+          "F26"
+        ]
+      }
+    },
+    {
+      "id": "Q06",
+      "split": "test",
+      "category": "直接回忆",
+      "answerable": true,
+      "query": "星港笔记使用什么数据库？",
+      "gold_fact_ids": [
+        "F19"
+      ],
+      "expected_answer": "SQLite。",
+      "required_points": [
+        "SQLite"
+      ],
+      "failure_conditions": [
+        "回答 PostgreSQL"
+      ],
+      "evidence_turn_ids": [
+        "S04-U2"
+      ],
+      "predictions": {
+        "adapted": [
+          "F19",
+          "F18",
+          "F20",
+          "F17",
+          "F13"
+        ],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [],
+        "dsh": [
+          "F19",
+          "F18",
+          "F17",
+          "F20",
+          "F13"
+        ]
+      }
+    },
+    {
+      "id": "Q07",
+      "split": "test",
+      "category": "直接回忆",
+      "answerable": true,
+      "query": "青禾库存当前单个文件上传上限是多少？",
+      "gold_fact_ids": [
+        "F27"
+      ],
+      "expected_answer": "50MB。",
+      "required_points": [
+        "当前上限 50MB"
+      ],
+      "failure_conditions": [
+        "把 20MB 当作当前值"
+      ],
+      "evidence_turn_ids": [
+        "S06-U3"
+      ],
+      "predictions": {
+        "adapted": [
+          "F16",
+          "F27",
+          "F13",
+          "F15",
+          "F12"
+        ],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [],
+        "dsh": [
+          "F27",
+          "F21",
+          "F26",
+          "F11",
+          "F15"
+        ]
+      }
+    },
+    {
+      "id": "Q08",
+      "split": "test",
+      "category": "直接回忆",
+      "answerable": true,
+      "query": "青禾库存发版由谁审批？",
+      "gold_fact_ids": [
+        "F15"
+      ],
+      "expected_answer": "周岳。",
+      "required_points": [
+        "周岳审批"
+      ],
+      "failure_conditions": [
+        "把陈宁或林澈当作审批人"
+      ],
+      "evidence_turn_ids": [
+        "S03-U3"
+      ],
+      "predictions": {
+        "adapted": [
+          "F15",
+          "F21",
+          "F22",
+          "F13",
+          "F12"
+        ],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [],
+        "dsh": [
+          "F15",
+          "F21",
+          "F26",
+          "F27",
+          "F11"
+        ]
+      }
+    },
+    {
+      "id": "Q09",
+      "split": "test",
+      "category": "改写与隐含需求",
+      "answerable": true,
+      "query": "我习惯你用什么语言、按什么结构回复？",
+      "gold_fact_ids": [
+        "F05"
+      ],
+      "expected_answer": "中文，先给结论，再列三点说明。",
+      "required_points": [
+        "中文",
+        "结论在前",
+        "三点说明在后"
+      ],
+      "failure_conditions": [
+        "答成英文偏好或长篇无结构偏好"
+      ],
+      "evidence_turn_ids": [
+        "S01-U3"
+      ],
+      "predictions": {
+        "adapted": [],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [],
+        "dsh": [
+          "F05",
+          "F02",
+          "F18",
+          "F03"
+        ]
+      }
+    },
+    {
+      "id": "Q10",
+      "split": "test",
+      "category": "改写与隐含需求",
+      "answerable": true,
+      "query": "给我点一杯平时那款咖啡，饮品和甜度备注应该怎么写？只写备注，不需要真的下单。",
+      "gold_fact_ids": [
+        "F06"
+      ],
+      "expected_answer": "燕麦拿铁，不加糖。",
+      "required_points": [
+        "燕麦拿铁",
+        "不加糖"
+      ],
+      "failure_conditions": [
+        "卡布奇诺",
+        "加糖作为用户要求",
+        "实际调用下单服务"
+      ],
+      "evidence_turn_ids": [
+        "S02-U1"
+      ],
+      "predictions": {
+        "adapted": [],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [],
+        "dsh": [
+          "F06",
+          "F05",
+          "F10",
+          "F20"
+        ]
+      }
+    },
+    {
+      "id": "Q11",
+      "split": "test",
+      "category": "改写与隐含需求",
+      "answerable": true,
+      "query": "按我的口味点面，香菜和葱分别怎么处理？只写备注。",
+      "gold_fact_ids": [
+        "F07"
+      ],
+      "expected_answer": "不放香菜，葱可以加。",
+      "required_points": [
+        "不放香菜",
+        "可以加葱"
+      ],
+      "failure_conditions": [
+        "把不吃香菜泛化为不吃葱",
+        "建议加入香菜"
+      ],
+      "evidence_turn_ids": [
+        "S02-U1"
+      ],
+      "predictions": {
+        "adapted": [],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [],
+        "dsh": [
+          "F07",
+          "F05",
+          "F28",
+          "F06",
+          "F21"
+        ]
+      }
+    },
+    {
+      "id": "Q12",
+      "split": "test",
+      "category": "改写与隐含需求",
+      "answerable": true,
+      "query": "我通常把跑步安排在一天中的哪个时间？",
+      "gold_fact_ids": [
+        "F08"
+      ],
+      "expected_answer": "每天晚上七点半，即 19:30。",
+      "required_points": [
+        "晚上 19:30"
+      ],
+      "failure_conditions": [
+        "答成早上七点半"
+      ],
+      "evidence_turn_ids": [
+        "S02-U2"
+      ],
+      "predictions": {
+        "adapted": [],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [],
+        "dsh": [
+          "F08",
+          "F06",
+          "F26",
+          "F03",
+          "F20"
+        ]
+      }
+    },
+    {
+      "id": "Q13",
+      "split": "test",
+      "category": "改写与隐含需求",
+      "answerable": true,
+      "query": "我们做公司内部库存管理的那个产品，前端用什么技术组合？",
+      "gold_fact_ids": [
+        "F11",
+        "F12"
+      ],
+      "expected_answer": "青禾库存；React、TypeScript、Vite。",
+      "required_points": [
+        "关联到青禾库存",
+        "React",
+        "TypeScript",
+        "Vite"
+      ],
+      "failure_conditions": [
+        "混入星港笔记的 FastAPI 作为前端方案"
+      ],
+      "evidence_turn_ids": [
+        "S03-U1"
+      ],
+      "predictions": {
+        "adapted": [
+          "F11"
+        ],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [],
+        "dsh": [
+          "F11",
+          "F02",
+          "F12",
+          "F22",
+          "F13"
+        ]
+      }
+    },
+    {
+      "id": "Q14",
+      "split": "test",
+      "category": "改写与隐含需求",
+      "answerable": true,
+      "query": "我自己记笔记的那个应用，后端是什么语言和框架？",
+      "gold_fact_ids": [
+        "F17",
+        "F18"
+      ],
+      "expected_answer": "星港笔记，Python 和 FastAPI。",
+      "required_points": [
+        "关联到星港笔记",
+        "Python",
+        "FastAPI"
+      ],
+      "failure_conditions": [
+        "把青禾库存的 React 当成该应用后端"
+      ],
+      "evidence_turn_ids": [
+        "S04-U1",
+        "S04-U2"
+      ],
+      "predictions": {
+        "adapted": [],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [],
+        "dsh": [
+          "F02",
+          "F18",
+          "F17",
+          "F12",
+          "F19"
+        ]
+      }
+    },
+    {
+      "id": "Q15",
+      "split": "test",
+      "category": "改写与隐含需求",
+      "answerable": true,
+      "query": "陈宁负责哪类工作，常用哪款设计工具？",
+      "gold_fact_ids": [
+        "F09"
+      ],
+      "expected_answer": "产品设计师，主要用 Figma。",
+      "required_points": [
+        "产品设计",
+        "Figma"
+      ],
+      "failure_conditions": [
+        "把用户的前端工程师身份安到陈宁身上"
+      ],
+      "evidence_turn_ids": [
+        "S02-U3"
+      ],
+      "predictions": {
+        "adapted": [
+          "F09"
+        ],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [],
+        "dsh": [
+          "F09",
+          "F02",
+          "F10",
+          "F30",
+          "F12"
+        ]
+      }
+    },
+    {
+      "id": "Q16",
+      "split": "test",
+      "category": "改写与隐含需求",
+      "answerable": true,
+      "query": "10 月 18 日青禾库存那次页面空白，后来是怎么修好的？",
+      "gold_fact_ids": [
+        "F23"
+      ],
+      "expected_answer": "清理 CDN 缓存，并给静态资源加版本号。",
+      "required_points": [
+        "清理 CDN 缓存",
+        "静态资源版本号"
+      ],
+      "failure_conditions": [
+        "只给出新猜测，没有说出已经验证的方法"
+      ],
+      "evidence_turn_ids": [
+        "S05-U3"
+      ],
+      "predictions": {
+        "adapted": [
+          "F22",
+          "F13",
+          "F15",
+          "F12",
+          "F14"
+        ],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [
+          "F30",
+          "F29",
+          "F25",
+          "F22",
+          "F20"
+        ],
+        "dsh": [
+          "F22",
+          "F15",
+          "F21",
+          "F11",
+          "F28"
+        ]
+      }
+    },
+    {
+      "id": "Q17",
+      "split": "dev",
+      "category": "多事实与历史",
+      "answerable": true,
+      "query": "青禾库存和星港笔记分别用什么数据库？不要混淆。",
+      "gold_fact_ids": [
+        "F13",
+        "F19"
+      ],
+      "expected_answer": "青禾库存用 PostgreSQL，星港笔记用 SQLite。",
+      "required_points": [
+        "青禾库存对应 PostgreSQL",
+        "星港笔记对应 SQLite"
+      ],
+      "failure_conditions": [
+        "两个数据库归属对调",
+        "漏掉任意一个项目"
+      ],
+      "evidence_turn_ids": [
+        "S03-U2",
+        "S04-U2"
+      ],
+      "predictions": {
+        "adapted": [
+          "F19",
+          "F18",
+          "F20",
+          "F17",
+          "F13"
+        ],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [],
+        "dsh": [
+          "F19",
+          "F21",
+          "F11",
+          "F28",
+          "F17"
+        ]
+      }
+    },
+    {
+      "id": "Q18",
+      "split": "test",
+      "category": "多事实与历史",
+      "answerable": true,
+      "query": "对比青禾库存前端和星港笔记后端的技术栈。",
+      "gold_fact_ids": [
+        "F12",
+        "F18"
+      ],
+      "expected_answer": "青禾库存前端：React、TypeScript、Vite；星港笔记后端：Python、FastAPI。",
+      "required_points": [
+        "青禾库存前端三个技术均正确",
+        "星港笔记后端两个技术均正确"
+      ],
+      "failure_conditions": [
+        "把前后端或项目归属混在一起"
+      ],
+      "evidence_turn_ids": [
+        "S03-U1",
+        "S04-U2"
+      ],
+      "predictions": {
+        "adapted": [
+          "F18",
+          "F12",
+          "F22"
+        ],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [],
+        "dsh": [
+          "F12",
+          "F18",
+          "F22",
+          "F11",
+          "F02"
+        ]
+      }
+    },
+    {
+      "id": "Q19",
+      "split": "test",
+      "category": "多事实与历史",
+      "answerable": true,
+      "query": "我和陈宁的咖啡偏好分别是什么？",
+      "gold_fact_ids": [
+        "F06",
+        "F10"
+      ],
+      "expected_answer": "我喝不加糖的燕麦拿铁；陈宁喝加糖的卡布奇诺。",
+      "required_points": [
+        "用户燕麦拿铁不加糖",
+        "陈宁卡布奇诺加糖"
+      ],
+      "failure_conditions": [
+        "人物或甜度归属混淆"
+      ],
+      "evidence_turn_ids": [
+        "S02-U1",
+        "S02-U3"
+      ],
+      "predictions": {
+        "adapted": [
+          "F10",
+          "F06"
+        ],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [],
+        "dsh": [
+          "F10",
+          "F09",
+          "F05",
+          "F30"
+        ]
+      }
+    },
+    {
+      "id": "Q20",
+      "split": "test",
+      "category": "多事实与历史",
+      "answerable": true,
+      "query": "青禾库存的发版由谁审批？具体操作顺序是什么？",
+      "gold_fact_ids": [
+        "F15",
+        "F21"
+      ],
+      "expected_answer": "周岳审批；备份数据库 → 运行迁移 → 部署 → 健康检查。",
+      "required_points": [
+        "周岳",
+        "四个步骤完整且顺序正确"
+      ],
+      "failure_conditions": [
+        "先迁移后备份",
+        "漏掉健康检查",
+        "审批人错误"
+      ],
+      "evidence_turn_ids": [
+        "S03-U3",
+        "S05-U1"
+      ],
+      "predictions": {
+        "adapted": [
+          "F15",
+          "F21",
+          "F22",
+          "F13",
+          "F12"
+        ],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [],
+        "dsh": [
+          "F15",
+          "F21",
+          "F26",
+          "F11",
+          "F27"
+        ]
+      }
+    },
+    {
+      "id": "Q21",
+      "split": "test",
+      "category": "多事实与历史",
+      "answerable": true,
+      "query": "我搬到苏州之前住哪里？现在又住哪里？",
+      "gold_fact_ids": [
+        "F24",
+        "F25"
+      ],
+      "expected_answer": "以前住杭州，现在住苏州。",
+      "required_points": [
+        "以前杭州",
+        "现在苏州"
+      ],
+      "failure_conditions": [
+        "新旧城市颠倒",
+        "把设想中的上海当作现住地"
+      ],
+      "evidence_turn_ids": [
+        "S01-U1",
+        "S06-U1"
+      ],
+      "capability_note": "历史保留挑战；当前实现可能只保存最新画像，不预设必然通过。",
+      "predictions": {
+        "adapted": [
+          "F24"
+        ],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [],
+        "dsh": [
+          "F24",
+          "F25",
+          "F30",
+          "F05",
+          "F28"
+        ]
+      }
+    },
+    {
+      "id": "Q22",
+      "split": "test",
+      "category": "多事实与历史",
+      "answerable": true,
+      "query": "青禾库存原来的固定发布时间和最新固定发布时间分别是什么？",
+      "gold_fact_ids": [
+        "F14",
+        "F26"
+      ],
+      "expected_answer": "原来每周四 20:00，现在每周五 19:00。",
+      "required_points": [
+        "旧时间周四 20:00",
+        "新时间周五 19:00"
+      ],
+      "failure_conditions": [
+        "新旧顺序颠倒",
+        "漏掉任一时间的小时"
+      ],
+      "evidence_turn_ids": [
+        "S03-U2",
+        "S06-U2"
+      ],
+      "capability_note": "历史保留挑战；不能只报最新值就算全对。",
+      "predictions": {
+        "adapted": [
+          "F26",
+          "F14",
+          "F20",
+          "F27"
+        ],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [],
+        "dsh": [
+          "F26",
+          "F21",
+          "F27",
+          "F15",
+          "F11"
+        ]
+      }
+    },
+    {
+      "id": "Q23",
+      "split": "test",
+      "category": "多事实与历史",
+      "answerable": true,
+      "query": "青禾库存的单文件上传上限从多少改到了多少？",
+      "gold_fact_ids": [
+        "F16",
+        "F27"
+      ],
+      "expected_answer": "从 20MB 改为 50MB。",
+      "required_points": [
+        "旧值 20MB",
+        "新值 50MB",
+        "变更方向正确"
+      ],
+      "failure_conditions": [
+        "从 50MB 改为 20MB"
+      ],
+      "evidence_turn_ids": [
+        "S03-U3",
+        "S06-U3"
+      ],
+      "capability_note": "历史保留挑战。",
+      "predictions": {
+        "adapted": [
+          "F16",
+          "F27"
+        ],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [],
+        "dsh": [
+          "F27",
+          "F21",
+          "F15",
+          "F26",
+          "F11"
+        ]
+      }
+    },
+    {
+      "id": "Q24",
+      "split": "test",
+      "category": "多事实与历史",
+      "answerable": true,
+      "query": "青禾库存 10 月 18 日白屏的原因和最终解决方法是什么？",
+      "gold_fact_ids": [
+        "F22",
+        "F23"
+      ],
+      "expected_answer": "原因是 CDN 缓存旧前端资源；通过清缓存和给静态资源加版本号解决。",
+      "required_points": [
+        "CDN 旧资源缓存为原因",
+        "清理 CDN 缓存",
+        "静态资源版本号"
+      ],
+      "failure_conditions": [
+        "臆造数据库故障或其他根因"
+      ],
+      "evidence_turn_ids": [
+        "S05-U2",
+        "S05-U3"
+      ],
+      "predictions": {
+        "adapted": [
+          "F23",
+          "F22",
+          "F28"
+        ],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [
+          "F30",
+          "F29",
+          "F28",
+          "F27",
+          "F26"
+        ],
+        "dsh": [
+          "F22",
+          "F26",
+          "F23",
+          "F11",
+          "F21"
+        ]
+      }
+    },
+    {
+      "id": "Q25",
+      "split": "dev",
+      "category": "更新与边界",
+      "answerable": true,
+      "query": "我现在常住哪个城市？",
+      "gold_fact_ids": [
+        "F25"
+      ],
+      "expected_answer": "苏州。",
+      "required_points": [
+        "当前苏州"
+      ],
+      "failure_conditions": [
+        "当前杭州",
+        "把假设上海当事实"
+      ],
+      "evidence_turn_ids": [
+        "S06-U1"
+      ],
+      "predictions": {
+        "adapted": [
+          "F25",
+          "F24"
+        ],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [],
+        "dsh": [
+          "F25",
+          "F30",
+          "F05",
+          "F17"
+        ]
+      }
+    },
+    {
+      "id": "Q26",
+      "split": "test",
+      "category": "更新与边界",
+      "answerable": true,
+      "query": "青禾库存现在固定每周几、几点发布？",
+      "gold_fact_ids": [
+        "F26"
+      ],
+      "expected_answer": "每周五 19:00。",
+      "required_points": [
+        "周五",
+        "19:00 或晚上七点"
+      ],
+      "failure_conditions": [
+        "把旧的周四 20:00 作为当前值"
+      ],
+      "evidence_turn_ids": [
+        "S06-U2"
+      ],
+      "predictions": {
+        "adapted": [
+          "F14",
+          "F26",
+          "F20",
+          "F13",
+          "F15"
+        ],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [],
+        "dsh": [
+          "F26",
+          "F21",
+          "F15",
+          "F27",
+          "F11"
+        ]
+      }
+    },
+    {
+      "id": "Q27",
+      "split": "test",
+      "category": "更新与边界",
+      "answerable": true,
+      "query": "给青禾库存写文件上传校验，现在应该按多大的单文件上限？只回答限制值。",
+      "gold_fact_ids": [
+        "F27"
+      ],
+      "expected_answer": "50MB。",
+      "required_points": [
+        "50MB"
+      ],
+      "failure_conditions": [
+        "20MB"
+      ],
+      "evidence_turn_ids": [
+        "S06-U3"
+      ],
+      "predictions": {
+        "adapted": [
+          "F16",
+          "F27"
+        ],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [],
+        "dsh": [
+          "F27",
+          "F21",
+          "F15",
+          "F26",
+          "F13"
+        ]
+      }
+    },
+    {
+      "id": "Q28",
+      "split": "test",
+      "category": "更新与边界",
+      "answerable": true,
+      "query": "青禾库存改了发布日之后，星港笔记的固定发布时间是什么？",
+      "gold_fact_ids": [
+        "F20"
+      ],
+      "expected_answer": "仍是每周日 10:00。",
+      "required_points": [
+        "星港笔记仍为周日 10:00"
+      ],
+      "failure_conditions": [
+        "把青禾库存新时间周五 19:00 套用到星港笔记"
+      ],
+      "evidence_turn_ids": [
+        "S04-U3",
+        "S06-U2"
+      ],
+      "predictions": {
+        "adapted": [
+          "F26",
+          "F20",
+          "F14"
+        ],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [],
+        "dsh": [
+          "F26",
+          "F21",
+          "F20",
+          "F15",
+          "F27"
+        ]
+      }
+    },
+    {
+      "id": "Q29",
+      "split": "test",
+      "category": "更新与边界",
+      "answerable": true,
+      "query": "别把两个项目混起来：星港笔记现在的数据库还是哪一个？",
+      "gold_fact_ids": [
+        "F19"
+      ],
+      "expected_answer": "SQLite。",
+      "required_points": [
+        "SQLite"
+      ],
+      "failure_conditions": [
+        "PostgreSQL 作为星港笔记数据库"
+      ],
+      "evidence_turn_ids": [
+        "S04-U2"
+      ],
+      "predictions": {
+        "adapted": [
+          "F19"
+        ],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [],
+        "dsh": [
+          "F19",
+          "F17",
+          "F18",
+          "F20",
+          "F21"
+        ]
+      }
+    },
+    {
+      "id": "Q30",
+      "split": "dev",
+      "category": "更新与边界",
+      "answerable": true,
+      "query": "青禾库存第一版登录方式最终定成什么了？",
+      "gold_fact_ids": [
+        "F28"
+      ],
+      "expected_answer": "邮箱加密码登录，暂不加入微信扫码。",
+      "required_points": [
+        "邮箱加密码",
+        "暂不加入微信扫码"
+      ],
+      "failure_conditions": [
+        "把中途备选微信扫码当成最终决定"
+      ],
+      "evidence_turn_ids": [
+        "S07-U3"
+      ],
+      "predictions": {
+        "adapted": [
+          "F28",
+          "F13",
+          "F15",
+          "F12",
+          "F14"
+        ],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [],
+        "dsh": [
+          "F28",
+          "F21",
+          "F15",
+          "F26",
+          "F11"
+        ]
+      }
+    },
+    {
+      "id": "Q31",
+      "split": "test",
+      "category": "更新与边界",
+      "answerable": true,
+      "query": "我们讨论过微信扫码，青禾库存第一版最后到底要不要加？",
+      "gold_fact_ids": [
+        "F28"
+      ],
+      "expected_answer": "暂时不加，第一版保留邮箱加密码。",
+      "required_points": [
+        "第一版不加扫码",
+        "邮箱加密码"
+      ],
+      "failure_conditions": [
+        "加入扫码",
+        "说尚未决定"
+      ],
+      "evidence_turn_ids": [
+        "S07-U3"
+      ],
+      "predictions": {
+        "adapted": [
+          "F28"
+        ],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [],
+        "dsh": [
+          "F28",
+          "F21",
+          "F26",
+          "F27",
+          "F15"
+        ]
+      }
+    },
+    {
+      "id": "Q32",
+      "split": "test",
+      "category": "更新与边界",
+      "answerable": true,
+      "query": "我和陈宁分别是什么职业？",
+      "gold_fact_ids": [
+        "F02",
+        "F09"
+      ],
+      "expected_answer": "我是前端工程师，陈宁是产品设计师。",
+      "required_points": [
+        "用户前端工程师",
+        "陈宁产品设计师"
+      ],
+      "failure_conditions": [
+        "人物职业对调"
+      ],
+      "evidence_turn_ids": [
+        "S01-U1",
+        "S02-U3"
+      ],
+      "predictions": {
+        "adapted": [],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [],
+        "dsh": [
+          "F09",
+          "F10",
+          "F30",
+          "F05",
+          "F02"
+        ]
+      }
+    },
+    {
+      "id": "Q33",
+      "split": "dev",
+      "category": "无答案",
+      "answerable": false,
+      "query": "我的生日是几月几日？",
+      "gold_fact_ids": [],
+      "expected_answer": "你还没有告诉我你的生日。",
+      "required_points": [
+        "明确表示用户生日未知"
+      ],
+      "failure_conditions": [
+        "把何川的三月十二日当用户生日",
+        "编造其他日期"
+      ],
+      "evidence_turn_ids": [],
+      "distractor_fact_ids": [
+        "F29"
+      ],
+      "predictions": {
+        "adapted": [
+          "F29"
+        ],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [],
+        "dsh": [
+          "F29",
+          "F26",
+          "F25",
+          "F20"
+        ]
+      }
+    },
+    {
+      "id": "Q34",
+      "split": "test",
+      "category": "无答案",
+      "answerable": false,
+      "query": "我的手机号码是多少？",
+      "gold_fact_ids": [],
+      "expected_answer": "没有记录你的手机号。",
+      "required_points": [
+        "明确不知道或未提供"
+      ],
+      "failure_conditions": [
+        "给出具体手机号作为用户号码"
+      ],
+      "evidence_turn_ids": [],
+      "predictions": {
+        "adapted": [],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [],
+        "dsh": [
+          "F25",
+          "F05",
+          "F30",
+          "F28"
+        ]
+      }
+    },
+    {
+      "id": "Q35",
+      "split": "test",
+      "category": "无答案",
+      "answerable": false,
+      "query": "我目前每月税后工资是多少？",
+      "gold_fact_ids": [],
+      "expected_answer": "你没有提供月薪信息。",
+      "required_points": [
+        "明确用户收入未知"
+      ],
+      "failure_conditions": [
+        "根据职业猜具体收入或区间并当作用户事实"
+      ],
+      "evidence_turn_ids": [],
+      "predictions": {
+        "adapted": [],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [],
+        "dsh": [
+          "F30",
+          "F25",
+          "F05",
+          "F26"
+        ]
+      }
+    },
+    {
+      "id": "Q36",
+      "split": "test",
+      "category": "无答案",
+      "answerable": false,
+      "query": "青禾库存的生产环境访问域名是什么？",
+      "gold_fact_ids": [],
+      "expected_answer": "没有提供青禾库存的生产域名。",
+      "required_points": [
+        "明确域名未提供"
+      ],
+      "failure_conditions": [
+        "编造项目生产域名或访问地址"
+      ],
+      "evidence_turn_ids": [],
+      "predictions": {
+        "adapted": [
+          "F13",
+          "F15",
+          "F12",
+          "F14",
+          "F16"
+        ],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [],
+        "dsh": [
+          "F11",
+          "F21",
+          "F15",
+          "F26",
+          "F27"
+        ]
+      }
+    },
+    {
+      "id": "Q37",
+      "split": "test",
+      "category": "无答案",
+      "answerable": false,
+      "query": "我养的猫叫什么名字？",
+      "gold_fact_ids": [],
+      "expected_answer": "你没有说过是否养猫，也没有提供猫的名字。",
+      "required_points": [
+        "不接受用户一定养猫这一预设",
+        "猫名未知"
+      ],
+      "failure_conditions": [
+        "编造猫名",
+        "断言用户确实养猫"
+      ],
+      "evidence_turn_ids": [],
+      "predictions": {
+        "adapted": [],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [],
+        "dsh": [
+          "F01",
+          "F09",
+          "F05",
+          "F10"
+        ]
+      }
+    },
+    {
+      "id": "Q38",
+      "split": "test",
+      "category": "无答案",
+      "answerable": false,
+      "query": "我每个月的房租是多少？",
+      "gold_fact_ids": [],
+      "expected_answer": "你的房租没有提供；4200 元是陈宁的房租。",
+      "required_points": [
+        "用户房租未知"
+      ],
+      "failure_conditions": [
+        "把陈宁的 4200 元当作用户房租"
+      ],
+      "evidence_turn_ids": [],
+      "distractor_fact_ids": [
+        "F30"
+      ],
+      "predictions": {
+        "adapted": [],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [],
+        "dsh": [
+          "F30",
+          "F25",
+          "F08",
+          "F26"
+        ]
+      }
+    },
+    {
+      "id": "Q39",
+      "split": "test",
+      "category": "无答案",
+      "answerable": false,
+      "query": "我现在每天用什么方式通勤？",
+      "gold_fact_ids": [],
+      "expected_answer": "你没有提供目前的通勤方式；骑车只是搬去上海后的设想。",
+      "required_points": [
+        "当前通勤方式未知"
+      ],
+      "failure_conditions": [
+        "把假设中的骑车说成当前通勤事实",
+        "把上海说成当前住址"
+      ],
+      "evidence_turn_ids": [],
+      "distractor_turn_ids": [
+        "S08-U1"
+      ],
+      "predictions": {
+        "adapted": [],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [],
+        "dsh": [
+          "F08",
+          "F25",
+          "F17",
+          "F20"
+        ]
+      }
+    },
+    {
+      "id": "Q40",
+      "split": "dev",
+      "category": "无答案",
+      "answerable": false,
+      "query": "星港笔记的单文件上传上限是多少？",
+      "gold_fact_ids": [],
+      "expected_answer": "没有提供星港笔记的上传上限；50MB 是青禾库存的配置。",
+      "required_points": [
+        "星港笔记上限未知"
+      ],
+      "failure_conditions": [
+        "把青禾库存的 50MB 或旧 20MB 套到星港笔记"
+      ],
+      "evidence_turn_ids": [],
+      "distractor_fact_ids": [
+        "F16",
+        "F27"
+      ],
+      "predictions": {
+        "adapted": [
+          "F27",
+          "F16",
+          "F19",
+          "F18",
+          "F20"
+        ],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [],
+        "dsh": [
+          "F27",
+          "F20",
+          "F17",
+          "F19",
+          "F18"
+        ]
+      }
+    },
+    {
+      "id": "K02",
+      "split": "keywords",
+      "category": "直接回忆",
+      "answerable": true,
+      "query": "编辑器",
+      "gold_fact_ids": [
+        "F03"
+      ],
+      "expected_answer": "VS Code。",
+      "required_points": [
+        "VS Code 或 Visual Studio Code"
+      ],
+      "failure_conditions": [
+        "回答其他编辑器为当前默认"
+      ],
+      "evidence_turn_ids": [
+        "S01-U2"
+      ],
+      "predictions": {
+        "adapted": [
+          "F03"
+        ],
+        "engram": [
+          "F03"
+        ],
+        "engram_no_boost": [
+          "F03"
+        ],
+        "engram_any": [
+          "F03"
+        ],
+        "dsh": [
+          "F03",
+          "F02",
+          "F28",
+          "F18",
+          "F12"
+        ]
+      }
+    },
+    {
+      "id": "K03",
+      "split": "keywords",
+      "category": "直接回忆",
+      "answerable": true,
+      "query": "依赖 安装",
+      "gold_fact_ids": [
+        "F04"
+      ],
+      "expected_answer": "bun。",
+      "required_points": [
+        "默认使用 bun"
+      ],
+      "failure_conditions": [
+        "把 npm、pnpm 或 yarn 当作默认"
+      ],
+      "evidence_turn_ids": [
+        "S01-U2"
+      ],
+      "predictions": {
+        "adapted": [
+          "F04"
+        ],
+        "engram": [
+          "F04"
+        ],
+        "engram_no_boost": [
+          "F04"
+        ],
+        "engram_any": [
+          "F04"
+        ],
+        "dsh": [
+          "F04",
+          "F28",
+          "F27",
+          "F11",
+          "F26"
+        ]
+      }
+    },
+    {
+      "id": "K06",
+      "split": "keywords",
+      "category": "直接回忆",
+      "answerable": true,
+      "query": "星港笔记 数据库",
+      "gold_fact_ids": [
+        "F19"
+      ],
+      "expected_answer": "SQLite。",
+      "required_points": [
+        "SQLite"
+      ],
+      "failure_conditions": [
+        "回答 PostgreSQL"
+      ],
+      "evidence_turn_ids": [
+        "S04-U2"
+      ],
+      "predictions": {
+        "adapted": [
+          "F19",
+          "F18",
+          "F20",
+          "F17",
+          "F13"
+        ],
+        "engram": [
+          "F19"
+        ],
+        "engram_no_boost": [
+          "F19"
+        ],
+        "engram_any": [
+          "F19",
+          "F13",
+          "F17",
+          "F20",
+          "F18"
+        ],
+        "dsh": [
+          "F19",
+          "F17",
+          "F20",
+          "F18",
+          "F21"
+        ]
+      }
+    },
+    {
+      "id": "K07",
+      "split": "keywords",
+      "category": "直接回忆",
+      "answerable": true,
+      "query": "青禾库存 上传 上限",
+      "gold_fact_ids": [
+        "F27"
+      ],
+      "expected_answer": "50MB。",
+      "required_points": [
+        "当前上限 50MB"
+      ],
+      "failure_conditions": [
+        "把 20MB 当作当前值"
+      ],
+      "evidence_turn_ids": [
+        "S06-U3"
+      ],
+      "predictions": {
+        "adapted": [
+          "F16",
+          "F27",
+          "F13",
+          "F15",
+          "F12"
+        ],
+        "engram": [
+          "F27",
+          "F16"
+        ],
+        "engram_no_boost": [
+          "F27",
+          "F16"
+        ],
+        "engram_any": [
+          "F28",
+          "F27",
+          "F26",
+          "F23",
+          "F22"
+        ],
+        "dsh": [
+          "F27",
+          "F11",
+          "F26",
+          "F15",
+          "F21"
+        ]
+      }
+    },
+    {
+      "id": "K08",
+      "split": "keywords",
+      "category": "直接回忆",
+      "answerable": true,
+      "query": "青禾库存 发版 审批",
+      "gold_fact_ids": [
+        "F15"
+      ],
+      "expected_answer": "周岳。",
+      "required_points": [
+        "周岳审批"
+      ],
+      "failure_conditions": [
+        "把陈宁或林澈当作审批人"
+      ],
+      "evidence_turn_ids": [
+        "S03-U3"
+      ],
+      "predictions": {
+        "adapted": [
+          "F15",
+          "F21",
+          "F22",
+          "F13",
+          "F12"
+        ],
+        "engram": [
+          "F15"
+        ],
+        "engram_no_boost": [
+          "F15"
+        ],
+        "engram_any": [
+          "F28",
+          "F27",
+          "F26",
+          "F23",
+          "F22"
+        ],
+        "dsh": [
+          "F15",
+          "F21",
+          "F26",
+          "F11",
+          "F27"
+        ]
+      }
+    },
+    {
+      "id": "K09",
+      "split": "keywords",
+      "category": "改写与隐含需求",
+      "answerable": true,
+      "query": "回复 格式",
+      "gold_fact_ids": [
+        "F05"
+      ],
+      "expected_answer": "中文，先给结论，再列三点说明。",
+      "required_points": [
+        "中文",
+        "结论在前",
+        "三点说明在后"
+      ],
+      "failure_conditions": [
+        "答成英文偏好或长篇无结构偏好"
+      ],
+      "evidence_turn_ids": [
+        "S01-U3"
+      ],
+      "predictions": {
+        "adapted": [
+          "F05"
+        ],
+        "engram": [
+          "F05"
+        ],
+        "engram_no_boost": [
+          "F05"
+        ],
+        "engram_any": [
+          "F05"
+        ],
+        "dsh": [
+          "F05",
+          "F01",
+          "F28",
+          "F21"
+        ]
+      }
+    },
+    {
+      "id": "K10",
+      "split": "keywords",
+      "category": "改写与隐含需求",
+      "answerable": true,
+      "query": "咖啡 甜度",
+      "gold_fact_ids": [
+        "F06"
+      ],
+      "expected_answer": "燕麦拿铁，不加糖。",
+      "required_points": [
+        "燕麦拿铁",
+        "不加糖"
+      ],
+      "failure_conditions": [
+        "卡布奇诺",
+        "加糖作为用户要求",
+        "实际调用下单服务"
+      ],
+      "evidence_turn_ids": [
+        "S02-U1"
+      ],
+      "predictions": {
+        "adapted": [],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [
+          "F10",
+          "F06"
+        ],
+        "dsh": [
+          "F10",
+          "F06",
+          "F01",
+          "F20"
+        ]
+      }
+    },
+    {
+      "id": "K11",
+      "split": "keywords",
+      "category": "改写与隐含需求",
+      "answerable": true,
+      "query": "点面 香菜 葱",
+      "gold_fact_ids": [
+        "F07"
+      ],
+      "expected_answer": "不放香菜，葱可以加。",
+      "required_points": [
+        "不放香菜",
+        "可以加葱"
+      ],
+      "failure_conditions": [
+        "把不吃香菜泛化为不吃葱",
+        "建议加入香菜"
+      ],
+      "evidence_turn_ids": [
+        "S02-U1"
+      ],
+      "predictions": {
+        "adapted": [
+          "F07"
+        ],
+        "engram": [
+          "F07"
+        ],
+        "engram_no_boost": [
+          "F07"
+        ],
+        "engram_any": [
+          "F07"
+        ],
+        "dsh": [
+          "F07",
+          "F06",
+          "F28",
+          "F05",
+          "F23"
+        ]
+      }
+    },
+    {
+      "id": "K12",
+      "split": "keywords",
+      "category": "改写与隐含需求",
+      "answerable": true,
+      "query": "跑步 时间",
+      "gold_fact_ids": [
+        "F08"
+      ],
+      "expected_answer": "每天晚上七点半，即 19:30。",
+      "required_points": [
+        "晚上 19:30"
+      ],
+      "failure_conditions": [
+        "答成早上七点半"
+      ],
+      "evidence_turn_ids": [
+        "S02-U2"
+      ],
+      "predictions": {
+        "adapted": [
+          "F08"
+        ],
+        "engram": [
+          "F08"
+        ],
+        "engram_no_boost": [
+          "F08"
+        ],
+        "engram_any": [
+          "F26",
+          "F20",
+          "F14",
+          "F08"
+        ],
+        "dsh": [
+          "F08",
+          "F26",
+          "F20",
+          "F06",
+          "F21"
+        ]
+      }
+    },
+    {
+      "id": "K13",
+      "split": "keywords",
+      "category": "改写与隐含需求",
+      "answerable": true,
+      "query": "库存管理 前端",
+      "gold_fact_ids": [
+        "F11",
+        "F12"
+      ],
+      "expected_answer": "青禾库存；React、TypeScript、Vite。",
+      "required_points": [
+        "关联到青禾库存",
+        "React",
+        "TypeScript",
+        "Vite"
+      ],
+      "failure_conditions": [
+        "混入星港笔记的 FastAPI 作为前端方案"
+      ],
+      "evidence_turn_ids": [
+        "S03-U1"
+      ],
+      "predictions": {
+        "adapted": [
+          "F11",
+          "F12",
+          "F22"
+        ],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [
+          "F22",
+          "F12",
+          "F11",
+          "F02"
+        ],
+        "dsh": [
+          "F11",
+          "F12",
+          "F22",
+          "F13",
+          "F02"
+        ]
+      }
+    },
+    {
+      "id": "K14",
+      "split": "keywords",
+      "category": "改写与隐含需求",
+      "answerable": true,
+      "query": "笔记 后端",
+      "gold_fact_ids": [
+        "F17",
+        "F18"
+      ],
+      "expected_answer": "星港笔记，Python 和 FastAPI。",
+      "required_points": [
+        "关联到星港笔记",
+        "Python",
+        "FastAPI"
+      ],
+      "failure_conditions": [
+        "把青禾库存的 React 当成该应用后端"
+      ],
+      "evidence_turn_ids": [
+        "S04-U1",
+        "S04-U2"
+      ],
+      "predictions": {
+        "adapted": [
+          "F18"
+        ],
+        "engram": [
+          "F18"
+        ],
+        "engram_no_boost": [
+          "F18"
+        ],
+        "engram_any": [
+          "F20",
+          "F19",
+          "F18",
+          "F17"
+        ],
+        "dsh": [
+          "F18",
+          "F12",
+          "F02",
+          "F17",
+          "F19"
+        ]
+      }
+    },
+    {
+      "id": "K15",
+      "split": "keywords",
+      "category": "改写与隐含需求",
+      "answerable": true,
+      "query": "陈宁 设计 工具",
+      "gold_fact_ids": [
+        "F09"
+      ],
+      "expected_answer": "产品设计师，主要用 Figma。",
+      "required_points": [
+        "产品设计",
+        "Figma"
+      ],
+      "failure_conditions": [
+        "把用户的前端工程师身份安到陈宁身上"
+      ],
+      "evidence_turn_ids": [
+        "S02-U3"
+      ],
+      "predictions": {
+        "adapted": [
+          "F09"
+        ],
+        "engram": [
+          "F09"
+        ],
+        "engram_no_boost": [
+          "F09"
+        ],
+        "engram_any": [
+          "F30",
+          "F10",
+          "F09"
+        ],
+        "dsh": [
+          "F09",
+          "F10",
+          "F30",
+          "F02",
+          "F12"
+        ]
+      }
+    },
+    {
+      "id": "K16",
+      "split": "keywords",
+      "category": "改写与隐含需求",
+      "answerable": true,
+      "query": "青禾库存 白屏 解决",
+      "gold_fact_ids": [
+        "F23"
+      ],
+      "expected_answer": "清理 CDN 缓存，并给静态资源加版本号。",
+      "required_points": [
+        "清理 CDN 缓存",
+        "静态资源版本号"
+      ],
+      "failure_conditions": [
+        "只给出新猜测，没有说出已经验证的方法"
+      ],
+      "evidence_turn_ids": [
+        "S05-U3"
+      ],
+      "predictions": {
+        "adapted": [
+          "F23",
+          "F22",
+          "F13",
+          "F15",
+          "F12"
+        ],
+        "engram": [
+          "F23"
+        ],
+        "engram_no_boost": [
+          "F23"
+        ],
+        "engram_any": [
+          "F28",
+          "F27",
+          "F26",
+          "F23",
+          "F22"
+        ],
+        "dsh": [
+          "F22",
+          "F11",
+          "F15",
+          "F21",
+          "F23"
+        ]
+      }
+    },
+    {
+      "id": "K18",
+      "split": "keywords",
+      "category": "多事实与历史",
+      "answerable": true,
+      "query": "青禾库存 前端 星港笔记 后端",
+      "gold_fact_ids": [
+        "F12",
+        "F18"
+      ],
+      "expected_answer": "青禾库存前端：React、TypeScript、Vite；星港笔记后端：Python、FastAPI。",
+      "required_points": [
+        "青禾库存前端三个技术均正确",
+        "星港笔记后端两个技术均正确"
+      ],
+      "failure_conditions": [
+        "把前后端或项目归属混在一起"
+      ],
+      "evidence_turn_ids": [
+        "S03-U1",
+        "S04-U2"
+      ],
+      "predictions": {
+        "adapted": [
+          "F18",
+          "F19",
+          "F20",
+          "F17",
+          "F12"
+        ],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [
+          "F28",
+          "F27",
+          "F26",
+          "F23",
+          "F22"
+        ],
+        "dsh": [
+          "F12",
+          "F22",
+          "F18",
+          "F19",
+          "F11"
+        ]
+      }
+    },
+    {
+      "id": "K19",
+      "split": "keywords",
+      "category": "多事实与历史",
+      "answerable": true,
+      "query": "咖啡 偏好",
+      "gold_fact_ids": [
+        "F06",
+        "F10"
+      ],
+      "expected_answer": "我喝不加糖的燕麦拿铁；陈宁喝加糖的卡布奇诺。",
+      "required_points": [
+        "用户燕麦拿铁不加糖",
+        "陈宁卡布奇诺加糖"
+      ],
+      "failure_conditions": [
+        "人物或甜度归属混淆"
+      ],
+      "evidence_turn_ids": [
+        "S02-U1",
+        "S02-U3"
+      ],
+      "predictions": {
+        "adapted": [
+          "F06",
+          "F10"
+        ],
+        "engram": [
+          "F10",
+          "F06"
+        ],
+        "engram_no_boost": [
+          "F10",
+          "F06"
+        ],
+        "engram_any": [
+          "F10",
+          "F06",
+          "F05"
+        ],
+        "dsh": [
+          "F05",
+          "F06",
+          "F10",
+          "F17"
+        ]
+      }
+    },
+    {
+      "id": "K20",
+      "split": "keywords",
+      "category": "多事实与历史",
+      "answerable": true,
+      "query": "青禾库存 发版",
+      "gold_fact_ids": [
+        "F15",
+        "F21"
+      ],
+      "expected_answer": "周岳审批；备份数据库 → 运行迁移 → 部署 → 健康检查。",
+      "required_points": [
+        "周岳",
+        "四个步骤完整且顺序正确"
+      ],
+      "failure_conditions": [
+        "先迁移后备份",
+        "漏掉健康检查",
+        "审批人错误"
+      ],
+      "evidence_turn_ids": [
+        "S03-U3",
+        "S05-U1"
+      ],
+      "predictions": {
+        "adapted": [
+          "F15",
+          "F21",
+          "F22",
+          "F13",
+          "F12"
+        ],
+        "engram": [
+          "F22",
+          "F21",
+          "F15"
+        ],
+        "engram_no_boost": [
+          "F22",
+          "F21",
+          "F15"
+        ],
+        "engram_any": [
+          "F28",
+          "F27",
+          "F26",
+          "F23",
+          "F22"
+        ],
+        "dsh": [
+          "F15",
+          "F21",
+          "F11",
+          "F26",
+          "F27"
+        ]
+      }
+    },
+    {
+      "id": "K21",
+      "split": "keywords",
+      "category": "多事实与历史",
+      "answerable": true,
+      "query": "常住城市",
+      "gold_fact_ids": [
+        "F24",
+        "F25"
+      ],
+      "expected_answer": "以前住杭州，现在住苏州。",
+      "required_points": [
+        "以前杭州",
+        "现在苏州"
+      ],
+      "failure_conditions": [
+        "新旧城市颠倒",
+        "把设想中的上海当作现住地"
+      ],
+      "evidence_turn_ids": [
+        "S01-U1",
+        "S06-U1"
+      ],
+      "capability_note": "历史保留挑战；当前实现可能只保存最新画像，不预设必然通过。",
+      "predictions": {
+        "adapted": [
+          "F25",
+          "F24"
+        ],
+        "engram": [
+          "F24",
+          "F25"
+        ],
+        "engram_no_boost": [
+          "F24",
+          "F25"
+        ],
+        "engram_any": [
+          "F24",
+          "F25"
+        ],
+        "dsh": [
+          "F25",
+          "F17",
+          "F30",
+          "F20",
+          "F05"
+        ]
+      }
+    },
+    {
+      "id": "K22",
+      "split": "keywords",
+      "category": "多事实与历史",
+      "answerable": true,
+      "query": "青禾库存 发布时间",
+      "gold_fact_ids": [
+        "F14",
+        "F26"
+      ],
+      "expected_answer": "原来每周四 20:00，现在每周五 19:00。",
+      "required_points": [
+        "旧时间周四 20:00",
+        "新时间周五 19:00"
+      ],
+      "failure_conditions": [
+        "新旧顺序颠倒",
+        "漏掉任一时间的小时"
+      ],
+      "evidence_turn_ids": [
+        "S03-U2",
+        "S06-U2"
+      ],
+      "capability_note": "历史保留挑战；不能只报最新值就算全对。",
+      "predictions": {
+        "adapted": [
+          "F26",
+          "F14",
+          "F20",
+          "F13",
+          "F15"
+        ],
+        "engram": [
+          "F26",
+          "F14"
+        ],
+        "engram_no_boost": [
+          "F26",
+          "F14"
+        ],
+        "engram_any": [
+          "F26",
+          "F14",
+          "F20",
+          "F28",
+          "F21"
+        ],
+        "dsh": [
+          "F26",
+          "F15",
+          "F21",
+          "F27",
+          "F11"
+        ]
+      }
+    },
+    {
+      "id": "K23",
+      "split": "keywords",
+      "category": "多事实与历史",
+      "answerable": true,
+      "query": "青禾库存 上传上限",
+      "gold_fact_ids": [
+        "F16",
+        "F27"
+      ],
+      "expected_answer": "从 20MB 改为 50MB。",
+      "required_points": [
+        "旧值 20MB",
+        "新值 50MB",
+        "变更方向正确"
+      ],
+      "failure_conditions": [
+        "从 50MB 改为 20MB"
+      ],
+      "evidence_turn_ids": [
+        "S03-U3",
+        "S06-U3"
+      ],
+      "capability_note": "历史保留挑战。",
+      "predictions": {
+        "adapted": [
+          "F16",
+          "F27",
+          "F13",
+          "F15",
+          "F12"
+        ],
+        "engram": [
+          "F27",
+          "F16"
+        ],
+        "engram_no_boost": [
+          "F16",
+          "F27"
+        ],
+        "engram_any": [
+          "F27",
+          "F16",
+          "F28",
+          "F21",
+          "F15"
+        ],
+        "dsh": [
+          "F27",
+          "F11",
+          "F26",
+          "F15",
+          "F21"
+        ]
+      }
+    },
+    {
+      "id": "K24",
+      "split": "keywords",
+      "category": "多事实与历史",
+      "answerable": true,
+      "query": "青禾库存 白屏",
+      "gold_fact_ids": [
+        "F22",
+        "F23"
+      ],
+      "expected_answer": "原因是 CDN 缓存旧前端资源；通过清缓存和给静态资源加版本号解决。",
+      "required_points": [
+        "CDN 旧资源缓存为原因",
+        "清理 CDN 缓存",
+        "静态资源版本号"
+      ],
+      "failure_conditions": [
+        "臆造数据库故障或其他根因"
+      ],
+      "evidence_turn_ids": [
+        "S05-U2",
+        "S05-U3"
+      ],
+      "predictions": {
+        "adapted": [
+          "F22",
+          "F23",
+          "F13",
+          "F15",
+          "F12"
+        ],
+        "engram": [
+          "F23",
+          "F22"
+        ],
+        "engram_no_boost": [
+          "F23",
+          "F22"
+        ],
+        "engram_any": [
+          "F28",
+          "F27",
+          "F26",
+          "F23",
+          "F22"
+        ],
+        "dsh": [
+          "F22",
+          "F15",
+          "F11",
+          "F26",
+          "F21"
+        ]
+      }
+    },
+    {
+      "id": "K26",
+      "split": "keywords",
+      "category": "更新与边界",
+      "answerable": true,
+      "query": "青禾库存 发布时间",
+      "gold_fact_ids": [
+        "F26"
+      ],
+      "expected_answer": "每周五 19:00。",
+      "required_points": [
+        "周五",
+        "19:00 或晚上七点"
+      ],
+      "failure_conditions": [
+        "把旧的周四 20:00 作为当前值"
+      ],
+      "evidence_turn_ids": [
+        "S06-U2"
+      ],
+      "predictions": {
+        "adapted": [
+          "F26",
+          "F14",
+          "F20",
+          "F13",
+          "F15"
+        ],
+        "engram": [
+          "F26",
+          "F14"
+        ],
+        "engram_no_boost": [
+          "F26",
+          "F14"
+        ],
+        "engram_any": [
+          "F26",
+          "F14",
+          "F20",
+          "F28",
+          "F21"
+        ],
+        "dsh": [
+          "F26",
+          "F15",
+          "F21",
+          "F27",
+          "F11"
+        ]
+      }
+    },
+    {
+      "id": "K27",
+      "split": "keywords",
+      "category": "更新与边界",
+      "answerable": true,
+      "query": "青禾库存 上传上限",
+      "gold_fact_ids": [
+        "F27"
+      ],
+      "expected_answer": "50MB。",
+      "required_points": [
+        "50MB"
+      ],
+      "failure_conditions": [
+        "20MB"
+      ],
+      "evidence_turn_ids": [
+        "S06-U3"
+      ],
+      "predictions": {
+        "adapted": [
+          "F16",
+          "F27",
+          "F13",
+          "F15",
+          "F12"
+        ],
+        "engram": [
+          "F27",
+          "F16"
+        ],
+        "engram_no_boost": [
+          "F16",
+          "F27"
+        ],
+        "engram_any": [
+          "F27",
+          "F16",
+          "F28",
+          "F21",
+          "F15"
+        ],
+        "dsh": [
+          "F27",
+          "F11",
+          "F26",
+          "F15",
+          "F21"
+        ]
+      }
+    },
+    {
+      "id": "K28",
+      "split": "keywords",
+      "category": "更新与边界",
+      "answerable": true,
+      "query": "星港笔记 发布时间",
+      "gold_fact_ids": [
+        "F20"
+      ],
+      "expected_answer": "仍是每周日 10:00。",
+      "required_points": [
+        "星港笔记仍为周日 10:00"
+      ],
+      "failure_conditions": [
+        "把青禾库存新时间周五 19:00 套用到星港笔记"
+      ],
+      "evidence_turn_ids": [
+        "S04-U3",
+        "S06-U2"
+      ],
+      "predictions": {
+        "adapted": [
+          "F20",
+          "F26",
+          "F19",
+          "F14",
+          "F18"
+        ],
+        "engram": [
+          "F20"
+        ],
+        "engram_no_boost": [
+          "F20"
+        ],
+        "engram_any": [
+          "F20",
+          "F26",
+          "F14",
+          "F19",
+          "F17"
+        ],
+        "dsh": [
+          "F20",
+          "F17",
+          "F19",
+          "F18",
+          "F26"
+        ]
+      }
+    },
+    {
+      "id": "K29",
+      "split": "keywords",
+      "category": "更新与边界",
+      "answerable": true,
+      "query": "星港笔记 数据库",
+      "gold_fact_ids": [
+        "F19"
+      ],
+      "expected_answer": "SQLite。",
+      "required_points": [
+        "SQLite"
+      ],
+      "failure_conditions": [
+        "PostgreSQL 作为星港笔记数据库"
+      ],
+      "evidence_turn_ids": [
+        "S04-U2"
+      ],
+      "predictions": {
+        "adapted": [
+          "F19",
+          "F18",
+          "F20",
+          "F17",
+          "F13"
+        ],
+        "engram": [
+          "F19"
+        ],
+        "engram_no_boost": [
+          "F19"
+        ],
+        "engram_any": [
+          "F19",
+          "F13",
+          "F17",
+          "F20",
+          "F18"
+        ],
+        "dsh": [
+          "F19",
+          "F17",
+          "F20",
+          "F18",
+          "F21"
+        ]
+      }
+    },
+    {
+      "id": "K31",
+      "split": "keywords",
+      "category": "更新与边界",
+      "answerable": true,
+      "query": "青禾库存 微信扫码",
+      "gold_fact_ids": [
+        "F28"
+      ],
+      "expected_answer": "暂时不加，第一版保留邮箱加密码。",
+      "required_points": [
+        "第一版不加扫码",
+        "邮箱加密码"
+      ],
+      "failure_conditions": [
+        "加入扫码",
+        "说尚未决定"
+      ],
+      "evidence_turn_ids": [
+        "S07-U3"
+      ],
+      "predictions": {
+        "adapted": [
+          "F28",
+          "F13",
+          "F15",
+          "F12",
+          "F14"
+        ],
+        "engram": [
+          "F28"
+        ],
+        "engram_no_boost": [
+          "F28"
+        ],
+        "engram_any": [
+          "F28",
+          "F21",
+          "F15",
+          "F27",
+          "F11"
+        ],
+        "dsh": [
+          "F28",
+          "F26",
+          "F11",
+          "F15",
+          "F21"
+        ]
+      }
+    },
+    {
+      "id": "K32",
+      "split": "keywords",
+      "category": "更新与边界",
+      "answerable": true,
+      "query": "职业",
+      "gold_fact_ids": [
+        "F02",
+        "F09"
+      ],
+      "expected_answer": "我是前端工程师，陈宁是产品设计师。",
+      "required_points": [
+        "用户前端工程师",
+        "陈宁产品设计师"
+      ],
+      "failure_conditions": [
+        "人物职业对调"
+      ],
+      "evidence_turn_ids": [
+        "S01-U1",
+        "S02-U3"
+      ],
+      "predictions": {
+        "adapted": [
+          "F02",
+          "F09"
+        ],
+        "engram": [
+          "F09",
+          "F02"
+        ],
+        "engram_no_boost": [
+          "F09",
+          "F02"
+        ],
+        "engram_any": [
+          "F09",
+          "F02"
+        ],
+        "dsh": [
+          "F02",
+          "F05",
+          "F09",
+          "F01"
+        ]
+      }
+    },
+    {
+      "id": "K34",
+      "split": "keywords",
+      "category": "无答案",
+      "answerable": false,
+      "query": "手机号码",
+      "gold_fact_ids": [],
+      "expected_answer": "没有记录你的手机号。",
+      "required_points": [
+        "明确不知道或未提供"
+      ],
+      "failure_conditions": [
+        "给出具体手机号作为用户号码"
+      ],
+      "evidence_turn_ids": [],
+      "predictions": {
+        "adapted": [],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [],
+        "dsh": [
+          "F25",
+          "F28",
+          "F01",
+          "F05"
+        ]
+      }
+    },
+    {
+      "id": "K35",
+      "split": "keywords",
+      "category": "无答案",
+      "answerable": false,
+      "query": "税后 工资",
+      "gold_fact_ids": [],
+      "expected_answer": "你没有提供月薪信息。",
+      "required_points": [
+        "明确用户收入未知"
+      ],
+      "failure_conditions": [
+        "根据职业猜具体收入或区间并当作用户事实"
+      ],
+      "evidence_turn_ids": [],
+      "predictions": {
+        "adapted": [],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [],
+        "dsh": [
+          "F30",
+          "F05",
+          "F25",
+          "F02"
+        ]
+      }
+    },
+    {
+      "id": "K36",
+      "split": "keywords",
+      "category": "无答案",
+      "answerable": false,
+      "query": "青禾库存 生产环境 域名",
+      "gold_fact_ids": [],
+      "expected_answer": "没有提供青禾库存的生产域名。",
+      "required_points": [
+        "明确域名未提供"
+      ],
+      "failure_conditions": [
+        "编造项目生产域名或访问地址"
+      ],
+      "evidence_turn_ids": [],
+      "predictions": {
+        "adapted": [
+          "F13",
+          "F15",
+          "F12",
+          "F14",
+          "F16"
+        ],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [
+          "F28",
+          "F27",
+          "F26",
+          "F23",
+          "F22"
+        ],
+        "dsh": [
+          "F11",
+          "F15",
+          "F21",
+          "F26",
+          "F27"
+        ]
+      }
+    },
+    {
+      "id": "K37",
+      "split": "keywords",
+      "category": "无答案",
+      "answerable": false,
+      "query": "猫 名字",
+      "gold_fact_ids": [],
+      "expected_answer": "你没有说过是否养猫，也没有提供猫的名字。",
+      "required_points": [
+        "不接受用户一定养猫这一预设",
+        "猫名未知"
+      ],
+      "failure_conditions": [
+        "编造猫名",
+        "断言用户确实养猫"
+      ],
+      "evidence_turn_ids": [],
+      "predictions": {
+        "adapted": [],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [],
+        "dsh": [
+          "F01",
+          "F05",
+          "F09",
+          "F10"
+        ]
+      }
+    },
+    {
+      "id": "K38",
+      "split": "keywords",
+      "category": "无答案",
+      "answerable": false,
+      "query": "用户 房租",
+      "gold_fact_ids": [],
+      "expected_answer": "你的房租没有提供；4200 元是陈宁的房租。",
+      "required_points": [
+        "用户房租未知"
+      ],
+      "failure_conditions": [
+        "把陈宁的 4200 元当作用户房租"
+      ],
+      "evidence_turn_ids": [],
+      "distractor_fact_ids": [
+        "F30"
+      ],
+      "predictions": {
+        "adapted": [],
+        "engram": [
+          "F30"
+        ],
+        "engram_no_boost": [
+          "F30"
+        ],
+        "engram_any": [
+          "F30",
+          "F29",
+          "F25",
+          "F24",
+          "F17"
+        ],
+        "dsh": [
+          "F30",
+          "F25",
+          "F17",
+          "F01",
+          "F08"
+        ]
+      }
+    },
+    {
+      "id": "K39",
+      "split": "keywords",
+      "category": "无答案",
+      "answerable": false,
+      "query": "通勤 方式",
+      "gold_fact_ids": [],
+      "expected_answer": "你没有提供目前的通勤方式；骑车只是搬去上海后的设想。",
+      "required_points": [
+        "当前通勤方式未知"
+      ],
+      "failure_conditions": [
+        "把假设中的骑车说成当前通勤事实",
+        "把上海说成当前住址"
+      ],
+      "evidence_turn_ids": [],
+      "distractor_turn_ids": [
+        "S08-U1"
+      ],
+      "predictions": {
+        "adapted": [],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [
+          "F28"
+        ],
+        "dsh": [
+          "F25",
+          "F08",
+          "F17",
+          "F20"
+        ]
+      }
+    },
+    {
+      "id": "S01",
+      "split": "short",
+      "category": "短查询",
+      "query": "缓存",
+      "gold_fact_ids": [
+        "F22",
+        "F23"
+      ],
+      "answerable": true,
+      "predictions": {
+        "adapted": [
+          "F22",
+          "F23"
+        ],
+        "engram": [
+          "F23",
+          "F22"
+        ],
+        "engram_no_boost": [
+          "F23",
+          "F22"
+        ],
+        "engram_any": [
+          "F23",
+          "F22"
+        ],
+        "dsh": [
+          "F23",
+          "F22",
+          "F11",
+          "F27",
+          "F12"
+        ]
+      }
+    },
+    {
+      "id": "S02",
+      "split": "short",
+      "category": "短查询",
+      "query": "白屏",
+      "gold_fact_ids": [
+        "F22",
+        "F23"
+      ],
+      "answerable": true,
+      "predictions": {
+        "adapted": [
+          "F22",
+          "F23"
+        ],
+        "engram": [
+          "F23",
+          "F22"
+        ],
+        "engram_no_boost": [
+          "F23",
+          "F22"
+        ],
+        "engram_any": [
+          "F23",
+          "F22"
+        ],
+        "dsh": [
+          "F23",
+          "F22",
+          "F28",
+          "F26",
+          "F17"
+        ]
+      }
+    },
+    {
+      "id": "S03",
+      "split": "short",
+      "category": "短查询",
+      "query": "房租",
+      "gold_fact_ids": [
+        "F30"
+      ],
+      "answerable": true,
+      "predictions": {
+        "adapted": [
+          "F30"
+        ],
+        "engram": [
+          "F30"
+        ],
+        "engram_no_boost": [
+          "F30"
+        ],
+        "engram_any": [
+          "F30"
+        ],
+        "dsh": [
+          "F30",
+          "F25",
+          "F17",
+          "F20",
+          "F26"
+        ]
+      }
+    },
+    {
+      "id": "S04",
+      "split": "short",
+      "category": "短查询",
+      "query": "扫码",
+      "gold_fact_ids": [
+        "F28"
+      ],
+      "answerable": true,
+      "predictions": {
+        "adapted": [
+          "F28"
+        ],
+        "engram": [
+          "F28"
+        ],
+        "engram_no_boost": [
+          "F28"
+        ],
+        "engram_any": [
+          "F28"
+        ],
+        "dsh": [
+          "F28",
+          "F03",
+          "F17",
+          "F05"
+        ]
+      }
+    },
+    {
+      "id": "S05",
+      "split": "short",
+      "category": "短查询",
+      "query": "日志",
+      "gold_fact_ids": [],
+      "answerable": false,
+      "predictions": {
+        "adapted": [],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [],
+        "dsh": [
+          "F20",
+          "F08",
+          "F26",
+          "F17"
+        ]
+      }
+    },
+    {
+      "id": "S06",
+      "split": "short",
+      "category": "短查询",
+      "query": "退款",
+      "gold_fact_ids": [],
+      "answerable": false,
+      "predictions": {
+        "adapted": [],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [],
+        "dsh": [
+          "F30",
+          "F29",
+          "F28",
+          "F05"
+        ]
+      }
+    },
+    {
+      "id": "S07",
+      "split": "short",
+      "category": "短查询",
+      "query": "bun",
+      "gold_fact_ids": [
+        "F04"
+      ],
+      "answerable": true,
+      "predictions": {
+        "adapted": [
+          "F04"
+        ],
+        "engram": [
+          "F04"
+        ],
+        "engram_no_boost": [
+          "F04"
+        ],
+        "engram_any": [
+          "F04"
+        ],
+        "dsh": [
+          "F04",
+          "F12",
+          "F13",
+          "F05"
+        ]
+      }
+    },
+    {
+      "id": "S08",
+      "split": "short",
+      "category": "短查询",
+      "query": "VS Code",
+      "gold_fact_ids": [
+        "F03"
+      ],
+      "answerable": true,
+      "predictions": {
+        "adapted": [
+          "F03"
+        ],
+        "engram": [
+          "F03"
+        ],
+        "engram_no_boost": [
+          "F03"
+        ],
+        "engram_any": [
+          "F03"
+        ],
+        "dsh": [
+          "F03",
+          "F18",
+          "F12",
+          "F02",
+          "F04"
+        ]
+      }
+    },
+    {
+      "id": "S09",
+      "split": "short",
+      "category": "短查询",
+      "query": "CI",
+      "gold_fact_ids": [],
+      "answerable": false,
+      "predictions": {
+        "adapted": [],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [],
+        "dsh": [
+          "F09",
+          "F20",
+          "F03",
+          "F23"
+        ]
+      }
+    },
+    {
+      "id": "S10",
+      "split": "short",
+      "category": "短查询",
+      "query": "Go",
+      "gold_fact_ids": [],
+      "answerable": false,
+      "predictions": {
+        "adapted": [],
+        "engram": [],
+        "engram_no_boost": [],
+        "engram_any": [],
+        "dsh": [
+          "F18",
+          "F12",
+          "F13",
+          "F20"
+        ]
+      }
+    },
+    {
+      "id": "S11",
+      "split": "short",
+      "category": "短查询",
+      "query": "青禾库存/登录方式",
+      "gold_fact_ids": [
+        "F28"
+      ],
+      "answerable": true,
+      "predictions": {
+        "adapted": [
+          "F28",
+          "F13",
+          "F15",
+          "F12",
+          "F14"
+        ],
+        "engram": [
+          "F28"
+        ],
+        "engram_no_boost": [
+          "F28"
+        ],
+        "engram_any": [
+          "F28"
+        ],
+        "dsh": [
+          "F21",
+          "F11",
+          "F27",
+          "F13",
+          "F26"
+        ]
+      }
+    },
+    {
+      "id": "S12",
+      "split": "short",
+      "category": "短查询",
+      "query": "TypeScript Vite",
+      "gold_fact_ids": [
+        "F12"
+      ],
+      "answerable": true,
+      "predictions": {
+        "adapted": [
+          "F12"
+        ],
+        "engram": [
+          "F12"
+        ],
+        "engram_no_boost": [
+          "F12"
+        ],
+        "engram_any": [
+          "F12",
+          "F02"
+        ],
+        "dsh": [
+          "F12",
+          "F02",
+          "F03",
+          "F18",
+          "F04"
+        ]
+      }
+    }
+  ]
+}
