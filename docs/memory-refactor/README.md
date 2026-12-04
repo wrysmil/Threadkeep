@@ -1,4 +1,4 @@
-# 记忆系统改造计划（P0–P3）
+# 记忆系统改造计划（P0–P4）
 
 把 OpenAkita 的双轨记忆机制（SQLite 全量库 + md 投影）落到知序，同时收编上游遗留的 Dream。
 
@@ -31,6 +31,7 @@ P0  USER.md 投影 ──┬──> P1  工具 + Dream 收编 + 删 draft ──
 | P1 | **已完成** | [P1-memory-tools-and-dream.md](./P1-memory-tools-and-dream.md) | 补 4 个记忆工具，Dream 改产出入库，删 draft | 依赖 P0 |
 | P2 | 待开工 | [P2-consolidation-and-decay.md](./P2-consolidation-and-decay.md) | 每日盘账 job + 衰减 + 注入预算 + 全局桶 | 依赖 P1 |
 | P3 | 待开工 | [P3-prompts-and-visibility.md](./P3-prompts-and-visibility.md) | 改 dream.md、补 AGENT.md、页面可见 | 依赖 P1 |
+| P4 | 需求冻结 | [P4-engram-alignment.md](./P4-engram-alignment.md) | 与 engram 对齐：下线旧链路、演进闭环、窗口可观测 | 可独立开工；R5/R6 需评测集 |
 
 P0 与 P3 无相互依赖，可并行；P3 的 dream.md 深度改造必须在 P1 工具就位之后（P1 已做最小改写，P3 补成长循环与预算意识），
 否则提示词让模型调 `add_memory` 而它手上只有文件工具，会退化成写文件。
@@ -48,6 +49,8 @@ P0 与 P3 无相互依赖，可并行；P3 的 dream.md 深度改造必须在 P1
    唯一的例外是文件内的手写区，且必须走 `NOTE:BEGIN` 标记。
 2. **写入口只有一个。** 所有记忆变更最终都经过 `writer.apply_memory_changes`，
    无论是主 Agent、Dream 还是定时任务。去重、superseded 链、审计只在这一处实现。
+   > **v2 修订**：`runtime_memory`（用户画像 / 工作规则）是第二条写入口，走
+   > `runtime.apply_runtime_mutation`，不经过 `writer`。两条入口的分工见 P4 §1.3。
 3. **删除必须二次确认。** 用户感知到的「AI 忘了我说的话」几乎都是误删，
    `memory_delete` 的 `dry_run` 预览不可跳过。
 
