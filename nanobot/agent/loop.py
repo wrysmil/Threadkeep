@@ -2924,7 +2924,7 @@ class AgentLoop:
     def _memory_workspace_scope_for_context(
         self, context: AgentTurnHookContext
     ) -> dict[str, str] | None:
-        """空闲审查沿用当前回合已解析的工作区。"""
+        """空闲提取沿用当前回合已解析的工作区。"""
         session_metadata: dict[str, Any] | None = None
         if context.session_key:
             cached = self.sessions.get_cached(context.session_key)

@@ -218,6 +218,7 @@ _WEBUI_MUTATION_PATHS = {
     "memory.update": "/api/settings/memory/memories/update",
     "memory.delete": "/api/settings/memory/memories/delete",
     "memory.review": "/api/settings/memory/memories/review",
+    "memory.restore": "/api/settings/memory/memories/restore",
     "memory.runtime_upsert": "/api/settings/memory/runtime-memory/upsert",
     "memory.runtime_delete": "/api/settings/memory/runtime-memory/delete",
     "memory.project_document_create": "/api/settings/memory/project-documents/create",

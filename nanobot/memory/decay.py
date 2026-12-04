@@ -28,12 +28,16 @@ engram 式生命周期（Gentleman 复核排期 + Raya 留存曲线）::
 审计：每次运行写一行 ``memory_consolidate_runs``（处理/合并/衰减/待复核/归档
 计数），页面与「上次运行结果」都读它——记忆凭空消失必须有账可查。
 
+``review_due`` 计数在豁免判断之前：偏好 / 规则 / 高重要性条目同样会到期，
+只是永远不会被归档。这两件事必须分开统计，否则「列表显示待复核、审计报 0」。
+
 Public API:
     run_consolidation                       执行一次全库盘账（dry_run 支持预演）
     run_consolidation_for_all_workspaces    按工作区逐个盘账（每日 job 用）
     latest_interrupted_run                  读取上次中断的 checkpoint
     list_recent_runs                        最近运行记录（WebUI 用）
     mark_reviewed                           复核一条记忆，重置复核排期
+    restore_archived                        把已归档记忆恢复到有效状态
 """
 
 from __future__ import annotations
@@ -205,11 +209,16 @@ def review_due(memory: Memory, *, now: datetime) -> bool:
 
 
 def mark_reviewed(conn: sqlite3.Connection, memory_id: str, *, now: str | None = None) -> bool:
-    """复核一条记忆：重置 ``last_reviewed_at`` 并把 ``review_after`` 排到下一周期。"""
+    """复核一条记忆：重置留存起点，并把 ``review_after`` 排到下一周期。
+
+    ``last_accessed_at`` 一并刷新：复核就是「人确认这条还有效」，等价于一次
+    显式引用。只改排期而不动留存起点，会让复核过的条目在下一个周期原样
+    再次撞线，用户看到的「复核」就变成了空操作。
+    """
     now_iso = now or _now_iso()
     now_dt = _parse_now(now_iso)
     row = conn.execute(
-        "SELECT type, created_at FROM memories WHERE id = ?", (memory_id,)
+        "SELECT type, created_at, last_accessed_at FROM memories WHERE id = ?", (memory_id,)
     ).fetchone()
     if row is None:
         return False
@@ -220,10 +229,45 @@ def mark_reviewed(conn: sqlite3.Connection, memory_id: str, *, now: str | None =
     period = REVIEW_PERIODS_DAYS.get(mtype, 180)
     next_review = (now_dt + timedelta(days=period)).isoformat()
     conn.execute(
-        "UPDATE memories SET last_reviewed_at = ?, review_after = ? WHERE id = ?",
-        (now_iso, next_review, memory_id),
+        "UPDATE memories SET last_reviewed_at = ?, review_after = ?, last_accessed_at = ? "
+        "WHERE id = ?",
+        (now_iso, next_review, now_iso, memory_id),
     )
     return True
+
+
+def restore_archived(
+    conn: sqlite3.Connection, memory_id: str, *, now: str | None = None
+) -> bool:
+    """把一条已归档记忆恢复到有效状态。
+
+    归档本身只做了一件事：把 ``expires_at`` 拨到归档时刻。恢复因此也是纯撤销
+    ——清空 ``expires_at``，把 ``decay_archived`` 挪进 ``decay_restored`` 留痕，
+    再按 ``mark_reviewed`` 的口径重排周期并重置留存起点。内容、``created_at``
+    和 ``updated_at`` 都不动：行从来没有被改写过。
+
+    返回 ``False`` 表示该行不存在；对未归档的行调用是幂等的空操作，仍返回
+    ``True``，避免页面上的重复点击报错。
+    """
+    now_iso = now or _now_iso()
+    row = conn.execute(
+        "SELECT expires_at, metadata FROM memories WHERE id = ?", (memory_id,)
+    ).fetchone()
+    if row is None:
+        return False
+    if not row["expires_at"]:
+        return True
+    metadata = json.loads(row["metadata"] or "{}")
+    archived = metadata.pop("decay_archived", None)
+    restored: dict[str, Any] = {"restored_at": now_iso}
+    if isinstance(archived, dict):
+        restored = {**archived, **restored}
+    metadata["decay_restored"] = restored
+    conn.execute(
+        "UPDATE memories SET expires_at = NULL, metadata = ? WHERE id = ?",
+        (json.dumps(metadata, ensure_ascii=False), memory_id),
+    )
+    return mark_reviewed(conn, memory_id, now=now_iso)
 
 
 def is_decay_exempt(memory: Memory) -> bool:
@@ -613,14 +657,17 @@ def _decay_pass(
             if is_manual_note_id(memory.id):
                 continue
             stats.processed += 1
+            # 到期判定不受豁免影响：偏好 / 规则 / 高重要性条目也会到期，
+            # 只是永远不会被归档。早期版本把这一步放在豁免之后，
+            # 导致这些条目在列表里显示「待复核」、审计却报 0 条。
+            due = review_due(memory, now=now_dt)
+            if due:
+                stats.review_due += 1
             if is_decay_exempt(memory):
                 continue
             effective = effective_importance(memory, now=now_dt)
             if effective < memory.importance_score:
                 stats.decayed += 1
-            due = review_due(memory, now=now_dt)
-            if due:
-                stats.review_due += 1
             # 到期只是待复核；只有到期且留存跌破阈值才归档。
             if due and effective < archive_threshold:
                 stats.archived += 1
@@ -947,6 +994,7 @@ __all__ = [
     "latest_interrupted_run",
     "list_recent_runs",
     "mark_reviewed",
+    "restore_archived",
     "retention_huber",
     "review_due",
     "review_period_days",

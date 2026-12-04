@@ -6,7 +6,7 @@ import { DeleteConfirm } from "@/components/DeleteConfirm";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { SelectMenu } from "@/components/ui/select-menu";
-import { deleteMemory, fetchMemory, listMemories, reviewMemory, type ListMemoriesOpts } from "@/lib/api";
+import { deleteMemory, fetchMemory, listMemories, restoreMemory, reviewMemory, type ListMemoriesOpts } from "@/lib/api";
 import type { MemoryOrigin, MemoryPayload, MemoryPriority, MemoryType } from "@/lib/types";
 import { useClient } from "@/providers/ClientProvider";
 import { MemoryCharts } from "./MemoryCharts";
@@ -56,6 +56,15 @@ export function MemoryListView({ workspaceOverride }: { workspaceOverride?: stri
     } catch (reason) { setMutationError(reason instanceof Error ? reason.message : String(reason)); }
   };
 
+  const restore = async (memory: MemoryPayload) => {
+    setMutationError(null);
+    try {
+      await restoreMemory(client, memory.id);
+      if (details.selected?.id === memory.id) details.close();
+      refresh();
+    } catch (reason) { setMutationError(reason instanceof Error ? reason.message : String(reason)); }
+  };
+
   return <div className="flex flex-col gap-2.5">
     <MemoryCharts items={result.items} />
     <MemoryFilters query={query} onQuery={setQuery} origin={origin} onOrigin={setOrigin} workspace={selectedWorkspace} onWorkspace={workspaceOverride === undefined ? setWorkspace : undefined} result={result} onClear={clear} active={filtered} loading={loading} actions={workspaceOverride === undefined ? <Button onClick={() => setEditing("new")} size="sm"><Plus className="mr-1.5 h-4 w-4" aria-hidden />{t("settings.memory.actions.newMemory")}</Button> : undefined}>
@@ -96,7 +105,7 @@ export function MemoryListView({ workspaceOverride }: { workspaceOverride?: stri
     {!error && result.items.length > 0 && <ul className="divide-y divide-border/55" aria-label={text("长期信息列表", "Saved memories")} aria-busy={loading}>{result.items.map((memory) => <li key={memory.id} className={memoryRowClass}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
-          <div className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px]"><SourceBadge record={memory} /><WorkspaceLabels workspaces={memory.workspaces} />{memory.session_id && <SessionBadge record={memory} />}<span className="text-muted-foreground">{t(`settings.memory.type.${memory.type}`, { defaultValue: memory.type })}</span><span className="text-muted-foreground">{t(`settings.memory.priority.${memory.priority}`, { defaultValue: memory.priority })}</span>{memory.superseded_by && <span className="text-amber-700 dark:text-amber-400">{text("已被替代", "Superseded")}</span>}{memory.expires_at && new Date(memory.expires_at).getTime() < Date.now() && <span className="text-amber-700 dark:text-amber-400">{text("已过期", "Expired")}</span>}{memory.review_due && !memory.expires_at && <button type="button" onClick={() => void review(memory)} className="rounded bg-amber-100/80 px-1.5 py-0.5 text-[11px] text-amber-800 transition-colors hover:bg-amber-200/80 dark:bg-amber-500/15 dark:text-amber-300" title={text("复核后重新计入留存，并排到下一个复核期", "Reviewing resets retention and schedules the next review")}>{text("待复核", "Due for review")}</button>}</div>
+          <div className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px]"><SourceBadge record={memory} /><WorkspaceLabels workspaces={memory.workspaces} />{memory.session_id && <SessionBadge record={memory} />}<span className="text-muted-foreground">{t(`settings.memory.type.${memory.type}`, { defaultValue: memory.type })}</span><span className="text-muted-foreground">{t(`settings.memory.priority.${memory.priority}`, { defaultValue: memory.priority })}</span>{memory.superseded_by && <span className="text-amber-700 dark:text-amber-400">{text("已被替代", "Superseded")}</span>}{memory.expires_at && new Date(memory.expires_at).getTime() < Date.now() && <><span className="text-amber-700 dark:text-amber-400">{text("已过期", "Expired")}</span><button type="button" onClick={() => void restore(memory)} className="rounded bg-amber-100/80 px-1.5 py-0.5 text-[11px] text-amber-800 transition-colors hover:bg-amber-200/80 dark:bg-amber-500/15 dark:text-amber-300" title={text("恢复为有效记忆，并重新排一个完整复核周期", "Restores this memory and schedules a full new review cycle")}>{text("恢复", "Restore")}</button></>}{memory.review_due && !memory.expires_at && <button type="button" onClick={() => void review(memory)} className="rounded bg-amber-100/80 px-1.5 py-0.5 text-[11px] text-amber-800 transition-colors hover:bg-amber-200/80 dark:bg-amber-500/15 dark:text-amber-300" title={text("确认仍然有效，重新计入留存并排到下一个复核期", "Confirms the memory is still valid, resets retention and schedules the next review")}>{text("待复核", "Due for review")}</button>}</div>
           <p className="line-clamp-3 max-w-[68ch] whitespace-pre-wrap break-words text-[13px] font-normal leading-6 text-foreground [overflow-wrap:anywhere]">{memory.content}</p>
         </div>
         <MemoryActions onDetails={() => void details.open(memory)} onEdit={() => setEditing(memory)} onDelete={() => { setMutationError(null); setDeleteCandidate(memory); }} busy={deleting} />
@@ -106,14 +115,15 @@ export function MemoryListView({ workspaceOverride }: { workspaceOverride?: stri
     {editing && <MemoryEditDialog memory={editing === "new" ? null : editing} workspaces={result.workspace_options} initialWorkspace={editing === "new" ? workspace : editing.workspace_id ?? workspace} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); details.close(); refresh(); }} />}
     <DeleteConfirm open={deleteCandidate !== null} title={text("删除这条记忆？", "Delete this memory?")} titleIsSentence onCancel={() => { if (!deletingRef.current) setDeleteCandidate(null); }} onConfirm={() => void confirmDelete()} />
     {deleting && <div className="fixed inset-0 z-[60] grid place-items-center bg-background/60"><Loader2 className="h-5 w-5 animate-spin" aria-label={text("删除中", "Deleting")} /></div>}
-    <Dialog open={details.selected !== null} onOpenChange={(open) => { if (!open) details.close(); }}><DialogContent className="max-h-[85vh] max-w-2xl overflow-y-auto"><DialogHeader><DialogTitle>{text("记忆详情", "Memory details")}</DialogTitle><DialogDescription>{text("查看完整内容、来源和记录时间。", "Review the complete content, source and recorded times.")}</DialogDescription></DialogHeader>{details.error ? <div role="alert" className="text-[13px] text-destructive">{details.error}<Button variant="ghost" onClick={() => { if (details.selected) void details.open(details.selected); }}>{text("重试", "Retry")}</Button></div> : details.details ? <MemoryDetailFields memory={details.details} /> : <Loader2 className="mx-auto my-6 h-5 w-5 animate-spin" aria-label={text("加载中", "Loading")} />}</DialogContent></Dialog>
+    <Dialog open={details.selected !== null} onOpenChange={(open) => { if (!open) details.close(); }}><DialogContent className="max-h-[85vh] max-w-2xl overflow-y-auto"><DialogHeader><DialogTitle>{text("记忆详情", "Memory details")}</DialogTitle><DialogDescription>{text("查看完整内容、来源和记录时间。", "Review the complete content, source and recorded times.")}</DialogDescription></DialogHeader>{details.error ? <div role="alert" className="text-[13px] text-destructive">{details.error}<Button variant="ghost" onClick={() => { if (details.selected) void details.open(details.selected); }}>{text("重试", "Retry")}</Button></div> : details.details ? <MemoryDetailFields memory={details.details} onRestore={() => void restore(details.details!)} /> : <Loader2 className="mx-auto my-6 h-5 w-5 animate-spin" aria-label={text("加载中", "Loading")} />}</DialogContent></Dialog>
   </div>;
 }
 
-function MemoryDetailFields({ memory }: { memory: MemoryPayload }) {
+function MemoryDetailFields({ memory, onRestore }: { memory: MemoryPayload; onRestore: () => void }) {
   const { text } = useMemoryCopy();
   const { t } = useTranslation();
-  return <div className="space-y-5"><p className="whitespace-pre-wrap break-words text-[13px] leading-6 [overflow-wrap:anywhere]">{memory.content}</p><DetailFields fields={[
+  const expired = Boolean(memory.expires_at) && new Date(memory.expires_at!).getTime() < Date.now();
+  return <div className="space-y-5"><p className="whitespace-pre-wrap break-words text-[13px] leading-6 [overflow-wrap:anywhere]">{memory.content}</p>{expired && <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-amber-50 px-3 py-2 text-[12px] text-amber-800 dark:bg-amber-500/10 dark:text-amber-300"><span>{text("这条记忆已过期，不再参与召回。", "This memory has expired and is no longer recalled.")}</span><Button size="sm" variant="ghost" onClick={onRestore}>{text("恢复记忆", "Restore")}</Button></div>}<DetailFields fields={[
     [text("来源", "Source"), <DetailProvenance record={memory} />],
     [text("来源会话", "Source session"), <SessionBadge record={memory} />],
     [text("工作区", "Workspace"), <div className="flex flex-wrap gap-2"><WorkspaceLabels workspaces={memory.workspaces} /></div>],

@@ -70,6 +70,8 @@ class MemorySettingsOperations:
     semantic_entities: Callable[..., dict[str, Any]] | None = None
     #: 复核一条记忆（重置复核期）。默认 None 保持旧替身可用。
     review_memory: Callable[[str], dict[str, Any]] | None = None
+    #: 把一条已归档的记忆恢复为有效状态。默认 None 保持旧替身可用。
+    restore_memory: Callable[[str], dict[str, Any]] | None = None
 
 
 PROJECT_DOCUMENT_WRITE_ACTIONS = frozenset({
@@ -83,7 +85,7 @@ PROJECT_DOCUMENT_ACTIONS = PROJECT_DOCUMENT_WRITE_ACTIONS | {
 # it to route ``("system", action)`` into this handler.
 MEMORY_ACTION_NAMES = frozenset({
     "memory-list", "memory-list-by-session", "memory-search", "memory-get", "memory-stats",
-    "memory-create", "memory-update", "memory-delete", "memory-review",
+    "memory-create", "memory-update", "memory-delete", "memory-review", "memory-restore",
     "vector-reindex", "vector-sync",
     "memory-refresh-md",  # 🆕 WU-4
     "memory-get-md-content",  # 🆕 WU-6: 读取 MEMORY.md 内容
@@ -409,6 +411,11 @@ def dispatch(
         if operations.review_memory is None:
             raise WebUISettingsError("memory service is not configured", status=503)
         return operations.review_memory(_id(query, payload))
+
+    if action == "memory-restore":
+        if operations.restore_memory is None:
+            raise WebUISettingsError("memory service is not configured", status=503)
+        return operations.restore_memory(_id(query, payload))
 
     if action == "memory-refresh-md":
         return operations.refresh_memory_md()

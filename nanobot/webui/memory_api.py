@@ -943,6 +943,31 @@ def mark_memory_reviewed(services: MemoryServices, memory_id: str) -> dict[str, 
             raise WebUIMemoryError("memory not found", status=404)
         updated = get_memory(conn, memory_id)
     assert updated is not None
+    # 复核会重置留存起点，派生文件里的排序可能变化；与写路径保持同一口径。
+    _refresh_memory_md_after_mutation(services.workspace_id, services)
+    return {"memory": memory_payload(updated), "ok": True}
+
+
+def restore_memory(services: MemoryServices, memory_id: str) -> dict[str, Any]:
+    """把一条已归档的记忆恢复为有效状态。
+
+    与 ``mark_memory_reviewed`` 的区别：后者只重排周期，对 ``expires_at`` 已
+    拨到过去的行无效——那种行检索不到，点「复核」也救不回来。恢复是归档的
+    逆操作，会清空 ``expires_at`` 并重新排期。
+    """
+    from nanobot.memory.decay import restore_archived
+
+    with services.database.connect() as conn:
+        existing = get_memory(conn, memory_id)
+        if existing is None:
+            raise WebUIMemoryError("memory not found", status=404)
+        if not restore_archived(conn, memory_id):
+            raise WebUIMemoryError("memory not found", status=404)
+        updated = get_memory(conn, memory_id)
+    assert updated is not None
+    # 恢复 = 重新出现在召回与投影里，向量索引与派生文件都要跟上。
+    index_memory_best_effort(updated)
+    _refresh_memory_md_after_mutation(services.workspace_id, services)
     return {"memory": memory_payload(updated), "ok": True}
 
 

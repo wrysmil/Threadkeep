@@ -147,8 +147,11 @@ including whether it was a dry run.
 
 - `dryRun: true` computes and reports without writing — a safe way to preview a
   first night's archive list.
-- Archiving marks the row expired; it never deletes. Clearing `expires_at`
-  restores an archived memory.
+- Archiving marks the row expired; it never deletes. Expired rows show a
+  **Restore** button in the memory list (and its detail dialog), which clears
+  `expires_at`, resets retention and schedules a full new review cycle.
+- `review_due` counts every row past its review date, including preference /
+  rule / high-importance rows that decay exemptions keep out of archiving.
 
 ## Manage Automations
 

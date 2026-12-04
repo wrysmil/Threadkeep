@@ -5,7 +5,7 @@ import { MemoryListView } from "@/components/settings/memory/MemoryListView";
 import { MemoryPage } from "@/components/workspace/MemoryPage";
 import type { MemoryPayload } from "@/lib/types";
 
-const api = vi.hoisted(() => ({ listMemories: vi.fn(), fetchMemory: vi.fn(), deleteMemory: vi.fn() }));
+const api = vi.hoisted(() => ({ listMemories: vi.fn(), fetchMemory: vi.fn(), deleteMemory: vi.fn(), restoreMemory: vi.fn() }));
 vi.mock("@/lib/api", async (original) => ({ ...await original<typeof import("@/lib/api")>(), ...api }));
 vi.mock("@/providers/ClientProvider", () => ({ useClient: () => ({ token: "token", client: {} }) }));
 
@@ -143,5 +143,18 @@ describe("记忆页面信息与筛选", () => {
     render(<MemoryPage />);
     expect(await screen.findByTestId("memory-always-on")).toBeInTheDocument();
     expect(screen.queryByRole("switch")).toBeNull();
+  });
+
+  it("过期记忆提供恢复入口，恢复后刷新列表", async () => {
+    api.listMemories.mockResolvedValue(result([
+      { ...memory, id: "m-expired", content: "旧接口地址已停用", expires_at: "2025-09-01T00:00:00" },
+    ]));
+    render(<MemoryListView />);
+    const row = (await screen.findByText("旧接口地址已停用")).closest("li")!;
+    expect(within(row).getByText("已过期")).toBeInTheDocument();
+    api.restoreMemory.mockResolvedValue({ ok: true, memory });
+    fireEvent.click(within(row).getByRole("button", { name: "恢复" }));
+    await waitFor(() => expect(api.restoreMemory).toHaveBeenCalledWith({}, "m-expired"));
+    await waitFor(() => expect(api.listMemories).toHaveBeenCalledTimes(2));
   });
 });

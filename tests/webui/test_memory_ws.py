@@ -7,12 +7,16 @@ _MEMORY_ACTIONS = {
     "memory.create",
     "memory.update",
     "memory.delete",
+    "memory.review",
+    "memory.restore",
 }
 
 _MEMORY_PATHS = {
     "/api/settings/memory/memories/create",
     "/api/settings/memory/memories/update",
     "/api/settings/memory/memories/delete",
+    "/api/settings/memory/memories/review",
+    "/api/settings/memory/memories/restore",
 }
 
 

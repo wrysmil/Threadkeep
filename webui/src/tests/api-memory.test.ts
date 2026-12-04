@@ -8,6 +8,8 @@ import {
   fetchRelatedMemories,
   recallSemanticMemories,
   listMemories,
+  restoreMemory,
+  reviewMemory,
   searchMemories,
   updateMemory,
   type WebUIMutationTransport,
@@ -173,5 +175,13 @@ describe("memory api helpers", () => {
   it("deletes memories over the WebSocket", async () => {
     await deleteMemory(mutationTransport, "mem_1");
     expect(requestMutation).toHaveBeenLastCalledWith("memory.delete", { id: "mem_1" }, 20_000);
+  });
+
+  it("reviews and restores memories over the WebSocket", async () => {
+    await reviewMemory(mutationTransport, "mem_1");
+    expect(requestMutation).toHaveBeenLastCalledWith("memory.review", { id: "mem_1" }, 20_000);
+
+    await restoreMemory(mutationTransport, "mem_1");
+    expect(requestMutation).toHaveBeenLastCalledWith("memory.restore", { id: "mem_1" }, 20_000);
   });
 });

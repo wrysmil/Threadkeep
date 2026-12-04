@@ -198,7 +198,7 @@ async def test_memory_review_runs_from_normal_turn_and_skips_old_background_path
 
     async def reply(**kwargs: Any) -> LLMResponse:
         messages = kwargs["messages"]
-        if messages[0]["content"].startswith("审查新完成的对话"):
+        if messages[0]["content"].startswith("整理新完成的对话"):
             background_prompts.append(messages[1]["content"])
             return LLMResponse(content=(
                 '{"profile":{"content":"Always prefer uv","turn":4,"evidence":"prefer uv"}}'

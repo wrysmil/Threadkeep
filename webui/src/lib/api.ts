@@ -1434,6 +1434,14 @@ export async function reviewMemory(
   return mutation<{ ok: true; memory: MemoryPayload }>(transport, "memory.review", { id });
 }
 
+/** 恢复一条已归档记忆：清空过期时间、重新排期，并重新进入召回。 */
+export async function restoreMemory(
+  transport: WebUIMutationTransport,
+  id: string,
+): Promise<{ ok: true; memory: MemoryPayload }> {
+  return mutation<{ ok: true; memory: MemoryPayload }>(transport, "memory.restore", { id });
+}
+
 // ── Identity Files ─────────────────────────────────────────────────────────────
 
 const IDENTITY_BASE = "/api/settings/identity";

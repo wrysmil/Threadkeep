@@ -351,6 +351,19 @@ def test_old_fact_is_review_due_before_archive_threshold(services):
     assert _get(services, memory.id).expires_at is None
 
 
+def test_exempt_rule_still_counts_as_review_due(services):
+    """豁免只免归档，不免到期：规则到期也要进「待复核」。"""
+    memory = _mem("每周五 18:00 发布", MemoryType.RULE, importance=0.55, created_days_ago=400)
+    _seed(services, memory)
+
+    report = decay.run_consolidation(services.database, workspace_id=WS)
+
+    assert report.stats.processed == 1
+    assert report.stats.review_due == 1
+    assert report.stats.archived == 0
+    assert _get(services, memory.id).expires_at is None
+
+
 def test_mark_reviewed_resets_schedule(services):
     memory = _mem("需要复核的老事实", importance=0.3, created_days_ago=400)
     _seed(services, memory)
@@ -394,6 +407,56 @@ def test_mark_reviewed_resets_schedule_and_clears_due(services):
     assert reviewed.last_reviewed_at is not None
     assert reviewed.review_after > datetime.now(timezone.utc).isoformat()
     assert decay.review_due(reviewed, now=datetime.now(timezone.utc)) is False
+
+
+def test_mark_reviewed_refreshes_last_accessed_at(services):
+    """复核 = 一次显式引用，留存起点必须跟着走。"""
+    memory = _mem(
+        "半年前引用过的事实",
+        importance=0.5,
+        created_days_ago=300,
+        last_accessed_days_ago=200,
+    )
+    _seed(services, memory)
+    before = _get(services, memory.id).last_accessed_at
+
+    with services.database.connect() as conn:
+        assert decay.mark_reviewed(conn, memory.id) is True
+
+    after = _get(services, memory.id).last_accessed_at
+    assert after is not None and before is not None and after > before
+
+
+def test_restore_archived_brings_memory_back(services):
+    memory = _mem("两个月没人提起的一条普通事实", importance=0.3, created_days_ago=400)
+    _seed(services, memory)
+    report = decay.run_consolidation(services.database, workspace_id=WS)
+    assert report.stats.archived == 1
+    assert _get(services, memory.id).expires_at is not None
+
+    with services.database.connect() as conn:
+        assert decay.restore_archived(conn, memory.id) is True
+
+    restored = _get(services, memory.id)
+    assert restored.expires_at is None
+    assert "decay_archived" not in restored.metadata
+    assert restored.metadata["decay_restored"]["importance_score"] == 0.3
+    assert restored.last_reviewed_at is not None
+    # 恢复 = 重新排一个完整周期，下一轮盘账不应立刻再次到期。
+    again = decay.run_consolidation(services.database, workspace_id=WS)
+    assert again.stats.review_due == 0
+    assert again.stats.archived == 0
+
+
+def test_restore_archived_is_noop_for_live_rows(services):
+    memory = _mem("还活着的普通事实", importance=0.5, created_days_ago=10)
+    _seed(services, memory)
+
+    with services.database.connect() as conn:
+        assert decay.restore_archived(conn, memory.id) is True
+        assert decay.restore_archived(conn, "missing-id") is False
+
+    assert _get(services, memory.id).expires_at is None
 
 
 def test_restore_legacy_archives_only_touches_old_rule_rows(services):

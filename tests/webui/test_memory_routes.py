@@ -43,6 +43,8 @@ def operations(services: MemoryServices) -> MemorySettingsOperations:
         create_memory=partial(memory_api.create_memory, services),
         update_memory=partial(memory_api.update_memory, services),
         delete_memory=partial(memory_api.delete_memory, services),
+        review_memory=partial(memory_api.mark_memory_reviewed, services),
+        restore_memory=partial(memory_api.restore_memory, services),
         # reindex/sync 不注入依赖：走 memory_api 内部进程级 fallback，与生产同构。
         reindex_vector=partial(memory_api.reindex_vector, services),
         sync_vector=partial(memory_api.sync_vector, services),
@@ -139,6 +141,44 @@ def test_handle_memory_delete_via_query(handler, operations):
     result = handler.handle("memory-delete", _request(query={"id": [mem_id]}))
     assert result.error is None
     assert result.payload["ok"] is True
+
+
+def test_handle_memory_restore_clears_expiry(handler, operations, services):
+    from nanobot.memory.repository import get_memory
+
+    mem_id = operations.create_memory(content="已归档的事实", type="fact")["memory"]["id"]
+    with services.database.connect() as conn:
+        conn.execute(
+            "UPDATE memories SET expires_at = '2025-01-01T00:00:00+00:00' WHERE id = ?",
+            (mem_id,),
+        )
+
+    result = handler.handle("memory-restore", _request(payload={"id": mem_id}))
+
+    assert result.error is None
+    assert result.payload["memory"]["expires_at"] is None
+    with services.database.connect() as conn:
+        assert get_memory(conn, mem_id).expires_at is None  # type: ignore[union-attr]
+
+
+def test_handle_memory_restore_without_service_returns_503():
+    minimal = MemorySettingsOperations(
+        list_memories=lambda **_: {},
+        search_memories=lambda *_, **__: {},
+        fetch_memory=lambda _id: {},
+        fetch_stats=lambda: {},
+        create_memory=lambda **_: {},
+        update_memory=lambda _id, **__: {},
+        delete_memory=lambda _id: {},
+        reindex_vector=lambda: {},
+        sync_vector=lambda: {},
+        refresh_memory_md=lambda: {},
+        get_memory_md_content=lambda: {},
+    )
+    result = MemorySettingsHandler(minimal).handle(
+        "memory-restore", _request(payload={"id": "any"})
+    )
+    assert result.status == 503
 
 
 @pytest.mark.parametrize("action", [
