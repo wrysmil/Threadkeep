@@ -120,3 +120,14 @@ def test_matching_dimension_reaches_ready(tmp_path):
     s._activate(_FakeModel(dim=4), object())
     assert s.state == "ready"
     assert s.error is None
+
+
+def test_activate_accepts_new_embedding_dimension_api(tmp_path):
+    class _NewModel:
+        def get_embedding_dimension(self) -> int:
+            return 4
+
+    s = VectorStore(_settings(), workspace=tmp_path)
+    s._activate(_NewModel(), object())
+    assert s.state == "ready"
+    assert s.error is None

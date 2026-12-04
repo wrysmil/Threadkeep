@@ -19,7 +19,11 @@ from pathlib import Path
 from typing import Any
 
 from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.repository import search_memories, search_semantic_scored
+from nanobot.memory.repository import (
+    search_lexical_recall,
+    search_memories,
+    search_semantic_scored,
+)
 
 _ROWS = 200
 _WORKSPACES = 10
@@ -139,3 +143,24 @@ def test_workspace_filter_still_excludes_other_workspaces(tmp_path: Path) -> Non
         scoped = search_memories(conn, "创作灵感", limit=45, workspace_ids=("ws-0",))
         assert scoped
         assert {memory.workspace_id for memory in scoped} == {"ws-0"}
+
+
+def test_shared_lexical_recall_keeps_fts_driven_and_like_bounded(tmp_path: Path) -> None:
+    db = _seeded_db(tmp_path)
+    with db.connect() as conn:
+        recorder = _RecordingConnection(conn)
+        rows = search_lexical_recall(
+            recorder, "创作灵感", limit=5, workspace_ids=("ws-0",)
+        )
+        assert rows
+        assert {memory.workspace_id for memory, _ in rows} == {"ws-0"}
+        sql, params = _fts_statement(recorder)
+        assert "CROSS JOIN memories" in sql
+        assert "rank MATCH 'bm25(1.0, 3.0, 3.0, 2.0)'" in sql
+        plan = _plan_of(conn, sql, params)
+        _assert_fts_drives(plan)
+        assert not any("TEMP B-TREE" in detail for detail in plan), plan
+        like_queries = [statement for statement, _ in recorder.statements
+                        if "FROM memories WHERE" in statement]
+        assert like_queries
+        assert all("LIMIT" in statement.upper() for statement in like_queries)

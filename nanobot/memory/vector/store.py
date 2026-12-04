@@ -7,10 +7,12 @@
 """
 from __future__ import annotations
 
+import math
 import threading
 import time
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from loguru import logger
 
@@ -18,9 +20,18 @@ from nanobot.memory.vector import model_hub
 from nanobot.memory.vector.settings import VectorSettings
 
 _COLLECTION_NAME = "memories"
+_MAX_OVERFETCH = 50
 
 _COOLDOWN_SECONDS = 300.0
 _COOLDOWN_MAX_SECONDS = 3600.0
+
+
+def _embedding_dimension(model: Any) -> int:
+    """兼容 sentence-transformers 6.x 的改名；旧版本与测试替身只有旧方法名。"""
+    getter = getattr(model, "get_embedding_dimension", None)
+    if getter is None:
+        getter = model.get_sentence_embedding_dimension
+    return int(getter() or 0)
 
 
 class VectorStore:
@@ -116,7 +127,7 @@ class VectorStore:
 
         model = SentenceTransformer(model_path, device=self._settings.device)
 
-        actual = int(model.get_sentence_embedding_dimension() or 0)
+        actual = _embedding_dimension(model)
         if actual != self._settings.dimensions:
             raise ValueError(
                 f"embedding dimension mismatch: model={actual} "
@@ -135,7 +146,7 @@ class VectorStore:
         self._activate(model, collection)
 
     def _activate(self, model: Any, collection: Any) -> None:
-        actual = int(model.get_sentence_embedding_dimension() or 0)
+        actual = _embedding_dimension(model)
         if actual != self._settings.dimensions:
             self._mark_failed(
                 ValueError(
@@ -209,19 +220,95 @@ class VectorStore:
             logger.warning("vector delete failed for {}: {}", memory_id, exc)
             return False
 
-    def search(self, query: str, *, limit: int = 15) -> list[tuple[str, float]]:
-        """返回 ``[(memory_id, score)]``，**score 越大越相关**。"""
-        if not self._ready():
+    def search(
+        self,
+        query: str,
+        *,
+        limit: int = 15,
+        workspace_ids: Sequence[str] | None = None,
+        memory_type: Any = None,
+        overfetch: int = 0,
+    ) -> list[tuple[str, float]]:
+        """按分数降序返回候选，默认最多 ``limit`` 条。
+
+        需要在 SQLite 回表后截断的调用方可以用 ``overfetch`` 多取候选，
+        额外名额最多为 ``min(limit, 50)``。
+        """
+        if not self._ready() or limit <= 0 or workspace_ids is not None and not workspace_ids:
             return []
         try:
+            capacity = limit + min(max(overfetch, 0), limit, _MAX_OVERFETCH)
+            scoped_workspaces = []
+            conditions: list[dict[str, Any]] = []
+            if workspace_ids is not None:
+                scoped_workspaces = [str(item) for item in workspace_ids if str(item)]
+                if not scoped_workspaces:
+                    return []
+                workspace_filter = (
+                    scoped_workspaces[0] if len(scoped_workspaces) == 1
+                    else {"$in": scoped_workspaces}
+                )
+                conditions.append({"workspace_id": workspace_filter})
+            scoped_type = getattr(memory_type, "value", memory_type)
+            if scoped_type is not None:
+                conditions.append({"type": scoped_type})
+            where: dict[str, Any] | None = (
+                {"$and": conditions}
+                if len(conditions) > 1
+                else conditions[0] if conditions else None
+            )
+
             vector = self._encode([query])[0]
-            res = self._collection.query(query_embeddings=[vector], n_results=int(limit))
-            ids = (res.get("ids") or [[]])[0]
-            dists = (res.get("distances") or [[]])[0]
-            return [
-                (str(mid), _distance_to_score(dist))
-                for mid, dist in zip(ids, dists, strict=False)
-            ]
+            hits: dict[str, float] = {}
+
+            def collect(res: dict[str, Any]) -> None:
+                ids = cast(list[list[str]], res.get("ids") or [[]])[0]
+                dists = cast(list[list[float]], res.get("distances") or [[]])[0]
+                metadata_rows = cast(
+                    list[list[dict[str, Any] | None] | None], res.get("metadatas") or [[]]
+                )
+                metadatas = metadata_rows[0] or []
+                for index, (mid, dist) in enumerate(zip(ids, dists, strict=False)):
+                    # Missing legacy metadata stays eligible for the SQLite check.
+                    metadata = metadatas[index] if index < len(metadatas) else None
+                    if metadata:
+                        workspace = metadata.get("workspace_id")
+                        kind = metadata.get("type")
+                        if (
+                            scoped_workspaces
+                            and workspace not in (None, "")
+                            and workspace not in scoped_workspaces
+                        ):
+                            continue
+                        if scoped_type is not None and kind not in (None, "", scoped_type):
+                            continue
+                    score = _distance_to_score(dist)
+                    if math.isfinite(score):
+                        key = str(mid)
+                        if key in hits:
+                            hits[key] = max(hits[key], score)
+                        elif len(hits) < capacity:
+                            hits[key] = score
+
+            if where is None:
+                collect(self._collection.query(query_embeddings=[vector], n_results=capacity))
+            else:
+                try:
+                    collect(self._collection.query(
+                        query_embeddings=[vector], n_results=capacity, where=where
+                    ))
+                except Exception as exc:
+                    logger.warning("vector metadata query failed, retrying legacy index: {}", exc)
+                if len(hits) < capacity:
+                    try:
+                        # Allow for overlap while keeping a single bounded legacy query.
+                        collect(self._collection.query(
+                            query_embeddings=[vector], n_results=capacity + len(hits),
+                            include=["distances", "metadatas"],
+                        ))
+                    except Exception as exc:
+                        logger.warning("vector fallback query failed: {}", exc)
+            return sorted(hits.items(), key=lambda item: (-item[1], item[0]))
         except Exception as exc:
             logger.warning("vector search failed: {}", exc)
             return []
@@ -260,7 +347,8 @@ class VectorStore:
 
 def _distance_to_score(distance: float) -> float:
     """cosine distance ∈ [0,2] → score ∈ [0,1]，**越大越相关**。"""
-    return max(0.0, min(1.0, 1.0 - float(distance)))
+    value = float(distance)
+    return max(0.0, min(1.0, 1.0 - value)) if math.isfinite(value) else float("nan")
 
 
 _METADATA_SCALARS = (str, int, float, bool)

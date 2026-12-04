@@ -12,7 +12,7 @@
 粒度开关 ``MemoryDatabase.connect()``，复用 repository 的既有 SQL。
 
 语义方法（``search_semantic_scored``）做**FTS5/LIKE ∪ 向量名次 RRF 融合**
-（spec §6.1）：传入 ``vector_store`` 时两路各取 ``limit*3`` 候选，按名次融合；
+（spec §6.1）：传入 ``vector_store`` 时两路使用同一候选窗口，按名次融合；
 不传时行为与纯文本路径一致。
 
 有效性语义只有一处（契约 §3）：SQL 候选由 ``repository.current_memory_sql``
@@ -24,6 +24,8 @@
 """
 from __future__ import annotations
 
+import math
+import re
 import time
 from collections.abc import Sequence
 from datetime import datetime, timezone
@@ -37,10 +39,28 @@ from nanobot.memory.models import MemoryType
 from nanobot.memory.retrieval import trace
 from nanobot.memory.retrieval.candidate import MemoryHit
 from nanobot.memory.retrieval.reranker import rrf_scores
+from nanobot.memory.vector.store import VectorStore
 
 _RRF_K = 60
 # 两路皆第 1 名的理论上界 ≈ 0.032787：用于把融合分归一化到 (0, 1]
 _RRF_MAX = 2.0 / (_RRF_K + 1)
+_MIN_VECTOR_SCORE = 0.60
+_QUESTION_MIN_VECTOR_SCORE = 0.40
+_CJK_CHARACTER = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff]")
+_CJK_KEYWORD = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff]{2,}")
+
+
+def _vector_score_floor(query: str) -> float:
+    """Allow paraphrases of full questions at lower similarity than short terms."""
+    cjk_count = len(_CJK_CHARACTER.findall(query))
+    words = query.split()
+    if (
+        len(words) >= 6
+        or (len(words) == 1 and cjk_count >= 12)
+        or (cjk_count >= 5 and any(char in query for char in "？?！!。，、"))
+    ):
+        return _QUESTION_MIN_VECTOR_SCORE
+    return _MIN_VECTOR_SCORE
 
 
 class MemoryStoreAdapter:
@@ -112,83 +132,119 @@ class MemoryStoreAdapter:
     ) -> list[tuple[Any, float]]:
         """语义召回：FTS5/LIKE ∪ 向量，按 RRF 名次融合（spec §6.1）。
 
-        RRF 只看名次不消费分数，因此 FTS5 侧页内 min-max 归一化与向量侧
-        距离翻转均为「内部实现细节」，融合结果与两路分数分布无关。
-        单条候选的 relevance < 1.0（绝对归一化）。
-
-        关键词通过 keywords 参数下沉（FTS5/LIKE 逐词 OR）；不传时退化为
-        [query]（行为与改造前一致）。
+        词法按 BM25、匹配覆盖和新鲜度排序。向量先按余弦门槛和 SQLite
+        权威记录筛选。RRF 使用两路的名次，双路首位的 relevance 为 1.0。
 
         有效性（契约 §3）：默认只看当前有效事实；``include_inactive=True``
         供管理查询放开。向量独有 id 回表复用同一 SQL 谓词。
         """
-        fts5_hits: list[tuple[Any, float]] = []
+        if limit <= 0:
+            return []
+        window = max(20, min(3 * limit, 150))
         with self._database.connect() as conn:
             fts5_started = time.perf_counter()
-            fts5_hits = repository.search_semantic_scored(
+            fts5_hits = repository.search_lexical_recall(
                 conn,
                 query,
                 keywords=keywords,
-                limit=limit * 3,
+                limit=window,
                 workspace_ids=workspace_ids,
                 type=memory_type,
                 include_inactive=include_inactive,
+                now=self._now(),
+                candidate_window=window,
             )
             fts5_ms = (time.perf_counter() - fts5_started) * 1000
 
         # 向量路：故障时静默降级为纯文本（D4）。
         vector_hits: list[tuple[Any, float]] = []
-        if self._vector_store is not None:
-            try:
-                vector_hits = self._vector_store.search(query, limit=limit * 3)
-            except Exception as exc:  # noqa: BLE001 - 向量故障绝不上抛
-                logger.warning("vector channel failed, degrading to fts5: {}", exc)
-                vector_hits = []
-
-        rrf = rrf_scores(
-            [
-                [mem.id for mem, _score in fts5_hits],
-                [str(mid) for mid, _score in vector_hits],
-            ],
-            k=_RRF_K,
-        )
-        ordered = sorted(rrf.items(), key=lambda kv: kv[1], reverse=True)
-
-        out: list[tuple[Any, float]] = []
-        fts5_by_id = {mem.id: mem for mem, _s in fts5_hits}
-        content_by_id = {mem.id: mem.content for mem, _ in fts5_hits}
-        # 丢弃分两类：行没了/作废/过期（有效性），以及命中但不在可见集合内。
+        vector_rows: dict[str, Any] = {}
         discarded_inactive: list[str] = []
         discarded_invisible: list[str] = []
-        with self._database.connect() as conn:
-            for mid, rrf_score in ordered:
-                mem = fts5_by_id.get(mid)
-                if mem is None:
-                    # 向量独有 id：回查 SQLite 权威行，有效性/可见性交给同一谓词
-                    mem = repository.get_current_memory(
+        if self._vector_store is not None:
+            try:
+                if isinstance(self._vector_store, VectorStore):
+                    raw_hits = self._vector_store.search(
+                        query, limit=window, workspace_ids=workspace_ids,
+                        memory_type=memory_type, overfetch=window,
+                    )
+                else:
+                    raw_hits = self._vector_store.search(query, limit=window)[:window]
+                min_score = _vector_score_floor(query)
+                keywords_in_query = query.split()
+                compound_keywords = (
+                    min_score == _MIN_VECTOR_SCORE
+                    and len(keywords_in_query) >= 2
+                    and all(_CJK_KEYWORD.fullmatch(term) for term in keywords_in_query)
+                )
+                candidate_floor = _QUESTION_MIN_VECTOR_SCORE if compound_keywords else min_score
+                seen: set[str] = set()
+                with self._database.connect() as conn:
+                    candidates: list[tuple[str, float]] = []
+                    for raw_id, score in raw_hits:
+                        mid = str(raw_id)
+                        if mid in seen or not math.isfinite(score) or score < candidate_floor:
+                            continue
+                        seen.add(mid)
+                        candidates.append((mid, score))
+                    rows = repository.get_current_memories(
                         conn,
-                        mid,
+                        [mid for mid, _score in candidates],
                         workspace_ids=workspace_ids,
                         type=memory_type,
                         include_inactive=include_inactive,
                     )
-                    if mem is None:
-                        # 仅此诊断路径多一次查询：区分「被作用域挡掉」与「已失效」
-                        visible_probe = repository.get_current_memory(
-                            conn, mid, workspace_ids=None,
-                            type=memory_type,
-                            include_inactive=include_inactive,
-                        )
-                        if visible_probe is not None:
-                            discarded_invisible.append(mid)
-                        else:
-                            discarded_inactive.append(mid)
-                        continue
-                    content_by_id[mid] = mem.content
-                # 绝对归一化：单条候选 relevance < 1.0
-                out.append((mem, min(1.0, rrf_score / _RRF_MAX)))
-                if len(out) >= limit:
-                    break
+                    rows_by_id = {mem.id: mem for mem in rows}
+                    probe_rows: dict[str, Any] = {}
+                    missing = [mid for mid, _score in candidates if mid not in rows_by_id]
+                    if missing:
+                        probe_rows = {
+                            mem.id: mem
+                            for mem in repository.get_current_memories(
+                                conn,
+                                missing,
+                                workspace_ids=None,
+                                type=memory_type,
+                                include_inactive=include_inactive,
+                            )
+                        }
+                    for mid, score in candidates:
+                        mem = rows_by_id.get(mid)
+                        if mem is None:
+                            visible_probe = probe_rows.get(mid)
+                            (discarded_invisible if visible_probe else discarded_inactive).append(mid)
+                            continue
+                        if score < min_score and not any(
+                            keyword in field
+                            for keyword in keywords_in_query
+                            for field in (mem.subject, mem.predicate, *mem.tags)
+                        ):
+                            continue
+                        vector_rows[mid] = mem
+                        vector_hits.append((mid, score))
+                        if len(vector_hits) == window:
+                            break
+            except Exception as exc:  # noqa: BLE001 - 向量故障绝不上抛
+                logger.warning("vector channel failed, degrading to fts5: {}", exc)
+                vector_hits = []
+                vector_rows = {}
+
+        fts5_by_id = {mem.id: mem for mem, _s in fts5_hits}
+        rrf = rrf_scores(
+            [
+                list(fts5_by_id),
+                [mid for mid, _score in vector_hits],
+            ],
+            k=_RRF_K,
+        )
+        ordered = sorted(rrf.items(), key=lambda kv: (-kv[1], kv[0]))
+
+        out: list[tuple[Any, float]] = []
+        content_by_id = {mem.id: mem.content for mem, _ in fts5_hits}
+        content_by_id.update({mid: mem.content for mid, mem in vector_rows.items()})
+        for mid, rrf_score in ordered[:limit]:
+            mem = fts5_by_id.get(mid) or vector_rows[mid]
+            out.append((mem, min(1.0, rrf_score / _RRF_MAX)))
 
         # 诊断：可见集合内一条都没有时，回答「是没匹配上还是被工作区挡掉」。
         # 文本侧的工作区过滤是 SQL 预过滤，被挡的行不进命中列表 → 只看结果

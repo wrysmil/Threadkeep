@@ -1,0 +1,465 @@
+{
+  "python": "3.13.9",
+  "sqlite": "3.51.0",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "legacy_adapter_ref": "4be0b1c8",
+  "source_sha256": {
+    "repository.py": "13ea60f07ed281a02253ea0c14a5f97457756e8227082e594f0955ca51a49618",
+    "store_adapter.py": "5b3d6a4ae000387fb0d9f136523c179cd8c6f45e34caccb7248c4a6a767aa46b",
+    "store.py": "b56cba5da7adf727c19657d20a7eae78110b3263d5f7bc5af9a46021509f592c"
+  },
+  "like": {
+    "2000": {
+      "visible_current_facts": 1217,
+      "cases": {
+        "none": {
+          "terms": [
+            48,
+            8
+          ],
+          "returned": 0,
+          "plans": [
+            [
+              "SEARCH memories USING INDEX idx_memories_type (type=?)",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ],
+            [
+              "SEARCH memories USING INDEX idx_memories_type (type=?)",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          ],
+          "n_per_side": 24,
+          "a_ms": {
+            "p50": 30.539,
+            "p95": 32.9806
+          },
+          "b_ms": {
+            "p50": 6.1821,
+            "p95": 6.5589
+          },
+          "paired_speedup": 4.992
+        },
+        "rare": {
+          "terms": [
+            48,
+            8
+          ],
+          "returned": 13,
+          "plans": [
+            [
+              "SEARCH memories USING INDEX idx_memories_type (type=?)",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ],
+            [
+              "SEARCH memories USING INDEX idx_memories_type (type=?)",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          ],
+          "n_per_side": 24,
+          "a_ms": {
+            "p50": 31.6806,
+            "p95": 37.6531
+          },
+          "b_ms": {
+            "p50": 6.6963,
+            "p95": 7.9608
+          },
+          "paired_speedup": 4.751
+        },
+        "common": {
+          "terms": [
+            48,
+            8
+          ],
+          "returned": 60,
+          "plans": [
+            [
+              "SEARCH memories USING INDEX idx_memories_type (type=?)",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ],
+            [
+              "SEARCH memories USING INDEX idx_memories_type (type=?)",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          ],
+          "n_per_side": 24,
+          "a_ms": {
+            "p50": 31.1024,
+            "p95": 32.0248
+          },
+          "b_ms": {
+            "p50": 7.2401,
+            "p95": 7.6542
+          },
+          "paired_speedup": 4.289
+        },
+        "short": {
+          "terms": [
+            3,
+            3
+          ],
+          "returned": 60,
+          "plans": [
+            [
+              "SEARCH memories USING INDEX idx_memories_type (type=?)",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ],
+            [
+              "SEARCH memories USING INDEX idx_memories_type (type=?)",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          ],
+          "n_per_side": 24,
+          "a_ms": {
+            "p50": 4.3899,
+            "p95": 4.6525
+          },
+          "b_ms": {
+            "p50": 4.2352,
+            "p95": 4.5804
+          },
+          "paired_speedup": 1.011
+        }
+      }
+    },
+    "20000": {
+      "visible_current_facts": 12159,
+      "cases": {
+        "none": {
+          "terms": [
+            48,
+            8
+          ],
+          "returned": 0,
+          "plans": [
+            [
+              "SEARCH memories USING INDEX idx_memories_type (type=?)",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ],
+            [
+              "SEARCH memories USING INDEX idx_memories_type (type=?)",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          ],
+          "n_per_side": 24,
+          "a_ms": {
+            "p50": 388.7348,
+            "p95": 398.6925
+          },
+          "b_ms": {
+            "p50": 87.4085,
+            "p95": 106.8655
+          },
+          "paired_speedup": 4.448
+        },
+        "rare": {
+          "terms": [
+            48,
+            8
+          ],
+          "returned": 60,
+          "plans": [
+            [
+              "SEARCH memories USING INDEX idx_memories_type (type=?)",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ],
+            [
+              "SEARCH memories USING INDEX idx_memories_type (type=?)",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          ],
+          "n_per_side": 24,
+          "a_ms": {
+            "p50": 385.5965,
+            "p95": 390.6133
+          },
+          "b_ms": {
+            "p50": 86.6575,
+            "p95": 89.309
+          },
+          "paired_speedup": 4.461
+        },
+        "common": {
+          "terms": [
+            48,
+            8
+          ],
+          "returned": 60,
+          "plans": [
+            [
+              "SEARCH memories USING INDEX idx_memories_type (type=?)",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ],
+            [
+              "SEARCH memories USING INDEX idx_memories_type (type=?)",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          ],
+          "n_per_side": 24,
+          "a_ms": {
+            "p50": 315.4915,
+            "p95": 327.7147
+          },
+          "b_ms": {
+            "p50": 79.7172,
+            "p95": 81.3472
+          },
+          "paired_speedup": 3.951
+        },
+        "short": {
+          "terms": [
+            3,
+            3
+          ],
+          "returned": 60,
+          "plans": [
+            [
+              "SEARCH memories USING INDEX idx_memories_type (type=?)",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ],
+            [
+              "SEARCH memories USING INDEX idx_memories_type (type=?)",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          ],
+          "n_per_side": 24,
+          "a_ms": {
+            "p50": 48.7757,
+            "p95": 52.1207
+          },
+          "b_ms": {
+            "p50": 49.1074,
+            "p95": 55.2294
+          },
+          "paired_speedup": 0.991
+        }
+      }
+    }
+  },
+  "vector": {
+    "equal_full_window": {
+      "valid_20": {
+        "accepted": 20,
+        "sql": [
+          20,
+          1
+        ],
+        "n_per_side": 240,
+        "a_ms": {
+          "p50": 4.2321,
+          "p95": 5.6337
+        },
+        "b_ms": {
+          "p50": 0.5086,
+          "p95": 0.7402
+        },
+        "paired_speedup": 8.296
+      },
+      "valid_60": {
+        "accepted": 60,
+        "sql": [
+          60,
+          1
+        ],
+        "n_per_side": 240,
+        "a_ms": {
+          "p50": 13.109,
+          "p95": 15.1308
+        },
+        "b_ms": {
+          "p50": 1.1479,
+          "p95": 1.4345
+        },
+        "paired_speedup": 11.426
+      },
+      "valid_150": {
+        "accepted": 150,
+        "sql": [
+          150,
+          1
+        ],
+        "n_per_side": 240,
+        "a_ms": {
+          "p50": 32.6772,
+          "p95": 37.1946
+        },
+        "b_ms": {
+          "p50": 2.535,
+          "p95": 3.0598
+        },
+        "paired_speedup": 12.882
+      },
+      "mixed_60": {
+        "accepted": 54,
+        "sql": [
+          66,
+          2
+        ],
+        "n_per_side": 240,
+        "a_ms": {
+          "p50": 13.9838,
+          "p95": 16.1086
+        },
+        "b_ms": {
+          "p50": 1.3067,
+          "p95": 1.8661
+        },
+        "paired_speedup": 10.55
+      }
+    },
+    "old_lazy_vs_new_eager": {
+      "valid_20_top5": {
+        "returned": 5,
+        "sql": [
+          5,
+          1
+        ],
+        "n_per_side": 240,
+        "a_ms": {
+          "p50": 3.0429,
+          "p95": 4.0662
+        },
+        "b_ms": {
+          "p50": 2.5762,
+          "p95": 3.2924
+        },
+        "paired_speedup": 1.193
+      },
+      "valid_60_top20": {
+        "returned": 20,
+        "sql": [
+          20,
+          1
+        ],
+        "n_per_side": 240,
+        "a_ms": {
+          "p50": 6.1052,
+          "p95": 7.3943
+        },
+        "b_ms": {
+          "p50": 3.2645,
+          "p95": 4.2368
+        },
+        "paired_speedup": 1.86
+      },
+      "valid_150_top50": {
+        "returned": 50,
+        "sql": [
+          50,
+          1
+        ],
+        "n_per_side": 240,
+        "a_ms": {
+          "p50": 13.5788,
+          "p95": 16.8101
+        },
+        "b_ms": {
+          "p50": 5.2942,
+          "p95": 6.1949
+        },
+        "paired_speedup": 2.574
+      },
+      "mixed_60_top20": {
+        "returned": 20,
+        "sql": [
+          32,
+          2
+        ],
+        "n_per_side": 240,
+        "a_ms": {
+          "p50": 8.644,
+          "p95": 12.7196
+        },
+        "b_ms": {
+          "p50": 3.6963,
+          "p95": 5.4665
+        },
+        "paired_speedup": 2.357
+      }
+    }
+  },
+  "chroma": {
+    "version": "1.5.9",
+    "filtered": [
+      "scoped-1",
+      "scoped-2",
+      "scoped-3"
+    ],
+    "unfiltered_23": [
+      "other-00",
+      "other-01",
+      "other-02",
+      "other-03",
+      "other-04",
+      "other-05",
+      "other-06",
+      "other-07",
+      "other-08",
+      "other-09",
+      "other-10",
+      "other-11",
+      "other-12",
+      "other-13",
+      "other-14",
+      "other-15",
+      "other-16",
+      "other-17",
+      "other-18",
+      "other-19",
+      "legacy-local",
+      "scoped-1",
+      "scoped-2"
+    ],
+    "previous_score_first_trim": [
+      "other-00",
+      "other-01",
+      "other-02",
+      "other-03",
+      "other-04",
+      "other-05",
+      "other-06",
+      "other-07",
+      "other-08",
+      "other-09",
+      "other-10",
+      "other-11",
+      "other-12",
+      "other-13",
+      "other-14",
+      "other-15",
+      "other-16",
+      "other-17",
+      "other-18",
+      "other-19"
+    ],
+    "returned_before_sqlite": [
+      "legacy-local",
+      "scoped-1",
+      "scoped-2",
+      "scoped-3"
+    ],
+    "adapter_results": [
+      "legacy-local",
+      "scoped-1",
+      "scoped-2",
+      "scoped-3"
+    ],
+    "reject_explicit_metadata_mismatches": [
+      "legacy-local",
+      "scoped-1",
+      "scoped-2"
+    ],
+    "validate_union_before_trim": [
+      "legacy-local",
+      "scoped-1",
+      "scoped-2",
+      "scoped-3"
+    ],
+    "supplement_exception_result": [
+      "scoped-1",
+      "scoped-2",
+      "scoped-3"
+    ]
+  },
+  "source_changed_during_run": false
+}

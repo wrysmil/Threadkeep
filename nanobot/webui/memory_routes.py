@@ -162,6 +162,8 @@ def dispatch(
         query_text = (query_first(query, "q") or "").strip()
         if not query_text:
             raise WebUISettingsError("q must be a non-empty string")
+        if len(query_text) > 200:
+            raise WebUISettingsError("q must be at most 200 characters")
         return operations.semantic_recall(
             query=query_text,
             mode=query_first(query, "mode") or "smart",

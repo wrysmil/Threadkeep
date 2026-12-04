@@ -10,6 +10,7 @@ from nanobot.memory.models import Memory, MemoryType
 from nanobot.memory.retrieval.store_adapter import MemoryStoreAdapter
 
 _MODES = frozenset({"smart", "keyword", "basic"})
+MAX_QUERY_CHARS = 200
 
 
 def recall_semantic(
@@ -28,15 +29,13 @@ def recall_semantic(
     ``last_accessed_at`` / ``access_count``，让衰减把「刚查过」的记忆排除在
     归档线外。管理页检索默认 ``False``，只读快照不计访问。
     """
-    text = query.strip()
+    text = query.strip()[:MAX_QUERY_CHARS]
     if not text:
         return []
     if mode not in _MODES:
         raise ValueError("mode must be one of smart, keyword or basic")
     cap = max(1, min(int(limit), 50))
     type_value = MemoryType(memory_type) if isinstance(memory_type, str) else memory_type
-    fetch_limit = max(cap * 5, 50)
-
     if mode == "smart":
         from nanobot.memory.vector.indexer import get_active_store
 
@@ -44,7 +43,7 @@ def recall_semantic(
             database, vector_store=get_active_store()
         ).search_semantic_scored(
             text,
-            limit=fetch_limit,
+            limit=cap,
             workspace_ids=workspace_ids,
             memory_type=type_value,
             include_inactive=False,
@@ -52,14 +51,15 @@ def recall_semantic(
     else:
         with database.connect() as conn:
             if mode == "keyword":
-                memories = repository.search_memories(
+                lexical_hits = repository.search_lexical_recall(
                     conn,
                     text,
                     type=type_value,
                     workspace_ids=workspace_ids,
-                    limit=fetch_limit,
+                    limit=cap,
                     include_inactive=False,
                 )
+                memories = [memory for memory, _score in lexical_hits]
             else:
                 # basic is intentionally literal. It must not use the repository's
                 # Chinese four-character fallback or FTS query parser.
@@ -73,7 +73,7 @@ def recall_semantic(
                         include_inactive=False,
                     )
                     if text.casefold() in memory.content.casefold()
-                ][:fetch_limit]
+                ][:max(cap * 5, 50)]
         candidates = [(memory, 1.0 / (index + 1)) for index, memory in enumerate(memories)]
 
     results: list[tuple[Memory, float]] = []

@@ -22,6 +22,25 @@ description: Search and explicitly save durable memories backed by the workspace
 - `memory_space_remember` (legacy alias `add_memory`) writes one user-confirmed durable fact,
   preference, or constraint. Use it only when the user explicitly asks to remember something
   or clearly confirms it. Prefer the user's exact meaning and a concise, searchable statement.
+- For a technical memory that benefits from context, write Markdown headings inside the single
+  `content` body. For example:
+
+  ```markdown
+  ## What
+  The publish cache is invalidated after a deployment.
+
+  ## Why
+  Old bundles should not be served to returning users.
+
+  ## Where
+  `src/auth/middleware.ts`
+
+  ## Learned
+  Check the invalidation path when changing deployment behavior.
+  ```
+
+  The headings and path are ordinary searchable body text, not separate fields. A simple fact
+  can still be one plain paragraph.
 - `runtime_memory` holds the resident user profile and working rules injected every turn;
   hot preferences and rules belong there, not in the memory space.
 

@@ -17,9 +17,11 @@ Public API surface (all take a sqlite3.Connection as first arg):
 from __future__ import annotations
 
 import json
+import math
 import re
 import sqlite3
 from collections.abc import Sequence
+from datetime import datetime, timezone
 from typing import Any, Literal
 
 from loguru import logger
@@ -51,6 +53,8 @@ _MATCH_COUNT_CAP = 500
 _CJK_RUN_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff]{2,}")
 _CJK_FALLBACK_NGRAM = 4
 _CJK_FALLBACK_MAX_TERMS = 48
+_LEXICAL_MAX_QUERY_CHARS = 200
+_LEXICAL_LIKE_MAX_TERMS = 8
 
 _INSERT_MEMORY_SQL = """
     INSERT INTO memories (
@@ -185,6 +189,41 @@ def get_current_memory(
         params,
     ).fetchone()
     return _row_to_memory(row) if row else None
+
+
+def get_current_memories(
+    conn: sqlite3.Connection,
+    memory_ids: Sequence[str],
+    *,
+    workspace_ids: Sequence[str] | None = None,
+    type: MemoryType | None = None,
+    include_inactive: bool = False,
+) -> list[Memory]:
+    """Batch variant of :func:`get_current_memory` for vector candidate checks."""
+    ids = list(dict.fromkeys(str(memory_id) for memory_id in memory_ids if memory_id))
+    if not ids:
+        return []
+    clauses: list[str] = []
+    params: list[Any] = list(ids)
+    condition, condition_params = _workspace_ids_condition("m.workspace_id", workspace_ids)
+    if condition:
+        clauses.append(condition)
+        params.extend(condition_params)
+    if type is not None:
+        clauses.append("m.type = ?")
+        params.append(type.value)
+    if not include_inactive:
+        clauses.append(current_memory_sql("m"))
+    flat = ", ".join(f"m.{column.strip()}" for column in _SELECT_MEMORY_COLUMNS.split(","))
+    id_values = ", ".join("(?)" for _ in ids)
+    where = f" WHERE {' AND '.join(clauses)}" if clauses else ""
+    # Drive the lookup by the small ID list. A type index may cover most memories.
+    rows = conn.execute(
+        f"WITH candidates(id) AS (VALUES {id_values}) "
+        f"SELECT {flat} FROM candidates CROSS JOIN memories m ON m.id = candidates.id{where}",
+        params,
+    ).fetchall()
+    return [_row_to_memory(row) for row in rows]
 
 
 def _workspace_ids_condition(
@@ -1150,6 +1189,257 @@ def _fallback_search_terms(terms: Sequence[str]) -> list[str]:
     return out
 
 
+_LEXICAL_TECHNICAL_TOKEN = (
+    r"(?<![A-Za-z0-9_+#])(?:[A-Za-z]:[/\\]|\.{1,2}[/\\]|[/\\]{1,2})[A-Za-z0-9_]+"
+    r"(?:[./\\-][A-Za-z0-9_]+)*[+#]*|"
+    r"[A-Za-z0-9_]+(?:[./\\-][A-Za-z0-9_]+)+[+#]*|"
+    r"[A-Za-z0-9_]+[+#]+|(?:\+|#|\.)[A-Za-z0-9_+]+"
+)
+_LEXICAL_TECHNICAL_RE = re.compile(_LEXICAL_TECHNICAL_TOKEN)
+_LEXICAL_WORD_RE = re.compile(rf"{_LEXICAL_TECHNICAL_TOKEN}|[A-Za-z0-9_]+")
+_LEXICAL_FILLER = frozenset({"什么", "怎么", "为什么", "之前", "当时", "请问", "这个", "那个", "我们", "如何"})
+
+
+def _lexical_terms(query: str, keywords: list[str] | None) -> list[str]:
+    """Keep the exact query first; add bounded CJK windows and identifier words."""
+    result: list[str] = []
+    seen: set[str] = set()
+
+    def add(value: str) -> None:
+        value = value.strip()[:_LEXICAL_MAX_QUERY_CHARS]
+        key = value.casefold()
+        if value and key not in seen and len(result) < _CJK_FALLBACK_MAX_TERMS:
+            seen.add(key)
+            result.append(value)
+
+    for value in _search_terms(query, keywords):
+        if len(result) >= _CJK_FALLBACK_MAX_TERMS:
+            break
+        value = value[:_LEXICAL_MAX_QUERY_CHARS]
+        add(value)
+        for word in _LEXICAL_WORD_RE.findall(value):
+            add(word)
+        for run in _CJK_RUN_RE.findall(value):
+            if run in _LEXICAL_FILLER:
+                continue
+            add(run)
+            if len(run) > 3:
+                for width in (3, 2):
+                    for index in range(len(run) - width + 1):
+                        piece = run[index:index + width]
+                        if piece not in _LEXICAL_FILLER:
+                            add(piece)
+    return result
+
+
+def _lexical_like_terms(terms: Sequence[str]) -> list[str]:
+    """Keep leading ``%`` LIKE work bounded while sampling across the query.
+
+    FTS still receives every bounded term. The leading-wildcard supplement is
+    the expensive path, especially for natural-language CJK queries, so cap it
+    and reserve slots for identifiers before sampling the remaining terms.
+    """
+    if len(terms) <= _LEXICAL_LIKE_MAX_TERMS:
+        return list(terms)
+    prioritized = [term for term in terms[1:] if _LEXICAL_TECHNICAL_RE.fullmatch(term)]
+    selected = [terms[0], *prioritized[:_LEXICAL_LIKE_MAX_TERMS - 1]]
+    slots = _LEXICAL_LIKE_MAX_TERMS - len(selected)
+    if slots == 0:
+        return selected
+    remaining = [term for term in terms[1:] if term not in selected]
+    if slots == 1:
+        return [*selected, remaining[len(remaining) // 2]]
+    return [
+        *selected,
+        *(remaining[round(index * (len(remaining) - 1) / (slots - 1))] for index in range(slots)),
+    ]
+
+
+def _lexical_key_terms(query: str) -> list[str]:
+    """Whitespace-delimited keyword groups used for short-query precision."""
+    pieces = [piece.strip(" \t\r\n？?！!。，,、：:；;") for piece in query.split()]
+    return list(dict.fromkeys(piece for piece in pieces if piece))
+
+
+def _lexical_datetime(value: str | datetime | None) -> datetime | None:
+    if not value:
+        return None
+    try:
+        parsed = value if isinstance(value, datetime) else datetime.fromisoformat(value.replace("Z", "+00:00"))
+        return parsed.replace(tzinfo=timezone.utc) if parsed.tzinfo is None else parsed.astimezone(timezone.utc)
+    except (TypeError, ValueError):
+        return None
+
+
+def _lexical_recency(memory: Memory, now: datetime) -> float:
+    confirmed = [stamp for stamp in (
+        _lexical_datetime(memory.created_at), _lexical_datetime(memory.last_reviewed_at)
+    ) if stamp is not None]
+    if not confirmed:
+        return 0.0
+    days = max(0.0, (now - max(confirmed)).total_seconds() / 86400.0)
+    return 0.06 / (1.0 + days / 30.0)
+
+
+def _lexical_technical_pattern(term: str) -> str:
+    literal = re.escape(term.casefold())
+    if "/" in term or "\\" in term or "." in term[1:]:
+        # A final period can end a sentence. An extension or child path
+        # continues the path.
+        suffix = r"[a-z0-9_+#/\\]|[.-]+[a-z0-9_]"
+    else:
+        suffix = r"[a-z0-9_+#]"
+    # Keep the literal first so regex search can skip directly to its occurrences.
+    return rf"{literal}(?<![a-z0-9_]{literal})(?!{suffix})"
+
+
+def _lexical_field_match(field: str, term: str) -> bool:
+    if not term:
+        return False
+    if _LEXICAL_TECHNICAL_RE.fullmatch(term):
+        return re.search(_lexical_technical_pattern(term), field.casefold()) is not None
+    if term.isascii() and len(term) <= 2:
+        return re.search(
+            rf"(?<![A-Za-z0-9_]){re.escape(term)}(?![A-Za-z0-9_+#])",
+            field, re.IGNORECASE,
+        ) is not None
+    return term.casefold() in field.casefold()
+
+
+def search_lexical_recall(
+    conn: sqlite3.Connection,
+    query: str,
+    *,
+    keywords: list[str] | None = None,
+    limit: int,
+    workspace_ids: Sequence[str] | None = None,
+    type: MemoryType | None = None,
+    include_inactive: bool = False,
+    now: str | datetime | None = None,
+    candidate_window: int | None = None,
+) -> list[tuple[Memory, float]]:
+    """Bounded FTS5/LIKE union for keyword and smart recall; lower BM25 is better."""
+    query = query.strip()[:_LEXICAL_MAX_QUERY_CHARS]
+    if limit <= 0 or not query or workspace_ids is not None and not workspace_ids:
+        return []
+    terms = _lexical_terms(query, keywords)
+    if not terms:
+        return []
+    technical_terms = _LEXICAL_TECHNICAL_RE.findall(query)
+    path_terms = [term for term in technical_terms if "/" in term or "\\" in term]
+    technical_pattern = (
+        re.compile("|".join(map(_lexical_technical_pattern, path_terms or technical_terms)))
+        if technical_terms else None
+    )
+    window = candidate_window if candidate_window is not None else max(20, min(3 * limit, 150))
+    flat = ", ".join(f"m.{column.strip()}" for column in _SELECT_MEMORY_COLUMNS.split(","))
+    scope, scope_params = _workspace_ids_condition("m.workspace_id", workspace_ids)
+    filters = ["memories_fts MATCH ?", "memories_fts.rank MATCH 'bm25(1.0, 3.0, 3.0, 2.0)'"]
+    if scope:
+        filters.append(scope)
+    if type is not None:
+        filters.append("m.type = ?")
+        scope_params.append(type.value)
+    if not include_inactive:
+        filters.append(current_memory_sql("m"))
+    fts_terms = [term for term in terms if re.search(r"\w", term)]
+    matches: dict[str, tuple[Memory, float | None]] = {}
+    if fts_terms:
+        # FTS phrases are quoted individually; doubling quotes neutralizes MATCH syntax.
+        expression = " OR ".join('"' + term.replace('"', '""') + '"' for term in fts_terms)
+        sql = (
+            f"SELECT {flat}, memories_fts.rank AS _rank "
+            "FROM memories_fts CROSS JOIN memories m ON m.rowid = memories_fts.rowid "
+            f"WHERE {' AND '.join(filters)} ORDER BY memories_fts.rank LIMIT ?"
+        )
+        try:
+            for row in conn.execute(sql, [expression, *scope_params, window]):
+                memory = _row_to_memory(row)
+                matches[memory.id] = (memory, float(row["_rank"]))
+        except sqlite3.OperationalError as exc:
+            if not _is_fts_syntax_error(exc):
+                logger.warning("FTS5 MATCH failed in lexical recall: {}", exc)
+
+    # LIKE supplements FTS even when FTS found records; unicode61 does not split CJK runs.
+    columns = ("content", "subject", "predicate", "tags")
+    like_terms = _lexical_like_terms(terms)
+    clauses = [
+        f"{column} LIKE ? ESCAPE '\\'"
+        for _term in like_terms
+        for column in columns
+    ]
+    patterns = [f"%{_escape_like(term)}%" for term in like_terms for _ in columns]
+    like_scope, like_scope_params = _workspace_ids_condition("workspace_id", workspace_ids)
+    like_filters = [f"({' OR '.join(clauses)})"]
+    if like_scope:
+        like_filters.append(like_scope)
+    if type is not None:
+        like_filters.append("type = ?")
+        like_scope_params.append(type.value)
+    if not include_inactive:
+        like_filters.append(current_memory_sql("memories"))
+    # The exact phrase is promoted before the bounded window is taken.
+    exact_patterns = [f"%{_escape_like(query)}%" for _ in columns]
+    priority = " + ".join(f"CASE WHEN {column} LIKE ? ESCAPE '\\' THEN 1 ELSE 0 END" for column in columns)
+    order = f"({priority}) DESC, rowid"
+    if technical_pattern is not None:
+        # Promote boundary-checked hits in the existing LIKE candidate window.
+        pattern = technical_pattern
+
+        def exact_technical_match(*fields: str) -> bool:
+            return any(pattern.search(field.casefold()) for field in fields)
+
+        conn.create_function("memory_exact_technical_match", len(columns), exact_technical_match)
+        order = f"memory_exact_technical_match({', '.join(columns)}) DESC, {order}"
+    like_sql = (
+        f"SELECT {' '.join(_SELECT_MEMORY_COLUMNS.split())} FROM memories "
+        f"WHERE {' AND '.join(like_filters)} ORDER BY {order} LIMIT ?"
+    )
+    for row in conn.execute(like_sql, [*patterns, *like_scope_params, *exact_patterns, window]):
+        memory = _row_to_memory(row)
+        matches.setdefault(memory.id, (memory, None))
+
+    clock = _lexical_datetime(now) or datetime.now(timezone.utc)
+    effective = [term for term in terms[1:] if term.casefold() not in _LEXICAL_FILLER]
+    threshold = max(2, math.ceil(len(effective) * 0.15)) if len(effective) >= 4 else 1
+    key_terms = _lexical_key_terms(query)
+    keyword_group = len(key_terms) >= 2 and all(_CJK_RUN_RE.fullmatch(term) for term in key_terms)
+    ranked: list[tuple[tuple[bool, int, int, int, float, str], Memory]] = []
+    for memory, raw in matches.values():
+        fields = (memory.subject, memory.predicate, " ".join(memory.tags), memory.content)
+        technical_match = technical_pattern is not None and any(
+            technical_pattern.search(field.casefold()) for field in fields
+        )
+        if path_terms and not technical_match:
+            continue
+        full = max(
+            (priority for field, priority in zip(fields, (3, 3, 2, 1), strict=True)
+             if _lexical_field_match(field, query)),
+            default=0,
+        )
+        coverage = sum(any(_lexical_field_match(field, term) for field in fields)
+                       for term in effective)
+        if keyword_group and not full:
+            # Overlapping fragments of one term cannot supply evidence for another.
+            matched_keys = [term for term in key_terms
+                            if any(_lexical_field_match(field, term) for field in fields)]
+            if len(matched_keys) < 2:
+                continue
+        if full == 0 and coverage < threshold and not technical_match:
+            continue
+        adjusted = raw * (1.0 + _lexical_recency(memory, clock)) if raw is not None else 0.0
+        ranked.append(
+            (
+                (not technical_match, -full, -coverage, 0 if raw is not None else 1, adjusted, memory.id),
+                memory,
+            )
+        )
+    ranked.sort(key=lambda item: item[0])
+    selected = ranked[:limit]
+    count = len(selected)
+    return [(memory, (count - index) / count) for index, (_, memory) in enumerate(selected)]
+
+
 def search_semantic_scored(
     conn: sqlite3.Connection,
     query: str,
@@ -1223,7 +1513,8 @@ def search_semantic_scored(
     # 逐词 LIKE：每词单独 LIKE content，再按命中词数 + importance_score 排序
     # terms 至少含 query，故恒有至少一个 LIKE 条件
     fallback_terms = _fallback_search_terms(terms)
-    hit_exprs, like_params = [], []
+    hit_exprs: list[str] = []
+    like_params: list[str] = []
     for tok in fallback_terms:
         escaped = _escape_like(tok)
         like_params.append(f"%{escaped}%")

@@ -7,6 +7,8 @@ from nanobot.memory.database import MemoryDatabase
 from nanobot.memory.models import Memory, MemoryType
 from nanobot.memory.repository import add_memory
 from nanobot.memory.retrieval.store_adapter import MemoryStoreAdapter
+from nanobot.memory.vector.settings import VectorSettings
+from nanobot.memory.vector.store import VectorStore
 
 
 class _FakeVector:
@@ -159,3 +161,122 @@ def test_limit_is_respected(tmp_path):
     db = _db(tmp_path, [("m1", "a"), ("m2", "b"), ("m3", "c")])
     adapter = MemoryStoreAdapter(db, vector_store=_FakeVector([("m1", .9), ("m2", .8), ("m3", .7)]))
     assert len(adapter.search_semantic_scored("查询", limit=2)) == 2
+
+
+def test_zero_and_nonfinite_vector_scores_cannot_recall(tmp_path):
+    db = _db(tmp_path, [("m1", "无关正文"), ("m2", "另一正文")])
+    vector = _FakeVector([("m1", 0.0), ("m2", float("nan"))])
+    assert MemoryStoreAdapter(db, vector_store=vector).search_semantic_scored("查询") == []
+
+
+def test_vector_score_floor_allows_question_paraphrases(tmp_path):
+    db = _db(tmp_path, [("calendar", "归档时保留审批批次"), ("unrelated", "记录当日摘要")])
+    vector = _FakeVector([("calendar", .48), ("unrelated", .39)])
+    adapter = MemoryStoreAdapter(db, vector_store=vector)
+
+    assert adapter.search_semantic_scored("同步") == []
+    assert adapter.search_semantic_scored("档案系统 记录分类 履历备份") == []
+    results = adapter.search_semantic_scored("发生变动后怎么保留历史？")
+    assert [(memory.id, score) for memory, score in results] == [("calendar", .5)]
+
+
+def test_compound_keywords_need_structured_evidence_for_moderate_vector_hits(tmp_path):
+    db = _db(tmp_path, [("supported", "默认使用无糖配方"), ("unsupported", "记录当日摘要")])
+    with db.connect() as conn:
+        conn.execute("UPDATE memories SET predicate = '咖啡偏好' WHERE id = 'supported'")
+    vector = _FakeVector([("unsupported", .59), ("supported", .48)])
+
+    hits = MemoryStoreAdapter(db, vector_store=vector).search_semantic_scored("咖啡 甜度")
+    assert [(memory.id, score) for memory, score in hits] == [("supported", .5)]
+
+
+def test_rejected_vector_hits_do_not_take_rank_or_erase_lexical_hit(tmp_path):
+    db = _db(tmp_path, [("other", "无关"), ("weak", "creating art"), ("good", "无关")])
+    with db.connect() as conn:
+        conn.execute("UPDATE memories SET workspace_id = 'other' WHERE id = 'other'")
+    vector = _FakeVector([("other", .99), ("weak", .59), ("good", .88), ("good", .87)])
+    scored = MemoryStoreAdapter(db, vector_store=vector).search_semantic_scored(
+        "creating", limit=2, workspace_ids=("default",)
+    )
+    assert [(m.id, s) for m, s in scored] == [("good", .5), ("weak", .5)]
+
+
+def test_expired_vector_hit_does_not_shift_next_rank(tmp_path):
+    db = _db(tmp_path, [("old", "无关"), ("live", "无关")])
+    with db.connect() as conn:
+        conn.execute("UPDATE memories SET expires_at = '2020-01-01' WHERE id = 'old'")
+    scored = MemoryStoreAdapter(
+        db, vector_store=_FakeVector([("old", .99), ("live", .88)])
+    ).search_semantic_scored("查询")
+    assert [(m.id, s) for m, s in scored] == [("live", .5)]
+
+
+def test_candidate_window_has_floor_and_cap(tmp_path):
+    db = _db(tmp_path, [])
+
+    class _WindowVector(_FakeVector):
+        def search(self, query, *, limit=15):
+            self.limits.append(limit)
+            return []
+
+    vector = _WindowVector([])
+    vector.limits = []
+    adapter = MemoryStoreAdapter(db, vector_store=vector)
+    adapter.search_semantic_scored("x", limit=1)
+    adapter.search_semantic_scored("x", limit=100)
+    assert vector.limits == [20, 150]
+
+
+def test_vector_window_is_applied_after_sqlite_validation(tmp_path, monkeypatch):
+    expired = [f"old-{number}" for number in range(20)]
+    db = _db(tmp_path, [(mid, "无关") for mid in [*expired, "live"]])
+    with db.connect() as conn:
+        conn.execute("UPDATE memories SET expires_at = '2020-01-01' WHERE id LIKE 'old-%'")
+
+    store = VectorStore(VectorSettings(), workspace=tmp_path)
+
+    def search(_query, *, limit, overfetch, **_filters):
+        assert limit == 20
+        assert overfetch == 20
+        return [(mid, .95) for mid in expired] + [("live", .80)]
+
+    monkeypatch.setattr(store, "search", search)
+    scored = MemoryStoreAdapter(db, vector_store=store).search_semantic_scored("查询", limit=1)
+    assert [(memory.id, score) for memory, score in scored] == [("live", .5)]
+
+
+def test_vector_candidates_use_one_authority_query(tmp_path, monkeypatch):
+    db = _db(tmp_path, [("m1", "alpha"), ("m2", "beta")])
+    vector = _FakeVector([("m1", .9), ("m2", .8), ("ghost", .99)])
+    queries: list[str] = []
+    original_connect = MemoryDatabase.connect
+
+    def counting_connect(database):
+        manager = original_connect(database)
+        connection = manager.__enter__()
+
+        class _CountingConnection:
+            def execute(self, sql, params=()):
+                queries.append(sql)
+                return connection.execute(sql, params)
+
+            def __getattr__(self, name):
+                return getattr(connection, name)
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return manager.__exit__(*args)
+
+        return _CountingConnection()
+
+    monkeypatch.setattr(MemoryDatabase, "connect", counting_connect)
+    adapter = MemoryStoreAdapter(db, vector_store=vector)
+    scored = adapter.search_semantic_scored("查询", limit=5)
+    assert [memory.id for memory, _score in scored] == ["m1", "m2"]
+    authority_queries = [
+        sql for sql in queries
+        if "FROM candidates CROSS JOIN memories" in sql
+    ]
+    assert len(authority_queries) == 2  # visible batch + one diagnostic batch

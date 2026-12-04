@@ -71,14 +71,15 @@ def test_smart_recall_uses_active_vector_store(database, monkeypatch):
 
 
 def test_keyword_type_filter_is_pushed_before_limit(database, monkeypatch):
-    original = repository.search_memories
+    original = repository.search_lexical_recall
     seen = {}
 
     def wrapped(conn, query, **kwargs):
         seen["type"] = kwargs.get("type")
+        seen["limit"] = kwargs.get("limit")
         return original(conn, query, **kwargs)
 
-    monkeypatch.setattr(repository, "search_memories", wrapped)
+    monkeypatch.setattr(repository, "search_lexical_recall", wrapped)
     rows = recall_semantic(
         database,
         "红茶",
@@ -87,7 +88,39 @@ def test_keyword_type_filter_is_pushed_before_limit(database, monkeypatch):
         workspace_ids=("default",),
     )
     assert seen["type"] is MemoryType.PREFERENCE
+    assert seen["limit"] == 10
     assert [memory.id for memory, _score in rows] == ["a"]
+
+
+def test_smart_passes_actual_request_limit_to_adapter(database, monkeypatch):
+    seen = {}
+
+    def fake_search(self, query, **kwargs):
+        seen["query"] = query
+        seen["limit"] = kwargs["limit"]
+        return []
+
+    monkeypatch.setattr(
+        "nanobot.memory.retrieval.store_adapter.MemoryStoreAdapter.search_semantic_scored",
+        fake_search,
+    )
+    recall_semantic(database, "红茶", mode="smart", limit=2)
+    assert seen["limit"] == 2
+
+
+def test_query_is_bounded_before_shared_recall(database, monkeypatch):
+    seen = {}
+
+    def fake_search(self, query, **kwargs):
+        seen["query"] = query
+        return []
+
+    monkeypatch.setattr(
+        "nanobot.memory.retrieval.store_adapter.MemoryStoreAdapter.search_semantic_scored",
+        fake_search,
+    )
+    recall_semantic(database, "x" * 500, mode="smart", limit=2)
+    assert seen["query"] == "x" * 200
 
 
 @pytest.mark.asyncio

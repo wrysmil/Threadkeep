@@ -48,6 +48,14 @@ def test_semantic_recall_route_rejects_empty_query():
     assert result.status == 400
 
 
+def test_semantic_recall_route_rejects_overlong_query():
+    result = MemorySettingsHandler(_ops(semantic_recall=lambda **_: {})).handle(
+        "semantic-recall", SettingsRequest(query={"q": ["x" * 201]}),
+    )
+    assert result.status == 400
+    assert result.error is not None and "200" in result.error
+
+
 def test_semantic_recall_route_preserves_invalid_zero_limit(tmp_path):
     operations = build_memory_operations(workspace_id="default", workspace_path=tmp_path)
     result = MemorySettingsHandler(operations).handle(
