@@ -130,6 +130,29 @@ async def test_add_attaches_written_receipt(database):
     assert receipt["memory_id"]
 
 
+async def test_duplicate_add_attaches_unchanged_receipt(database):
+    tool = _tool(database)
+    await _run(tool, action="add", target="user", content="回复先给结论")
+    result = await _run(tool, action="add", target="user", content="回复先给结论")
+    assert not result.is_error
+    assert result.receipt["status"] == "unchanged"
+    assert result.receipt["summary"] == "回复先给结论"
+
+
+async def test_identical_replace_attaches_unchanged_receipt(database):
+    tool = _tool(database)
+    await _run(tool, action="add", target="user", content="回复先给结论")
+    result = await _run(
+        tool,
+        action="replace",
+        target="user",
+        old_text="回复先给结论",
+        content="回复先给结论",
+    )
+    assert not result.is_error
+    assert result.receipt["status"] == "unchanged"
+
+
 async def test_remove_attaches_removed_summary(database):
     tool = _tool(database)
     await _run(tool, action="add", target="memory", content="旧规则")

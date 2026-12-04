@@ -18,12 +18,21 @@ const MEMORY_WRITE_TOOLS = new Set([
 ]);
 
 const LAYERS = new Set<string>(["runtime", "semantic", "document"]);
-const STATUSES = new Set<string>(["written", "unchanged", "skipped", "failed"]);
+const STATUSES = new Set<string>(["written", "unchanged", "skipped", "failed", "unknown"]);
 
 function layerForTool(tool: string): MemoryReceipt["layer"] {
   if (tool.startsWith("document_")) return "document";
   if (tool === "runtime_memory") return "runtime";
   return "semantic";
+}
+
+function actionForTool(tool: string, args: Record<string, unknown>): string {
+  if (tool === "memory_delete") return "delete";
+  if (tool === "memory_space_forget") return "forget";
+  if (tool === "document_create") return "create";
+  if (tool === "document_manage" && typeof args.action === "string") return args.action;
+  if (tool === "runtime_memory" && typeof args.action === "string") return args.action;
+  return "write";
 }
 
 function structuredReceipt(event: ToolProgressEvent): MemoryReceipt | null {
@@ -57,21 +66,24 @@ function fallbackReceipt(event: ToolProgressEvent, tool: string): MemoryReceipt 
 
   const text = typeof event.result === "string" ? event.result : "";
   const args = (event.arguments ?? {}) as Record<string, unknown>;
+  const action = actionForTool(tool, args);
   const summary =
     typeof args.content === "string" && args.content.trim()
       ? args.content.trim().slice(0, SUMMARY_LIMIT)
       : text.trim().slice(0, SUMMARY_LIMIT);
-  const status = /已记住|已删除|已遗忘/.test(text)
-    ? "written"
-    : /未删除任何内容|没有找到与/.test(text)
-      ? "skipped"
-      : /已经在记忆库里|重复/.test(text)
-        ? "unchanged"
-        : /未写入|拒绝|失败/.test(text)
-          ? "failed"
-          : null;
-  if (!status || !summary) return null;
-  return { layer, action: "write", status, summary };
+  const status = /此前被用户删除过|已按遗忘登记拒绝/.test(text)
+    ? "skipped"
+    : /未写入|拒绝|失败|not saved|refused|failed/i.test(text)
+      ? "failed"
+      : /未删除任何内容|没有找到与|nothing to delete|no matching/i.test(text)
+        ? "skipped"
+        : /已经在记忆库里|重复|already (?:saved|exists)|duplicate/i.test(text)
+          ? "unchanged"
+          : /已记住|已删除|已遗忘|remembered|deleted|forgotten|\bsaved\b|entry (?:added|replaced|removed)/i.test(text)
+            ? "written"
+            : "unknown";
+  if (!summary) return null;
+  return { layer, action, status, summary };
 }
 
 export function buildMemoryReceipts(messages: UIMessage[]): MemoryReceiptItem[] {

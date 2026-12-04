@@ -80,7 +80,7 @@ describe("buildMemoryReceipts", () => {
         },
       ]),
     ]);
-    expect(items.map((item) => item.status)).toEqual(["skipped", "failed"]);
+    expect(items.map((item) => item.status)).toEqual(["skipped", "skipped"]);
     expect(items[1].summary).toBe("不吃香菜");
   });
 
@@ -119,7 +119,7 @@ describe("buildMemoryReceipts", () => {
     expect(items[0].summary).toBe("偏好简洁");
   });
 
-  it("drops an invalid receipt when no text status can be inferred", () => {
+  it("falls back to legacy English success text when the structured receipt is invalid", () => {
     const items = buildMemoryReceipts([
       message([
         {
@@ -132,7 +132,26 @@ describe("buildMemoryReceipts", () => {
         },
       ]),
     ]);
-    expect(items).toHaveLength(0);
+    expect(items).toHaveLength(1);
+    expect(items[0].status).toBe("written");
+    expect(items[0].summary).toBe("x");
+  });
+
+  it("keeps unknown legacy outcomes visible without inventing a status", () => {
+    const items = buildMemoryReceipts([
+      message([
+        {
+          phase: "end",
+          call_id: "c12",
+          name: "memory_space_remember",
+          arguments: { content: "待确认" },
+          result: "Operation completed.",
+        },
+      ]),
+    ]);
+    expect(items).toHaveLength(1);
+    expect(items[0].status).toBe("unknown");
+    expect(items[0].summary).toBe("待确认");
   });
 
   it("keeps the last phase for a repeated call id", () => {

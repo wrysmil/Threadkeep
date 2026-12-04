@@ -154,13 +154,14 @@ class RuntimeMemoryTool(Tool):
             or ""
         )
         entry = cast(dict[str, Any], receipt.get("entry") or {})
+        status = "unchanged" if receipt.get("unchanged") else "written"
         return ToolResult(
             json.dumps(receipt, ensure_ascii=False),
             receipt=_memory_receipt(
                 action=action,
                 target=target,
                 workspace_id=workspace_id,
-                status="written",
+                status=status,
                 summary=str(summary),
                 memory_id=entry.get("id"),
             ),

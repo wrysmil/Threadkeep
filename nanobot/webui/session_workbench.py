@@ -296,6 +296,7 @@ def session_workbench_payload(
             unavailable("session_memories")
 
     runtime_reader = getattr(memory_operations, "runtime_memory_for_session", None)
+    runtime_memory_truncated = 0
     if runtime_reader is None:
         limitations.append("runtime_memory_unavailable")
     else:
@@ -309,12 +310,14 @@ def session_workbench_payload(
                 ("profile", "runtime_memory:user"),
                 ("rules", "runtime_memory:memory"),
             ):
+                runtime_shown = 0
                 for row in _rows(projection.get(key), 20):
                     content = _text(row.get("content"))
                     memory_id = _text(row.get("id"), 100)
                     if not content or not memory_id or memory_id in seen:
                         continue
                     seen.add(memory_id)
+                    runtime_shown += 1
                     row_workspace = _text(row.get("workspace_id"), 64) or "default"
                     memories.append({
                         "id": memory_id,
@@ -331,6 +334,10 @@ def session_workbench_payload(
                             str(item) for item in cast(list[Any], row.get("branches") or [])
                         ][:8],
                     })
+                counts = projection.get("counts")
+                total = counts.get(key) if isinstance(counts, dict) else None
+                if isinstance(total, int):
+                    runtime_memory_truncated += max(0, total - runtime_shown)
         except Exception:
             unavailable("runtime_memory")
 
@@ -369,4 +376,5 @@ def session_workbench_payload(
             "goal": goal, "tasks": tasks, "plan": plan, "agents": agents,
             "memories": memories, "skills": projected_skills, "mcp": mcp,
             "knowledge": _knowledge_activity(session),
+            "runtime_memory_truncated": runtime_memory_truncated,
             "limitations": list(dict.fromkeys(limitations))}

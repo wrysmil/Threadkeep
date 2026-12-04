@@ -3,7 +3,11 @@ import { useTranslation } from "react-i18next";
 import { Brain, ChevronRight } from "lucide-react";
 
 import { WorkbenchBadge } from "@/components/workbench/workbench-parts";
-import { buildMemoryReceipts, countWrittenReceipts } from "@/lib/memory-receipts";
+import {
+  buildMemoryReceipts,
+  countWrittenReceipts,
+  type MemoryReceiptItem,
+} from "@/lib/memory-receipts";
 import type { MemoryReceipt, UIMessage } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -14,23 +18,47 @@ const LAYER_LABEL: Record<MemoryReceipt["layer"], [string, string]> = {
 };
 
 const STATUS_LABEL: Record<MemoryReceipt["status"], [string, string]> = {
-  written: ["已写入", "Saved"],
+  written: ["已完成", "Done"],
   unchanged: ["已存在", "Already saved"],
   skipped: ["未写入", "Skipped"],
   failed: ["失败", "Failed"],
+  unknown: ["状态未知", "Unknown"],
 };
+
+const ACTION_LABEL: Record<string, [string, string]> = {
+  add: ["新增", "Added"],
+  create: ["新增", "Created"],
+  remember: ["新增", "Added"],
+  replace: ["更新", "Updated"],
+  update: ["更新", "Updated"],
+  remove: ["删除", "Deleted"],
+  delete: ["删除", "Deleted"],
+  forget: ["遗忘", "Forgotten"],
+  archive: ["归档", "Archived"],
+};
+
+function actionLabel(item: MemoryReceiptItem, zh: boolean): string {
+  if (item.status === "written") {
+    const label = ACTION_LABEL[item.action];
+    if (label) return label[zh ? 0 : 1];
+  }
+  return STATUS_LABEL[item.status]?.[zh ? 0 : 1] ?? item.status;
+}
 
 export function MemoryReceiptBar({ messages }: { messages: UIMessage[] }) {
   const { i18n } = useTranslation();
-  const zh = i18n.language.startsWith("zh");
+  const zh = (i18n.resolvedLanguage ?? i18n.language ?? "").startsWith("zh");
   const listId = useId();
   const receipts = useMemo(() => buildMemoryReceipts(messages), [messages]);
   const [open, setOpen] = useState(false);
 
   if (!receipts.length) return null;
 
-  const written = countWrittenReceipts(receipts);
-  const others = receipts.length - written;
+  const changed = countWrittenReceipts(receipts);
+  const failed = receipts.filter((item) => item.status === "failed").length;
+  const silent = receipts.filter(
+    (item) => item.status === "unchanged" || item.status === "skipped",
+  ).length;
 
   return (
     <div data-testid="memory-receipt-bar" className="mt-2 w-full max-w-[45rem]">
@@ -46,11 +74,16 @@ export function MemoryReceiptBar({ messages }: { messages: UIMessage[] }) {
           {zh ? "本回合记忆" : "Memory this turn"}
         </span>
         <span className="shrink-0 whitespace-nowrap tabular-nums">
-          {zh ? `写入 ${written}` : `${written} written`}
+          {zh ? `变更 ${changed}` : `${changed} changed`}
         </span>
-        {others > 0 ? (
+        {silent > 0 ? (
           <span className="min-w-0 truncate whitespace-nowrap text-[11px] tabular-nums text-foreground/60">
-            {zh ? `另有 ${others} 条未写入` : `${others} not written`}
+            {zh ? `另有 ${silent} 条未变更` : `${silent} unchanged`}
+          </span>
+        ) : null}
+        {failed > 0 ? (
+          <span className="shrink-0 whitespace-nowrap text-[11px] tabular-nums text-destructive dark:text-red-400">
+            {zh ? `失败 ${failed}` : `${failed} failed`}
           </span>
         ) : null}
         <span aria-hidden className="ml-auto hidden h-px w-6 shrink-0 bg-border/70 sm:block" />
@@ -75,7 +108,7 @@ export function MemoryReceiptBar({ messages }: { messages: UIMessage[] }) {
                 </span>
               </WorkbenchBadge>
               <span className="shrink-0 text-[10px] text-foreground/60">
-                {STATUS_LABEL[item.status]?.[zh ? 0 : 1] ?? item.status}
+                {actionLabel(item, zh)}
               </span>
               <span
                 className={cn(

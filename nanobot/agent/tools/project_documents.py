@@ -108,10 +108,12 @@ class _ProjectDocumentTool(Tool):
             return _error(exc.code, str(exc))
         except (OSError, ValueError):
             return _error("STORAGE_UNAVAILABLE", "无法完成项目文档操作")
-        return ToolResult(
-            json.dumps(result, ensure_ascii=False),
-            receipt=_document_receipt(method, result),
+        receipt = (
+            _document_receipt(method, result)
+            if method in {"create", "update", "archive"}
+            else None
         )
+        return ToolResult(json.dumps(result, ensure_ascii=False), receipt=receipt)
 
     @staticmethod
     def _state() -> ProjectDocumentTurnState | None:

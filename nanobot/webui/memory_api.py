@@ -1214,6 +1214,7 @@ def runtime_memory_for_session_payload(
     return {
         "profile": [runtime_memory_payload(row) for row in profile[-limit:]],
         "rules": [runtime_memory_payload(row) for row in rules[-limit:]],
+        "counts": {"profile": len(profile), "rules": len(rules)},
     }
 
 

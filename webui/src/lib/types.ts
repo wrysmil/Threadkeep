@@ -369,7 +369,7 @@ export interface GoalStateWsPayload {
 export interface MemoryReceipt {
   layer: "runtime" | "semantic" | "document";
   action: string;
-  status: "written" | "unchanged" | "skipped" | "failed";
+  status: "written" | "unchanged" | "skipped" | "failed" | "unknown";
   summary: string;
   target?: string | null;
   memory_id?: string | null;

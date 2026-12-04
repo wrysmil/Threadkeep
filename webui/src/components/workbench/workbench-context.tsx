@@ -3,6 +3,12 @@ import { useTranslation } from "react-i18next";
 import type { SessionWorkbenchSnapshot } from "./session-workbench-api";
 import { WorkbenchBadge, WorkbenchEmpty, WorkbenchSection, useWorkbenchText } from "./workbench-parts";
 
+const IMPORTANCE_LABEL: Record<string, [string, string]> = {
+  critical: ["关键", "Critical"],
+  normal: ["普通", "Normal"],
+  low: ["低", "Low"],
+};
+
 export function WorkbenchMemories({ snapshot, onOpenFilePreview }: {
   snapshot: SessionWorkbenchSnapshot | null; onOpenFilePreview?: (path: string) => void;
 }) {
@@ -17,6 +23,14 @@ export function WorkbenchMemories({ snapshot, onOpenFilePreview }: {
   };
   return <div className="px-4 py-3">
     <p className="mb-3 text-[11px] leading-5 text-muted-foreground">{text("区分任务中的上下文与已保存的长期记忆。", "Working context and saved long-term memories are shown separately.")}</p>
+    {(snapshot?.runtime_memory_truncated ?? 0) > 0 ? (
+      <p className="mb-3 text-[11px] leading-5 text-muted-foreground">
+        {text(
+          `另有 ${snapshot?.runtime_memory_truncated ?? 0} 条运行时记忆未显示`,
+          `${snapshot?.runtime_memory_truncated ?? 0} more runtime memories not shown`,
+        )}
+      </p>
+    ) : null}
     {memories.length ? <ul className="space-y-3">{memories.map((memory) => <li key={memory.id} className="rounded-md border border-border/55 bg-background/60 p-3">
       <div className="mb-2 flex flex-wrap items-center gap-1.5">
         <WorkbenchBadge>{memory.kind === "working" ? text("工作记忆", "Working memory") : text("长期记忆", "Long-term memory")}</WorkbenchBadge>
@@ -24,10 +38,17 @@ export function WorkbenchMemories({ snapshot, onOpenFilePreview }: {
         {memory.kind === "working" && memory.source === "runtime_memory:memory" && <WorkbenchBadge>{text("本项目工作规则", "Project rules")}</WorkbenchBadge>}
         {memory.kind === "working" && memory.importance && <span className={memory.importance === "critical"
           ? "inline-flex shrink-0 rounded border border-amber-500/50 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-700 dark:text-amber-400"
-          : "inline-flex shrink-0 rounded border border-border/60 bg-muted/40 px-1.5 py-0.5 text-[10px] font-normal text-muted-foreground"}>{memory.importance}</span>}
+          : "inline-flex shrink-0 rounded border border-border/60 bg-muted/40 px-1.5 py-0.5 text-[10px] font-normal text-muted-foreground"}>{(() => {
+          const label = IMPORTANCE_LABEL[memory.importance];
+          return label ? text(label[0], label[1]) : memory.importance;
+        })()}</span>}
         {memory.kind === "working" && memory.branches?.length ? (
-          <span className="text-[10px] text-muted-foreground [overflow-wrap:anywhere]">
-            {text("仅分支", "Branches")} {memory.branches.join(", ")}
+          <span
+            className="text-[10px] text-muted-foreground [overflow-wrap:anywhere]"
+            title={memory.branches.join(", ")}
+          >
+            {text("仅分支", "Branches")} {memory.branches.slice(0, 2).join(", ")}
+            {memory.branches.length > 2 ? ` +${memory.branches.length - 2}` : ""}
           </span>
         ) : null}
         <span className="text-[10px] text-muted-foreground">{memory.persisted ? text("已持久化", "Saved") : text("尚未持久化", "Not persisted")}</span>

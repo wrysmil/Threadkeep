@@ -97,7 +97,9 @@ describe("generic tool activity semantics", () => {
     ['runtime_memory({"action":"add","target":"user","content":"回复先给结论"})', "Wrote memory", "回复先给结论"],
     ['add_memory({"content":"用户偏好简洁","type":"preference"})', "Wrote memory", "用户偏好简洁"],
     ['memory_space_remember({"content":"用户偏好简洁"})', "Wrote memory", "用户偏好简洁"],
-    ['memory_delete({"query":"旧偏好"})', "Wrote memory", ""],
+    ['memory_delete({"query":"旧偏好"})', "Forgot memory", ""],
+    ['memory_space_forget({"query":"旧偏好"})', "Forgot memory", ""],
+    ['document_create({"title":"发布规则","content":"# 内容"})', "Updated project documents", ""],
   ])("describes memory write %s", (line, label, detail) => {
     const presentation = describeRun(line);
     expect(presentation.label).toBe(label);

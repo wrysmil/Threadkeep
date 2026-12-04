@@ -10,6 +10,7 @@ export type ToolFamily =
   | "read"
   | "memory"
   | "memory-write"
+  | "document"
   | "knowledge"
   | "generic";
 
@@ -86,6 +87,12 @@ const MEMORY_WRITE_TOOLS = new Set([
   "memory_delete",
   "memory_space_forget",
 ]);
+const DOCUMENT_TOOLS = new Set([
+  "document_search",
+  "document_create",
+  "document_manage",
+  "document_read",
+]);
 const KNOWLEDGE_TOOLS = new Set(["knowledge_search", "knowledge_read"]);
 const EXCLUDED_TOOL_PREFIXES = ["mcp_"];
 const EXCLUDED_TOOLS = new Set([
@@ -115,7 +122,7 @@ export function parseGenericToolTrace(line: string): GenericToolTrace | null {
   return {
     name: call.name,
     family,
-    groupKey: family === "generic" || family === "knowledge" || family === "memory-write"
+    groupKey: family === "generic" || family === "knowledge" || family === "memory-write" || family === "document"
       ? `${family}:${call.name}`
       : `${family}:${collectedSource ? "collected" : "workspace"}`,
     fields,
@@ -216,6 +223,7 @@ function toolFamily(name: string): ToolFamily {
   if (LIST_TOOLS.has(name)) return "list";
   if (READ_TOOLS.has(name)) return "read";
   if (MEMORY_WRITE_TOOLS.has(name)) return "memory-write";
+  if (DOCUMENT_TOOLS.has(name)) return "document";
   if (MEMORY_TOOLS.has(name)) return "memory";
   if (KNOWLEDGE_TOOLS.has(name)) return "knowledge";
   return "generic";
@@ -326,10 +334,31 @@ function activityLabel(
     );
   }
   if (family === "memory-write") {
+    if (name === "memory_delete" || name === "memory_space_forget") {
+      return copy(
+        ["正在遗忘记忆", "Forgetting memory"],
+        ["已遗忘记忆", "Forgot memory"],
+        ["遗忘记忆失败", "Could not forget memory"],
+      );
+    }
     return copy(
       ["正在写入记忆", "Writing memory"],
       ["已写入记忆", "Wrote memory"],
       ["写入记忆失败", "Could not write memory"],
+    );
+  }
+  if (family === "document") {
+    if (name === "document_search" || name === "document_read") {
+      return copy(
+        ["正在检索项目文档", "Searching project documents"],
+        ["已检索项目文档", "Searched project documents"],
+        ["检索项目文档失败", "Could not search project documents"],
+      );
+    }
+    return copy(
+      ["正在更新项目文档", "Updating project documents"],
+      ["已更新项目文档", "Updated project documents"],
+      ["更新项目文档失败", "Could not update project documents"],
     );
   }
   if (family === "knowledge") {

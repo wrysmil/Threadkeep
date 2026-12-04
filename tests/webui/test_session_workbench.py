@@ -392,3 +392,23 @@ def test_workbench_runtime_memory_unavailable_is_reported(tmp_path):
     result = session_workbench_payload(session, memory_operations=memory)
     assert result["memories"] == []
     assert "runtime_memory_unavailable" in result["limitations"]
+
+
+def test_workbench_reports_truncated_runtime_memory(tmp_path):
+    from nanobot.webui.session_workbench import session_workbench_payload
+
+    session = SessionManager(tmp_path).get_or_create("websocket:a")
+    memory = SimpleNamespace(
+        list_memories_by_session=MagicMock(return_value={"items": []}),
+        runtime_memory_for_session=MagicMock(return_value={
+            "profile": [
+                {"id": f"u{index}", "content": f"画像 {index}", "importance": "normal",
+                 "workspace_id": "default", "branches": [], "updated_at": "now"}
+                for index in range(20)
+            ],
+            "rules": [],
+            "counts": {"profile": 25, "rules": 3},
+        }),
+    )
+    result = session_workbench_payload(session, memory_operations=memory)
+    assert result["runtime_memory_truncated"] == 8

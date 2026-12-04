@@ -92,6 +92,7 @@ async def test_search_is_limited_to_one_per_turn():
     first = await _run(tool, ctx=ctx, query="网关")
     second = await _run(tool, ctx=ctx, query="部署")
     assert not first.is_error
+    assert first.receipt is None
     assert second.is_error and "SEARCH_LIMIT_REACHED" in str(second)
     assert [name for name, _ in service.calls] == ["search"]
 
