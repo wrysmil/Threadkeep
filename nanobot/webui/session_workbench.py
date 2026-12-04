@@ -54,6 +54,34 @@ def _task(row: dict[str, Any]) -> dict[str, str] | None:
     return {"id": step_id, "title": title, "status": status, "source": "plan"}
 
 
+def _session_project_path(session: Session) -> str | None:
+    metadata = getattr(session, "metadata", None)
+    scope = metadata.get("workspace_scope") if isinstance(metadata, dict) else None
+    project_path = scope.get("project_path") if isinstance(scope, dict) else None
+    return project_path if isinstance(project_path, str) and project_path.strip() else None
+
+
+def _git_branch(path: str | None) -> str | None:
+    if not path:
+        return None
+    try:
+        import subprocess
+
+        result = subprocess.run(
+            ["git", "-C", path, "rev-parse", "--abbrev-ref", "HEAD"],
+            capture_output=True,
+            text=True,
+            timeout=2,
+            check=False,
+        )
+    except Exception:
+        return None
+    name = result.stdout.strip()
+    if result.returncode != 0 or not name or name == "HEAD":
+        return None
+    return name
+
+
 def _observed_tools(session: Session) -> tuple[Counter[str], set[str]]:
     """Count calls; successful Skill file reads are evidence of actual usage."""
     calls: Counter[str] = Counter()
@@ -231,6 +259,7 @@ def session_workbench_payload(
             unavailable("subagent_executions")
 
     memories: list[dict[str, Any]] = []
+    seen: set[str] = set()
     resolver = memory_operations.list_memories_by_session if memory_operations else None
     if resolver is None:
         limitations.append("memory_unavailable")
@@ -241,7 +270,6 @@ def session_workbench_payload(
                 session_id=session.key, limit=20,
                 workspace_ids=memory_visibility_ids(workspace_id),
             ).get("items", [])
-            seen: set[str] = set()
             for row in _rows(rows, 20):
                 content = _text(row.get("content"))
                 memory_id = _text(row.get("id"), 100)
@@ -262,6 +290,43 @@ def session_workbench_payload(
                 })
         except Exception:
             unavailable("session_memories")
+
+    runtime_reader = getattr(memory_operations, "runtime_memory_for_session", None)
+    if runtime_reader is None:
+        limitations.append("runtime_memory_unavailable")
+    else:
+        try:
+            projection = runtime_reader(
+                workspace_ids=memory_visibility_ids(session_memory_workspace_id(session)),
+                branch=_git_branch(_session_project_path(session)),
+                limit=20,
+            )
+            for key, source in (
+                ("profile", "runtime_memory:user"),
+                ("rules", "runtime_memory:memory"),
+            ):
+                for row in _rows(projection.get(key), 20):
+                    content = _text(row.get("content"))
+                    memory_id = _text(row.get("id"), 100)
+                    if not content or not memory_id or memory_id in seen:
+                        continue
+                    seen.add(memory_id)
+                    row_workspace = _text(row.get("workspace_id"), 64) or "default"
+                    memories.append({
+                        "id": memory_id,
+                        "kind": "working",
+                        "title": content[:80],
+                        "content": content,
+                        "source": source,
+                        "updated_at": _text(row.get("updated_at"), 80) or None,
+                        "persisted": True,
+                        "workspace_id": row_workspace,
+                        "is_global": row_workspace == "default",
+                        "importance": _text(row.get("importance"), 20) or None,
+                        "branches": [str(item) for item in (row.get("branches") or [])][:8],
+                    })
+        except Exception:
+            unavailable("runtime_memory")
 
     calls, used_skills = _observed_tools(session)
     projected_skills: list[dict[str, str]] = []

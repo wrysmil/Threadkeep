@@ -356,3 +356,39 @@ async def test_workbench_get_auth_namespace_missing_and_real_persisted_plan(tmp_
         assert response.status_code == status
         if status == 200:
             assert json.loads(response.body)["tasks"][0]["title"] == "真实计划"
+
+
+def test_workbench_projects_runtime_memory_for_session_scope(tmp_path):
+    from nanobot.webui.session_workbench import session_workbench_payload
+
+    session = SessionManager(tmp_path).get_or_create("websocket:a")
+    memory = SimpleNamespace(
+        list_memories_by_session=MagicMock(return_value={"items": []}),
+        runtime_memory_for_session=MagicMock(return_value={
+            "profile": [{"id": "u1", "content": "回复先给结论", "importance": "critical",
+                         "workspace_id": "default", "branches": [], "updated_at": "now"}],
+            "rules": [{"id": "r1", "content": "合并前跑回归", "importance": "normal",
+                       "workspace_id": "default", "branches": ["main"], "updated_at": "now"}],
+        }),
+    )
+    result = session_workbench_payload(session, memory_operations=memory)
+    runtime_items = [row for row in result["memories"] if row["kind"] == "working"]
+    assert [row["source"] for row in runtime_items] == [
+        "runtime_memory:user", "runtime_memory:memory",
+    ]
+    assert runtime_items[0]["importance"] == "critical"
+    assert runtime_items[1]["branches"] == ["main"]
+    assert all(row["persisted"] for row in runtime_items)
+    memory.runtime_memory_for_session.assert_called_once_with(
+        workspace_ids=("default",), branch=None, limit=20,
+    )
+
+
+def test_workbench_runtime_memory_unavailable_is_reported(tmp_path):
+    from nanobot.webui.session_workbench import session_workbench_payload
+
+    session = SessionManager(tmp_path).get_or_create("websocket:a")
+    memory = SimpleNamespace(list_memories_by_session=MagicMock(return_value={"items": []}))
+    result = session_workbench_payload(session, memory_operations=memory)
+    assert result["memories"] == []
+    assert "runtime_memory_unavailable" in result["limitations"]

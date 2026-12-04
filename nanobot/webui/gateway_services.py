@@ -258,6 +258,9 @@ def build_memory_operations(
         runtime_memory_list=partial(memory_api.runtime_memory_list_payload, services),
         runtime_memory_upsert=partial(memory_api.runtime_memory_upsert_payload, services),
         runtime_memory_delete=partial(memory_api.runtime_memory_delete_payload, services),
+        runtime_memory_for_session=partial(
+            memory_api.runtime_memory_for_session_payload, services
+        ),
         project_documents_workspaces=document_workspaces,
         project_documents_list=partial(document_operation, project_documents_api.list_project_documents),
         project_document_detail=partial(document_operation, project_documents_api.project_document_detail),

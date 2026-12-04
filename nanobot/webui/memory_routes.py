@@ -55,6 +55,8 @@ class MemorySettingsOperations:
     runtime_memory_list: Callable[..., dict[str, Any]] | None = None
     runtime_memory_upsert: Callable[..., dict[str, Any]] | None = None
     runtime_memory_delete: Callable[..., dict[str, Any]] | None = None
+    #: 工作台用：按会话作用域投影运行时记忆（只读）。默认 None 保持旧替身可用。
+    runtime_memory_for_session: Callable[..., dict[str, Any]] | None = None
     project_documents_workspaces: Callable[[], dict[str, Any]] | None = None
     project_documents_list: Callable[..., dict[str, Any]] | None = None
     project_document_detail: Callable[..., dict[str, Any]] | None = None
