@@ -153,3 +153,50 @@ def test_memory_admin_registers_new_names_and_legacy_aliases(services):
     assert isinstance(tools["memory_space_forget"], MemoryForgetTool)
     assert {"memory_space_recall", "memory_space_related", "memory_space_link"} <= tools.keys()
     assert "memory_search" not in tools
+
+
+@pytest.mark.asyncio
+async def test_remember_attaches_written_then_unchanged_receipt(services):
+    tool = MemoryRememberTool(services)
+    first = await tool.execute(content="用户偏好简洁回复", type="preference")
+    second = await tool.execute(content="用户偏好简洁回复", type="preference")
+    assert first.receipt["layer"] == "semantic"
+    assert first.receipt["status"] == "written"
+    assert first.receipt["summary"] == "用户偏好简洁回复"
+    assert second.receipt["status"] == "unchanged"
+
+
+@pytest.mark.asyncio
+async def test_forget_preview_and_apply_receipts(services):
+    memory = _seed(services)
+    tool = MemoryForgetTool(services)
+    preview = await tool.execute(id=memory.id)
+    assert preview.receipt["status"] == "skipped"
+    token = preview.split("confirm_token=", 1)[1].strip()
+    result = await tool.execute(id=memory.id, confirm_token=token)
+    assert result.receipt["status"] == "written"
+    assert result.receipt["memory_id"] == memory.id
+
+
+@pytest.mark.asyncio
+async def test_delete_preview_and_apply_receipts(services):
+    memory = _seed(services)
+    tool = MemoryDeleteTool(services)
+    preview = await tool.execute(query="uv", dry_run=True)
+    assert preview.receipt["status"] == "skipped"
+    assert preview.receipt["action"] == "remove"
+    token = preview.split("confirm_token=", 1)[1].strip().splitlines()[0].strip()
+    result = await tool.execute(query="uv", dry_run=False, confirm_token=token)
+    assert result.receipt["status"] == "written"
+    assert "1" in result.receipt["summary"]
+    with services.database.connect() as conn:
+        assert get_memory(conn, memory.id) is None
+
+
+@pytest.mark.asyncio
+async def test_failed_write_attaches_failed_receipt(services):
+    tool = MemoryRememberTool(services)
+    result = await tool.execute(content="", type="preference")
+    assert result.is_error
+    assert result.receipt["status"] == "failed"
+    assert result.receipt["layer"] == "semantic"
