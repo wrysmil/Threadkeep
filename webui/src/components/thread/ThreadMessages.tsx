@@ -4,6 +4,7 @@ import { MessageBubble } from "@/components/MessageBubble";
 import { AgentActivityCluster, collectSubagentItems } from "@/components/thread/AgentActivityCluster";
 import { coalesceActivityMessages } from "@/components/thread/activity/activity-message-model";
 import { AssistantSelectionAction } from "@/components/thread/AssistantSelectionAction";
+import { MemoryReceiptBar } from "@/components/thread/MemoryReceiptBar";
 import { SubagentExecutionEntry, useSubagentExecutionEntryValue } from "@/components/thread/SubagentExecutionActivity";
 import { projectActivityTimeline, type TurnUnit } from "@/lib/activity-timeline";
 import {
@@ -376,17 +377,20 @@ const ThreadDisplayUnit = memo(function ThreadDisplayUnit({
         data-user-prompt-id={userPromptId}
       >
         {unit.type === "activity" ? (
-          <AgentActivityCluster
-            messages={unit.messages}
-            isTurnStreaming={isTurnStreaming}
-            retryStatus={retryStatus}
-            hasBodyBelow={hasBodyBelow}
-            turnLatencyMs={unit.turnLatencyMs}
-            startedAtMs={unit.startedAtMs}
-            cliApps={cliApps}
-            mcpPresets={mcpPresets}
-            onOpenFilePreview={onOpenFilePreview}
-          />
+          <>
+            <AgentActivityCluster
+              messages={unit.messages}
+              isTurnStreaming={isTurnStreaming}
+              retryStatus={retryStatus}
+              hasBodyBelow={hasBodyBelow}
+              turnLatencyMs={unit.turnLatencyMs}
+              startedAtMs={unit.startedAtMs}
+              cliApps={cliApps}
+              mcpPresets={mcpPresets}
+              onOpenFilePreview={onOpenFilePreview}
+            />
+            <MemoryReceiptBar messages={unit.messages} />
+          </>
         ) : (
           <>
             <MessageBubble
