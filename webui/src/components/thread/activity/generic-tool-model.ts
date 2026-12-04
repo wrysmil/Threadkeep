@@ -9,6 +9,7 @@ export type ToolFamily =
   | "list"
   | "read"
   | "memory"
+  | "memory-write"
   | "knowledge"
   | "generic";
 
@@ -28,7 +29,9 @@ interface ToolField {
     | "chat_id"
     | "session_id"
     | "handle"
-    | "ui_summary";
+    | "ui_summary"
+    | "content"
+    | "old_text";
   value: string;
 }
 
@@ -76,6 +79,13 @@ const FILE_SEARCH_TOOLS = new Set([
 const LIST_TOOLS = new Set(["list_dir", "list_directory", "list_files", "ls"]);
 const READ_TOOLS = new Set(["read", "read_file", "read_text_file"]);
 const MEMORY_TOOLS = new Set(["memory_space_recall", "memory_recall", "memory_search", "search_memory", "recall_memory"]);
+const MEMORY_WRITE_TOOLS = new Set([
+  "runtime_memory",
+  "add_memory",
+  "memory_space_remember",
+  "memory_delete",
+  "memory_space_forget",
+]);
 const KNOWLEDGE_TOOLS = new Set(["knowledge_search", "knowledge_read"]);
 const EXCLUDED_TOOL_PREFIXES = ["mcp_"];
 const EXCLUDED_TOOLS = new Set([
@@ -105,7 +115,7 @@ export function parseGenericToolTrace(line: string): GenericToolTrace | null {
   return {
     name: call.name,
     family,
-    groupKey: family === "generic" || family === "knowledge"
+    groupKey: family === "generic" || family === "knowledge" || family === "memory-write"
       ? `${family}:${call.name}`
       : `${family}:${collectedSource ? "collected" : "workspace"}`,
     fields,
@@ -167,6 +177,8 @@ function activityKicker(family: ToolFamily, name: string): string {
       return chinese ? "读取文件" : "Read";
     case "memory":
       return chinese ? "检索记忆" : "Memory";
+    case "memory-write":
+      return chinese ? "记忆写入" : "Memory write";
     case "knowledge":
       if (name === "knowledge_read") return chinese ? "扩读知识" : "Knowledge read";
       return chinese ? "检索知识库" : "Knowledge search";
@@ -203,6 +215,7 @@ function toolFamily(name: string): ToolFamily {
   if (FILE_SEARCH_TOOLS.has(name)) return "file-search";
   if (LIST_TOOLS.has(name)) return "list";
   if (READ_TOOLS.has(name)) return "read";
+  if (MEMORY_WRITE_TOOLS.has(name)) return "memory-write";
   if (MEMORY_TOOLS.has(name)) return "memory";
   if (KNOWLEDGE_TOOLS.has(name)) return "knowledge";
   return "generic";
@@ -228,6 +241,8 @@ function safeFields(args: unknown): ToolField[] {
     "session_id",
     "handle",
     "ui_summary",
+    "content",
+    "old_text",
   ] as const) {
     const value = record[key];
     if (typeof value === "string" && value.trim()) {
@@ -308,6 +323,13 @@ function activityLabel(
       ["正在检索记忆", "Searching memory"],
       ["已检索记忆", "Searched memory"],
       ["无法检索记忆", "Could not search memory"],
+    );
+  }
+  if (family === "memory-write") {
+    return copy(
+      ["正在写入记忆", "Writing memory"],
+      ["已写入记忆", "Wrote memory"],
+      ["写入记忆失败", "Could not write memory"],
     );
   }
   if (family === "knowledge") {
@@ -437,6 +459,9 @@ function activityDetail(items: GenericToolRunItem[], family: ToolFamily, name: s
   }
   if (family === "list" || family === "read") {
     return compactDetail(fieldValue(trace, "path") || fieldValue(trace, "file_path"));
+  }
+  if (family === "memory-write") {
+    return safeText(fieldValue(trace, "content") || fieldValue(trace, "old_text"));
   }
   if (family === "memory") return quote(fieldValue(trace, "query"));
   if (family === "knowledge") {
