@@ -3,6 +3,12 @@ import { useTranslation } from "react-i18next";
 import type { SessionWorkbenchSnapshot } from "./session-workbench-api";
 import { WorkbenchBadge, WorkbenchEmpty, WorkbenchSection, useWorkbenchText } from "./workbench-parts";
 
+const IMPORTANCE_LABEL: Record<string, [string, string]> = {
+  critical: ["关键", "Critical"],
+  normal: ["普通", "Normal"],
+  low: ["低", "Low"],
+};
+
 export function WorkbenchMemories({ snapshot, onOpenFilePreview }: {
   snapshot: SessionWorkbenchSnapshot | null; onOpenFilePreview?: (path: string) => void;
 }) {
@@ -17,9 +23,34 @@ export function WorkbenchMemories({ snapshot, onOpenFilePreview }: {
   };
   return <div className="px-4 py-3">
     <p className="mb-3 text-[11px] leading-5 text-muted-foreground">{text("区分任务中的上下文与已保存的长期记忆。", "Working context and saved long-term memories are shown separately.")}</p>
+    {(snapshot?.runtime_memory_truncated ?? 0) > 0 ? (
+      <p className="mb-3 text-[11px] leading-5 text-muted-foreground">
+        {text(
+          `另有 ${snapshot?.runtime_memory_truncated ?? 0} 条运行时记忆未显示`,
+          `${snapshot?.runtime_memory_truncated ?? 0} more runtime memories not shown`,
+        )}
+      </p>
+    ) : null}
     {memories.length ? <ul className="space-y-3">{memories.map((memory) => <li key={memory.id} className="rounded-md border border-border/55 bg-background/60 p-3">
       <div className="mb-2 flex flex-wrap items-center gap-1.5">
         <WorkbenchBadge>{memory.kind === "working" ? text("工作记忆", "Working memory") : text("长期记忆", "Long-term memory")}</WorkbenchBadge>
+        {memory.kind === "working" && memory.source === "runtime_memory:user" && <WorkbenchBadge>{text("用户画像", "User profile")}</WorkbenchBadge>}
+        {memory.kind === "working" && memory.source === "runtime_memory:memory" && <WorkbenchBadge>{text("本项目工作规则", "Project rules")}</WorkbenchBadge>}
+        {memory.kind === "working" && memory.importance && <span className={memory.importance === "critical"
+          ? "inline-flex shrink-0 rounded border border-amber-500/50 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-700 dark:text-amber-400"
+          : "inline-flex shrink-0 rounded border border-border/60 bg-muted/40 px-1.5 py-0.5 text-[10px] font-normal text-muted-foreground"}>{(() => {
+          const label = IMPORTANCE_LABEL[memory.importance];
+          return label ? text(label[0], label[1]) : memory.importance;
+        })()}</span>}
+        {memory.kind === "working" && memory.branches?.length ? (
+          <span
+            className="text-[10px] text-muted-foreground [overflow-wrap:anywhere]"
+            title={memory.branches.join(", ")}
+          >
+            {text("仅分支", "Branches")} {memory.branches.slice(0, 2).join(", ")}
+            {memory.branches.length > 2 ? ` +${memory.branches.length - 2}` : ""}
+          </span>
+        ) : null}
         <span className="text-[10px] text-muted-foreground">{memory.persisted ? text("已持久化", "Saved") : text("尚未持久化", "Not persisted")}</span>
       </div>
       <p className="text-xs font-medium [overflow-wrap:anywhere]">{memory.title}</p>
@@ -27,7 +58,7 @@ export function WorkbenchMemories({ snapshot, onOpenFilePreview }: {
         <summary className="cursor-pointer text-[11px] text-muted-foreground">{text("查看内容", "View content")}</summary>
         <p className="mt-2 whitespace-pre-wrap text-xs leading-5 text-muted-foreground [overflow-wrap:anywhere]">{memory.content}</p>
       </details>
-      <p className="mt-2 text-[10px] text-muted-foreground [overflow-wrap:anywhere]">{text("来源", "Source")}: {memory.source === "session_scratchpad" ? text("本会话工作记忆", "Session scratchpad") : memory.source.startsWith("episode:") ? `${text("会话经历", "Session episode")} ${memory.source.slice(8)}` : memory.source.startsWith("session:") ? text("本会话抽取", "Extracted in this session") : memory.source}</p>
+      <p className="mt-2 text-[10px] text-muted-foreground [overflow-wrap:anywhere]">{text("来源", "Source")}: {memory.source === "runtime_memory:user" ? text("用户画像", "User profile") : memory.source === "runtime_memory:memory" ? text("本项目工作规则", "Project rules") : memory.source === "session_scratchpad" ? text("本会话工作记忆", "Session scratchpad") : memory.source.startsWith("episode:") ? `${text("会话经历", "Session episode")} ${memory.source.slice(8)}` : memory.source.startsWith("session:") ? text("本会话抽取", "Extracted in this session") : memory.source}</p>
       {memory.kind === "long_term" && <span className="mt-1 block text-[10px] text-muted-foreground [overflow-wrap:anywhere]">{memory.is_global ? text("归属：全局记忆", "Ownership: global memory") : text(`归属：工作区 ${(memory.workspace_id ?? "").slice(0, 8)}`, `Ownership: workspace ${(memory.workspace_id ?? "").slice(0, 8)}`)}</span>}
       {memory.updated_at && <time dateTime={memory.updated_at} className="mt-1 block text-[10px] text-muted-foreground">{formatTime(memory.updated_at)}</time>}
       {memory.source.startsWith("/") && onOpenFilePreview && <button type="button" className="mt-2 text-[11px] text-primary hover:underline" onClick={() => onOpenFilePreview(memory.source)}>{text("打开来源文件", "Open source file")}</button>}

@@ -1194,6 +1194,30 @@ def runtime_memory_list_payload(
     }
 
 
+def runtime_memory_for_session_payload(
+    services: MemoryServices,
+    *,
+    workspace_ids: Sequence[str],
+    branch: str | None = None,
+    limit: int = 20,
+) -> dict[str, Any]:
+    """工作台用：按会话作用域投影运行时记忆（只读，不改修订号）。"""
+    from nanobot.memory.runtime import project_runtime_memory
+
+    with services.database.connect() as conn:
+        profile = project_runtime_memory(
+            conn, target="user", workspace_ids=("default",), branch=None
+        )
+        rules = project_runtime_memory(
+            conn, target="memory", workspace_ids=tuple(workspace_ids), branch=branch
+        )
+    return {
+        "profile": [runtime_memory_payload(row) for row in profile[-limit:]],
+        "rules": [runtime_memory_payload(row) for row in rules[-limit:]],
+        "counts": {"profile": len(profile), "rules": len(rules)},
+    }
+
+
 def runtime_memory_upsert_payload(
     services: MemoryServices,
     *,

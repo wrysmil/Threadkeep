@@ -145,15 +145,25 @@ class ToolResult(str):
     """String-compatible tool output with structured status."""
 
     is_error: bool
+    receipt: dict[str, Any] | None
 
-    def __new__(cls, content: str, *, is_error: bool = False) -> ToolResult:
+    def __new__(
+        cls,
+        content: str,
+        *,
+        is_error: bool = False,
+        receipt: dict[str, Any] | None = None,
+    ) -> ToolResult:
         obj = str.__new__(cls, content)
         obj.is_error = is_error
+        obj.receipt = receipt
         return obj
 
     @classmethod
-    def error(cls, content: str) -> ToolResult:
-        return cls(content, is_error=True)
+    def error(
+        cls, content: str, *, receipt: dict[str, Any] | None = None
+    ) -> ToolResult:
+        return cls(content, is_error=True, receipt=receipt)
 
 
 class Tool(ABC):

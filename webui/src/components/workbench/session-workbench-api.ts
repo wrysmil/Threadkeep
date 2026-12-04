@@ -33,9 +33,10 @@ export interface SessionWorkbenchSnapshot {
   tasks: WorkbenchTask[];
   plan: { explanation: string; steps: WorkbenchTask[]; updated_at: string | null } | null;
   agents: { id: string; name: string; status: string; detail: string; invocation_id: string }[];
-  memories: { id: string; kind: "working" | "long_term"; title: string; content: string; source: string; updated_at: string | null; persisted: boolean; workspace_id?: string; is_global?: boolean }[];
+  memories: { id: string; kind: "working" | "long_term"; title: string; content: string; source: string; updated_at: string | null; persisted: boolean; workspace_id?: string; is_global?: boolean; importance?: string | null; branches?: string[] }[];
   skills: { name: string; status: "available" | "always_loaded" | "used"; source: string }[];
   mcp: { name: string; status: string; calls: number; successes: number | null; failures: number | null }[];
+  runtime_memory_truncated?: number;
   knowledge?: WorkbenchKnowledge;
   limitations: string[];
 }
@@ -72,9 +73,12 @@ function validSnapshot(data: unknown, sessionKey: string): data is SessionWorkbe
     && rows(data.memories, (row) => [row.id, row.title, row.content, row.source].every(string)
       && (row.kind === "working" || row.kind === "long_term") && typeof row.persisted === "boolean" && nullableString(row.updated_at)
       && (row.workspace_id === undefined || string(row.workspace_id))
-      && (row.is_global === undefined || typeof row.is_global === "boolean"))
+      && (row.is_global === undefined || typeof row.is_global === "boolean")
+      && (row.importance === undefined || nullableString(row.importance))
+      && (row.branches === undefined || (Array.isArray(row.branches) && row.branches.every(string))))
     && rows(data.skills, (row) => string(row.name) && string(row.source) && string(row.status) && ["available", "always_loaded", "used"].includes(row.status))
     && rows(data.mcp, (row) => string(row.name) && string(row.status) && count(row.calls) && nullableCount(row.successes) && nullableCount(row.failures))
+    && (data.runtime_memory_truncated === undefined || count(data.runtime_memory_truncated))
     && knowledge(data.knowledge)
     && Array.isArray(data.limitations) && data.limitations.every(string);
 }

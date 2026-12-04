@@ -4,6 +4,7 @@ import { MessageBubble } from "@/components/MessageBubble";
 import { AgentActivityCluster, collectSubagentItems } from "@/components/thread/AgentActivityCluster";
 import { coalesceActivityMessages } from "@/components/thread/activity/activity-message-model";
 import { AssistantSelectionAction } from "@/components/thread/AssistantSelectionAction";
+import { MemoryReceiptBar } from "@/components/thread/MemoryReceiptBar";
 import { SubagentExecutionEntry, useSubagentExecutionEntryValue } from "@/components/thread/SubagentExecutionActivity";
 import { projectActivityTimeline, type TurnUnit } from "@/lib/activity-timeline";
 import {
@@ -40,6 +41,46 @@ export type DisplayUnit = TurnUnit;
 
 export function buildDisplayUnits(messages: UIMessage[]): DisplayUnit[] {
   return projectActivityTimeline(messages);
+}
+
+function unitTurnId(unit: DisplayUnit): string | undefined {
+  if (unit.type === "message") return unit.message.turnId;
+  for (const message of unit.messages) {
+    if (message.turnId) return message.turnId;
+  }
+  return undefined;
+}
+
+/**
+ * Collect a turn's messages once and attach them to that turn's last unit, so
+ * one turn renders exactly one receipt bar at its bottom.
+ */
+export function memoryReceiptMessagesByUnit(
+  units: DisplayUnit[],
+): Map<number, UIMessage[]> {
+  const byTurn = new Map<string, UIMessage[]>();
+  const lastUnitByTurn = new Map<string, number>();
+  units.forEach((unit, index) => {
+    const turnId = unitTurnId(unit);
+    if (!turnId) return;
+    const messages = unit.type === "activity" ? unit.messages : [unit.message];
+    const collected = byTurn.get(turnId);
+    if (collected) collected.push(...messages);
+    else byTurn.set(turnId, [...messages]);
+    lastUnitByTurn.set(turnId, index);
+  });
+
+  const result = new Map<number, UIMessage[]>();
+  lastUnitByTurn.forEach((index, turnId) => {
+    result.set(index, byTurn.get(turnId) ?? []);
+  });
+  // Messages without a turn id keep the previous per-unit behavior.
+  units.forEach((unit, index) => {
+    if (unitTurnId(unit)) return;
+    const messages = unit.type === "activity" ? unit.messages : [unit.message];
+    if (messages.some((message) => message.toolEvents?.length)) result.set(index, messages);
+  });
+  return result;
 }
 
 function unlinkedExecutionsByUnit(
@@ -156,6 +197,7 @@ export function ThreadMessages({
     ? activeTurnStartIndex(units, activeTurnId)
     : units.length;
   const unitKeys = useMemo(() => unitKeysForDisplay(units), [units]);
+  const receiptMessagesByUnit = useMemo(() => memoryReceiptMessagesByUnit(units), [units]);
   const unlinkedExecutions = useMemo(() => unlinkedExecutionsByUnit(units, executions), [units, executions]);
   let nextUserIndex = hiddenUserMessageCount;
 
@@ -236,6 +278,7 @@ export function ThreadMessages({
                 : undefined
             }
             onOpenKnowledgeSource={onOpenKnowledgeSource}
+            memoryReceiptMessages={receiptMessagesByUnit.get(index)}
           />
         );
         return (
@@ -334,6 +377,7 @@ interface ThreadDisplayUnitProps {
   onForkFromMessage?: (beforeUserIndex: number) => void;
   knowledgeSources?: KnowledgeSourceHit[];
   onOpenKnowledgeSource?: (hit: KnowledgeSourceHit, related: KnowledgeSourceHit[]) => void;
+  memoryReceiptMessages?: UIMessage[];
 }
 
 const ThreadDisplayUnit = memo(function ThreadDisplayUnit({
@@ -357,6 +401,7 @@ const ThreadDisplayUnit = memo(function ThreadDisplayUnit({
   onForkFromMessage,
   knowledgeSources,
   onOpenKnowledgeSource,
+  memoryReceiptMessages,
 }: ThreadDisplayUnitProps) {
   // Introducing content-visibility after a unit has painted can move the
   // browser's scroll anchor. Only units deferred on their first render may
@@ -376,17 +421,19 @@ const ThreadDisplayUnit = memo(function ThreadDisplayUnit({
         data-user-prompt-id={userPromptId}
       >
         {unit.type === "activity" ? (
-          <AgentActivityCluster
-            messages={unit.messages}
-            isTurnStreaming={isTurnStreaming}
-            retryStatus={retryStatus}
-            hasBodyBelow={hasBodyBelow}
-            turnLatencyMs={unit.turnLatencyMs}
-            startedAtMs={unit.startedAtMs}
-            cliApps={cliApps}
-            mcpPresets={mcpPresets}
-            onOpenFilePreview={onOpenFilePreview}
-          />
+          <>
+            <AgentActivityCluster
+              messages={unit.messages}
+              isTurnStreaming={isTurnStreaming}
+              retryStatus={retryStatus}
+              hasBodyBelow={hasBodyBelow}
+              turnLatencyMs={unit.turnLatencyMs}
+              startedAtMs={unit.startedAtMs}
+              cliApps={cliApps}
+              mcpPresets={mcpPresets}
+              onOpenFilePreview={onOpenFilePreview}
+            />
+          </>
         ) : (
           <>
             <MessageBubble
@@ -410,6 +457,7 @@ const ThreadDisplayUnit = memo(function ThreadDisplayUnit({
             ) : null}
           </>
         )}
+        {memoryReceiptMessages ? <MemoryReceiptBar messages={memoryReceiptMessages} /> : null}
       </div>
       {showForkBoundary ? <ForkBoundaryDivider label={forkBoundaryLabel} /> : null}
     </>

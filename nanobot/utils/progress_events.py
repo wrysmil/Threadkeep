@@ -134,6 +134,9 @@ def build_tool_event_finish_payloads(context: AgentHookContext) -> list[dict[str
             "files": files,
             "embeds": embeds,
         }
+        receipt = getattr(result, "receipt", None)
+        if isinstance(receipt, dict):
+            payload["receipt"] = receipt
         if phase == "error":
             if isinstance(result, str) and result.strip():
                 payload["error"] = result.strip()

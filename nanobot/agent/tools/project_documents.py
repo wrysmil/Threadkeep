@@ -9,7 +9,7 @@ import json
 import unicodedata
 import uuid
 from dataclasses import dataclass
-from typing import Any, Callable, ClassVar
+from typing import Any, Callable, ClassVar, cast
 
 from nanobot.agent.tools.base import Tool, ToolResult, tool_parameters
 from nanobot.agent.tools.context import ToolContext, current_request_context
@@ -29,6 +29,21 @@ class ProjectDocumentTurnState:
 
 def _error(code: str, message: str) -> ToolResult:
     return ToolResult.error(f"{code}: {message}")
+
+
+def _document_receipt(method: str, result: dict[str, Any]) -> dict[str, Any]:
+    outcome = str(result.get("outcome") or "")
+    document = cast(dict[str, Any], result.get("document") or {})
+    summary = str(document.get("title") or document.get("id") or f"{method} 项目文档")
+    return {
+        "layer": "document",
+        "action": method,
+        "status": "unchanged" if outcome == "unchanged" else "written",
+        "summary": summary[:120],
+        "target": None,
+        "memory_id": document.get("id"),
+        "workspace_id": None,
+    }
 
 
 class _ProjectDocumentTool(Tool):
@@ -93,7 +108,12 @@ class _ProjectDocumentTool(Tool):
             return _error(exc.code, str(exc))
         except (OSError, ValueError):
             return _error("STORAGE_UNAVAILABLE", "无法完成项目文档操作")
-        return ToolResult(json.dumps(result, ensure_ascii=False))
+        receipt = (
+            _document_receipt(method, result)
+            if method in {"create", "update", "archive"}
+            else None
+        )
+        return ToolResult(json.dumps(result, ensure_ascii=False), receipt=receipt)
 
     @staticmethod
     def _state() -> ProjectDocumentTurnState | None:

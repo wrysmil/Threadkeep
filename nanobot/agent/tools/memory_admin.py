@@ -179,8 +179,29 @@ class _MemoryAdminBase(Tool):
         # Writes always target the most specific trusted scope.
         return replace(services, workspace_id=workspace_ids[-1])
 
-    def _fail(self, message: str) -> ToolResult:
-        return ToolResult.error(f"记忆操作失败：{message}")
+    def _receipt(
+        self,
+        *,
+        action: str,
+        status: str,
+        summary: str,
+        memory_id: str | None = None,
+    ) -> dict[str, Any]:
+        return {
+            "layer": "semantic",
+            "action": action,
+            "status": status,
+            "summary": summary[:120],
+            "target": None,
+            "memory_id": memory_id,
+            "workspace_id": None,
+        }
+
+    def _fail(self, message: str, *, action: str = "write") -> ToolResult:
+        return ToolResult.error(
+            f"记忆操作失败：{message}",
+            receipt=self._receipt(action=action, status="failed", summary=message),
+        )
 
     def _is_dream(self) -> bool:
         return self.trigger_label == "dream"
@@ -378,7 +399,21 @@ class AddMemoryTool(_MemoryAdminBase):
 
         if kind in {"added", "updated"}:
             self._refresh_derived(services)
-        return self._describe(kind, reason, memory_type.value)
+        status = {
+            "added": "written",
+            "updated": "written",
+            "unchanged": "unchanged",
+            "suppressed": "skipped",
+        }.get(kind, "failed")
+        return ToolResult(
+            self._describe(kind, reason, memory_type.value),
+            receipt=self._receipt(
+                action="add",
+                status=status,
+                summary=content,
+                memory_id=outcome.memory_id if outcome is not None else None,
+            ),
+        )
 
     def _describe(self, kind: str, reason: str, type_value: str) -> str:
         if kind == "added":
@@ -494,7 +529,14 @@ class MemoryDeleteTool(_MemoryAdminBase):
             return self._fail(f"检索候选记忆失败：{type(exc).__name__}")
 
         if not matches:
-            return f"没有找到与「{query}」匹配的有效记忆，未删除任何内容。"
+            return ToolResult(
+                f"没有找到与「{query}」匹配的有效记忆，未删除任何内容。",
+                receipt=self._receipt(
+                    action="remove",
+                    status="skipped",
+                    summary=f"未找到与「{query}」匹配的记忆",
+                ),
+            )
 
         if dry_run:
             return self._preview(services, query, matches)
@@ -551,7 +593,7 @@ class MemoryDeleteTool(_MemoryAdminBase):
 
     def _preview(
         self, services: "MemoryServices", query: str, matches: list[Memory]
-    ) -> str:
+    ) -> ToolResult:
         token = self._token(services.workspace_id, query, matches)
         lines = [f"将删除 {len(matches)} 条记忆："]
         lines.extend(f"  {i}. [{m.type.value}] {m.content}" for i, m in enumerate(matches, 1))
@@ -560,9 +602,16 @@ class MemoryDeleteTool(_MemoryAdminBase):
             "请把以上列表给用户确认。确认后带上 confirm_token 再次调用，并设 dry_run=False："
         )
         lines.append(f"confirm_token={token}")
-        return "\n".join(lines)
+        return ToolResult(
+            "\n".join(lines),
+            receipt=self._receipt(
+                action="remove",
+                status="skipped",
+                summary=f"预览删除 {len(matches)} 条记忆，待确认",
+            ),
+        )
 
-    def _apply_delete(self, services: "MemoryServices", matches: list[Memory]) -> str:
+    def _apply_delete(self, services: "MemoryServices", matches: list[Memory]) -> ToolResult:
         from nanobot.memory.repository import delete_memory, get_memory
 
         deleted = 0
@@ -588,7 +637,14 @@ class MemoryDeleteTool(_MemoryAdminBase):
             except Exception as exc:  # noqa: BLE001
                 logger.debug("memory_delete vector cleanup skipped: {!r}", exc)
             self._refresh_derived(services)
-        return f"已删除 {deleted} 条记忆。MEMORY.md / USER.md 已同步更新。"
+        return ToolResult(
+            f"已删除 {deleted} 条记忆。MEMORY.md / USER.md 已同步更新。",
+            receipt=self._receipt(
+                action="remove",
+                status="written" if deleted else "skipped",
+                summary=f"删除 {deleted} 条记忆",
+            ),
+        )
 
     @staticmethod
     def _token(workspace_id: str, query: str, matches: list[Memory]) -> str:
@@ -653,9 +709,12 @@ class MemoryForgetTool(_MemoryAdminBase):
                     return self._fail("找不到当前工作区内的有效记忆")
                 token = self._token(services.workspace_id, memory)
                 if not confirm_token:
-                    return (
+                    return ToolResult(
                         f"将遗忘记忆 [{memory.type.value}] {memory.content}\n"
-                        f"memory_id={memory.id}\nconfirm_token={token}"
+                        f"memory_id={memory.id}\nconfirm_token={token}",
+                        receipt=self._receipt(
+                            action="remove", status="skipped", summary=memory.content
+                        ),
                     )
                 if confirm_token.strip() != token:
                     return ToolResult.error(
@@ -701,7 +760,15 @@ class MemoryForgetTool(_MemoryAdminBase):
         except Exception as exc:  # noqa: BLE001
             logger.debug("memory_forget vector cleanup skipped: {!r}", exc)
         self._refresh_derived(services)
-        return "已遗忘该记忆。"
+        return ToolResult(
+            "已遗忘该记忆。",
+            receipt=self._receipt(
+                action="remove",
+                status="written",
+                summary=memory.content,
+                memory_id=memory_id,
+            ),
+        )
 
 
 # ---------------------------------------------------------------------------

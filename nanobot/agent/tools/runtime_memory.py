@@ -3,11 +3,31 @@
 from __future__ import annotations
 
 import json
-from typing import Any, Callable, ClassVar
+from typing import Any, Callable, ClassVar, cast
 
 from nanobot.agent.tools.base import Tool, ToolResult, tool_parameters
 from nanobot.agent.tools.schema import ArraySchema, StringSchema, tool_parameters_schema
 from nanobot.memory.runtime import RuntimeMemoryError, apply_runtime_mutation
+
+
+def _memory_receipt(
+    *,
+    action: str,
+    target: str,
+    workspace_id: str,
+    status: str,
+    summary: str,
+    memory_id: str | None = None,
+) -> dict[str, Any]:
+    return {
+        "layer": "runtime",
+        "action": action,
+        "status": status,
+        "summary": summary[:120],
+        "target": target,
+        "memory_id": memory_id,
+        "workspace_id": workspace_id,
+    }
 
 
 @tool_parameters(
@@ -116,8 +136,36 @@ class RuntimeMemoryTool(Tool):
                     branches=branches,
                 )
         except RuntimeMemoryError as exc:
-            return ToolResult.error(f"运行时记忆未写入：{exc}")
-        return ToolResult(json.dumps(receipt, ensure_ascii=False))
+            return ToolResult.error(
+                f"运行时记忆未写入：{exc}",
+                receipt=_memory_receipt(
+                    action=action,
+                    target=target,
+                    workspace_id=workspace_id,
+                    status="failed",
+                    summary=str(exc),
+                ),
+            )
+        replaced = cast(dict[str, Any], receipt.get("replaced") or {})
+        summary = (
+            receipt.get("added")
+            or replaced.get("to")
+            or receipt.get("removed")
+            or ""
+        )
+        entry = cast(dict[str, Any], receipt.get("entry") or {})
+        status = "unchanged" if receipt.get("unchanged") else "written"
+        return ToolResult(
+            json.dumps(receipt, ensure_ascii=False),
+            receipt=_memory_receipt(
+                action=action,
+                target=target,
+                workspace_id=workspace_id,
+                status=status,
+                summary=str(summary),
+                memory_id=entry.get("id"),
+            ),
+        )
 
 
 __all__ = ["RuntimeMemoryTool"]

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import time
 from collections import Counter
 from collections.abc import Mapping
 from html import unescape
@@ -52,6 +53,49 @@ def _task(row: dict[str, Any]) -> dict[str, str] | None:
     if not title or not step_id or status not in PLAN_STATUSES:
         return None
     return {"id": step_id, "title": title, "status": status, "source": "plan"}
+
+
+def _session_project_path(session: Session) -> str | None:
+    metadata = getattr(session, "metadata", None)
+    if not isinstance(metadata, dict):
+        return None
+    scope = cast(dict[str, Any], metadata).get("workspace_scope")
+    if not isinstance(scope, dict):
+        return None
+    project_path = cast(dict[str, Any], scope).get("project_path")
+    return project_path if isinstance(project_path, str) and project_path.strip() else None
+
+
+_GIT_BRANCH_TTL_SECONDS = 30.0
+_git_branch_cache: dict[str, tuple[float, str | None]] = {}
+
+
+def _git_branch(path: str | None) -> str | None:
+    if not path:
+        return None
+    now = time.monotonic()
+    cached = _git_branch_cache.get(path)
+    if cached is not None and now - cached[0] < _GIT_BRANCH_TTL_SECONDS:
+        return cached[1]
+    try:
+        import subprocess
+
+        result = subprocess.run(
+            ["git", "-C", path, "rev-parse", "--abbrev-ref", "HEAD"],
+            capture_output=True,
+            text=True,
+            timeout=2,
+            check=False,
+        )
+    except Exception:
+        _git_branch_cache[path] = (now, None)
+        return None
+    name = result.stdout.strip()
+    if result.returncode != 0 or not name or name == "HEAD":
+        _git_branch_cache[path] = (now, None)
+        return None
+    _git_branch_cache[path] = (now, name)
+    return name
 
 
 def _observed_tools(session: Session) -> tuple[Counter[str], set[str]]:
@@ -231,6 +275,7 @@ def session_workbench_payload(
             unavailable("subagent_executions")
 
     memories: list[dict[str, Any]] = []
+    seen: set[str] = set()
     resolver = memory_operations.list_memories_by_session if memory_operations else None
     if resolver is None:
         limitations.append("memory_unavailable")
@@ -241,7 +286,6 @@ def session_workbench_payload(
                 session_id=session.key, limit=20,
                 workspace_ids=memory_visibility_ids(workspace_id),
             ).get("items", [])
-            seen: set[str] = set()
             for row in _rows(rows, 20):
                 content = _text(row.get("content"))
                 memory_id = _text(row.get("id"), 100)
@@ -262,6 +306,56 @@ def session_workbench_payload(
                 })
         except Exception:
             unavailable("session_memories")
+
+    runtime_reader = getattr(memory_operations, "runtime_memory_for_session", None)
+    runtime_memory_truncated = 0
+    if runtime_reader is None:
+        limitations.append("runtime_memory_unavailable")
+    else:
+        try:
+            projection = runtime_reader(
+                workspace_ids=memory_visibility_ids(session_memory_workspace_id(session)),
+                branch=_git_branch(_session_project_path(session)),
+                limit=20,
+            )
+            for key, source in (
+                ("profile", "runtime_memory:user"),
+                ("rules", "runtime_memory:memory"),
+            ):
+                runtime_shown = 0
+                for row in _rows(projection.get(key), 20):
+                    content = _text(row.get("content"))
+                    memory_id = _text(row.get("id"), 100)
+                    if not content or not memory_id or memory_id in seen:
+                        continue
+                    seen.add(memory_id)
+                    runtime_shown += 1
+                    row_workspace = _text(row.get("workspace_id"), 64) or "default"
+                    memories.append({
+                        "id": memory_id,
+                        "kind": "working",
+                        "title": content[:80],
+                        "content": content,
+                        "source": source,
+                        "updated_at": _text(row.get("updated_at"), 80) or None,
+                        "persisted": True,
+                        "workspace_id": row_workspace,
+                        "is_global": row_workspace == "default",
+                        "importance": _text(row.get("importance"), 20) or None,
+                        "branches": [
+                            str(item) for item in cast(list[Any], row.get("branches") or [])
+                        ][:8],
+                    })
+                runtime_counts = projection.get("counts")
+                total: Any = (
+                    cast(dict[str, Any], runtime_counts).get(key)
+                    if isinstance(runtime_counts, dict)
+                    else None
+                )
+                if isinstance(total, int):
+                    runtime_memory_truncated += max(0, total - runtime_shown)
+        except Exception:
+            unavailable("runtime_memory")
 
     calls, used_skills = _observed_tools(session)
     projected_skills: list[dict[str, str]] = []
@@ -298,4 +392,5 @@ def session_workbench_payload(
             "goal": goal, "tasks": tasks, "plan": plan, "agents": agents,
             "memories": memories, "skills": projected_skills, "mcp": mcp,
             "knowledge": _knowledge_activity(session),
+            "runtime_memory_truncated": runtime_memory_truncated,
             "limitations": list(dict.fromkeys(limitations))}

@@ -310,6 +310,7 @@ def _apply_runtime_mutation(
                     "revision": _canonical(rows),
                     "added": content,
                     "entry": _entry_payload(row),
+                    "unchanged": True,
                 }
         entry = RuntimeMemoryEntry(
             id=str(uuid.uuid4()),
@@ -360,15 +361,33 @@ def _apply_runtime_mutation(
         }
 
     content = normalize_content(request.get("content"))
+    next_importance = RuntimeMemoryImportance(
+        request.get("importance") or current.importance.value
+    )
+    next_branches = current.branches if branches is None else list(branches)
+    if (
+        current.content == content
+        and current.importance.value == next_importance.value
+        and current.branches == next_branches
+    ):
+        return {
+            "success": True,
+            "message": "Entry unchanged.",
+            "target": target,
+            "entryCount": len(rows),
+            "usage": _usage(rows, target),
+            "revision": _canonical(rows),
+            "importance": current.importance.value,
+            "entry": _entry_payload(current),
+            "unchanged": True,
+        }
     updated = RuntimeMemoryEntry(
         id=current.id,
         target=current.target,
         content=content,
         workspace_id=current.workspace_id,
-        importance=RuntimeMemoryImportance(
-            request.get("importance") or current.importance.value
-        ),
-        branches=current.branches if branches is None else list(branches),
+        importance=next_importance,
+        branches=next_branches,
         created_at=current.created_at,
     )
     projected = [updated if row.id == current.id else row for row in rows]

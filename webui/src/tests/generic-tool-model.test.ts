@@ -93,6 +93,32 @@ describe("generic tool activity semantics", () => {
     )).toBe(true);
   });
 
+  it.each([
+    ['runtime_memory({"action":"add","target":"user","content":"回复先给结论"})', "Wrote memory", "回复先给结论"],
+    ['add_memory({"content":"用户偏好简洁","type":"preference"})', "Wrote memory", "用户偏好简洁"],
+    ['memory_space_remember({"content":"用户偏好简洁"})', "Wrote memory", "用户偏好简洁"],
+    ['memory_delete({"query":"旧偏好"})', "Forgot memory", ""],
+    ['memory_space_forget({"query":"旧偏好"})', "Forgot memory", ""],
+    ['document_create({"title":"发布规则","content":"# 内容"})', "Updated project documents", ""],
+  ])("describes memory write %s", (line, label, detail) => {
+    const presentation = describeRun(line);
+    expect(presentation.label).toBe(label);
+    expect(presentation.detail).toBe(detail);
+  });
+
+  it("uses Chinese copy for memory writes", async () => {
+    await i18n.changeLanguage("zh-CN");
+    try {
+      const write = parseGenericToolTrace('runtime_memory({"action":"add","target":"user","content":"回复先给结论"})')!;
+      expect(describeGenericToolRun([{ trace: write, status: "done" }])).toMatchObject({
+        kicker: "记忆写入",
+        label: "已写入记忆",
+      });
+    } finally {
+      await i18n.changeLanguage("en");
+    }
+  });
+
   it("keeps spawn call ids as opaque association keys without grouping by title", () => {
     const first = parseGenericToolTrace(
       'spawn({"label":"Same label","task":"private one"})',

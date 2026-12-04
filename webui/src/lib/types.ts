@@ -366,6 +366,16 @@ export interface GoalStateWsPayload {
   recap?: string;
 }
 
+export interface MemoryReceipt {
+  layer: "runtime" | "semantic" | "document";
+  action: string;
+  status: "written" | "unchanged" | "skipped" | "failed" | "unknown";
+  summary: string;
+  target?: string | null;
+  memory_id?: string | null;
+  workspace_id?: string | null;
+}
+
 export interface ToolProgressEvent {
   version?: number;
   phase?: "start" | "end" | "error" | string;
@@ -376,6 +386,7 @@ export interface ToolProgressEvent {
   error?: unknown;
   files?: unknown[];
   embeds?: unknown[];
+  receipt?: MemoryReceipt;
 }
 
 export interface UIFileDiff {

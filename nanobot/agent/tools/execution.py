@@ -12,6 +12,7 @@ from uuid import uuid4
 from loguru import logger
 
 from nanobot.agent.hook import AgentHook, AgentHookContext
+from nanobot.agent.tools.base import ToolResult
 from nanobot.agent.tools.registry import ToolRegistry, is_tool_error_result
 from nanobot.providers.base import ToolCallRequest
 from nanobot.utils.runtime import (
@@ -58,7 +59,14 @@ def _with_retry_hint(payload: str) -> str:
     """Append the recovery hint exactly once."""
     if payload.endswith(_RETRY_HINT):
         return payload
-    return payload + _RETRY_HINT
+    content = payload + _RETRY_HINT
+    if isinstance(payload, ToolResult):
+        return ToolResult(
+            content,
+            is_error=payload.is_error,
+            receipt=payload.receipt,
+        )
+    return content
 
 
 async def execute_tool_calls(
