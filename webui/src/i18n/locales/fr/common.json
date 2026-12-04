@@ -2970,6 +2970,11 @@
       }
     },
     "subagentExecution": {
+      "chip": "{{count}} sous-agents",
+      "chipAria": "Liste des sous-agents",
+      "toggle": "Développer ou réduire l'exécution",
+      "viewFull": "Voir tout",
+      "collapseFull": "Réduire",
       "title": "Exécution du sous-agent",
       "genericAgent": "Agent général",
       "entryAria": "{{agent}} · {{title}} · {{status}}",
@@ -3185,6 +3190,7 @@
       "placeholderHero": "Qu’avez-vous en tête ?",
       "placeholderOpening": "Ouverture d’un nouveau sujet…",
       "placeholderStreaming": "Le modèle est en train de répondre…",
+      "placeholderStreamingGuidance": "Saisissez un suivi : Entrée pour mettre en file · Entrée à nouveau pour guider",
       "inputAria": "Champ de message",
       "sendHint": "Entrée pour envoyer · Maj+Entrée pour un retour à la ligne",
       "runRuntimeTitle": "Exécution · {{elapsed}}",
@@ -3195,6 +3201,7 @@
       "goalStateCloseAria": "Fermer l’objectif",
       "send": "Envoyer le message",
       "stop": "Arrêter la réponse",
+      "guidanceNow": "Guider maintenant",
       "quotedContext": "Contexte cité",
       "removeQuotedContext": "Supprimer le contexte cité",
       "modelNotConfigured": "Modèle non configuré",
@@ -3238,7 +3245,7 @@
       },
       "queued": {
         "label": "Guidage en attente",
-        "guide": "Guider",
+        "guide": "Guider maintenant",
         "delete": "Supprimer le guidage",
         "edit": "Modifier le guidage",
         "drag": "Faire glisser pour réordonner"

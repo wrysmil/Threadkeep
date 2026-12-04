@@ -3102,6 +3102,11 @@
       }
     },
     "subagentExecution": {
+      "chip": "{{count}} sub-agents",
+      "chipAria": "Sub-agent list",
+      "toggle": "Expand or collapse execution",
+      "viewFull": "View full",
+      "collapseFull": "Collapse",
       "title": "Sub-agent execution",
       "genericAgent": "General Agent",
       "entryAria": "{{agent}} · {{title}} · {{status}}",
@@ -3317,6 +3322,7 @@
       "placeholderHero": "Share an update, or tell me something you'd like to remember…",
       "placeholderOpening": "Opening a new topic…",
       "placeholderStreaming": "Model is responding…",
+      "placeholderStreamingGuidance": "Type a follow-up: Enter to queue · Enter again to steer",
       "inputAria": "Message input",
       "sendHint": "Enter to send · Shift+Enter for newline",
       "runRuntimeTitle": "Running · {{elapsed}}",
@@ -3327,6 +3333,7 @@
       "goalStateCloseAria": "Close goal",
       "send": "Send message",
       "stop": "Stop response",
+      "guidanceNow": "Steer now",
       "quotedContext": "Quoted context",
       "removeQuotedContext": "Remove quoted context",
       "modelNotConfigured": "Model not configured",
@@ -3370,7 +3377,7 @@
       },
       "queued": {
         "label": "Queued guidance",
-        "guide": "Guide",
+        "guide": "Steer now",
         "delete": "Delete guidance",
         "edit": "Edit guidance",
         "drag": "Drag to reorder"

@@ -37,12 +37,14 @@ import { ThreadWelcomeExtras, ThreadWelcomeIntro } from "@/components/thread/Thr
 import { StreamErrorNotice } from "@/components/thread/StreamErrorNotice";
 import {
   SubagentExecutionEntryProvider,
-  SubagentExecutionPanel,
+} from "@/components/thread/SubagentExecutionActivity";
+import {
   WORKBENCH_SURFACE,
   popRightSurface,
   pushRightSurface,
   type RightSurface,
-} from "@/components/thread/SubagentExecutionPanel";
+} from "@/components/thread/right-surface";
+import { SubagentExecutionChip } from "@/components/thread/SubagentExecutionChip";
 import { ThreadViewport, type ThreadViewportHandle } from "@/components/thread/ThreadViewport";
 import { TrajectoryPanel } from "@/components/thread/trajectory/TrajectoryPanel";
 import { KnowledgeSourcePanel } from "@/components/thread/KnowledgeSourcePanel";
@@ -829,13 +831,15 @@ export function ThreadShell({
   const [mobileWorkbenchOpen, setMobileWorkbenchOpen] = useState(false);
   // 桌面工作台默认常驻，但允许用户收起；悬停按钮恢复。移动端用 Dialog 状态。
   const [workbenchOpen, setWorkbenchOpen] = useState(true);
-  const executionSurface = activeRightSurface.kind === "execution" ? activeRightSurface : null;
-  const [executionReturnFocus, setExecutionReturnFocus] = useState<HTMLElement | null>(null);
+  // 子 Agent 不再开右侧详情：chip / 工作台点击只定位并展开主对话里的内联块。
+  const [subagentRevealRequest, setSubagentRevealRequest] = useState<
+    { invocationId: string; seq: number } | null
+  >(null);
+  const subagentRevealSeqRef = useRef(0);
   const [shellWidth, setShellWidth] = useState(() =>
     typeof window === "undefined" ? 1024 : window.innerWidth,
   );
   const compactWorkbench = narrowViewport || shellWidth < 680;
-  const executionScrollTopRef = useRef<Record<string, number>>({});
   const [filePreviewClosing, setFilePreviewClosing] = useState(false);
   const [filePreviewWidth, setFilePreviewWidth] = useState(FILE_PREVIEW_DEFAULT_WIDTH);
   const [toolsOpen, setToolsOpen] = useState(() => {
@@ -940,7 +944,7 @@ export function ThreadShell({
     }
     setFilePreviewClosing(false);
     setRightSurfaces(toolsOpen ? [WORKBENCH_SURFACE, { kind: "tools" }] : [WORKBENCH_SURFACE]);
-    setExecutionReturnFocus(null);
+    setSubagentRevealRequest(null);
     setQuotedContext(null);
     setSubmittedViewportTurnId(null);
   }, [historyKey]);
@@ -1679,39 +1683,19 @@ export function ThreadShell({
     };
   }, [filePreviewPath]);
 
-  const handleOpenExecution = useCallback((invocationId: string, trigger: HTMLElement | null) => {
+  const handleRevealExecution = useCallback((invocationId: string) => {
+    setThreadView("chat");
     setToolsOpen(false);
-    setExecutionReturnFocus(trigger);
-    setRightSurfaces((stack) => {
-      const base = stack[stack.length - 1]?.kind === "tools" ? popRightSurface(stack) : stack;
-      return pushRightSurface(base, { kind: "execution", invocationId });
-    });
+    subagentRevealSeqRef.current += 1;
+    setSubagentRevealRequest({ invocationId, seq: subagentRevealSeqRef.current });
     void subagentExecutions.loadDetail(invocationId);
-  }, [subagentExecutions]);
-
-  const handleCloseExecution = useCallback(() => {
-    const returnFocus = executionReturnFocus;
-    setRightSurfaces((stack) => (
-      stack[stack.length - 1]?.kind === "execution" ? popRightSurface(stack) : stack
-    ));
-    setExecutionReturnFocus(null);
-    window.requestAnimationFrame(() => returnFocus?.focus());
-  }, [executionReturnFocus]);
-
-  const handleSelectExecution = useCallback((invocationId: string) => {
-    setRightSurfaces((stack) => {
-      if (stack[stack.length - 1]?.kind !== "execution") return stack;
-      const next = [...stack];
-      next[next.length - 1] = { kind: "execution", invocationId };
-      return next;
+    window.requestAnimationFrame(() => {
+      const selector = `[data-testid="subagent-execution-entry"][data-invocation-id="${invocationId}"]`;
+      document
+        .querySelector(selector)
+        ?.scrollIntoView({ block: "center", behavior: "smooth" });
     });
-    void subagentExecutions.loadDetail(invocationId);
   }, [subagentExecutions]);
-
-  const handleReloadExecution = useCallback(() => {
-    subagentExecutions.reload();
-    if (executionSurface) void subagentExecutions.loadDetail(executionSurface.invocationId);
-  }, [executionSurface, subagentExecutions]);
 
   const subagentExecutionEntryValue = useMemo(() => {
     const invocationIdByToolCallId: Record<string, string> = {};
@@ -1731,11 +1715,13 @@ export function ThreadShell({
       byInvocationId: subagentExecutions.byInvocationId,
       invocationIdByToolCallId,
       agentIconById,
-      onOpen: handleOpenExecution,
+      revealRequest: subagentRevealRequest,
+      onOpen: handleRevealExecution,
     };
   }, [
     composerAgents,
-    handleOpenExecution,
+    handleRevealExecution,
+    subagentRevealRequest,
     subagentExecutionEventsCapability,
     subagentExecutions.byInvocationId,
     subagentExecutions.executions,
@@ -2013,6 +1999,13 @@ export function ThreadShell({
       hideSidebarToggle={hideSidebarToggle}
       hideThemeButton
       hideTitle={hideHeaderTitle}
+      sessionInfoAction={
+        <SubagentExecutionChip
+          executions={subagentExecutions.executions}
+          agentIconById={subagentExecutionEntryValue.agentIconById}
+          onOpen={handleRevealExecution}
+        />
+      }
       actions={headerActions}
       workbenchAction={workbenchAction}
       viewTabs={session ? (
@@ -2117,22 +2110,6 @@ export function ThreadShell({
           onClose={handleCloseFilePreview}
         />
       ) : null}
-      {executionSurface && historyKey ? (
-        <SubagentExecutionPanel
-          executions={subagentExecutions.executions}
-          selectedInvocationId={executionSurface.invocationId}
-          onSelect={handleSelectExecution}
-          onReload={handleReloadExecution}
-          onClose={handleCloseExecution}
-          onOpenFilePreview={handleOpenFilePreview}
-          initialScrollTop={executionScrollTopRef.current[executionSurface.invocationId] ?? 0}
-          onScrollTopChange={(scrollTop) => {
-            executionScrollTopRef.current[executionSurface.invocationId] = scrollTop;
-          }}
-          presentation={shellWidth >= 860 ? "sidebar" : "dialog"}
-          returnFocus={executionReturnFocus}
-        />
-      ) : null}
       {session && threadView === "chat" && (
         activeRightSurface.kind === "workbench" || activeRightSurface.kind === "tools"
       ) ? (
@@ -2149,7 +2126,7 @@ export function ThreadShell({
                 onOpenFilePreview={historyKey ? (path) => { setMobileWorkbenchOpen(false); handleOpenFilePreview(path); } : undefined}
               /> : <SessionWorkbench model={workbenchModel} sessionKey={historyKey} token={token} client={client}
                 onCollapse={() => setMobileWorkbenchOpen(false)}
-                onOpenExecution={(id) => { setMobileWorkbenchOpen(false); handleOpenExecution(id, null); }}
+                onOpenExecution={(id) => { setMobileWorkbenchOpen(false); handleRevealExecution(id); }}
                 onOpenFilePreview={historyKey ? (path) => { setMobileWorkbenchOpen(false); handleOpenFilePreview(path); } : undefined}
                 onOpenKnowledge={onOpenKnowledge}
               />}
@@ -2164,7 +2141,7 @@ export function ThreadShell({
             token={token}
             client={client}
             onCollapse={collapseWorkbench}
-            onOpenExecution={(id) => handleOpenExecution(id, null)}
+            onOpenExecution={(id) => handleRevealExecution(id)}
             onOpenFilePreview={historyKey ? handleOpenFilePreview : undefined}
             onOpenKnowledge={onOpenKnowledge}
           />

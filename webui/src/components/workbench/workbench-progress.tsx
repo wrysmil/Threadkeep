@@ -53,16 +53,19 @@ export function WorkbenchProgress({ snapshot, onOpenExecution }: {
       </> : <WorkbenchEmpty>{text("当前会话尚无持久化计划。", "This session has no saved plan yet.")}</WorkbenchEmpty>}
     </WorkbenchSection>
     <WorkbenchSection title={text("子 Agent", "Subagents")} count={snapshot?.agents.length ?? 0} defaultOpen>
-      {snapshot?.agents.length ? <ul className="space-y-2">{snapshot.agents.map((agent) => <li key={agent.id}>
+      {snapshot?.agents.length ? <ul className="space-y-2">{snapshot.agents.map((agent) => {
+        const active = ["running", "queued", "pending"].includes(agent.status);
+        return <li key={agent.id}>
         <button type="button" disabled={!onOpenExecution || !agent.invocation_id}
           onClick={() => onOpenExecution?.(agent.invocation_id)}
           className="flex w-full items-start gap-2 rounded border border-border/50 bg-background/60 p-2 text-left enabled:hover:bg-muted/60 disabled:cursor-default">
           <Bot aria-hidden className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" />
           <div className="min-w-0 flex-1"><p className="text-xs [overflow-wrap:anywhere]">{agent.name}</p>
-            <p className="mt-1 line-clamp-2 text-[11px] leading-4 text-muted-foreground [overflow-wrap:anywhere]">{agent.detail}</p></div>
+            {active && agent.detail ? <p className="mt-1 line-clamp-2 text-[11px] leading-4 text-muted-foreground [overflow-wrap:anywhere]">{agent.detail}</p> : null}</div>
           <WorkbenchBadge>{({ running: text("运行中", "Running"), queued: text("排队中", "Queued"), succeeded: text("已完成", "Succeeded"), completed: text("已完成", "Completed"), failed: text("失败", "Failed"), cancelled: text("已取消", "Cancelled"), pending: text("等待中", "Pending") } as Record<string, string>)[agent.status] || agent.status}</WorkbenchBadge>
         </button>
-      </li>)}</ul> : <WorkbenchEmpty>{text("当前会话没有子 Agent 执行记录。", "No subagent executions in this session.")}</WorkbenchEmpty>}
+      </li>;
+      })}</ul> : <WorkbenchEmpty>{text("当前会话没有子 Agent 执行记录。", "No subagent executions in this session.")}</WorkbenchEmpty>}
     </WorkbenchSection>
   </>;
 }

@@ -76,7 +76,7 @@ export function ActivityStep({
       aria-label={ariaLabel}
       onClick={detail ? toggleDetail : undefined}
       className={cn(
-        "grid min-w-0 grid-cols-[1.125rem_minmax(0,1fr)] gap-2 py-1 text-[13px] leading-6",
+        "motion-fade-in-up grid min-w-0 grid-cols-[1.125rem_minmax(0,1fr)] gap-2 py-1 text-[13px] leading-6",
         detail && "cursor-pointer rounded-control transition-colors hover:bg-muted/45",
         className,
       )}

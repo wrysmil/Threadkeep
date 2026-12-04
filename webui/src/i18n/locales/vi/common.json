@@ -2970,6 +2970,11 @@
       }
     },
     "subagentExecution": {
+      "chip": "{{count}} tác nhân phụ",
+      "chipAria": "Danh sách tác nhân phụ",
+      "toggle": "Mở rộng hoặc thu gọn quá trình",
+      "viewFull": "Xem đầy đủ",
+      "collapseFull": "Thu gọn",
       "title": "Thực thi tác nhân con",
       "genericAgent": "Tác nhân tổng quát",
       "entryAria": "{{agent}} · {{title}} · {{status}}",
@@ -3185,6 +3190,7 @@
       "placeholderHero": "Bạn đang nghĩ gì?",
       "placeholderOpening": "Đang mở chủ đề mới…",
       "placeholderStreaming": "Mô hình đang trả lời…",
+      "placeholderStreamingGuidance": "Nhập tin nhắn tiếp theo: Enter để xếp hàng · Enter lần nữa để điều hướng",
       "inputAria": "Ô nhập tin nhắn",
       "sendHint": "Enter để gửi · Shift+Enter để xuống dòng",
       "runRuntimeTitle": "Đang chạy · {{elapsed}}",
@@ -3195,6 +3201,7 @@
       "goalStateCloseAria": "Đóng mục tiêu",
       "send": "Gửi tin nhắn",
       "stop": "Dừng phản hồi",
+      "guidanceNow": "Điều hướng ngay",
       "quotedContext": "Ngữ cảnh được trích dẫn",
       "removeQuotedContext": "Xóa ngữ cảnh được trích dẫn",
       "modelNotConfigured": "Chưa cấu hình mô hình",
@@ -3238,7 +3245,7 @@
       },
       "queued": {
         "label": "Hướng dẫn đang chờ",
-        "guide": "Hướng dẫn",
+        "guide": "Điều hướng ngay",
         "delete": "Xóa hướng dẫn",
         "edit": "Sửa hướng dẫn",
         "drag": "Kéo để sắp xếp"

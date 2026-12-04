@@ -1,0 +1,27 @@
+{
+  "url": "http://127.0.0.1:5173/#/chat/websocket%3A5bda692f-08a6-4184-aa94-8bac1628e15d?bootstrapSecret=_pJk-7xmZqNTUwIpYSt5IB5vBeEs6lCSroYtWepnEgU",
+  "errors": [],
+  "log": [
+    {
+      "step": "entry-count",
+      "count": 1
+    },
+    {
+      "step": "status",
+      "status": "succeeded"
+    },
+    {
+      "step": "result-line",
+      "count": 1,
+      "text": "已核对完成。以下是结果："
+    },
+    {
+      "step": "timeline-visible",
+      "count": 0
+    },
+    {
+      "step": "timeline-after-toggle",
+      "count": 1
+    }
+  ]
+}

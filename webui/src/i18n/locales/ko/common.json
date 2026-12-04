@@ -2970,6 +2970,11 @@
       }
     },
     "subagentExecution": {
+      "chip": "서브 에이전트 {{count}}개",
+      "chipAria": "서브 에이전트 목록",
+      "toggle": "실행 과정 펼치기 또는 접기",
+      "viewFull": "전체 보기",
+      "collapseFull": "접기",
       "title": "서브 에이전트 실행",
       "genericAgent": "범용 에이전트",
       "entryAria": "{{agent}} · {{title}} · {{status}}",
@@ -3185,6 +3190,7 @@
       "placeholderHero": "무슨 생각을 하고 있나요?",
       "placeholderOpening": "새 주제를 여는 중…",
       "placeholderStreaming": "모델이 응답 중입니다…",
+      "placeholderStreamingGuidance": "후속 메시지를 입력하세요: Enter로 대기열에 추가 · 다시 Enter로 즉시 안내",
       "inputAria": "메시지 입력",
       "sendHint": "Enter로 전송 · Shift+Enter로 줄바꿈",
       "runRuntimeTitle": "실행 중 · {{elapsed}}",
@@ -3195,6 +3201,7 @@
       "goalStateCloseAria": "목표 닫기",
       "send": "메시지 보내기",
       "stop": "응답 중지",
+      "guidanceNow": "지금 안내",
       "quotedContext": "인용한 문맥",
       "removeQuotedContext": "인용한 문맥 제거",
       "modelNotConfigured": "모델이 설정되지 않음",
@@ -3238,7 +3245,7 @@
       },
       "queued": {
         "label": "대기 중인 안내",
-        "guide": "안내",
+        "guide": "지금 안내",
         "delete": "안내 삭제",
         "edit": "안내 수정",
         "drag": "드래그하여 순서 변경"

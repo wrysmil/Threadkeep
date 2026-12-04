@@ -1,0 +1,46 @@
+{
+  "errors": [
+    "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "log": [
+    {
+      "step": "primary-sent"
+    },
+    {
+      "step": "streaming-detected",
+      "placeholder": "输入跟进消息：Enter 排队 · 再按 Enter 立即引导",
+      "stopVisible": 1
+    },
+    {
+      "step": "queued-first-follow-up",
+      "queuedRowCount": 1,
+      "firstFollowUpCount": 1,
+      "insideComposer": false,
+      "aboveComposer": true
+    },
+    {
+      "step": "steered-by-second-enter",
+      "queuedRowCount": 0,
+      "firstFollowUpCount": 1,
+      "stillStreaming": 1
+    },
+    {
+      "step": "steer-button-visible",
+      "steerButtonCount": 1,
+      "accessibleName": "立即引导"
+    },
+    {
+      "step": "steered-by-button",
+      "secondFollowUpCount": 1,
+      "steerButtonCount": 0,
+      "stillStreaming": 1
+    },
+    {
+      "step": "completed",
+      "placeholder": "输入消息…",
+      "stopVisible": 0,
+      "firstFollowUpCount": 1,
+      "secondFollowUpCount": 1
+    }
+  ]
+}

@@ -1042,7 +1042,7 @@ export function ThreadComposer({
   }, [queuedPromptStorageKey, queuedPrompts]);
 
   const resolvedPlaceholder = isStreaming
-    ? t("thread.composer.placeholderStreaming")
+    ? t("thread.composer.placeholderStreamingGuidance")
     : placeholder ?? t(isHero ? "thread.composer.placeholderHero" : "thread.composer.placeholderThread");
 
   const maxAttachments = ingressLimits?.attachments.max_count
@@ -2122,7 +2122,7 @@ export function ThreadComposer({
     onStop?.();
   }, [onStop, queuedPrompts.length]);
 
-  const submit = useCallback(() => {
+  const submit = useCallback((mode: "send" | "guidance" = "send") => {
     if (modelNeedsSetup) {
       if (hasComposerContent) {
         setModelSetupAttentionRequest((request) => request + 1);
@@ -2130,6 +2130,8 @@ export function ThreadComposer({
       return;
     }
     if (!canSend) return;
+    const guidanceNow = mode === "guidance" && isStreaming;
+    if (guidanceNow) secondEnterPromptIdRef.current = null;
     const trimmed = value.trim();
     const content = trimmed;
     if (utf8Bytes(formatQuotedUserMessage(content, normalizedQuotedContext)) > maxTextBytes) {
@@ -2158,6 +2160,7 @@ export function ThreadComposer({
       || activeSessionMentions.length > 0
       || effectiveAgentId
       || normalizedQuotedContext
+      || guidanceNow
         ? {
             ...(attachedCliApps.length > 0 ? { cliApps: attachedCliApps } : {}),
             ...(attachedMcpPresets.length > 0 ? { mcpPresets: attachedMcpPresets } : {}),
@@ -2166,6 +2169,7 @@ export function ThreadComposer({
               : {}),
             ...(effectiveAgentId ? { agentId: effectiveAgentId } : {}),
             ...(normalizedQuotedContext ? { quotedContext: normalizedQuotedContext } : {}),
+            ...(guidanceNow ? { continueActiveTurn: true } : {}),
           }
         : undefined;
     const hasPlainTextCommandPayload =
@@ -2194,7 +2198,7 @@ export function ThreadComposer({
       slashLifecycle === "finalize_active_turn";
     const finishSend = () => {
       if (hasTouchPrimaryPointer) textareaRef.current?.blur();
-      setQueuedPrompts([]);
+      if (!guidanceNow) setQueuedPrompts([]);
       // Bubble owns the data URL copy; safe to revoke every staged blob
       // preview here without affecting the rendered message.
       clear();
@@ -2425,6 +2429,40 @@ export function ThreadComposer({
         </div>
   ) : null;
 
+  const queuedPromptStack = queuedPrompts.length > 0 ? (
+    <div
+      data-testid="composer-queued-stack"
+      className={cn(
+        "mx-auto w-full",
+        isHero ? "max-w-heroComposer" : "max-w-[49.5rem]",
+      )}
+    >
+      <QueuedPromptStack
+        prompts={queuedPrompts}
+        isHero={isHero}
+        label={t("thread.composer.queued.label")}
+        guideLabel={t("thread.composer.queued.guide")}
+        deleteLabel={t("thread.composer.queued.delete")}
+        dragLabel={t("thread.composer.queued.drag")}
+        editLabel={t("thread.composer.queued.edit")}
+        onGuide={sendQueuedPrompt}
+        onDelete={removeQueuedPrompt}
+        onEdit={editQueuedPrompt}
+        onDragStart={(id) => {
+          secondEnterPromptIdRef.current = null;
+          draggedQueuedPromptIdRef.current = id;
+        }}
+        onDragEnd={() => {
+          draggedQueuedPromptIdRef.current = null;
+        }}
+        onDrop={(targetId) => {
+          const dragId = draggedQueuedPromptIdRef.current;
+          if (dragId) moveQueuedPrompt(dragId, targetId);
+        }}
+      />
+    </div>
+  ) : null;
+
   return (
     <form
       ref={formRef}
@@ -2474,6 +2512,7 @@ export function ThreadComposer({
         />
       ) : null}
       {!isHero && contextTabs}
+      {queuedPromptStack}
       <div
         ref={surfaceRef}
         className={cn(
@@ -2488,31 +2527,6 @@ export function ThreadComposer({
             "goal-shell-glow ring-1 ring-sky-400/35 motion-reduce:ring-sky-400/25 dark:ring-sky-400/45",
         )}
       >
-        {queuedPrompts.length > 0 ? (
-          <QueuedPromptStack
-            prompts={queuedPrompts}
-            isHero={isHero}
-            label={t("thread.composer.queued.label")}
-            guideLabel={t("thread.composer.queued.guide")}
-            deleteLabel={t("thread.composer.queued.delete")}
-            dragLabel={t("thread.composer.queued.drag")}
-            editLabel={t("thread.composer.queued.edit")}
-            onGuide={sendQueuedPrompt}
-            onDelete={removeQueuedPrompt}
-            onEdit={editQueuedPrompt}
-            onDragStart={(id) => {
-              secondEnterPromptIdRef.current = null;
-              draggedQueuedPromptIdRef.current = id;
-            }}
-            onDragEnd={() => {
-              draggedQueuedPromptIdRef.current = null;
-            }}
-            onDrop={(targetId) => {
-              const dragId = draggedQueuedPromptIdRef.current;
-              if (dragId) moveQueuedPrompt(dragId, targetId);
-            }}
-          />
-        ) : null}
         {images.length > 0 ? (
           <div
             className="flex flex-wrap gap-2 px-3 pt-3"
@@ -2723,6 +2737,25 @@ export function ThreadComposer({
                 rounds={recentRoundUsage}
               />
             ) : null}
+            {canQueueGuidance ? (
+              <Button
+                type="button"
+                size="sm"
+                data-testid="composer-guide-now"
+                aria-label={t("thread.composer.guidanceNow")}
+                title={t("thread.composer.guidanceNow")}
+                onClick={() => submit("guidance")}
+                className={cn(
+                  "thread-composer-action touch-target h-9 shrink-0 rounded-full border border-primary/25",
+                  "bg-primary/[0.07] px-2.5 text-[12px] font-medium text-primary",
+                  "transition-colors hover:border-primary/35 hover:bg-primary/[0.11] hover:text-primary",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                )}
+              >
+                <CornerDownRight className="mr-1 h-3.5 w-3.5" aria-hidden />
+                <span>{t("thread.composer.guidanceNow")}</span>
+              </Button>
+            ) : null}
             {showVoiceButton ? (
               <TooltipProvider delayDuration={220} skipDelayDuration={80}>
                 <Tooltip>
@@ -2845,7 +2878,7 @@ function QueuedPromptStack({
       role="group"
       data-state="enter"
       className={cn(
-        "composer-status-strip relative z-20 mx-3 mt-3 overflow-hidden rounded-floating",
+        "composer-status-strip relative z-20 mb-2 overflow-hidden rounded-floating",
         "border border-black/[0.05] bg-popover/90 p-1.5",
         "shadow-[0_10px_28px_rgba(15,23,42,0.07)] backdrop-blur-md",
         "dark:border-white/[0.08] dark:bg-popover/90 dark:shadow-[0_14px_34px_rgba(0,0,0,0.30)]",

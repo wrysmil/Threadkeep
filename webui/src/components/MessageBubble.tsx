@@ -421,7 +421,12 @@ export function MessageBubble({
       />
     );
     return (
-      <div className="group ml-auto flex max-w-[min(85%,36rem)] flex-col items-end gap-1.5">
+      <div
+        className={cn(
+          "group ml-auto flex max-w-[min(85%,36rem)] flex-col items-end gap-1.5",
+          message.deliveryStatus === "sending" && "motion-fade-in-up",
+        )}
+      >
         {hasImages ? <UserImages images={images} align="right" /> : null}
         {!hasImages && hasMedia ? (
           <MessageMedia media={media} align="right" />
@@ -606,7 +611,10 @@ export function MessageBubble({
         <ThinkingState />
       ) : empty && message.isStreaming ? null : (
         <>
-          <div data-assistant-selectable={message.isStreaming ? undefined : "true"}>
+          <div
+            data-assistant-selectable={message.isStreaming ? undefined : "true"}
+            className={message.isStreaming ? "motion-fade-in-up" : undefined}
+          >
             {/* A mode switch rebuilds Streamdown's subtree and moves the scroll anchor. */}
             <MarkdownText
               streaming={!!message.isStreaming}
@@ -1071,7 +1079,7 @@ function ThinkingState() {
   return (
     <span
       aria-label={t("message.assistantTyping")}
-      className="inline-flex min-h-7 items-center py-1 text-[13px]"
+      className="motion-fade-in-up inline-flex min-h-7 items-center py-1 text-[13px]"
     >
       <StreamingLabelSheen active>
         {t("message.reasoningStreaming", { defaultValue: "Thinking…" })}

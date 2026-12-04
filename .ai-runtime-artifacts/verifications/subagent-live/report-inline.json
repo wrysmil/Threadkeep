@@ -1,0 +1,25 @@
+{
+  "errors": [],
+  "log": [
+    {
+      "step": "entry",
+      "count": 1
+    },
+    {
+      "step": "after-view-full",
+      "fullResult": 1,
+      "timeline": 0,
+      "oldPanel": 0
+    },
+    {
+      "step": "after-collapse-full",
+      "fullResult": 0
+    },
+    {
+      "step": "after-entry-click",
+      "timeline": 1,
+      "fullResult": 0,
+      "oldPanel": 0
+    }
+  ]
+}

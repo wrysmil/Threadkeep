@@ -2160,7 +2160,7 @@ describe("ThreadComposer", () => {
 
     expect(screen.getByTestId("composer-session-mention-Plan")).toHaveTextContent("@Plan");
     fireEvent.keyDown(input, { key: "Enter" });
-    fireEvent.click(screen.getByRole("button", { name: "Guide" }));
+    fireEvent.click(screen.getByRole("button", { name: "Steer now" }));
 
     expect(onSend).toHaveBeenCalledWith("@Plan", undefined, {
       sessionMentions: [{
@@ -2739,6 +2739,40 @@ describe("ThreadComposer", () => {
     expect(screen.queryByRole("button", { name: "Send message" })).not.toBeInTheDocument();
   });
 
+  it("steers the current draft while streaming and keeps earlier queued guidance", () => {
+    const onSend = vi.fn();
+    render(
+      <ThreadComposer
+        onSend={onSend}
+        onStop={vi.fn()}
+        isStreaming
+        placeholder="Type your message..."
+      />,
+    );
+
+    const input = screen.getByLabelText("Message input");
+    expect(input).toHaveAttribute(
+      "placeholder",
+      "Type a follow-up: Enter to queue · Enter again to steer",
+    );
+
+    fireEvent.change(input, { target: { value: "older guidance" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+    fireEvent.change(input, { target: { value: "steer this now" } });
+
+    const steerButton = screen.getByTestId("composer-guide-now");
+    expect(steerButton).toHaveAccessibleName("Steer now");
+    fireEvent.click(steerButton);
+
+    expect(onSend).toHaveBeenCalledWith(
+      "steer this now",
+      undefined,
+      { continueActiveTurn: true },
+    );
+    expect(screen.getByText("older guidance")).toBeInTheDocument();
+    expect(screen.queryByText("steer this now")).not.toBeInTheDocument();
+  });
+
   it("queues plain guidance while a task is running", () => {
     const onSend = vi.fn();
     render(
@@ -2758,7 +2792,7 @@ describe("ThreadComposer", () => {
     expect(input).toHaveValue("");
     expect(screen.getByText("keep the UI minimal")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Guide" }));
+    fireEvent.click(screen.getByRole("button", { name: "Steer now" }));
 
     expect(onSend).toHaveBeenCalledWith(
       "keep the UI minimal",
@@ -2947,12 +2981,14 @@ describe("ThreadComposer", () => {
 
     const queue = screen.getByRole("group", { name: "Queued guidance" });
     expect(queue).toHaveClass("composer-status-strip");
-    expect(queue).toHaveClass("mx-3");
-    expect(queue.parentElement?.className).toContain("group/composer");
+    expect(queue).not.toHaveClass("mx-3");
+    expect(queue.closest(".thread-composer-surface")).toBeNull();
+    expect(screen.getByTestId("composer-queued-stack")).toContainElement(queue);
+    expect(screen.getByTestId("composer-queued-stack")).toHaveClass("max-w-[49.5rem]");
     expect(within(queue).getByText("first follow-up")).toBeInTheDocument();
     expect(within(queue).getByText("second follow-up")).toBeInTheDocument();
     expect(within(queue).getAllByRole("button", { name: "Edit guidance" })).toHaveLength(2);
-    expect(within(queue).getAllByRole("button", { name: "Guide" })).toHaveLength(2);
+    expect(within(queue).getAllByRole("button", { name: "Steer now" })).toHaveLength(2);
 
     rerender(
       <ThreadComposer
@@ -3303,7 +3339,7 @@ describe("ThreadComposer", () => {
     expect(await screen.findByText("remember this edited follow-up")).toBeInTheDocument();
     fireEvent.keyDown(screen.getByLabelText("Message input"), { key: "Enter" });
     expect(onSend).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "Guide" }));
+    fireEvent.click(screen.getByRole("button", { name: "Steer now" }));
     expect(onSend).toHaveBeenCalledWith(
       "remember this edited follow-up",
       undefined,

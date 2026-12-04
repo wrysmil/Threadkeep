@@ -2970,6 +2970,11 @@
       }
     },
     "subagentExecution": {
+      "chip": "サブエージェント {{count}} 件",
+      "chipAria": "サブエージェント一覧",
+      "toggle": "実行過程を展開または折りたたむ",
+      "viewFull": "全文を見る",
+      "collapseFull": "折りたたむ",
       "title": "サブエージェント実行",
       "genericAgent": "汎用エージェント",
       "entryAria": "{{agent}} · {{title}} · {{status}}",
@@ -3185,6 +3190,7 @@
       "placeholderHero": "何を考えていますか？",
       "placeholderOpening": "新しいトピックを開いています…",
       "placeholderStreaming": "モデルが応答しています…",
+      "placeholderStreamingGuidance": "フォローアップを入力：Enter でキューに追加 · もう一度 Enter で即時ガイド",
       "inputAria": "メッセージ入力欄",
       "sendHint": "Enter で送信 · Shift+Enter で改行",
       "runRuntimeTitle": "実行中 · {{elapsed}}",
@@ -3195,6 +3201,7 @@
       "goalStateCloseAria": "目標を閉じる",
       "send": "メッセージを送信",
       "stop": "応答を停止",
+      "guidanceNow": "今すぐガイド",
       "quotedContext": "引用したコンテキスト",
       "removeQuotedContext": "引用したコンテキストを削除",
       "modelNotConfigured": "モデルが未設定です",
@@ -3238,7 +3245,7 @@
       },
       "queued": {
         "label": "保留中のガイド",
-        "guide": "ガイド",
+        "guide": "今すぐガイド",
         "delete": "ガイドを削除",
         "edit": "ガイドを編集",
         "drag": "ドラッグして並べ替え"

@@ -3102,6 +3102,11 @@
       }
     },
     "subagentExecution": {
+      "chip": "{{count}} 个子智能体",
+      "chipAria": "子智能体列表",
+      "toggle": "展开或收起执行过程",
+      "viewFull": "查看完整",
+      "collapseFull": "收起",
       "title": "子 Agent 执行详情",
       "genericAgent": "通用 Agent",
       "entryAria": "{{agent}} · {{title}} · {{status}}",
@@ -3317,6 +3322,7 @@
       "placeholderHero": "聊聊近况，或告诉我一件你想记住的事…",
       "placeholderOpening": "正在打开新话题…",
       "placeholderStreaming": "模型正在回复…",
+      "placeholderStreamingGuidance": "输入跟进消息：Enter 排队 · 再按 Enter 立即引导",
       "inputAria": "消息输入框",
       "sendHint": "Enter 发送 · Shift+Enter 换行",
       "runRuntimeTitle": "运行中 · {{elapsed}}",
@@ -3326,6 +3332,7 @@
       "goalStateSheetTitle": "目标",
       "send": "发送消息",
       "stop": "停止响应",
+      "guidanceNow": "立即引导",
       "quotedContext": "引用内容",
       "removeQuotedContext": "移除引用内容",
       "modelNotConfigured": "模型未配置",
@@ -3369,7 +3376,7 @@
       },
       "queued": {
         "label": "排队中的引导消息",
-        "guide": "引导",
+        "guide": "立即引导",
         "delete": "删除引导",
         "edit": "编辑引导",
         "drag": "拖动排序"

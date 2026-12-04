@@ -2970,6 +2970,11 @@
       }
     },
     "subagentExecution": {
+      "chip": "{{count}} subagentes",
+      "chipAria": "Lista de subagentes",
+      "toggle": "Expandir o contraer la ejecución",
+      "viewFull": "Ver completo",
+      "collapseFull": "Contraer",
       "title": "Ejecución del subagente",
       "genericAgent": "Agente general",
       "entryAria": "{{agent}} · {{title}} · {{status}}",
@@ -3185,6 +3190,7 @@
       "placeholderHero": "¿Qué tienes en mente?",
       "placeholderOpening": "Abriendo un nuevo tema…",
       "placeholderStreaming": "El modelo está respondiendo…",
+      "placeholderStreamingGuidance": "Escribe un seguimiento: Enter para poner en cola · Enter de nuevo para guiar",
       "inputAria": "Entrada de mensaje",
       "sendHint": "Enter para enviar · Shift+Enter para nueva línea",
       "runRuntimeTitle": "En ejecución · {{elapsed}}",
@@ -3195,6 +3201,7 @@
       "goalStateCloseAria": "Cerrar objetivo",
       "send": "Enviar mensaje",
       "stop": "Detener respuesta",
+      "guidanceNow": "Guiar ahora",
       "quotedContext": "Contexto citado",
       "removeQuotedContext": "Quitar contexto citado",
       "modelNotConfigured": "Modelo no configurado",
@@ -3238,7 +3245,7 @@
       },
       "queued": {
         "label": "Guía en cola",
-        "guide": "Guiar",
+        "guide": "Guiar ahora",
         "delete": "Eliminar guía",
         "edit": "Editar guía",
         "drag": "Arrastrar para reordenar"

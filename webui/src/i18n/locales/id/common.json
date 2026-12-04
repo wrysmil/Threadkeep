@@ -2970,6 +2970,11 @@
       }
     },
     "subagentExecution": {
+      "chip": "{{count}} sub-agen",
+      "chipAria": "Daftar sub-agen",
+      "toggle": "Buka atau tutup proses",
+      "viewFull": "Lihat lengkap",
+      "collapseFull": "Tutup",
       "title": "Eksekusi sub-agen",
       "genericAgent": "Agen umum",
       "entryAria": "{{agent}} · {{title}} · {{status}}",
@@ -3185,6 +3190,7 @@
       "placeholderHero": "Apa yang sedang Anda pikirkan?",
       "placeholderOpening": "Membuka topik baru…",
       "placeholderStreaming": "Model sedang merespons…",
+      "placeholderStreamingGuidance": "Tulis tindak lanjut: Enter untuk mengantre · Enter lagi untuk memandu",
       "inputAria": "Input pesan",
       "sendHint": "Enter untuk kirim · Shift+Enter untuk baris baru",
       "runRuntimeTitle": "Berjalan · {{elapsed}}",
@@ -3195,6 +3201,7 @@
       "goalStateCloseAria": "Tutup tujuan",
       "send": "Kirim pesan",
       "stop": "Hentikan respons",
+      "guidanceNow": "Pandu sekarang",
       "quotedContext": "Konteks kutipan",
       "removeQuotedContext": "Hapus konteks kutipan",
       "modelNotConfigured": "Model belum dikonfigurasi",
@@ -3238,7 +3245,7 @@
       },
       "queued": {
         "label": "Panduan antrean",
-        "guide": "Pandu",
+        "guide": "Pandu sekarang",
         "delete": "Hapus panduan",
         "edit": "Ubah panduan",
         "drag": "Seret untuk mengurutkan"
