@@ -56,8 +56,12 @@ def _task(row: dict[str, Any]) -> dict[str, str] | None:
 
 def _session_project_path(session: Session) -> str | None:
     metadata = getattr(session, "metadata", None)
-    scope = metadata.get("workspace_scope") if isinstance(metadata, dict) else None
-    project_path = scope.get("project_path") if isinstance(scope, dict) else None
+    if not isinstance(metadata, dict):
+        return None
+    scope = cast(dict[str, Any], metadata).get("workspace_scope")
+    if not isinstance(scope, dict):
+        return None
+    project_path = cast(dict[str, Any], scope).get("project_path")
     return project_path if isinstance(project_path, str) and project_path.strip() else None
 
 
@@ -323,7 +327,9 @@ def session_workbench_payload(
                         "workspace_id": row_workspace,
                         "is_global": row_workspace == "default",
                         "importance": _text(row.get("importance"), 20) or None,
-                        "branches": [str(item) for item in (row.get("branches") or [])][:8],
+                        "branches": [
+                            str(item) for item in cast(list[Any], row.get("branches") or [])
+                        ][:8],
                     })
         except Exception:
             unavailable("runtime_memory")

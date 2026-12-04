@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from typing import Any, Callable, ClassVar
+from typing import Any, Callable, ClassVar, cast
 
 from nanobot.agent.tools.base import Tool, ToolResult, tool_parameters
 from nanobot.agent.tools.schema import ArraySchema, StringSchema, tool_parameters_schema
@@ -146,13 +146,14 @@ class RuntimeMemoryTool(Tool):
                     summary=str(exc),
                 ),
             )
+        replaced = cast(dict[str, Any], receipt.get("replaced") or {})
         summary = (
             receipt.get("added")
-            or (receipt.get("replaced") or {}).get("to")
+            or replaced.get("to")
             or receipt.get("removed")
             or ""
         )
-        entry = receipt.get("entry") or {}
+        entry = cast(dict[str, Any], receipt.get("entry") or {})
         return ToolResult(
             json.dumps(receipt, ensure_ascii=False),
             receipt=_memory_receipt(

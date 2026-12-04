@@ -9,7 +9,7 @@ import json
 import unicodedata
 import uuid
 from dataclasses import dataclass
-from typing import Any, Callable, ClassVar
+from typing import Any, Callable, ClassVar, cast
 
 from nanobot.agent.tools.base import Tool, ToolResult, tool_parameters
 from nanobot.agent.tools.context import ToolContext, current_request_context
@@ -33,7 +33,7 @@ def _error(code: str, message: str) -> ToolResult:
 
 def _document_receipt(method: str, result: dict[str, Any]) -> dict[str, Any]:
     outcome = str(result.get("outcome") or "")
-    document = result.get("document") or {}
+    document = cast(dict[str, Any], result.get("document") or {})
     summary = str(document.get("title") or document.get("id") or f"{method} 项目文档")
     return {
         "layer": "document",
