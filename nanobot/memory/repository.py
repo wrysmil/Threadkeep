@@ -55,6 +55,10 @@ _CJK_FALLBACK_NGRAM = 4
 _CJK_FALLBACK_MAX_TERMS = 48
 _LEXICAL_MAX_QUERY_CHARS = 200
 _LEXICAL_LIKE_MAX_TERMS = 8
+#: BM25 列权重，顺序与 ``memories_fts`` 的列一致：content / subject / predicate / tags。
+#: 结构化字段短、信号密度高，命中一次基本可判定相关；正文长，容易靠词频抬分。
+#: 评测脚本通过改写这个元组做权重消融，读取发生在每次查询内，改完立即生效。
+_LEXICAL_BM25_WEIGHTS: tuple[float, float, float, float] = (1.0, 3.0, 3.0, 2.0)
 
 _INSERT_MEMORY_SQL = """
     INSERT INTO memories (
@@ -1334,7 +1338,8 @@ def search_lexical_recall(
     window = candidate_window if candidate_window is not None else max(20, min(3 * limit, 150))
     flat = ", ".join(f"m.{column.strip()}" for column in _SELECT_MEMORY_COLUMNS.split(","))
     scope, scope_params = _workspace_ids_condition("m.workspace_id", workspace_ids)
-    filters = ["memories_fts MATCH ?", "memories_fts.rank MATCH 'bm25(1.0, 3.0, 3.0, 2.0)'"]
+    weights = ", ".join(str(float(weight)) for weight in _LEXICAL_BM25_WEIGHTS)
+    filters = ["memories_fts MATCH ?", f"memories_fts.rank MATCH 'bm25({weights})'"]
     if scope:
         filters.append(scope)
     if type is not None:

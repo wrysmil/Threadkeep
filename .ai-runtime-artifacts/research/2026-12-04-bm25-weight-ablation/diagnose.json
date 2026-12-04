@@ -1,0 +1,126 @@
+{
+  "suites": {
+    "practice": {
+      "case_count": 84,
+      "queries_with_fts_hits": 48,
+      "queries_with_fts_hits_ids": [
+        "Q02",
+        "Q04",
+        "Q05",
+        "Q06",
+        "Q11",
+        "Q12",
+        "Q15",
+        "Q16",
+        "Q17",
+        "Q19",
+        "Q21",
+        "Q22",
+        "Q24",
+        "Q26",
+        "Q28",
+        "Q29",
+        "Q32",
+        "Q33",
+        "Q38",
+        "K02",
+        "K06",
+        "K07",
+        "K08",
+        "K11",
+        "K12",
+        "K13",
+        "K15",
+        "K16",
+        "K18",
+        "K20",
+        "K21",
+        "K22",
+        "K23",
+        "K24",
+        "K26",
+        "K27",
+        "K28",
+        "K29",
+        "K31",
+        "K32",
+        "K36",
+        "K38",
+        "S01",
+        "S03",
+        "S07",
+        "S08",
+        "S11",
+        "S12"
+      ],
+      "order_changed_vs_current": {
+        "uniform_1_1_1_1": 0,
+        "current_1_3_3_2": 0,
+        "strong_1_5_5_3": 0,
+        "mild_1_2_2_1": 0,
+        "subject_only_1_5_1_1": 0,
+        "predicate_only_1_1_5_1": 0,
+        "tags_only_1_1_1_5": 0,
+        "no_structured_1_0_0_0": 5,
+        "no_tags_1_3_3_0": 0,
+        "content_heavy_3_1_1_1": 0
+      },
+      "order_changed_and_had_fts": {
+        "uniform_1_1_1_1": 0,
+        "current_1_3_3_2": 0,
+        "strong_1_5_5_3": 0,
+        "mild_1_2_2_1": 0,
+        "subject_only_1_5_1_1": 0,
+        "predicate_only_1_1_5_1": 0,
+        "tags_only_1_1_1_5": 0,
+        "no_structured_1_0_0_0": 5,
+        "no_tags_1_3_3_0": 0,
+        "content_heavy_3_1_1_1": 0
+      },
+      "order_changed_examples": {
+        "no_structured_1_0_0_0": [
+          "K18",
+          "K24",
+          "Q17",
+          "Q24",
+          "S11"
+        ]
+      }
+    },
+    "holdout": {
+      "case_count": 24,
+      "queries_with_fts_hits": 4,
+      "queries_with_fts_hits_ids": [
+        "J03",
+        "J18",
+        "J21",
+        "J22"
+      ],
+      "order_changed_vs_current": {
+        "uniform_1_1_1_1": 0,
+        "current_1_3_3_2": 0,
+        "strong_1_5_5_3": 0,
+        "mild_1_2_2_1": 0,
+        "subject_only_1_5_1_1": 0,
+        "predicate_only_1_1_5_1": 0,
+        "tags_only_1_1_1_5": 0,
+        "no_structured_1_0_0_0": 0,
+        "no_tags_1_3_3_0": 0,
+        "content_heavy_3_1_1_1": 0
+      },
+      "order_changed_and_had_fts": {
+        "uniform_1_1_1_1": 0,
+        "current_1_3_3_2": 0,
+        "strong_1_5_5_3": 0,
+        "mild_1_2_2_1": 0,
+        "subject_only_1_5_1_1": 0,
+        "predicate_only_1_1_5_1": 0,
+        "tags_only_1_1_1_5": 0,
+        "no_structured_1_0_0_0": 0,
+        "no_tags_1_3_3_0": 0,
+        "content_heavy_3_1_1_1": 0
+      },
+      "order_changed_examples": {}
+    }
+  }
+}

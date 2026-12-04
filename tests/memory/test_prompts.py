@@ -44,9 +44,11 @@ class TestSemanticExtractionPrompt:
         assert '"memories"' in SEMANTIC_EXTRACTION_PROMPT
         assert '"experiences"' in SEMANTIC_EXTRACTION_PROMPT
 
-    def test_requires_subject_first_content(self):
-        """事实类记忆必须以主语开头（检索期会把动词开头判为操作指令）"""
-        assert "主语开头" in SEMANTIC_EXTRACTION_PROMPT
+    def test_requires_subject_in_plain_or_structured_content(self):
+        """普通记忆要出现主语；技术 Markdown 可从 What 开始但仍保留主语。"""
+        assert "清楚出现 `subject`" in SEMANTIC_EXTRACTION_PROMPT
+        assert "## What / ## Why / ## Where / ## Learned" in SEMANTIC_EXTRACTION_PROMPT
+        assert "正文可以从 `## What` 开始" in SEMANTIC_EXTRACTION_PROMPT
 
     def test_filters_operator_instructions(self):
         """用户对助手的操作指令不是记忆，应被过滤"""

@@ -164,3 +164,21 @@ def test_shared_lexical_recall_keeps_fts_driven_and_like_bounded(tmp_path: Path)
                         if "FROM memories WHERE" in statement]
         assert like_queries
         assert all("LIMIT" in statement.upper() for statement in like_queries)
+
+
+def test_shared_lexical_recall_reads_bm25_weights_from_constant(
+    tmp_path: Path, monkeypatch
+) -> None:
+    db = _seeded_db(tmp_path)
+    monkeypatch.setattr(
+        "nanobot.memory.repository._LEXICAL_BM25_WEIGHTS",
+        (1.0, 5.0, 5.0, 0.0),
+    )
+    with db.connect() as conn:
+        recorder = _RecordingConnection(conn)
+        rows = search_lexical_recall(
+            recorder, "创作灵感", limit=5, workspace_ids=("ws-0",)
+        )
+        assert rows
+        sql, _params = _fts_statement(recorder)
+        assert "rank MATCH 'bm25(1.0, 5.0, 5.0, 0.0)'" in sql
