@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="350" viewBox="0 0 960 350" role="img" aria-labelledby="title">
+  <title id="title">Threadkeep Logo 草案：松鼠、线结、书签</title>
+  <rect width="960" height="350" rx="26" fill="#F1EEE8"/>
+  <rect x="24" y="24" width="288" height="302" rx="19" fill="#FCF9F1"/>
+  <rect x="336" y="24" width="288" height="302" rx="19" fill="#16362F"/>
+  <rect x="648" y="24" width="288" height="302" rx="19" fill="#EDE9FF"/>
+  <g transform="translate(70 49) scale(1.53)">
+    <path d="M77 32c-11-17-32-22-49-14C9 27 5 50 16 66c6 9 16 14 28 15-1-7 1-13 5-18-8 2-16 0-21-6-6-8-5-19 3-25 7-6 16-5 22 1 6 5 7 14 2 19-3 4-9 5-13 2" fill="none" stroke="#8F3624" stroke-width="10" stroke-linecap="round"/>
+    <path fill="#8F3624" fill-rule="evenodd" d="M43 80c0-12 9-22 22-25l5-19c9 1 16 7 19 15 9 1 16 5 18 11l9 4c-2 8-10 12-22 11l-8 7c6 4 9 10 9 17h-43c-8 0-14-4-14-9 0-4 2-7 5-8zm50-21a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2z"/>
+    <path d="M102 85l8-5 7 5-3 11h-10z" fill="#D78927"/>
+  </g>
+  <g transform="translate(382 49) scale(1.53)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M25 48l21-21c7-7 18-7 25 0l29 29c7 7 7 18 0 25L86 95c-7 7-18 7-25 0L32 66" stroke="#E8F388" stroke-width="10"/>
+    <path d="M103 48L82 27c-7-7-18-7-25 0L28 56c-7 7-7 18 0 25l14 14c7 7 18 7 25 0l29-29" stroke="#16362F" stroke-width="19"/>
+    <path d="M103 48L82 27c-7-7-18-7-25 0L28 56c-7 7-7 18 0 25l14 14c7 7 18 7 25 0l29-29" stroke="#E8F388" stroke-width="10"/>
+    <path d="M78 34l11 11m-48 30l12 12" stroke="#16362F" stroke-width="19"/>
+    <path d="M78 34l11 11m-48 30l12 12" stroke="#E8F388" stroke-width="10"/>
+  </g>
+  <g transform="translate(694 49) scale(1.53)">
+    <path d="M38 21h46c8 0 14 6 14 14v67L64 85l-34 17V29c0-4 4-8 8-8z" fill="#3C2977"/>
+    <path d="M46 39h37M64 39v29" fill="none" stroke="#EDE9FF" stroke-width="7" stroke-linecap="round"/>
+    <path d="M68 68c-1-14 11-24 25-24h19l-12 10 12 10H93c-6 0-11 3-13 9" fill="#FF965D"/>
+  </g>
+  <g text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, sans-serif">
+    <g fill="#65291D"><text x="168" y="249" font-size="25" font-weight="700">藏果松鼠</text><text x="168" y="282" font-size="16">把重要的东西留到下次</text></g>
+    <g fill="#F2F7CA"><text x="480" y="249" font-size="25" font-weight="700">双线结</text><text x="480" y="282" font-size="16">把前后的线索连起来</text></g>
+    <g fill="#3C2977"><text x="792" y="249" font-size="25" font-weight="700">续页书签</text><text x="792" y="282" font-size="16">从上次停下的地方继续</text></g>
+  </g>
+</svg>
