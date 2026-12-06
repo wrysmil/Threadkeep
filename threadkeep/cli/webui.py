@@ -51,6 +51,7 @@ from threadkeep.webui.dev import (
 )
 
 if TYPE_CHECKING:
+    from threadkeep.cli.dev_reload import BackendReloadHandle
     from threadkeep.gateway import GatewayRuntime, GatewayStartOptions
 
 console = Console()
@@ -87,13 +88,17 @@ def _start_backend_reload_task(
     runtime: GatewayRuntime,
     options: GatewayStartOptions,
     console: Console,
-) -> asyncio.Task[None] | None:
-    """Start a background task that reloads the gateway on backend source changes.
+) -> BackendReloadHandle | None:
+    """Start a daemon thread that reloads the gateway on backend source changes.
 
     Only active when the gateway is a managed background process. Foreground
     gateways are owned elsewhere and are left untouched.
+
+    The watcher runs in its own thread with its own event loop because the
+    ``webui`` command entry is synchronous and its blocking attach loop has no
+    running loop. Returns a handle whose ``stop()`` signals shutdown.
     """
-    from threadkeep.cli.dev_reload import watch_backend_sources
+    from threadkeep.cli.dev_reload import start_backend_reload_thread
 
     status = runtime.status()
     if status.launch_mode != "background":
@@ -104,78 +109,69 @@ def _start_backend_reload_task(
         return None
 
     root = _threadkeep_package_root()
-    stop_event = asyncio.Event()
     restart_times: list[float] = []
 
-    async def _run() -> None:
+    async def _restart(relpaths: set[str]) -> None:
         loop = asyncio.get_running_loop()
+        # Syntax-error guard: never stop the running gateway for broken code.
+        bad: list[str] = []
+        for rel in sorted(relpaths):
+            full = root / rel
+            if not full.exists():
+                continue
+            ok, stderr = _py_compile_ok(full)
+            if not ok:
+                bad.append(rel)
+                console.print(f"[red]语法错误：{rel} 编译失败，跳过本次重启。[/red]")
+                if stderr:
+                    console.print(f"[dim]{stderr}[/dim]")
+        if bad:
+            console.print("[yellow]语法错误，跳过重启，gateway 保持运行。[/yellow]")
+            return
 
-        async def _restart(relpaths: set[str]) -> None:
-            # Syntax-error guard: never stop the running gateway for broken code.
-            bad: list[str] = []
-            for rel in sorted(relpaths):
-                full = root / rel
-                if not full.exists():
-                    continue
-                ok, stderr = _py_compile_ok(full)
-                if not ok:
-                    bad.append(rel)
-                    console.print(f"[red]语法错误：{rel} 编译失败，跳过本次重启。[/red]")
-                    if stderr:
-                        console.print(f"[dim]{stderr}[/dim]")
-            if bad:
-                console.print("[yellow]语法错误，跳过重启，gateway 保持运行。[/yellow]")
-                return
+        # Restart storm protection: throttle bursts within a short window.
+        now = loop.time()
+        restart_times[:] = [t for t in restart_times if now - t < _STORM_WINDOW_S]
+        if len(restart_times) >= _STORM_MAX:
+            console.print(
+                "[yellow]短时间内重启过于频繁，已跳过本次以冷却（文件可能仍在写入）。[/yellow]"
+            )
+            return
+        restart_times.append(now)
 
-            # Restart storm protection: throttle bursts within a short window.
-            now = loop.time()
-            restart_times[:] = [t for t in restart_times if now - t < _STORM_WINDOW_S]
-            if len(restart_times) >= _STORM_MAX:
-                console.print(
-                    "[yellow]短时间内重启过于频繁，已跳过本次以冷却（文件可能仍在写入）。[/yellow]"
-                )
-                return
-            restart_times.append(now)
-
-            if not runtime.status().running:
-                console.print("[yellow]gateway 未在运行，跳过本次重启。[/yellow]")
-                return
-            console.print("[cyan]正在重启 gateway 以加载后端变更…[/cyan]")
-            try:
-                result = await loop.run_in_executor(
-                    None,
-                    lambda: runtime.restart(options, timeout_s=20),
-                )
-            except Exception as exc:  # noqa: BLE001 - keep launcher alive
-                console.print(f"[yellow]重启 gateway 时出错：{exc}[/yellow]")
-                return
-            if result.ok:
-                console.print("[green]✓[/green] gateway 已重启，后端变更已生效。")
-            else:
-                console.print(
-                    f"[yellow]gateway 重启未成功：{result.message}。"
-                    "已保留当前进程，不做进一步操作。[/yellow]"
-                )
-
-        def on_reload(relpaths: set[str]) -> None:
-            task = asyncio.ensure_future(_restart(relpaths))
-            reload_tasks.add(task)
-            task.add_done_callback(reload_tasks.discard)
-
-        reload_tasks: set[asyncio.Task[None]] = set()
+        if not runtime.status().running:
+            console.print("[yellow]gateway 未在运行，跳过本次重启。[/yellow]")
+            return
+        console.print("[cyan]正在重启 gateway 以加载后端变更…[/cyan]")
         try:
-            await watch_backend_sources(root, on_reload, stop_event=stop_event)
-        except asyncio.CancelledError:
-            raise
-        finally:
-            stop_event.set()
-            for t in list(reload_tasks):
-                t.cancel()
+            result = await loop.run_in_executor(
+                None,
+                lambda: runtime.restart(options, timeout_s=20),
+            )
+        except Exception as exc:  # noqa: BLE001 - keep launcher alive
+            console.print(f"[yellow]重启 gateway 时出错：{exc}[/yellow]")
+            return
+        if result.ok:
+            console.print("[green]✓[/green] gateway 已重启，后端变更已生效。")
+        else:
+            console.print(
+                f"[yellow]gateway 重启未成功：{result.message}。"
+                "已保留当前进程，不做进一步操作。[/yellow]"
+            )
+
+    # m000-ok: on_reload runs inside the watcher thread's loop, so scheduling the
+    # async restart as a task on that running loop is safe.
+    reload_tasks: set[asyncio.Task[None]] = set()
+
+    def on_reload(relpaths: set[str]) -> None:
+        task = asyncio.ensure_future(_restart(relpaths))
+        reload_tasks.add(task)
+        task.add_done_callback(reload_tasks.discard)
 
     console.print(
         "[cyan]后端源码热重启已启用：保存 threadkeep/ 下任意 .py 将自动重启 gateway。[/cyan]"
     )
-    return asyncio.ensure_future(_run())
+    return start_backend_reload_thread(root, on_reload)
 
 
 
@@ -438,7 +434,7 @@ def webui(
                             )
                         finally:
                             if reload_task is not None:
-                                reload_task.cancel()
+                                reload_task.stop()
                     else:
                         _wait_with_existing_foreground_gateway(
                             runtime_config.gateway.host,
@@ -488,7 +484,7 @@ def webui(
                         )
                     finally:
                         if reload_task is not None:
-                            reload_task.cancel()
+                            reload_task.stop()
             except WebUIDevError as exc:
                 console.print(f"[red]Error: {exc}[/red]")
                 raise typer.Exit(1) from exc

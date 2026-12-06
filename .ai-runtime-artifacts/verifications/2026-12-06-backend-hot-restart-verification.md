@@ -20,3 +20,9 @@
 ## 未做（环境所限）
 - 未真实起 `threadkeep webui --dev` 跑端到端（需浏览器/前端构建），以单测 + 小脚本覆盖核心逻辑。
 - 未跑 basedpyright（未在工作流强制，ruff 已过）。
+
+## 复审修复（线程/loop 边界）
+- 修复：`_start_backend_reload_task` 曾用 `asyncio.ensure_future`，但调用链是同步 typer 命令（无运行 loop）→ 真机 `RuntimeError`。改为 `start_backend_reload_thread()`：daemon thread + `asyncio.run(_run())` 自建 loop；用 `threading.Event` 跨线程停止，线程内 `call_soon_threadsafe` 桥接为 `asyncio.Event`；返回 `BackendReloadHandle.stop(timeout)`，调用处 `finally` 改为 stop+join。
+- debounce 改为「首批→sleep(debounce)→短窗口 drain 一次合并」的健壮收敛，避免取消 `__anext__` 后不可续的问题（fake 用 queue 模拟 watchfiles 真实行为验证）。
+- 新增线程边界单测：同步上下文（无 loop）不抛 RuntimeError、能收变更、能 stop 退出；独立小脚本同样验证。
+- ruff：All checks passed；pytest（dev_reload + gateway_runtime）：22 passed。
