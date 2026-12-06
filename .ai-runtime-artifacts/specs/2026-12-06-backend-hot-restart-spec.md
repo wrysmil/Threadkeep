@@ -95,4 +95,5 @@
 
 - 风险：重启阻塞 event loop → 已用 `run_in_executor` 规避。
 - 风险：语法错误导致 gateway 起不来 → 已用 py_compile 预检 + 保留进程规避。
+- **风险（审查补充，必修）**：`webui()` 是同步命令，`_attach_to_background_gateway` 是同步阻塞循环，**全程无运行中的 event loop**。监听器不能在同步栈里 `asyncio.ensure_future`（会 `RuntimeError: no current event loop`）。必须让监听跑在**独立后台线程 + `asyncio.run` 自持 loop**，用 `threading.Event` 做跨线程停止信号，退出时 join 短超时。
 - 回退：整个能力仅挂在 `--dev` 分支，删除 `dev_reload.py` 与两处接入即可；对生产路径零影响。
