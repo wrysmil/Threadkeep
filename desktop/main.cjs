@@ -224,8 +224,9 @@ function createWindow() {
     title: APP_NAME,
     backgroundColor: "#ffffff",
     autoHideMenuBar: true,
-    // 自绘标题栏（文件/编辑/视图/帮助 + 窗口按钮），见 webui HostChrome。
-    frame: false,
+    ...(process.platform === "darwin"
+      ? { titleBarStyle: "hidden", trafficLightPosition: { x: 21, y: 21 } }
+      : { frame: false }),
     icon: APP_ICON,
     show: false,
     webPreferences: {

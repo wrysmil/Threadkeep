@@ -2093,6 +2093,48 @@ html:is(:not([data-appearance-theme]), [data-appearance-theme="threadkeep"]) .ap
   border-radius: 0 0 1.2rem 1.2rem;
   background: hsl(var(--secondary) / 0.6);
 }
+@media (min-width: 1024px) {
+  html.native-host .workspace-surface {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  html.native-host .workspace-chat-column {
+    border: 0;
+    border-radius: 0;
+    background: hsl(var(--app-canvas));
+  }
+
+  html.native-host .workspace-main--single {
+    border-radius: 0;
+  }
+
+  html.native-host .agent-thread-shell .thread-layout[data-layout="hero"] {
+    --hero-composer-max-w: min(46rem, 100%);
+    max-width: 54rem;
+  }
+
+  html.native-host .agent-thread-shell .thread-layout[data-layout="hero"] form:has(> .thread-composer-surface) {
+    reading-flow: flex-visual;
+  }
+
+  html.native-host .agent-thread-shell .thread-layout[data-layout="hero"] [data-testid="composer-context-tabs"] {
+    order: -1;
+    width: 100%;
+    min-height: 0;
+    margin: 0 auto 0.5rem;
+    padding: 0 0.5rem;
+    flex-wrap: wrap;
+    background: transparent;
+  }
+
+  html.native-host .agent-thread-shell .thread-layout[data-layout="hero"] .thread-composer-surface.max-w-heroComposer:not(:focus-within) {
+    border-color: hsl(var(--border) / 0.85);
+    box-shadow: 0 8px 24px -16px hsl(var(--foreground) / 0.18);
+  }
+}
+
 /* Keep the send/stop distinction and all disabled semantics from the component. */
 .thread-composer-action[type="submit"] {
   background-image: none;

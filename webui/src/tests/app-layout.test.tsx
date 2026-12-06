@@ -1715,8 +1715,9 @@ describe("App layout", () => {
     expect(backButton).toHaveClass("-ml-1");
   });
 
-  it("uses native chrome when the host bridge overrides browser gateway metadata", async () => {
+  it("uses the macOS title bar when the host bridge overrides browser gateway metadata", async () => {
     Reflect.set(window, "threadkeepHost", { pickFolder: vi.fn() });
+    vi.stubGlobal("mira", { platform: "darwin", minimizeWindow: vi.fn() });
     vi.mocked(fetchBootstrap).mockResolvedValue({
       token: "tok",
       api_token: "api-tok",
@@ -1739,6 +1740,15 @@ describe("App layout", () => {
       expect(screen.getByTestId("sidebar-rail")).toHaveClass("pt-4");
     });
     expect(document.documentElement).toHaveClass("native-host");
+    expect(screen.queryByRole("navigation", { name: "Application menu" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Minimize" })).not.toBeInTheDocument();
+    const titlebar = screen.getByRole("banner");
+    expect(within(titlebar).getByText("Threadkeep")).toBeInTheDocument();
+    const toggle = within(titlebar).getByRole("button", { name: "Collapse sidebar" });
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
   });
 
   it("switches to the next session when deleting the active chat", async () => {

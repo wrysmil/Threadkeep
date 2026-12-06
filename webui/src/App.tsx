@@ -14,6 +14,7 @@ import {
   EyeOff,
   Minus,
   Moon,
+  PanelLeft,
   PanelRight,
   ShieldCheck,
   Square,
@@ -55,13 +56,6 @@ import {
   type WorkbenchState,
 } from "@/components/workbench/workbench-model";
 import { floatingSurfaceElevationClassName } from "@/components/ui/floating-surface";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Toaster } from "@/components/ui/toaster";
 
@@ -509,18 +503,16 @@ function isBootstrapAuthRequired(error: unknown): boolean {
   return msg.includes("HTTP 401") || msg.includes("HTTP 403");
 }
 
-type HostMenuEntry =
-  | { type: "separator" }
-  | { type: "action"; label: string; shortcut?: string; run: () => void };
-
 function HostChrome({
+  macTitleBar,
+  sidebarWidth,
+  sidebarAction,
   rightAction,
-  onNewChat,
-  onOpenSettings,
 }: {
+  macTitleBar: boolean;
+  sidebarWidth: number;
+  sidebarAction?: ReactNode;
   rightAction?: ReactNode;
-  onNewChat?: () => void;
-  onOpenSettings?: () => void;
 }) {
   const { i18n } = useTranslation();
   const zh = (i18n.resolvedLanguage ?? i18n.language ?? "").startsWith("zh");
@@ -528,7 +520,7 @@ function HostChrome({
   const [maximized, setMaximized] = useState(false);
 
   useEffect(() => {
-    if (!shell?.onWindowState) return undefined;
+    if (macTitleBar || !shell?.onWindowState) return undefined;
     let alive = true;
     void shell.getWindowState?.()
       .then((state) => {
@@ -540,115 +532,27 @@ function HostChrome({
       alive = false;
       off?.();
     };
-  }, [shell]);
-
-  const runMenuAction = useCallback(
-    (action: string) => {
-      void shell?.runMenuAction?.(action).catch(() => {});
-    },
-    [shell],
-  );
-
-  const menus: { key: string; label: string; items: HostMenuEntry[] }[] = [
-    {
-      key: "file",
-      label: zh ? "文件" : "File",
-      items: [
-        {
-          type: "action",
-          label: zh ? "新建会话" : "New chat",
-          shortcut: "Ctrl+Shift+O",
-          run: () => onNewChat?.(),
-        },
-        {
-          type: "action",
-          label: zh ? "设置" : "Settings",
-          run: () => onOpenSettings?.(),
-        },
-        { type: "separator" },
-        {
-          type: "action",
-          label: zh ? "退出" : "Quit",
-          shortcut: "Alt+F4",
-          run: () => runMenuAction("quit"),
-        },
-      ],
-    },
-    {
-      key: "edit",
-      label: zh ? "编辑" : "Edit",
-      items: [
-        { type: "action", label: zh ? "撤销" : "Undo", shortcut: "Ctrl+Z", run: () => runMenuAction("undo") },
-        { type: "action", label: zh ? "重做" : "Redo", shortcut: "Ctrl+Y", run: () => runMenuAction("redo") },
-        { type: "separator" },
-        { type: "action", label: zh ? "剪切" : "Cut", shortcut: "Ctrl+X", run: () => runMenuAction("cut") },
-        { type: "action", label: zh ? "复制" : "Copy", shortcut: "Ctrl+C", run: () => runMenuAction("copy") },
-        { type: "action", label: zh ? "粘贴" : "Paste", shortcut: "Ctrl+V", run: () => runMenuAction("paste") },
-        { type: "action", label: zh ? "全选" : "Select all", shortcut: "Ctrl+A", run: () => runMenuAction("selectAll") },
-      ],
-    },
-    {
-      key: "view",
-      label: zh ? "视图" : "View",
-      items: [
-        { type: "action", label: zh ? "重新加载" : "Reload", shortcut: "Ctrl+R", run: () => runMenuAction("reload") },
-        { type: "action", label: zh ? "开发者工具" : "Developer tools", shortcut: "Ctrl+Shift+I", run: () => runMenuAction("toggleDevTools") },
-        { type: "separator" },
-        { type: "action", label: zh ? "放大" : "Zoom in", shortcut: "Ctrl+=", run: () => runMenuAction("zoomIn") },
-        { type: "action", label: zh ? "缩小" : "Zoom out", shortcut: "Ctrl+-", run: () => runMenuAction("zoomOut") },
-        { type: "action", label: zh ? "实际大小" : "Actual size", shortcut: "Ctrl+0", run: () => runMenuAction("resetZoom") },
-        { type: "separator" },
-        { type: "action", label: zh ? "全屏" : "Full screen", shortcut: "F11", run: () => runMenuAction("toggleFullScreen") },
-      ],
-    },
-    {
-      key: "help",
-      label: zh ? "帮助" : "Help",
-      items: [
-        { type: "action", label: zh ? "关于Threadkeep" : "About Threadkeep", run: () => runMenuAction("about") },
-      ],
-    },
-  ];
+  }, [macTitleBar, shell]);
 
   return (
-    <header className="host-drag-region absolute inset-x-0 top-0 z-40 flex h-10 items-center gap-1 border-b border-border/60 bg-surface-raised pl-2 pr-1 text-foreground/85">
-      <nav aria-label={zh ? "应用菜单" : "Application menu"} className="host-no-drag flex min-w-0 items-center gap-px">
-        {menus.map((menu) => (
-          <DropdownMenu key={menu.key}>
-            <DropdownMenuTrigger asChild>
-              <button
-                type="button"
-                className="rounded-[5px] px-2 py-1 text-[12.5px] text-foreground/75 transition-colors hover:bg-accent/55 hover:text-foreground data-[state=open]:bg-accent/70 data-[state=open]:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-              >
-                {menu.label}
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="min-w-[13rem]">
-              {menu.items.map((item, index) => (
-                item.type === "separator" ? (
-                  <DropdownMenuSeparator key={`separator-${index}`} />
-                ) : (
-                  <DropdownMenuItem
-                    key={item.label}
-                    onSelect={item.run}
-                    className="justify-between gap-6"
-                  >
-                    <span>{item.label}</span>
-                    {item.shortcut ? (
-                      <span className="text-[11px] tabular-nums text-muted-foreground">
-                        {item.shortcut}
-                      </span>
-                    ) : null}
-                  </DropdownMenuItem>
-                )
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        ))}
-      </nav>
+    <header className={cn(
+      "host-drag-region absolute inset-x-0 top-0 z-40 flex items-center pr-1 text-foreground/85",
+      macTitleBar ? "h-12 bg-surface-raised" : "h-10 border-b border-border/60 bg-surface-raised pl-2",
+    )}>
+      {macTitleBar ? (
+        <div
+          className="hidden h-full shrink-0 items-center justify-end bg-[hsl(var(--app-canvas))] pr-2 pt-1.5 lg:flex"
+          style={{ width: sidebarWidth }}
+        >
+          {sidebarWidth > SIDEBAR_RAIL_WIDTH ? (
+            <BrandMark className="absolute left-[5.5rem] h-8" />
+          ) : null}
+          {sidebarAction}
+        </div>
+      ) : null}
       <div className="ml-auto flex items-center gap-1">
         {rightAction ? <div className="host-no-drag">{rightAction}</div> : null}
-        {shell?.minimizeWindow ? (
+        {!macTitleBar && shell?.minimizeWindow ? (
           <div className="host-no-drag ml-0.5 flex items-center">
             <button
               type="button"
@@ -2967,6 +2871,10 @@ function Shell({
   const hostSidebarFlowWidth = hostChatColumnVisible
     ? SIDEBAR_CHAT_WIDTH
     : SIDEBAR_RAIL_WIDTH;
+  const macTitleBar = showHostChrome && window.mira?.platform === "darwin";
+  const sidebarToggleLabel = hostChatColumnVisible
+    ? t("sidebar.collapse")
+    : t("thread.header.toggleSidebar");
 
   useEffect(() => {
     document.documentElement.classList.toggle("native-host", showHostChrome);
@@ -2985,6 +2893,25 @@ function Shell({
       >
         {showHostChrome ? (
           <HostChrome
+            macTitleBar={macTitleBar}
+            sidebarWidth={hostSidebarFlowWidth}
+            sidebarAction={view === "chat" ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label={sidebarToggleLabel}
+                aria-expanded={hostChatColumnVisible}
+                title={sidebarToggleLabel}
+                onClick={hostChatColumnVisible ? closeHostSidebar : openHostSidebar}
+                className={cn(
+                  "host-no-drag size-8 text-muted-foreground hover:text-foreground",
+                  !hostChatColumnVisible && "absolute left-[5.5rem]",
+                )}
+              >
+                <PanelLeft className="size-4" aria-hidden />
+              </Button>
+            ) : undefined}
             rightAction={
               view === "chat" ? undefined : (
                 <Button
@@ -3003,14 +2930,12 @@ function Shell({
                 </Button>
               )
             }
-            onNewChat={onNewChat}
-            onOpenSettings={() => navigate({ view: "settings", activeKey: null, settingsSection: "overview" })}
           />
         ) : null}
         <div
           className={cn(
             "relative flex h-full w-full overflow-hidden lg:py-2 lg:pr-2",
-            showHostChrome && "pt-10 lg:pt-12",
+            macTitleBar ? "pt-12 lg:pt-12" : showHostChrome && "pt-10 lg:pt-12",
           )}
         >
         <div
@@ -3028,6 +2953,8 @@ function Shell({
                 // 单栏页面主区自带左圆角，图标栏与内容之间不再画分隔线。
                 hostChatColumnVisible && "lg:border-r lg:border-border/60",
                 "workspace-sidebar-flow host-sidebar-aside",
+                macTitleBar && "[&_[data-testid=sidebar-rail-toggle]]:hidden",
+                macTitleBar && hostChatColumnVisible && "[&_[data-testid=sidebar-rail-brand]]:hidden",
               )}
               style={{
                 width: hostSidebarFlowWidth,

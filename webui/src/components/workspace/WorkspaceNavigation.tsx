@@ -11,6 +11,7 @@ import {
   FlaskConical,
   Library,
   MessageCircleMore,
+  PanelLeft,
   PanelLeftClose,
   PanelLeftOpen,
   Plug,
@@ -208,6 +209,15 @@ export function WorkspaceNavigation({
     );
   };
 
+  const sidebarToggle = (
+    <RailToggleButton
+      collapsed={collapsed}
+      label={collapsed ? t("thread.header.toggleSidebar") : t("sidebar.collapse")}
+      onClick={onToggleCollapsed}
+      desktop={hostChromeInset}
+    />
+  );
+
   return (
     <nav
       aria-label={t("sidebar.navigation")}
@@ -230,8 +240,17 @@ export function WorkspaceNavigation({
             topInset,
           )}
         >
+          {hostChromeInset ? (
+            <div className="sticky top-0 z-10 flex w-full justify-center bg-[hsl(var(--app-canvas))]">
+              {sidebarToggle}
+            </div>
+          ) : null}
           <div data-testid="sidebar-rail-brand" className="flex shrink-0 items-center justify-center pb-3">
-            <BrandMark className="h-9" />
+            {hostChromeInset ? (
+              <span className="flex h-9 items-center text-sm font-semibold" aria-label="Threadkeep">TK</span>
+            ) : (
+              <BrandMark className="h-9" />
+            )}
           </div>
           {preview ? (
             <span
@@ -248,15 +267,7 @@ export function WorkspaceNavigation({
           <div className="workspace-navigation-footer flex shrink-0 flex-col items-center gap-2 pb-1">
             {renderItem(SETTINGS_ITEM)}
             {footerAction}
-            <RailToggleButton
-              collapsed={collapsed}
-              label={
-                collapsed
-                  ? t("thread.header.toggleSidebar")
-                  : t("sidebar.collapse")
-              }
-              onClick={onToggleCollapsed}
-            />
+            {hostChromeInset ? null : sidebarToggle}
           </div>
 
           {collapsed && connectionStatus ? (
@@ -286,11 +297,14 @@ function RailToggleButton({
   collapsed,
   label,
   onClick,
+  desktop,
 }: {
   collapsed: boolean;
   label: string;
   onClick: () => void;
+  desktop: boolean;
 }) {
+  const Icon = desktop ? PanelLeft : collapsed ? PanelLeftOpen : PanelLeftClose;
   return (
     <Button
       type="button"
@@ -303,17 +317,10 @@ function RailToggleButton({
       onClick={onClick}
       className={cn(
         "host-no-drag flex cursor-pointer items-center justify-center gap-2 rounded-control text-muted-foreground hover:bg-sidebar-foreground/[0.06] hover:text-sidebar-foreground",
-        "h-10 w-10",
+        desktop ? "size-9" : "size-10",
       )}
     >
-      {collapsed ? (
-        <PanelLeftOpen className="h-4 w-4" aria-hidden />
-      ) : (
-        <>
-          <PanelLeftClose className="h-4 w-4 shrink-0" aria-hidden />
-          <span className="sr-only">{label}</span>
-        </>
-      )}
+      <Icon className="size-4 shrink-0" aria-hidden />
     </Button>
   );
 }
