@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { RuntimeMemoryView } from "./RuntimeMemoryView";
 import { SemanticMemoryView } from "./SemanticMemoryView";
+import { MemoryAuditView } from "./MemoryAuditView";
 
 // 项目文档页带 Markdown 渲染器（streamdown）与语法高亮，体积远大于其它页签；
 // 入口静态引入会把它们塞进 entry chunk（构建守卫会拦），这里按需加载。
@@ -11,12 +12,13 @@ const ProjectDocumentsView = lazy(() =>
   import("./ProjectDocumentsView").then((module) => ({ default: module.ProjectDocumentsView })),
 );
 
-type MemoryTab = "runtime" | "documents" | "semantic";
+type MemoryTab = "runtime" | "documents" | "semantic" | "audit";
 
 const MEMORY_TABS: Array<{ value: MemoryTab; labelKey: string; defaultLabel: string }> = [
   { value: "runtime", labelKey: "settings.memory.tabRuntime", defaultLabel: "Runtime memory" },
   { value: "documents", labelKey: "settings.memory.tabDocuments", defaultLabel: "Project documents" },
   { value: "semantic", labelKey: "settings.memory.tabSemantic", defaultLabel: "Semantic memory" },
+  { value: "audit", labelKey: "settings.memory.tabAudit", defaultLabel: "Review & changes" },
 ];
 
 export function MemorySection() {
@@ -60,6 +62,7 @@ export function MemorySection() {
       </div>
       {tab === "semantic" && <SemanticMemoryView />}
       {tab === "runtime" && <RuntimeMemoryView />}
+      {tab === "audit" && <MemoryAuditView />}
       {tab === "documents" && (
         <Suspense
           fallback={

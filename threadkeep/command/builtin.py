@@ -179,9 +179,9 @@ BUILTIN_COMMAND_SPECS: tuple[BuiltinCommandSpec, ...] = (
     BuiltinCommandSpec(
         "/审查记忆",
         "Review memory",
-        "本次工作区记忆巡检；带「同意」可批量确认到期待复核的条目。",
+        "本次工作区记忆巡检；带「同意」确认到期条目，「盘账」跑合并/归档，「盘账 预演」先看会发生什么。",
         "clipboard-check",
-        "[同意]",
+        "[同意|盘账|盘账 预演]",
         accepts_args=True,
     ),
     BuiltinCommandSpec(
@@ -760,6 +760,47 @@ async def cmd_dream_restore(ctx: CommandContext) -> OutboundMessage:
 
 
 _REVIEW_APPLY_ARGS = frozenset({"同意", "通过", "确认", "apply", "fix", "reviewed", "--apply"})
+_REVIEW_CONSOLIDATE_ARGS = frozenset({"盘账", "整理", "consolidate", "--consolidate"})
+_REVIEW_DRY_RUN_ARGS = frozenset({"预演", "dry-run", "dry_run", "dryrun", "preview"})
+
+
+def _consolidate_text(report: Any, *, dry_run: bool) -> str:
+    lines = ["## 记忆盘账" + ("（预演，未落库）" if dry_run else ""), ""]
+    lines.append(report.summary())
+    if dry_run:
+        if report.merged_preview:
+            lines.extend(["", "### 将合并", ""])
+            for item in report.merged_preview:
+                content = item["content"].strip().replace("\n", " ")
+                lines.append(
+                    f"- 并入 1 组：{content[:60]}…（重复 {len(item.get('duplicate_ids', []))} 条）"
+                )
+        if report.archived_preview:
+            lines.extend(["", "### 将归档（可恢复）", ""])
+            for item in report.archived_preview:
+                content = item["content"].strip().replace("\n", " ")
+                lines.append(f"- [{item['type']}] {content[:60]}…")
+        if not report.merged_preview and not report.archived_preview:
+            lines.append("预演结果：本次没有会合并或归档的条目。")
+        lines.extend(["", "确认无误后发送 `/审查记忆 盘账` 正式执行。"])
+    else:
+        changes = getattr(report, "changes", []) or []
+        merges = [c for c in changes if c["action"] == "merge"]
+        archives = [c for c in changes if c["action"] == "archive"]
+        if merges or archives:
+            lines.extend(["", "### 本次变更", ""])
+            if merges:
+                lines.append(f"- 合并去重 {len(merges)} 条（重复项并入保留项，可追溯）")
+                for c in merges[:5]:
+                    lines.append(f"  · {c['summary'][:50]}…")
+            if archives:
+                lines.append(f"- 归档 {len(archives)} 条（长期未用且到期，可在记忆面板恢复）")
+                for c in archives[:5]:
+                    lines.append(f"  · {c['summary'][:50]}…")
+        else:
+            lines.append("本次没有合并或归档的变更。")
+        lines.extend(["", "变更明细可在「设置 → 记忆」查看。"])
+    return "\n".join(lines)
 
 
 def _review_memory_text(summary: dict[str, Any], due_items: list[dict[str, Any]],
@@ -788,6 +829,7 @@ def _review_memory_text(summary: dict[str, Any], due_items: list[dict[str, Any]]
         lines.extend(["", f"已复核 {applied} 条，复核期已排到下一个周期。"])
     lines.append("")
     lines.append("想逐条处理：设置 → 记忆面板，或让模型调用 memory_* 工具。")
+    lines.append("想真正合并重复/归档长期未用的：`/审查记忆 盘账`（先 `/审查记忆 盘账 预演` 看会发生什么）。")
     return "\n".join(lines)
 
 
@@ -805,6 +847,31 @@ async def cmd_review_memory(ctx: CommandContext) -> OutboundMessage:
     services = ctx.loop._memory_services_for_tools()
     if services is None:
         content = "记忆服务不可用：可能未开启记忆总开关，或本工作区没有记忆库。"
+        return OutboundMessage(
+            channel=ctx.msg.channel, chat_id=ctx.msg.chat_id,
+            content=content, metadata={"render_as": "text"},
+        )
+
+    # /审查记忆 盘账 [预演] —— 真跑一次全库盘账（合并/衰减/归档）。
+    tokens = set(args.split())
+    if tokens & _REVIEW_CONSOLIDATE_ARGS:
+        from threadkeep.memory.decay import run_consolidation
+
+        dry_run = bool(tokens & _REVIEW_DRY_RUN_ARGS)
+        report = run_consolidation(
+            services.database,
+            workspace_id=services.workspace_id,
+            dry_run=dry_run,
+            trigger="manual_cmd",
+        )
+        if not dry_run:
+            try:
+                from threadkeep.webui.memory_api import refresh_memory_md
+
+                refresh_memory_md(services)
+            except Exception:  # noqa: BLE001 - 派生文件刷新失败不影响回执
+                pass
+        content = _consolidate_text(report, dry_run=dry_run)
         return OutboundMessage(
             channel=ctx.msg.channel, chat_id=ctx.msg.chat_id,
             content=content, metadata={"render_as": "text"},

@@ -350,6 +350,8 @@ class ConsolidationReport:
     #: ``skipped:vector_unavailable`` / ``failed:<ExcName>``。向量后端未就绪时
     #: 合并数恒为 0，没有这个状态就分不清「没有重复」和「去重没跑」。
     semantic_dedup: str = ""
+    #: 本次真实变更的摘要（供通知渲染）；dry_run 时为空，仅 preview 有内容。
+    changes: list[dict[str, Any]] = field(default_factory=list)
 
     def summary(self) -> str:
         stats = self.stats
@@ -377,6 +379,49 @@ class ConsolidationReport:
 # ---------------------------------------------------------------------------
 # 归档 / 合并的 SQL 动作
 # ---------------------------------------------------------------------------
+
+
+def _log_change(
+    conn: sqlite3.Connection,
+    *,
+    workspace_id: str,
+    run_id: str,
+    action: str,
+    memory_id: str,
+    canonical_id: str = "",
+    summary: str = "",
+    detail: dict[str, Any] | None = None,
+    source: str,
+    now: str,
+    report: ConsolidationReport | None = None,
+) -> None:
+    """向 ``memory_change_log`` 追加一条逐条变更流水（供页面/通知追溯）。
+
+    只在真实变更（非 dry_run）时调用；失败仅告警，绝不阻断盘账本身。
+    """
+    try:
+        conn.execute(
+            "INSERT INTO memory_change_log "
+            "(workspace_id, run_id, action, memory_id, canonical_id, summary, "
+            " detail, source, created_at) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                workspace_id, run_id, action, memory_id, canonical_id,
+                summary[:160], json.dumps(detail or {}, ensure_ascii=False),
+                source, now,
+            ),
+        )
+    except Exception as exc:  # noqa: BLE001 - 审计写失败不该拖垮盘账
+        logger.warning("memory_change_log write failed: {!r}", exc)
+    if report is not None:
+        report.changes.append(
+            {
+                "action": action,
+                "memory_id": memory_id,
+                "canonical_id": canonical_id,
+                "summary": summary[:160],
+            }
+        )
 
 
 def _archive_row(conn: sqlite3.Connection, memory: Memory, *, now: str) -> None:
@@ -476,6 +521,8 @@ def _dedup_pass(
     dry_run: bool,
     stats: ConsolidationStats,
     report: ConsolidationReport,
+    run_id: str = "",
+    source: str = "cron",
 ) -> None:
     """内容完全一致的重复行合并到一条 canonical（幂等，重跑无副作用）。"""
     rows = conn.execute(
@@ -507,6 +554,13 @@ def _dedup_pass(
                 _supersede_row(
                     conn, duplicate.id, canonical_id=canonical.id, now=now
                 )
+                _log_change(
+                    conn, workspace_id=workspace_id, run_id=run_id,
+                    action="merge", memory_id=duplicate.id,
+                    canonical_id=canonical.id, summary=canonical.content or "",
+                    detail={"kind": "hash", "type": canonical.type.value},
+                    source=source, now=now, report=report,
+                )
         stats.merged += len(duplicates)
         if len(report.merged_preview) < _PREVIEW_LIMIT:
             report.merged_preview.append(
@@ -526,6 +580,8 @@ def _semantic_dedup_pass(
     dry_run: bool,
     stats: ConsolidationStats,
     report: ConsolidationReport,
+    run_id: str = "",
+    source: str = "cron",
 ) -> str:
     """向量索引可用时的语义近重复合并（同一事实的不同措辞）。
 
@@ -585,6 +641,14 @@ def _semantic_dedup_pass(
             already_merged.add(duplicate.id)
             if not dry_run:
                 _supersede_row(conn, duplicate.id, canonical_id=canonical.id, now=now)
+                _log_change(
+                    conn, workspace_id=workspace_id, run_id=run_id,
+                    action="merge", memory_id=duplicate.id,
+                    canonical_id=canonical.id, summary=canonical.content or "",
+                    detail={"kind": "semantic", "similarity": round(score, 4),
+                            "type": canonical.type.value},
+                    source=source, now=now, report=report,
+                )
             stats.merged += 1
             if len(report.merged_preview) < _PREVIEW_LIMIT:
                 report.merged_preview.append(
@@ -622,6 +686,8 @@ def _decay_pass(
     report: ConsolidationReport,
     checkpoint: ConsolidationCheckpoint,
     deadline: float | None,
+    run_id: str = "",
+    source: str = "cron",
 ) -> None:
     """扫全库算衰减，低于阈值的归档。keyset 分页，超时从 checkpoint 续跑。"""
     while True:
@@ -676,6 +742,15 @@ def _decay_pass(
                         report.archived_preview.append(_preview_entry(memory, effective))
                     continue
                 _archive_row(conn, memory, now=now)
+                _log_change(
+                    conn, workspace_id=workspace_id, run_id=run_id,
+                    action="archive", memory_id=memory.id,
+                    summary=memory.content or "",
+                    detail={"importance_score": memory.importance_score,
+                            "effective": round(effective, 4),
+                            "type": memory.type.value},
+                    source=source, now=now, report=report,
+                )
                 if len(report.archived_preview) < _PREVIEW_LIMIT:
                     report.archived_preview.append(_preview_entry(memory, effective))
 
@@ -842,16 +917,17 @@ def _run_body(
     )
     _dedup_pass(
         conn, workspace_id=workspace_id, now=now, dry_run=dry_run,
-        stats=stats, report=report,
+        stats=stats, report=report, run_id=run_id, source=trigger,
     )
     report.semantic_dedup = _semantic_dedup_pass(
         conn, workspace_id=workspace_id, now=now, dry_run=dry_run,
-        stats=stats, report=report,
+        stats=stats, report=report, run_id=run_id, source=trigger,
     )
     _decay_pass(
         conn, workspace_id=workspace_id, now=now, now_dt=now_dt,
         archive_threshold=archive_threshold, dry_run=dry_run,
         stats=stats, report=report, checkpoint=checkpoint, deadline=deadline,
+        run_id=run_id, source=trigger,
     )
     if dry_run:
         # 预演的全部数据写入就地回滚；审计行是 _begin 阶段单独提交的，

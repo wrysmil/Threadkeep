@@ -2177,7 +2177,8 @@
       "relationLegendHub": "主體",
       "relationLegendTag": "高頻標籤",
       "relationLegendEdge": "標籤共同出現",
-      "relationHint": "拖曳節點調整位置，懸停查看關聯"
+      "relationHint": "拖曳節點調整位置，懸停查看關聯",
+      "tabAudit": "審查與變更"
     },
     "identity": {
       "page": {
@@ -3342,7 +3343,7 @@
           },
           "审查记忆": {
             "title": "審查記憶",
-            "description": "巡檢本次工作區記憶；帶「同意」可批次確認到期待複核的條目。"
+            "description": "巡檢本次工作區記憶；帶「同意」確認到期條目，「盤賬」跑合併/歸檔，「盤賬 預演」先看會發生什麼。"
           },
           "goal": {
             "title": "長期目標",

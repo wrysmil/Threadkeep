@@ -1355,6 +1355,43 @@ export async function fetchMemoryStats(token: string, base: string = ""): Promis
   );
 }
 
+export type MemoryChangeAction = "merge" | "archive" | "delete";
+
+export interface MemoryChangeRecord {
+  id: number;
+  run_id: string;
+  action: MemoryChangeAction;
+  memory_id: string;
+  canonical_id: string;
+  summary: string;
+  detail: string;
+  source: string;
+  created_at: string;
+}
+
+export interface MemoryChangesResult {
+  items: MemoryChangeRecord[];
+  total: number;
+}
+
+/** 逐条记忆变更流水（审查页「有迹可循」）。 */
+export async function listMemoryChanges(
+  token: string,
+  opts: { action?: MemoryChangeAction; limit?: number } = {},
+  base: string = "",
+): Promise<MemoryChangesResult> {
+  const params = new URLSearchParams();
+  if (opts.action) params.set("action", opts.action);
+  if (opts.limit != null) params.set("limit", String(opts.limit));
+  const qs = params.toString();
+  return request<MemoryChangesResult>(
+    `${base}${MEMORY_BASE}/memories/changes${qs ? `?${qs}` : ""}`,
+    token,
+    undefined,
+    API_READ_TIMEOUT_MS,
+  );
+}
+
 export interface CreateMemoryInput {
   content: string;
   type: MemoryType;

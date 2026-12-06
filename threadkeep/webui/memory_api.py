@@ -633,6 +633,45 @@ def _last_consolidation(services: MemoryServices) -> dict[str, Any] | None:
     }
 
 
+def list_memory_changes(
+    services: MemoryServices,
+    *,
+    action: str | None = None,
+    limit: int = 50,
+) -> dict[str, Any]:
+    """逐条记忆变更流水（memory_change_log），供「审查」页展示「有迹可循」。"""
+    limit = max(1, min(int(limit), 500))
+    if action is not None and action not in {"merge", "archive", "delete"}:
+        raise WebUIMemoryError("invalid action")
+    sql = (
+        "SELECT id, run_id, action, memory_id, canonical_id, summary, detail, "
+        "source, created_at FROM memory_change_log WHERE workspace_id = ?"
+    )
+    params: list[Any] = [services.workspace_id]
+    if action:
+        sql += " AND action = ?"
+        params.append(action)
+    sql += " ORDER BY created_at DESC, id DESC LIMIT ?"
+    params.append(limit)
+    with services.database.connect() as conn:
+        rows = conn.execute(sql, params).fetchall()
+    items = [
+        {
+            "id": int(r["id"]),
+            "run_id": r["run_id"],
+            "action": r["action"],
+            "memory_id": r["memory_id"],
+            "canonical_id": r["canonical_id"],
+            "summary": r["summary"],
+            "detail": r["detail"],
+            "source": r["source"],
+            "created_at": r["created_at"],
+        }
+        for r in rows
+    ]
+    return {"items": items, "total": len(items)}
+
+
 def _last_daily_consolidation(services: MemoryServices) -> dict[str, Any] | None:
     """最近一次每日盘账（去重/衰减/归档）的摘要；从未跑过返回 None。"""
     from threadkeep.memory.decay import list_recent_runs
@@ -976,6 +1015,12 @@ def delete_memory(services: MemoryServices, memory_id: str) -> dict[str, Any]:
         existing = get_memory(conn, memory_id)
         if existing is None:
             raise WebUIMemoryError("memory not found", status=404)
+        from threadkeep.memory.repository import log_memory_deleted
+
+        log_memory_deleted(
+            conn, existing, source="manual_delete",
+            workspace_id=services.workspace_id,
+        )
         _repo_delete_memory(conn, memory_id)
     # 向量挂钩：SQLite 删除成功后 best-effort 移除索引
     remove_memory_best_effort(memory_id)

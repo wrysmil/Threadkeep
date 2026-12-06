@@ -178,6 +178,7 @@ _SYSTEM_ROUTES = {
     "/api/settings/memory/memories/delete": "memory-delete",
     "/api/settings/memory/memories/review": "memory-review",
     "/api/settings/memory/memories/restore": "memory-restore",
+    "/api/settings/memory/memories/changes": "memory-changes",
     "/api/settings/memory/stats": "memory-stats",
     "/api/settings/memory/vector/reindex": "vector-reindex",
     "/api/settings/memory/vector/sync": "vector-sync",

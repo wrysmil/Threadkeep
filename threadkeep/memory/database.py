@@ -261,6 +261,25 @@ _SCHEMA_STATEMENTS = [
     )
     """,
     "CREATE INDEX IF NOT EXISTS idx_consolidate_runs_scope ON memory_consolidate_runs(workspace_id, started_at DESC)",
+    # ----- memory_change_log（逐条变更流水：合并 / 归档 / 删除） -----
+    # 审计表只有计数，这里逐条记录「哪条记忆被怎么处理了」，供设置页
+    # 「审查」视图与盘账通知做到有迹可循。action 只取已知枚举，detail 存
+    # 相似度 / effective / reason / type 等 JSON。
+    """
+    CREATE TABLE IF NOT EXISTS memory_change_log (
+        id           INTEGER PRIMARY KEY AUTOINCREMENT,
+        workspace_id TEXT    NOT NULL,
+        run_id       TEXT    NOT NULL DEFAULT '',
+        action       TEXT    NOT NULL,
+        memory_id    TEXT    NOT NULL,
+        canonical_id TEXT    NOT NULL DEFAULT '',
+        summary      TEXT    NOT NULL DEFAULT '',
+        detail       TEXT    NOT NULL DEFAULT '',
+        source       TEXT    NOT NULL DEFAULT '',
+        created_at   TEXT    NOT NULL
+    )
+    """,
+    "CREATE INDEX IF NOT EXISTS idx_change_log_scope ON memory_change_log(workspace_id, created_at DESC)",
     # ----- runtime_memory（运行时记忆：用户画像 / 工作规则） -----
     # 与 memories / episodes 不同，这里是「每轮注入的热记忆」：内容短、条目少、
     # 有硬容量上限，因此唯一索引直接承担并发下的精确去重。

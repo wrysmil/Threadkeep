@@ -815,15 +815,35 @@ def _run_gateway(
                     archive_threshold=cfg.archive_threshold,
                     trigger="cron",
                 )
+                total_merged = 0
+                total_archived = 0
+                change_lines: list[str] = []
                 for workspace_id, report in results:
                     logger.info(
                         "memory_consolidate[{}]: {}", workspace_id, report.summary()
                     )
+                    total_merged += report.stats.merged
+                    total_archived += report.stats.archived
+                    for change in (report.changes or []):
+                        if len(change_lines) >= 8:
+                            break
+                        action = change.get("action")
+                        label = {"merge": "合并", "archive": "归档", "delete": "删除"}.get(
+                            action, action
+                        )
+                        change_lines.append(f"- {label}：{change.get('summary', '')[:60]}")
                     if report.status == "interrupted":
                         logger.warning(
                             "memory_consolidate[{}] hit time budget; will resume from checkpoint",
                             workspace_id,
                         )
+                # 主动盘账通知：有真实变更且非预演时推送到用户聊天（无目标则只留流水）。
+                if not cfg.dry_run and (total_merged or total_archived):
+                    await _notify_consolidation(
+                        total_merged=total_merged,
+                        total_archived=total_archived,
+                        change_lines=change_lines,
+                    )
             except Exception:
                 logger.exception("memory_consolidate job failed")
             return None
@@ -964,6 +984,28 @@ def _run_gateway(
             archived_keys=sidebar_state.get("archived_keys", []),
             unified_session_metadata=unified_metadata,
         )
+
+    async def _notify_consolidation(
+        *, total_merged: int, total_archived: int, change_lines: list[str],
+    ) -> None:
+        """把一次盘账的真实变更推送到用户聊天；无投递目标则只留流水。"""
+        channel, chat_id = _pick_heartbeat_target()
+        if channel == "cli" and chat_id == "direct":
+            # 没有可投递的外部渠道，变更明细已在 memory_change_log，页面可查。
+            return
+        parts = [f"处理：合并 {total_merged} 条、归档 {total_archived} 条。"]
+        if change_lines:
+            parts.append("本次变更：")
+            parts.extend(change_lines)
+        parts.append("（明细可在「设置 → 记忆」查看，归档项可恢复）")
+        content = "## 记忆盘账完成（自动）\n\n" + "\n".join(parts)
+        try:
+            await _deliver_to_channel(
+                OutboundMessage(channel=channel, chat_id=chat_id, content=content),
+                record=True,
+            )
+        except Exception:  # noqa: BLE001 - 通知失败不能影响盘账收尾
+            logger.warning("memory_consolidate notification delivery failed", exc_info=True)
 
     if channels.enabled_channels:
         console.print(f"[green]✓[/green] Channels enabled: {', '.join(channels.enabled_channels)}")

@@ -612,7 +612,11 @@ class MemoryDeleteTool(_MemoryAdminBase):
         )
 
     def _apply_delete(self, services: "MemoryServices", matches: list[Memory]) -> ToolResult:
-        from threadkeep.memory.repository import delete_memory, get_memory
+        from threadkeep.memory.repository import (
+            delete_memory,
+            get_memory,
+            log_memory_deleted,
+        )
 
         deleted = 0
         for memory in matches:
@@ -620,6 +624,10 @@ class MemoryDeleteTool(_MemoryAdminBase):
                 with services.database.connect() as conn:
                     if get_memory(conn, memory.id) is None:
                         continue
+                    log_memory_deleted(
+                        conn, memory, source="tool_delete",
+                        workspace_id=services.workspace_id,
+                    )
                     delete_memory(conn, memory.id)
                 deleted += 1
             except Exception as exc:  # noqa: BLE001 - 单条失败不放弃其余

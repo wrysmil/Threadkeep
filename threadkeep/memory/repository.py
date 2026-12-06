@@ -334,6 +334,45 @@ def delete_memory(conn: sqlite3.Connection, memory_id: str) -> None:
     conn.execute("DELETE FROM memories WHERE id = ?", (memory_id,))
 
 
+def log_memory_deleted(
+    conn: sqlite3.Connection,
+    memory: "Memory",
+    *,
+    source: str,
+    workspace_id: str | None = None,
+    now: str | None = None,
+) -> None:
+    """在物理删除前记一条 ``memory_change_log``（delete），让删除有迹可循。
+
+    删除是唯一会「真的消失」的动作，其它（合并/归档）都留了可恢复痕迹，
+    因此删除必须单独留流水。写失败只告警，不阻断删除本身。
+    """
+    import json
+    from datetime import datetime, timezone
+
+    from loguru import logger
+
+    ts = now or datetime.now(timezone.utc).isoformat()
+    ws = workspace_id or getattr(memory, "workspace_id", "") or "default"
+    try:
+        conn.execute(
+            "INSERT INTO memory_change_log "
+            "(workspace_id, run_id, action, memory_id, canonical_id, summary, "
+            " detail, source, created_at) "
+            "VALUES (?, '', 'delete', ?, '', ?, ?, ?, ?)",
+            (
+                ws, memory.id, (memory.content or "")[:160],
+                json.dumps(
+                    {"type": getattr(getattr(memory, "type", None), "value", "")},
+                    ensure_ascii=False,
+                ),
+                source, ts,
+            ),
+        )
+    except Exception as exc:  # noqa: BLE001 - 审计写失败不该阻断删除
+        logger.warning("memory_change_log delete write failed: {!r}", exc)
+
+
 def touch_memories(conn: sqlite3.Connection, memory_ids: Sequence[str]) -> int:
     """检索命中即刷新 ``last_accessed_at`` 并累加 ``access_count``。
 

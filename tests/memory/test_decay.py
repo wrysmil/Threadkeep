@@ -503,3 +503,55 @@ def test_restore_legacy_archives_skips_new_rule_rows(services):
     stats = decay.restore_legacy_archives(services.database, workspace_id=WS)
     assert stats["restored"] == 0
     assert _get(services, memory.id).expires_at is not None
+
+
+# ---------------------------------------------------------------------------
+# 变更流水 memory_change_log（有迹可循）
+# ---------------------------------------------------------------------------
+
+
+def _changes(services: MemoryServices) -> list[dict]:
+    with services.database.connect() as conn:
+        rows = conn.execute(
+            "SELECT action, memory_id, canonical_id, source FROM memory_change_log "
+            "WHERE workspace_id = ? ORDER BY id",
+            (WS,),
+        ).fetchall()
+    return [dict(r) for r in rows]
+
+
+def test_consolidation_writes_change_log_for_merge_and_archive(services):
+    dup_a = _mem("完全重复的偏好事实", importance=0.5, created_days_ago=10)
+    dup_b = _mem("完全重复的偏好事实", importance=0.9, created_days_ago=10)
+    stale = _mem("长期未用且到期的事实", importance=0.2, created_days_ago=400)
+    _seed(services, dup_a, dup_b, stale)
+    with services.database.connect() as conn:
+        conn.execute(
+            "UPDATE memories SET review_after = ? WHERE id = ?", (_iso(2), stale.id)
+        )
+
+    report = decay.run_consolidation(services.database, workspace_id=WS)
+    assert report.stats.merged == 1
+    assert report.stats.archived == 1
+
+    changes = _changes(services)
+    merge_rows = [c for c in changes if c["action"] == "merge"]
+    archive_rows = [c for c in changes if c["action"] == "archive"]
+    assert len(merge_rows) == 1
+    assert merge_rows[0]["canonical_id"] == dup_b.id  # 重要性更高的保留
+    assert merge_rows[0]["memory_id"] == dup_a.id
+    assert len(archive_rows) == 1
+    assert archive_rows[0]["memory_id"] == stale.id
+    # report.changes 与流水一致（供通知渲染）
+    actions = sorted(c["action"] for c in report.changes)
+    assert actions == ["archive", "merge"]
+
+
+def test_dry_run_writes_no_change_log(services):
+    dup_a = _mem("重复的事实", importance=0.5, created_days_ago=10)
+    dup_b = _mem("重复的事实", importance=0.9, created_days_ago=10)
+    _seed(services, dup_a, dup_b)
+
+    report = decay.run_consolidation(services.database, workspace_id=WS, dry_run=True)
+    assert report.stats.merged == 1
+    assert _changes(services) == []  # 预演不落库

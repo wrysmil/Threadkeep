@@ -2768,7 +2768,8 @@
       "relationLegendHub": "You",
       "relationLegendTag": "Frequent tags",
       "relationLegendEdge": "Tags appearing together",
-      "relationHint": "Drag nodes to rearrange; hover to highlight connections"
+      "relationHint": "Drag nodes to rearrange; hover to highlight connections",
+      "tabAudit": "Review & changes"
     }
   },
   "chat": {
@@ -3484,7 +3485,7 @@
           },
           "审查记忆": {
             "title": "Review memory",
-            "description": "Inspect this workspace's memory; append 「同意」 to confirm all review-due entries."
+            "description": "Inspect workspace memory; 「同意」 confirms due items, 「盘账」 runs merge/archive, 「盘账 预演」 previews."
           },
           "goal": {
             "title": "Long-running goal",

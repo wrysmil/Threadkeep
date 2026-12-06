@@ -72,6 +72,8 @@ class MemorySettingsOperations:
     review_memory: Callable[[str], dict[str, Any]] | None = None
     #: 把一条已归档的记忆恢复为有效状态。默认 None 保持旧替身可用。
     restore_memory: Callable[[str], dict[str, Any]] | None = None
+    #: 逐条记忆变更流水（审查页「有迹可循」）。默认 None 保持旧替身可用。
+    list_memory_changes: Callable[..., dict[str, Any]] | None = None
 
 
 PROJECT_DOCUMENT_WRITE_ACTIONS = frozenset({
@@ -86,6 +88,7 @@ PROJECT_DOCUMENT_ACTIONS = PROJECT_DOCUMENT_WRITE_ACTIONS | {
 MEMORY_ACTION_NAMES = frozenset({
     "memory-list", "memory-list-by-session", "memory-search", "memory-get", "memory-stats",
     "memory-create", "memory-update", "memory-delete", "memory-review", "memory-restore",
+    "memory-changes",
     "vector-reindex", "vector-sync",
     "memory-refresh-md",  # 🆕 WU-4
     "memory-get-md-content",  # 🆕 WU-6: 读取 MEMORY.md 内容
@@ -371,6 +374,15 @@ def dispatch(
 
     if action == "memory-stats":
         return operations.fetch_stats()
+
+    if action == "memory-changes":
+        handler = operations.list_memory_changes
+        if handler is None:
+            raise WebUISettingsError("memory change log is not configured")
+        return handler(
+            action=query_first(query, "action") or None,
+            limit=_maybe_int(query_first(query, "limit")) or 50,
+        )
 
     if action == "vector-reindex":
         return operations.reindex_vector()

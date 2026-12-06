@@ -85,3 +85,36 @@ async def test_review_memory_without_services(tmp_path) -> None:
     ctx = CommandContext(msg=msg, session=None, key=msg.session_key, raw="/审查记忆", args="", loop=loop)
     out = await cmd_review_memory(ctx)
     assert "记忆服务不可用" in out.content
+
+
+@pytest.mark.asyncio
+async def test_review_memory_consolidate_dry_run(tmp_path) -> None:
+    services = _services(tmp_path)
+    create_memory(services, content="重复的事实", type="fact", importance_score=0.5)
+    create_memory(services, content="重复的事实", type="fact", importance_score=0.9)
+
+    ctx = _make_ctx(tmp_path, services, raw="/审查记忆 盘账 预演", args="盘账 预演")
+    out = await cmd_review_memory(ctx)
+    assert "预演" in out.content
+    # 预演不落库：两条重复仍在
+    with services.database.connect() as conn:
+        n = conn.execute("SELECT COUNT(*) FROM memories WHERE content='重复的事实'").fetchone()[0]
+    assert n == 2
+
+
+@pytest.mark.asyncio
+async def test_review_memory_consolidate_applies(tmp_path) -> None:
+    services = _services(tmp_path)
+    create_memory(services, content="重复的事实", type="fact", importance_score=0.5)
+    create_memory(services, content="重复的事实", type="fact", importance_score=0.9)
+
+    ctx = _make_ctx(tmp_path, services, raw="/审查记忆 盘账", args="盘账")
+    out = await cmd_review_memory(ctx)
+    assert "合并" in out.content
+    # 真跑后一条被 supersede
+    with services.database.connect() as conn:
+        superseded = conn.execute(
+            "SELECT COUNT(*) FROM memories WHERE content='重复的事实' "
+            "AND superseded_by IS NOT NULL AND superseded_by != ''"
+        ).fetchone()[0]
+    assert superseded == 1

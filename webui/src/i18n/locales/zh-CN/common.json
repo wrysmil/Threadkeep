@@ -2768,7 +2768,8 @@
       "relationLegendHub": "主体",
       "relationLegendTag": "高频标签",
       "relationLegendEdge": "标签共同出现",
-      "relationHint": "拖拽节点调整位置，悬停查看关联"
+      "relationHint": "拖拽节点调整位置，悬停查看关联",
+      "tabAudit": "审查与变更"
     }
   },
   "chat": {
@@ -3483,7 +3484,7 @@
           },
           "审查记忆": {
             "title": "审查记忆",
-            "description": "巡检本次工作区记忆；带「同意」可批量确认到期待复核的条目。"
+            "description": "巡检本次工作区记忆；带「同意」确认到期条目，「盘账」跑合并/归档，「盘账 预演」先看会发生什么。"
           },
           "goal": {
             "title": "长期目标",

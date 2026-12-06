@@ -448,3 +448,26 @@ def test_update_memory_rejects_unknown_workspace(workspace_services: MemoryServi
     with pytest.raises(WebUIMemoryError, match="invalid workspace"):
         update_memory(workspace_services, "ws-memory", workspace="ws-unknown", content="不该落库")
     assert fetch_memory_payload(workspace_services, "ws-memory")["memory"]["content"] == "用户偏好 Python"
+
+
+def test_delete_memory_writes_change_log(services: MemoryServices):
+    from threadkeep.webui.memory_api import list_memory_changes
+
+    created = create_memory(services, content="要删除的记忆", type="fact")
+    mid = created["memory"]["id"]
+    delete_memory(services, mid)
+
+    payload = list_memory_changes(services, action="delete")
+    assert payload["total"] == 1
+    item = payload["items"][0]
+    assert item["action"] == "delete"
+    assert item["memory_id"] == mid
+    assert item["source"] == "manual_delete"
+    assert "要删除的记忆" in item["summary"]
+
+
+def test_list_memory_changes_filters_action(services: MemoryServices):
+    from threadkeep.webui.memory_api import list_memory_changes
+
+    # 空库无流水
+    assert list_memory_changes(services)["total"] == 0
