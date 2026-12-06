@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Threadkeep 藏果松鼠应用图标</title>
+  <rect x="12" y="12" width="104" height="104" rx="24" fill="#000000"/>
+  <g transform="translate(14 17) scale(.78)">
+    <path d="M77 32c-11-17-32-22-49-14C9 27 5 50 16 66c6 9 16 14 28 15-1-7 1-13 5-18-8 2-16 0-21-6-6-8-5-19 3-25 7-6 16-5 22 1 6 5 7 14 2 19-3 4-9 5-13 2" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round"/>
+    <path fill="#FFFFFF" fill-rule="evenodd" d="M43 80c0-12 9-22 22-25l5-19c9 1 16 7 19 15 9 1 16 5 18 11l9 4c-2 8-10 12-22 11l-8 7c6 4 9 10 9 17h-43c-8 0-14-4-14-9 0-4 2-7 5-8zm50-21a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2z"/>
+    <path d="M102 85l8-5 7 5-3 11h-10z" fill="#FFFFFF"/>
+  </g>
+</svg>

@@ -9,6 +9,7 @@ const http = require("http");
 const { normalizeBrowserWindowUrl } = require("./browser-policy.cjs");
 
 const APP_NAME = "Threadkeep";
+const APP_ICON = path.join(__dirname, "assets", "icon.png");
 const IS_DEV_SHELL = process.env.MIRA_DESKTOP_DEV === "1";
 const SMOKE = process.env.MIRA_SMOKE === "1";
 const WEBUI_DEV_URL = process.env.MIRA_WEBUI_URL || "http://localhost:5173";
@@ -225,7 +226,7 @@ function createWindow() {
     autoHideMenuBar: true,
     // 自绘标题栏（文件/编辑/视图/帮助 + 窗口按钮），见 webui HostChrome。
     frame: false,
-    icon: path.join(__dirname, "assets", "icon.png"),
+    icon: APP_ICON,
     show: false,
     webPreferences: {
       preload: path.join(__dirname, "preload.cjs"),
@@ -322,6 +323,7 @@ if (!gotLock) {
 
   app.whenReady().then(() => {
     app.setName(APP_NAME);
+    app.dock?.setIcon(APP_ICON);
     buildMenu();
     ipcMain.on("mira:retry", () => boot());
     ipcMain.on("mira:window", (event, action) => {
