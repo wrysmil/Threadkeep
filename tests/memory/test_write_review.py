@@ -222,3 +222,17 @@ async def test_explicit_long_term_turn_reviews_even_when_foreground_tools_are_di
         )
     assert [row.content for row in rows] == ['合并前运行银杏对照']
     await review.close()
+
+
+def test_opt_out_covers_adverb_before_negative() -> None:
+    """口语里副词插在否定词前（“先别/暂时不要”）也要判为不记。"""
+    for text in (
+        '这次先别记到记忆里，我们随便聊聊',
+        '先别记到记忆里',
+        '这次暂时不要记住',
+        '请你先别把我说的记到记忆里',
+    ):
+        assert 'runtime_memory' in memory_write_exclusions(text), text
+    # 不含记忆动词的“先别/先”不该误判为 opt-out
+    for text in ('先别说这么多，直接给结论', '我们先跑测试', '别先急着改'):
+        assert 'runtime_memory' not in memory_write_exclusions(text), text

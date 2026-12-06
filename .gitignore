@@ -103,6 +103,9 @@ harness-kit/.agents/skills/.skills_store_lock.json
 .threadkeep/
 .workbuddy/
 **/memory/backups/
+# Agent Team / Writing domain runtime SQLite (agent workspace data, not source)
+/teams/
+/writing/
 
 # Logs & temp
 *.log

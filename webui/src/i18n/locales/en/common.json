@@ -3482,6 +3482,10 @@
             "title": "Dream memory",
             "description": "Tell Dream how to organize this workspace's memory."
           },
+          "审查记忆": {
+            "title": "Review memory",
+            "description": "Inspect this workspace's memory; append 「同意」 to confirm all review-due entries."
+          },
           "goal": {
             "title": "Long-running goal",
             "description": "Tell the agent to treat this as a sustained multi-step goal."

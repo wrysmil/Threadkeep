@@ -177,6 +177,14 @@ BUILTIN_COMMAND_SPECS: tuple[BuiltinCommandSpec, ...] = (
         accepts_args=True,
     ),
     BuiltinCommandSpec(
+        "/审查记忆",
+        "Review memory",
+        "本次工作区记忆巡检；带「同意」可批量确认到期待复核的条目。",
+        "clipboard-check",
+        "[同意]",
+        accepts_args=True,
+    ),
+    BuiltinCommandSpec(
         "/evaluator-prompt",
         "Heartbeat evaluator",
         "Customize the heartbeat notification gate prompt for this workspace.",
@@ -751,6 +759,103 @@ async def cmd_dream_restore(ctx: CommandContext) -> OutboundMessage:
     )
 
 
+_REVIEW_APPLY_ARGS = frozenset({"同意", "通过", "确认", "apply", "fix", "reviewed", "--apply"})
+
+
+def _review_memory_text(summary: dict[str, Any], due_items: list[dict[str, Any]],
+                        applied: int | None) -> str:
+    lines = ["## 记忆审查", ""]
+    lines.append(
+        f"共 {summary['total']} 条记忆：活跃 {summary['active']} / 已归档 {summary['archived']} / "
+        f"到期待复核 {summary['due']}"
+    )
+    if due_items:
+        lines.extend(["", "### 到期待复核", ""])
+        for item in due_items:
+            content = item["content"].strip().replace("\n", " ")
+            if len(content) > 80:
+                content = content[:80] + "…"
+            lines.append(f"- [{item['type']}] {content}")
+        if applied is None:
+            lines.extend([
+                "",
+                "复核只做「确认仍有效」：把它们的复核期排到下一个周期，不改内容。",
+                "发送 `/审查记忆 同意` 即可对以上全部条目确认通过。",
+            ])
+    else:
+        lines.extend(["", "没有到期待复核的记忆。"])
+    if applied is not None:
+        lines.extend(["", f"已复核 {applied} 条，复核期已排到下一个周期。"])
+    lines.append("")
+    lines.append("想逐条处理：设置 → 记忆面板，或让模型调用 memory_* 工具。")
+    return "\n".join(lines)
+
+
+async def cmd_review_memory(ctx: CommandContext) -> OutboundMessage:
+    """对当前工作区记忆做一次人工审查（默认只读，带“同意”才批量复核）。"""
+    from datetime import datetime, timezone
+
+    from threadkeep.memory.decay import mark_reviewed, review_due
+    from threadkeep.memory.repository import get_memory
+    from threadkeep.webui.memory_api import list_memories_payload, memory_payload
+
+    args = ctx.args.strip().lower()
+    apply = args in _REVIEW_APPLY_ARGS
+
+    services = ctx.loop._memory_services_for_tools()
+    if services is None:
+        content = "记忆服务不可用：可能未开启记忆总开关，或本工作区没有记忆库。"
+        return OutboundMessage(
+            channel=ctx.msg.channel, chat_id=ctx.msg.chat_id,
+            content=content, metadata={"render_as": "text"},
+        )
+
+    listing = list_memories_payload(services)
+    items = listing["items"]
+    now = datetime.now(timezone.utc)
+
+    all_rows = []
+    with services.database.connect() as conn:
+        for item in items:
+            row = get_memory(conn, item["id"])
+            if row is not None:
+                all_rows.append(row)
+
+    active = [m for m in all_rows if not m.expires_at]
+    archived = [m for m in all_rows if m.expires_at]
+    due_rows = [m for m in active if review_due(m, now=now)]
+    due_payload = [memory_payload(m) for m in due_rows]
+
+    applied: int | None = None
+    if apply and due_rows:
+        applied = 0
+        with services.database.connect() as conn:
+            for m in due_rows:
+                if mark_reviewed(conn, m.id, now=now.isoformat()):
+                    applied += 1
+        # 复核会改排序，派生文件需要跟上；失败不影响回执
+        try:
+            from threadkeep.webui.memory_api import refresh_memory_md
+
+            refresh_memory_md(services)
+        except Exception:  # noqa: BLE001
+            pass
+    elif apply:
+        applied = 0
+
+    summary = {
+        "total": len(all_rows),
+        "active": len(active),
+        "archived": len(archived),
+        "due": len(due_rows),
+    }
+    content = _review_memory_text(summary, due_payload, applied)
+    return OutboundMessage(
+        channel=ctx.msg.channel, chat_id=ctx.msg.chat_id,
+        content=content, metadata={"render_as": "text"},
+    )
+
+
 _HISTORY_DEFAULT_COUNT = 10
 _HISTORY_MAX_COUNT = 50
 _HISTORY_MAX_CONTENT_CHARS = 200
@@ -1138,6 +1243,8 @@ def register_builtin_commands(router: CommandRouter) -> None:
     router.prefix("/dream-restore ", cmd_dream_restore)
     router.exact("/dream-prompt", cmd_dream_prompt)
     router.prefix("/dream-prompt ", cmd_dream_prompt)
+    router.exact("/审查记忆", cmd_review_memory)
+    router.prefix("/审查记忆 ", cmd_review_memory)
     router.exact("/evaluator-prompt", cmd_evaluator_prompt)
     router.prefix("/evaluator-prompt ", cmd_evaluator_prompt)
     router.exact("/skill", cmd_skill)
