@@ -2913,7 +2913,9 @@ function Shell({
               </Button>
             ) : undefined}
             rightAction={
-              view === "chat" ? undefined : (
+              view === "chat"
+                ? (dockVisible ? dockToggle : undefined)
+                : (
                 <Button
                   type="button"
                   variant="ghost"
@@ -3025,9 +3027,10 @@ function Shell({
                 view !== "chat" && "hidden",
               )}
             >
-              {/* Anchored to the workspace surface (not the chat column), so
-                  opening the right dock does not shift the toggle leftwards. */}
-              {dockVisible ? (
+              {/* Browser runtime has no native title bar to host the toggles,
+                  so keep the floating anchor there. Native desktop hosts them
+                  in the HostChrome rightAction (real window top-right). */}
+              {dockVisible && !showHostChrome ? (
                 <div className="pointer-events-none absolute right-2 top-1.5 z-40 flex">
                   <div className="pointer-events-auto">{dockToggle}</div>
                 </div>
