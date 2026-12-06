@@ -18,8 +18,8 @@ import sqlite3
 from pathlib import Path
 from typing import Any
 
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.repository import search_memories, search_semantic_scored
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.repository import search_memories, search_semantic_scored
 
 _ROWS = 200
 _WORKSPACES = 10

@@ -25,8 +25,8 @@ from typing import Any
 
 import pytest
 
-from nanobot.evaluation.repository import EvaluationRepository
-from nanobot.evaluation.scheduler import (
+from threadkeep.evaluation.repository import EvaluationRepository
+from threadkeep.evaluation.scheduler import (
     AttemptOutcome,
     CalibrationItemOutcome,
     RecoveryNotice,
@@ -34,7 +34,7 @@ from nanobot.evaluation.scheduler import (
     SchedulerAlreadyRunningError,
     SchedulerConfig,
 )
-from nanobot.evaluation.schemas import RunCreate
+from threadkeep.evaluation.schemas import RunCreate
 
 from .conftest import make_case_payload, make_run_payload, make_suite_payload
 
@@ -393,7 +393,7 @@ async def test_cancel_run_rejects_terminal_runs(
             lambda: repository.get_run(run["id"])["status"] == "completed",
             message="run completed",
         )
-        from nanobot.evaluation.repository import StateConflict
+        from threadkeep.evaluation.repository import StateConflict
 
         with pytest.raises(StateConflict):
             await scheduler.cancel_run(run["id"])
@@ -435,11 +435,11 @@ async def test_restart_reports_unverifiable_pid_without_killing(
 
     killed: list[int] = []
     monkeypatch.setattr(
-        "nanobot.evaluation.scheduler.kill_verified_process",
+        "threadkeep.evaluation.scheduler.kill_verified_process",
         lambda pid: killed.append(pid),
     )
     monkeypatch.setattr(
-        "nanobot.evaluation.scheduler.verify_launch_identity",
+        "threadkeep.evaluation.scheduler.verify_launch_identity",
         lambda identity, *, strict=False: False,
     )
 
@@ -467,11 +467,11 @@ async def test_restart_kills_process_whose_identity_still_verifies(
 
     killed: list[int] = []
     monkeypatch.setattr(
-        "nanobot.evaluation.scheduler.kill_verified_process",
+        "threadkeep.evaluation.scheduler.kill_verified_process",
         lambda pid: killed.append(pid),
     )
     monkeypatch.setattr(
-        "nanobot.evaluation.scheduler.verify_launch_identity",
+        "threadkeep.evaluation.scheduler.verify_launch_identity",
         lambda identity, *, strict=False: True,
     )
 

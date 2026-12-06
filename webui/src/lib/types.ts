@@ -1000,7 +1000,7 @@ export interface CliAppsPayload {
   };
 }
 
-export interface ZhixuFeatureInfo {
+export interface ThreadkeepFeatureInfo {
   name: string;
   display_name: string;
   capabilities?: string[];
@@ -1015,7 +1015,7 @@ export interface ZhixuFeatureInfo {
   config_values?: Record<string, string>;
   configured_fields?: string[];
   setup?: ChannelSetupContract;
-  instances?: ZhixuChannelInstanceInfo[];
+  instances?: ThreadkeepChannelInstanceInfo[];
   installed: boolean;
   ready: boolean;
   status: "enabled" | "missing_dependency" | "not_enabled" | string;
@@ -1037,7 +1037,7 @@ export interface ChannelSetupContract {
   official_url?: string;
 }
 
-export interface ZhixuChannelInstanceInfo {
+export interface ThreadkeepChannelInstanceInfo {
   id: string;
   name: string;
   display_name?: string;
@@ -1053,8 +1053,8 @@ export interface ZhixuChannelInstanceInfo {
 
 export type ChannelRuntimeStatus = "running" | "starting" | "failed" | "stopped" | string;
 
-export interface ZhixuFeaturesPayload {
-  features: ZhixuFeatureInfo[];
+export interface ThreadkeepFeaturesPayload {
+  features: ThreadkeepFeatureInfo[];
   enabled_count: number;
   requires_restart?: boolean;
   last_action?: {
@@ -1231,14 +1231,14 @@ export interface ChannelConnectPayload {
   expires_at_ms?: number;
   app_id?: string;
   account?: string;
-  zhixu_features?: ZhixuFeaturesPayload;
+  threadkeep_features?: ThreadkeepFeaturesPayload;
 }
 
 export interface ChannelConfigurePayload {
   name: string;
   saved: boolean;
   saved_keys?: string[];
-  zhixu_features?: ZhixuFeaturesPayload;
+  threadkeep_features?: ThreadkeepFeaturesPayload;
 }
 
 export interface ModelConfigurationCreate {
@@ -1739,7 +1739,7 @@ export interface WorkspaceSearchPayload {
 /** Contract §1.2 (2026-10-11 home-start-panel): the four host→client terminal
  * events plus the terminal-scoped ``error`` frames the gateway emits for
  * malformed/unknown/unavailable terminals (see
- * ``nanobot/webui/inbound_commands.py::_terminal_access_error``).
+ * ``threadkeep/webui/inbound_commands.py::_terminal_access_error``).
  *
  * Wire frames carry both ``event`` and ``type`` keys with the same value
  * (WU-A dual-key payloads); consumers discriminate on ``event`` following the

@@ -10,12 +10,12 @@ from urllib.parse import quote
 import pytest
 from websockets.datastructures import Headers
 
-from nanobot.security.workspace_access import WorkspaceScope, default_workspace_scope
-from nanobot.webui.workspace_files import (
+from threadkeep.security.workspace_access import WorkspaceScope, default_workspace_scope
+from threadkeep.webui.workspace_files import (
     resolve_workspace_anchor,
     workspace_directory_payload,
 )
-from nanobot.webui.ws_http import GatewayHTTPHandler
+from threadkeep.webui.ws_http import GatewayHTTPHandler
 
 _SESSION_KEY = "websocket:chat-1"
 
@@ -86,7 +86,7 @@ async def test_workspace_files_route_lists_default_workspace(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     workspace = _make_workspace(tmp_path)
-    monkeypatch.setattr("nanobot.webui.workspace_files.get_media_dir", lambda: tmp_path / "media")
+    monkeypatch.setattr("threadkeep.webui.workspace_files.get_media_dir", lambda: tmp_path / "media")
     scope = default_workspace_scope(workspace, restrict_to_workspace=True)
     handler = _handler(_controller(scope))
 
@@ -109,7 +109,7 @@ async def test_workspace_files_route_isomorphic_with_session_files(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     workspace = _make_workspace(tmp_path)
-    monkeypatch.setattr("nanobot.webui.workspace_files.get_media_dir", lambda: tmp_path / "media")
+    monkeypatch.setattr("threadkeep.webui.workspace_files.get_media_dir", lambda: tmp_path / "media")
     scope = default_workspace_scope(workspace, restrict_to_workspace=True)
     handler = _handler(_controller(scope))
 
@@ -148,7 +148,7 @@ async def test_workspace_files_route_rejects_path_escape_with_400_json(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     workspace = _make_workspace(tmp_path)
-    monkeypatch.setattr("nanobot.webui.workspace_files.get_media_dir", lambda: tmp_path / "media")
+    monkeypatch.setattr("threadkeep.webui.workspace_files.get_media_dir", lambda: tmp_path / "media")
     scope = default_workspace_scope(workspace, restrict_to_workspace=True)
     handler = _handler(_controller(scope))
 
@@ -172,7 +172,7 @@ def test_file_preview_scope_default_anchors_to_default_workspace(
 ) -> None:
     session_ws = _make_workspace(tmp_path, "session-ws", marker="session")
     default_ws = _make_workspace(tmp_path, "default-ws", marker="default-note")
-    monkeypatch.setattr("nanobot.webui.file_preview.get_media_dir", lambda: tmp_path / "media")
+    monkeypatch.setattr("threadkeep.webui.file_preview.get_media_dir", lambda: tmp_path / "media")
     session_scope = default_workspace_scope(session_ws, restrict_to_workspace=True)
     default_scope = default_workspace_scope(default_ws, restrict_to_workspace=True)
     handler = _handler(_controller(default_scope, session_scope=session_scope))
@@ -220,7 +220,7 @@ def test_file_preview_empty_scope_param_falls_back_to_session_scope(
     """An explicit-but-empty ``?scope=`` must mean "absent" (session anchor), not "default"."""
     session_ws = _make_workspace(tmp_path, "session-ws", marker="session-note")
     default_ws = _make_workspace(tmp_path, "default-ws", marker="default-note")
-    monkeypatch.setattr("nanobot.webui.file_preview.get_media_dir", lambda: tmp_path / "media")
+    monkeypatch.setattr("threadkeep.webui.file_preview.get_media_dir", lambda: tmp_path / "media")
     session_scope = default_workspace_scope(session_ws, restrict_to_workspace=True)
     default_scope = default_workspace_scope(default_ws, restrict_to_workspace=True)
     handler = _handler(_controller(default_scope, session_scope=session_scope))
@@ -249,7 +249,7 @@ async def test_workspace_files_route_honors_show_hidden(
 ) -> None:
     workspace = _make_workspace(tmp_path)
     (workspace / ".env").write_text("SECRET=1", encoding="utf-8")
-    monkeypatch.setattr("nanobot.webui.workspace_files.get_media_dir", lambda: tmp_path / "media")
+    monkeypatch.setattr("threadkeep.webui.workspace_files.get_media_dir", lambda: tmp_path / "media")
     scope = default_workspace_scope(workspace, restrict_to_workspace=True)
     handler = _handler(_controller(scope))
 
@@ -278,7 +278,7 @@ async def test_workspace_search_route_returns_hits(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     workspace = _make_workspace(tmp_path)
-    monkeypatch.setattr("nanobot.webui.workspace_files.get_media_dir", lambda: tmp_path / "media")
+    monkeypatch.setattr("threadkeep.webui.workspace_files.get_media_dir", lambda: tmp_path / "media")
     scope = default_workspace_scope(workspace, restrict_to_workspace=True)
     handler = _handler(_controller(scope))
 
@@ -302,7 +302,7 @@ async def test_workspace_search_route_rejects_empty_query(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     workspace = _make_workspace(tmp_path)
-    monkeypatch.setattr("nanobot.webui.workspace_files.get_media_dir", lambda: tmp_path / "media")
+    monkeypatch.setattr("threadkeep.webui.workspace_files.get_media_dir", lambda: tmp_path / "media")
     scope = default_workspace_scope(workspace, restrict_to_workspace=True)
     handler = _handler(_controller(scope))
 
@@ -340,7 +340,7 @@ async def test_session_search_route_returns_hits(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     workspace = _make_workspace(tmp_path)
-    monkeypatch.setattr("nanobot.webui.workspace_files.get_media_dir", lambda: tmp_path / "media")
+    monkeypatch.setattr("threadkeep.webui.workspace_files.get_media_dir", lambda: tmp_path / "media")
     scope = default_workspace_scope(workspace, restrict_to_workspace=True)
     handler = _handler(_controller(scope))
     path = f"/api/sessions/{quote(_SESSION_KEY, safe='')}/files/search?q=root"

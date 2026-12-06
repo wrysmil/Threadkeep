@@ -80,7 +80,7 @@ const shellsPayload = {
   default: "zsh",
 };
 
-const TAKEOVER_KEY = `nanobot.dock.terminals.${HOME_DOCK_SCOPE}`;
+const TAKEOVER_KEY = `threadkeep.dock.terminals.${HOME_DOCK_SCOPE}`;
 
 it("lets the home dock grow from its left edge without changing terminal scope", async () => {
   const client = makeFakeClient();

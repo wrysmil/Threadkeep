@@ -14,7 +14,7 @@ describe("trace activity semantics", () => {
   });
 
   it.each([
-    ['web_search({"query":"nanobot latest release"})', "done", "Searched nanobot latest release", ""],
+    ['web_search({"query":"threadkeep latest release"})', "done", "Searched threadkeep latest release", ""],
     ['web_fetch({"url":"https://example.com/docs?token=private"})', "done", "Read", "example.com/docs"],
     ['read_file({"path":"/Users/alice/project/README.md"})', "done", "Read", "~/project/README.md"],
     ['exec({"command":"date +%Y-%m-%d"})', "done", "Checked current time", ""],
@@ -86,7 +86,7 @@ describe("trace activity semantics", () => {
     ["cd /project && npm run build", "Built the app"],
     ["uv run --no-sync python -m pytest tests/core -q", "Ran tests"],
     ["node node_modules/vitest/vitest.mjs run", "Ran tests"],
-    ["ruff check nanobot/", "Checked code style"],
+    ["ruff check threadkeep/", "Checked code style"],
     ["pnpm run typecheck", "Checked types"],
     ["rg -n ticket src", "Searched file contents"],
     ["git status --short", "Checked workspace changes"],

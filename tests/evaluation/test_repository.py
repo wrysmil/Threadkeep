@@ -18,15 +18,15 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from nanobot.evaluation.database import EvaluationDatabase
-from nanobot.evaluation.repository import (
+from threadkeep.evaluation.database import EvaluationDatabase
+from threadkeep.evaluation.repository import (
     EvaluationRepository,
     IdempotencyInProgress,
     IdempotencyMismatch,
     RevisionConflict,
     StateConflict,
 )
-from nanobot.evaluation.schemas import RunCreate
+from threadkeep.evaluation.schemas import RunCreate
 
 from .conftest import (
     make_case_payload,

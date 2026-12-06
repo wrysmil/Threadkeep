@@ -9,10 +9,10 @@ from typing import Any
 
 import pytest
 
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.models import MemorySpace
-from nanobot.memory.repository import add_memory_space
-from nanobot.memory.retrieval.engine import RetrievalEngine
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.models import MemorySpace
+from threadkeep.memory.repository import add_memory_space
+from threadkeep.memory.retrieval.engine import RetrievalEngine
 
 
 def _memory(memory_id: str, content: str, *, space_id: str = "") -> SimpleNamespace:

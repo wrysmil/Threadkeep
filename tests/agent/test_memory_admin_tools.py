@@ -15,16 +15,16 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from nanobot.agent.tools.memory_admin import (
+from threadkeep.agent.tools.memory_admin import (
     AddMemoryTool,
     ConsolidateMemoryTool,
     MemoryDeleteTool,
     MemoryStatsTool,
 )
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.models import Memory, MemoryPriority, MemoryType
-from nanobot.memory.repository import add_memory, get_memory, list_memories, search_memories
-from nanobot.webui.memory_services import MemoryServices
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.models import Memory, MemoryPriority, MemoryType
+from threadkeep.memory.repository import add_memory, get_memory, list_memories, search_memories
+from threadkeep.webui.memory_services import MemoryServices
 
 pytestmark = pytest.mark.asyncio
 
@@ -50,7 +50,7 @@ def _fresh_lifecycle_singletons():
     ``for_workspace`` 按 ``workspace_id`` 缓存实例，而所有用例共用同一个 id
     （``test-ws``）却各有各的 tmp 目录——不清就会写到上一个用例的工作区里。
     """
-    from nanobot.memory.lifecycle import MemoryLifecycle
+    from threadkeep.memory.lifecycle import MemoryLifecycle
 
     MemoryLifecycle._instances.clear()
     MemoryLifecycle._last_refresh_iso.clear()
@@ -293,7 +293,7 @@ class TestStatsAndConsolidate:
     ):
         from types import SimpleNamespace
 
-        from nanobot.agent.tools import memory_admin
+        from threadkeep.agent.tools import memory_admin
 
         project = tmp_path / "proj"
         project.mkdir()
@@ -316,7 +316,7 @@ class TestStatsAndConsolidate:
         assert stored.expires_at is not None
 
     async def test_consolidation_workspace_ids_dedupe_global(self, services, monkeypatch):
-        from nanobot.agent.tools import memory_admin
+        from threadkeep.agent.tools import memory_admin
 
         monkeypatch.setattr(
             memory_admin,
@@ -345,7 +345,7 @@ class TestToolWiring:
         assert _tool(AddMemoryTool, None).read_only is False
 
     def test_gate_closed_hides_the_tools(self):
-        from nanobot.agent.tools.context import ToolContext
+        from threadkeep.agent.tools.context import ToolContext
 
         ctx = ToolContext(
             config=None,
@@ -356,7 +356,7 @@ class TestToolWiring:
         assert MemoryDeleteTool.enabled(ctx) is False
 
     def test_gate_open_shows_the_tools(self):
-        from nanobot.agent.tools.context import ToolContext
+        from threadkeep.agent.tools.context import ToolContext
 
         ctx = ToolContext(
             config=None,

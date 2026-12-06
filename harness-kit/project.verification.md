@@ -26,7 +26,7 @@ bash harness-kit/scripts/harness-check.sh
 
 | 命令 | 用途 |
 | --- | --- |
-| `uv run --no-sync ruff check nanobot/` | Python lint（规则 E、F、I、N、W，E501 忽略） |
+| `uv run --no-sync ruff check threadkeep/` | Python lint（规则 E、F、I、N、W，E501 忽略） |
 | `uv run --no-sync basedpyright` | Python 严格类型检查（匹配 CI） |
 | `cd webui && bun run lint` | WebUI ESLint |
 | `uv pip check` | 依赖一致性（匹配 CI） |
@@ -34,10 +34,10 @@ bash harness-kit/scripts/harness-check.sh
 
 ## 最小验证策略（Leader）
 
-1. 改 `nanobot/`：对应 `pytest` 单测 + `ruff check nanobot/`；涉及类型则 `basedpyright`。
+1. 改 `threadkeep/`：对应 `pytest` 单测 + `ruff check threadkeep/`；涉及类型则 `basedpyright`。
 2. 改 `webui/`：`bun run test` + `bun run build`（+ `bun run lint` 若 touched TS）。
 3. 改 `tui/`：`bun run check` + `bun run test`。
-4. 涉及 gateway/WS 协议：确认 `nanobot gateway` 可启动并跑冒烟。
+4. 涉及 gateway/WS 协议：确认 `threadkeep gateway` 可启动并跑冒烟。
 5. 声称完成前：运行与本 diff 相关的上表命令并贴输出摘要（`verification-before-completion`）。
 
 ## 待确认项

@@ -14,10 +14,10 @@
 
 | 事实 | 位置 |
 |---|---|
-| 记忆工具只有一个 `memory_search`，只读 | `nanobot/agent/tools/memory_search.py` |
-| 写入与去重逻辑早已存在，缺的是工具壳 | `nanobot/memory/writer.py::apply_memory_changes` |
-| Dream 拿的是文件工具，可写 SOUL.md / USER.md / MEMORY.md.draft | `nanobot/agent/memory.py::build_dream_tools` |
-| draft 生成后没有任何「应用」入口，只有查询 | `nanobot/webui/memory_api.py` 四个 draft 查询函数 |
+| 记忆工具只有一个 `memory_search`，只读 | `threadkeep/agent/tools/memory_search.py` |
+| 写入与去重逻辑早已存在，缺的是工具壳 | `threadkeep/memory/writer.py::apply_memory_changes` |
+| Dream 拿的是文件工具，可写 SOUL.md / USER.md / MEMORY.md.draft | `threadkeep/agent/memory.py::build_dream_tools` |
+| draft 生成后没有任何「应用」入口，只有查询 | `threadkeep/webui/memory_api.py` 四个 draft 查询函数 |
 | Dream 与 extractor 对同一段对话重复劳动 | `build_dream_prompt` 读 history.jsonl；extractor 读 session turns |
 | Dream 改文件的回滚依赖 git | `GitStore` + `/dream-log` + `/dream-restore` |
 
@@ -29,7 +29,7 @@
 
 ### 1. 四个工具
 
-`nanobot/agent/tools/` 新增，参照 `memory_search.py` 的 `Tool` 基类与 `ToolContext` 接入方式。
+`threadkeep/agent/tools/` 新增，参照 `memory_search.py` 的 `Tool` 基类与 `ToolContext` 接入方式。
 
 | 工具 | 参数 | 行为 | 风险等级 |
 |---|---|---|---|
@@ -56,7 +56,7 @@
 
 ### 2. Dream 换工具
 
-`nanobot/agent/memory.py::build_dream_tools`
+`threadkeep/agent/memory.py::build_dream_tools`
 
 - 移除 `ReadFileTool` / `EditFileTool` / `WriteFileTool` / `ApplyPatchTool` 对 SOUL.md 与
   draft 的写权限，只保留 `skills/` 目录的读写（技能生成是 Dream 唯一的文件出口）。

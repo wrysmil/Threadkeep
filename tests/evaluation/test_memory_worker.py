@@ -1,6 +1,6 @@
 """WU-04b：专项 Worker 闭环（真实子进程 × 受控 provider）+ 父进程评分接线。
 
-子进程用例通过 ``python -m nanobot.evaluation.worker`` 真实拉起 Worker（Windows 走
+子进程用例通过 ``python -m threadkeep.evaluation.worker`` 真实拉起 Worker（Windows 走
 Job Object 回收），受控 provider 经 profile bundle 的 ``script`` 下发：专项 case 的
 ``turns``/``script`` 恒为空（schema 禁止混写），probe 回答与抽取直连 provider，脚本
 按调用次序确定性回放（semantic → episode → probe，全部真实产品链路）。覆盖：
@@ -24,28 +24,6 @@ from typing import Any
 
 import pytest
 
-from nanobot.config import loader
-from nanobot.evaluation.controlled_provider import ControlledProvider, ScriptStep
-from nanobot.evaluation.memory.grading import (
-    MemoryProbeOutcome,
-    MemoryStateObservation,
-)
-from nanobot.evaluation.memory.models import (
-    MemoryCoverage,
-    MemoryExecutionInput,
-    MemoryFact,
-    MemoryRecallItem,
-    MemoryUsage,
-    ProbeExecution,
-)
-from nanobot.evaluation.memory.runner import (
-    MemoryScenarioRun,
-    build_trial_execution,
-    execution_fields,
-)
-from nanobot.evaluation.processes import WorkerProcess
-from nanobot.evaluation.schemas import AgentWorkerBoot, CaseWrite
-from nanobot.evaluation.worker import WORKER_CANCELLED, WorkerChannel, run_agent_worker
 from tests.evaluation.conftest import make_suite_payload
 from tests.evaluation.memory_fixtures import (
     make_memory_case_payload,
@@ -53,6 +31,28 @@ from tests.evaluation.memory_fixtures import (
     make_memory_scenario,
 )
 from tests.evaluation.test_runtime_factory import profile_bundle
+from threadkeep.config import loader
+from threadkeep.evaluation.controlled_provider import ControlledProvider, ScriptStep
+from threadkeep.evaluation.memory.grading import (
+    MemoryProbeOutcome,
+    MemoryStateObservation,
+)
+from threadkeep.evaluation.memory.models import (
+    MemoryCoverage,
+    MemoryExecutionInput,
+    MemoryFact,
+    MemoryRecallItem,
+    MemoryUsage,
+    ProbeExecution,
+)
+from threadkeep.evaluation.memory.runner import (
+    MemoryScenarioRun,
+    build_trial_execution,
+    execution_fields,
+)
+from threadkeep.evaluation.processes import WorkerProcess
+from threadkeep.evaluation.schemas import AgentWorkerBoot, CaseWrite
+from threadkeep.evaluation.worker import WORKER_CANCELLED, WorkerChannel, run_agent_worker
 
 WORKER_TIMEOUT_S = 120.0
 
@@ -143,7 +143,7 @@ async def run_subprocess_worker(
     worker = WorkerProcess(
         attempt_id=str(boot.attempt_id),
         command=[
-            sys.executable, "-m", "nanobot.evaluation.worker", str(boot.attempt_id),
+            sys.executable, "-m", "threadkeep.evaluation.worker", str(boot.attempt_id),
         ],
         log_path=tmp_path / f"worker-{boot.attempt_id}.log",
     )
@@ -360,8 +360,8 @@ class ScriptedProvider:
 async def _run_memory_inprocess(
     tmp_path: Path, boot: AgentWorkerBoot, provider: Any
 ) -> Any:
-    from nanobot.evaluation.memory.worker_bridge import run_memory_worker_execution
-    from nanobot.evaluation.runtime_factory import create_attempt
+    from threadkeep.evaluation.memory.worker_bridge import run_memory_worker_execution
+    from threadkeep.evaluation.runtime_factory import create_attempt
 
     runtime = await create_attempt(boot, provider=provider)
     try:
@@ -428,9 +428,9 @@ async def test_settle_timeout_is_ledgered_and_run_continues(tmp_path: Path) -> N
 async def test_observer_corruption_preserves_failure_ledger(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from nanobot.evaluation.memory import worker_bridge
+    from threadkeep.evaluation.memory import worker_bridge
 
-    class BrokenObserver(worker_bridge.ZhixuWorkerObserver):
+    class BrokenObserver(worker_bridge.ThreadkeepWorkerObserver):
         def parse_answer_facts(self, answer: str) -> list[MemoryFact] | None:
             raise RuntimeError("observer broken")
 
@@ -443,7 +443,7 @@ async def test_observer_corruption_preserves_failure_ledger(
         def export_state_observations(self) -> list[Any] | None:
             raise RuntimeError("observer broken")
 
-    monkeypatch.setattr(worker_bridge, "ZhixuWorkerObserver", BrokenObserver)
+    monkeypatch.setattr(worker_bridge, "ThreadkeepWorkerObserver", BrokenObserver)
     boot = memory_boot(tmp_path, str(uuid.uuid4()))
     provider = ControlledProvider(
         steps=tuple(ScriptStep(**item) for item in controlled_script())
@@ -463,7 +463,7 @@ async def test_observer_corruption_preserves_failure_ledger(
 async def test_memory_seed_is_never_invoked_and_paths_stay_compact(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    import nanobot.evaluation.runtime_factory as runtime_factory
+    import threadkeep.evaluation.runtime_factory as runtime_factory
 
     calls: list[Any] = []
     original = runtime_factory.seed_memory
@@ -478,7 +478,7 @@ async def test_memory_seed_is_never_invoked_and_paths_stay_compact(
     outcome = await _run_memory_inprocess(tmp_path, boot, provider)
 
     assert calls == [], "seed_memory must not run for scenario cases"
-    from nanobot.evaluation.runtime_factory import attempt_paths
+    from threadkeep.evaluation.runtime_factory import attempt_paths
 
     paths = attempt_paths(
         attempt_id=str(boot.attempt_id),
@@ -558,7 +558,7 @@ def _memory_result_dump() -> dict[str, Any]:
 
 @pytest.fixture
 def grading_service(tmp_path: Path, evaluation_repository: Any) -> Any:
-    from nanobot.evaluation.services import EvaluationService, Profile
+    from threadkeep.evaluation.services import EvaluationService, Profile
 
     return EvaluationService(
         repository=evaluation_repository,
@@ -620,7 +620,7 @@ def test_grade_memory_result_fills_tags_and_grades(
 def test_grade_memory_result_rejects_missing_or_invalid_payload(
     grading_service: Any, evaluation_repository: Any
 ) -> None:
-    from nanobot.evaluation.services import ServiceError
+    from threadkeep.evaluation.services import ServiceError
 
     case = _memory_case(grading_service, evaluation_repository)
     with pytest.raises(ServiceError, match="MEMORY_RESULT_MISSING"):

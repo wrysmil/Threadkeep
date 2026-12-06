@@ -13,10 +13,10 @@ from typing import Any
 
 import pytest
 
-from nanobot.evaluation.database import EvaluationDatabase
-from nanobot.evaluation.memory.repository import MemoryRepository
-from nanobot.evaluation.repository import EvaluationRepository
-from nanobot.evaluation.schemas import RunCreate
+from threadkeep.evaluation.database import EvaluationDatabase
+from threadkeep.evaluation.memory.repository import MemoryRepository
+from threadkeep.evaluation.repository import EvaluationRepository
+from threadkeep.evaluation.schemas import RunCreate
 
 from .conftest import make_case_payload, make_run_payload, make_suite_payload
 from .memory_fixtures import (

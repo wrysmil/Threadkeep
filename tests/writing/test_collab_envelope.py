@@ -20,8 +20,8 @@ from typing import Any
 
 import pytest
 
-from nanobot.teams.database import TeamDatabase
-from nanobot.teams.models import (
+from threadkeep.teams.database import TeamDatabase
+from threadkeep.teams.models import (
     AgentProfileSnapshot,
     TaskEventData,
     TeamBinding,
@@ -34,18 +34,18 @@ from nanobot.teams.models import (
     TeamTaskResult,
     TeamTaskSnapshot,
 )
-from nanobot.teams.repository import IllegalTaskTransition, TeamRepository
-from nanobot.webui.session_identity import WEBUI_SESSION_STORAGE_PREFIX
-from nanobot.writing.collab.envelope import (
+from threadkeep.teams.repository import IllegalTaskTransition, TeamRepository
+from threadkeep.webui.session_identity import WEBUI_SESSION_STORAGE_PREFIX
+from threadkeep.writing.collab.envelope import (
     ENVELOPE_TOO_LARGE_MESSAGE,
     EnvelopeArtifactSink,
     EnvelopeError,
     parse_envelope,
     validate_envelope,
 )
-from nanobot.writing.collab.repository import CollabRepository
-from nanobot.writing.database import WritingDatabase
-from nanobot.writing.repository import ArticleRepository
+from threadkeep.writing.collab.repository import CollabRepository
+from threadkeep.writing.database import WritingDatabase
+from threadkeep.writing.repository import ArticleRepository
 
 _NOW = "2026-10-17T00:00:00Z"
 

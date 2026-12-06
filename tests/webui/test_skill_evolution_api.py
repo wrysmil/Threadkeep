@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from nanobot.memory.database import MemoryDatabase
-from nanobot.webui import memory_api
-from nanobot.webui.memory_services import MemoryServices
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.webui import memory_api
+from threadkeep.webui.memory_services import MemoryServices
 
 
 @pytest.fixture
@@ -20,8 +20,8 @@ def services(tmp_path: Path) -> MemoryServices:
 
 
 def test_actions_registered() -> None:
-    from nanobot.webui.memory_routes import MEMORY_ACTION_NAMES
-    from nanobot.webui.settings_routes import _MEMORY_MUTATION_PATHS, _SYSTEM_ROUTES
+    from threadkeep.webui.memory_routes import MEMORY_ACTION_NAMES
+    from threadkeep.webui.settings_routes import _MEMORY_MUTATION_PATHS, _SYSTEM_ROUTES
 
     for action in (
         "memory-skills",
@@ -146,7 +146,7 @@ def test_adopt_rejects_regressed_candidate(services: MemoryServices) -> None:
 
 
 def test_accept_skill_suggestion_writes_skill(services: MemoryServices) -> None:
-    from nanobot.memory import reviews
+    from threadkeep.memory import reviews
 
     memory_api.capture_skill_version_payload(services, skill_name="demo-skill")
     content = "# demo\n\n先读文件再改。采纳后的正文。\n"
@@ -168,8 +168,8 @@ def test_accept_skill_suggestion_writes_skill(services: MemoryServices) -> None:
 def test_dispatch_routes_skill_actions(services: MemoryServices) -> None:
     from functools import partial
 
-    from nanobot.webui.memory_routes import MemorySettingsHandler, MemorySettingsOperations
-    from nanobot.webui.settings_routes import SettingsRequest
+    from threadkeep.webui.memory_routes import MemorySettingsHandler, MemorySettingsOperations
+    from threadkeep.webui.settings_routes import SettingsRequest
 
     operations = MemorySettingsOperations(
         list_memories=partial(memory_api.list_memories_payload, services),

@@ -8,22 +8,22 @@ from types import SimpleNamespace
 
 import pytest
 
-from nanobot.bus.events import InboundMessage
-from nanobot.command.builtin import (
+from threadkeep.bus.events import InboundMessage
+from threadkeep.command.builtin import (
     builtin_command_palette,
     builtin_command_starts_agent_turn,
     register_builtin_commands,
 )
-from nanobot.command.router import CommandContext, CommandRouter
-from nanobot.session.manager import SessionManager
+from threadkeep.command.router import CommandContext, CommandRouter
+from threadkeep.session.manager import SessionManager
 
 _SESSION_KEY = "websocket:chat-1"
 
 
 def _feedback_data_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    data_dir = tmp_path / "nanobot-data"
+    data_dir = tmp_path / "threadkeep-data"
     data_dir.mkdir()
-    monkeypatch.setattr("nanobot.config.paths.get_data_dir", lambda: data_dir)
+    monkeypatch.setattr("threadkeep.config.paths.get_data_dir", lambda: data_dir)
     return data_dir
 
 

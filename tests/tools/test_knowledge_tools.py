@@ -18,19 +18,19 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from nanobot.agent.tools.context import ToolContext
-from nanobot.agent.tools.knowledge_common import (
+from threadkeep.agent.tools.context import ToolContext
+from threadkeep.agent.tools.knowledge_common import (
     _history_messages,
     render_search_result,
 )
-from nanobot.agent.tools.knowledge_read import KnowledgeReadTool
-from nanobot.agent.tools.knowledge_search import KnowledgeSearchTool
-from nanobot.bus.queue import MessageBus
-from nanobot.knowledge.fusion import SearchHit, SearchResult
-from nanobot.knowledge.graph.models import GraphEvidencePayload
-from nanobot.knowledge.models import KnowledgeBase
-from nanobot.knowledge.repository import StoredChunk
-from nanobot.knowledge.retriever import KnowledgeSearchError
+from threadkeep.agent.tools.knowledge_read import KnowledgeReadTool
+from threadkeep.agent.tools.knowledge_search import KnowledgeSearchTool
+from threadkeep.bus.queue import MessageBus
+from threadkeep.knowledge.fusion import SearchHit, SearchResult
+from threadkeep.knowledge.graph.models import GraphEvidencePayload
+from threadkeep.knowledge.models import KnowledgeBase
+from threadkeep.knowledge.repository import StoredChunk
+from threadkeep.knowledge.retriever import KnowledgeSearchError
 
 WORKSPACE_IDS = ["default", "ws1"]
 
@@ -826,8 +826,8 @@ def test_read_rejects_malformed_handle(handle: str) -> None:
 
 
 def _make_loop(tmp_path: Path, **overrides: Any) -> Any:
-    from nanobot.agent.loop import AgentLoop
-    from nanobot.providers.base import LLMProvider
+    from threadkeep.agent.loop import AgentLoop
+    from threadkeep.providers.base import LLMProvider
 
     provider = MagicMock(spec=LLMProvider)
     provider.get_default_model.return_value = "test-model"
@@ -847,7 +847,7 @@ def _make_loop(tmp_path: Path, **overrides: Any) -> Any:
 
 
 def _capture_tool_context(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
-    from nanobot.agent.tools.loader import ToolLoader
+    from threadkeep.agent.tools.loader import ToolLoader
 
     captured: dict[str, Any] = {}
     original = ToolLoader.load
@@ -861,7 +861,7 @@ def _capture_tool_context(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
 
 
 def test_loop_injects_knowledge_attributes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    from nanobot.config.schema import KnowledgeConfig, KnowledgeEmbeddingConfig
+    from threadkeep.config.schema import KnowledgeConfig, KnowledgeEmbeddingConfig
 
     captured = _capture_tool_context(monkeypatch)
     config = KnowledgeConfig(
@@ -897,7 +897,7 @@ def test_loop_injects_knowledge_attributes(tmp_path: Path, monkeypatch: pytest.M
 def test_loop_registers_graph_tool_when_graph_configured(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from nanobot.config.schema import (
+    from threadkeep.config.schema import (
         KnowledgeConfig,
         KnowledgeEmbeddingConfig,
         KnowledgeGraphConfig,
@@ -922,7 +922,7 @@ def test_loop_registers_graph_tool_when_graph_configured(
 def test_loop_rewrite_flag_follows_config(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from nanobot.config.schema import (
+    from threadkeep.config.schema import (
         KnowledgeConfig,
         KnowledgeEmbeddingConfig,
         KnowledgeRetrievalConfig,
@@ -962,7 +962,7 @@ def test_loop_without_knowledge_config_keeps_tools_disabled(
 
 
 def test_loop_disabled_knowledge_config(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    from nanobot.config.schema import KnowledgeConfig
+    from threadkeep.config.schema import KnowledgeConfig
 
     captured = _capture_tool_context(monkeypatch)
     loop = _make_loop(tmp_path, knowledge_config=KnowledgeConfig(enabled=False))

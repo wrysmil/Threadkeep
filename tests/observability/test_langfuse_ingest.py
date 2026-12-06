@@ -1,6 +1,6 @@
 import pytest
 
-from nanobot.observability import langfuse_ingest as ingest
+from threadkeep.observability import langfuse_ingest as ingest
 
 
 class FakeResponse:
@@ -12,7 +12,7 @@ class FakeResponse:
     def json(self) -> dict[str, object]:
         return {
             "data": [
-                {"id": "queue-1", "name": "zhixu-review"},
+                {"id": "queue-1", "name": "threadkeep-review"},
                 {"id": "queue-2", "name": "other"},
             ]
         }
@@ -54,7 +54,7 @@ async def test_create_feedback_score(monkeypatch) -> None:
         {
             "url": "http://lf/api/public/scores",
             "json": {
-                "id": "zhixu-feedback-" + "d" * 32,
+                "id": "threadkeep-feedback-" + "d" * 32,
                 "traceId": "d" * 32,
                 "name": "user_feedback",
                 "value": 1,
@@ -93,7 +93,7 @@ async def test_create_dataset_item(monkeypatch) -> None:
     monkeypatch.setattr(ingest.httpx, "AsyncClient", FakeClient)
 
     ok = await ingest.create_dataset_item(
-        dataset_name="zhixu-evals",
+        dataset_name="threadkeep-evals",
         trace_id="a" * 32,
         input_text="问题",
         expected_output="答案",
@@ -102,7 +102,7 @@ async def test_create_dataset_item(monkeypatch) -> None:
     assert ok is True
     assert FakeClient.calls[0]["url"] == "http://lf/api/public/dataset-items"
     assert FakeClient.calls[0]["json"] == {
-        "datasetName": "zhixu-evals",
+        "datasetName": "threadkeep-evals",
         "input": "问题",
         "expectedOutput": "答案",
         "sourceTraceId": "a" * 32,
@@ -118,7 +118,7 @@ async def test_resolve_queue_id(monkeypatch) -> None:
     monkeypatch.setenv("LANGFUSE_BASE_URL", "http://lf")
     monkeypatch.setattr(ingest.httpx, "AsyncClient", FakeClient)
 
-    assert await ingest.resolve_queue_id("zhixu-review") == "queue-1"
+    assert await ingest.resolve_queue_id("threadkeep-review") == "queue-1"
     assert await ingest.resolve_queue_id("missing") is None
 
 

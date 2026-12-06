@@ -2,7 +2,7 @@ from types import SimpleNamespace
 
 
 def test_sanitize_persisted_blocks_truncates_text() -> None:
-    from nanobot.agent.loop import AgentLoop
+    from threadkeep.agent.loop import AgentLoop
 
     dummy = SimpleNamespace(max_tool_result_chars=5)
     content = [{"type": "text", "text": "0123456789"}]

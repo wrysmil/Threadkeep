@@ -18,17 +18,17 @@ from typing import Any
 
 import pytest
 
-from nanobot.config.schema import Config
-from nanobot.webui import knowledge_routes
-from nanobot.webui.gateway_services import build_knowledge_operations
-from nanobot.webui.knowledge_api import KnowledgeApi, KnowledgeApiError
-from nanobot.webui.knowledge_services import KnowledgeServices, normalize_workspace_id
-from nanobot.webui.settings_routes import (
+from threadkeep.config.schema import Config
+from threadkeep.webui import knowledge_routes
+from threadkeep.webui.gateway_services import build_knowledge_operations
+from threadkeep.webui.knowledge_api import KnowledgeApi, KnowledgeApiError
+from threadkeep.webui.knowledge_services import KnowledgeServices, normalize_workspace_id
+from threadkeep.webui.settings_routes import (
     _SETTINGS_MUTATION_PATHS,
     _SYSTEM_ROUTES,
     WebUISettingsRouter,
 )
-from nanobot.webui.ws_http import _WEBUI_MUTATION_PATHS, GatewayHTTPHandler
+from threadkeep.webui.ws_http import _WEBUI_MUTATION_PATHS, GatewayHTTPHandler
 
 _DOC_MIME = {
     ".pdf": "application/pdf",
@@ -892,7 +892,7 @@ def test_upload_rejects_bad_base64() -> None:
 
 
 def test_upload_rejects_oversized_payload(monkeypatch: pytest.MonkeyPatch) -> None:
-    import nanobot.webui.knowledge_api as module
+    import threadkeep.webui.knowledge_api as module
 
     monkeypatch.setattr(module, "_MAX_UPLOAD_BYTES", 2)
     api, fake = _api()
@@ -910,7 +910,7 @@ def test_upload_rejects_oversized_payload(monkeypatch: pytest.MonkeyPatch) -> No
 
 
 def test_webui_upload_limit_defaults_to_20mb() -> None:
-    import nanobot.webui.knowledge_api as module
+    import threadkeep.webui.knowledge_api as module
 
     services = KnowledgeServices(
         service=FakeService(),
@@ -956,7 +956,7 @@ def test_add_file_uses_server_path_and_hides_it_on_error(
 
 
 def test_add_file_missing_source_maps_to_stable_code(tmp_path: Path) -> None:
-    from nanobot.knowledge.extractor import KnowledgeExtractionError
+    from threadkeep.knowledge.extractor import KnowledgeExtractionError
 
     secret = str(tmp_path / "secret" / "missing.pdf")
     service = FakeService(failure=KnowledgeExtractionError(f"不是普通文件：{secret}"))
@@ -1241,7 +1241,7 @@ def test_read_paths_are_system_routes_and_not_mutations() -> None:
 
 
 def test_write_paths_require_authenticated_websocket() -> None:
-    from nanobot.webui.inbound_commands import is_webui_mutation_action
+    from threadkeep.webui.inbound_commands import is_webui_mutation_action
 
     assert knowledge_routes.WRITE_PATHS
     for path, action in knowledge_routes.WRITE_PATHS.items():
@@ -1324,8 +1324,8 @@ async def test_settings_router_dispatches_knowledge_read_and_write(tmp_path: Pat
 
     from websockets.datastructures import Headers
 
-    from nanobot.webui.http_utils import http_json_response
-    from nanobot.webui.settings_services import WebUISettingsServices
+    from threadkeep.webui.http_utils import http_json_response
+    from threadkeep.webui.settings_services import WebUISettingsServices
 
     fake = _FakeKnowledgeOperations()
     router = WebUISettingsRouter(
@@ -1355,12 +1355,12 @@ async def test_settings_router_dispatches_knowledge_read_and_write(tmp_path: Pat
 
     write_path = "/api/settings/knowledge/kbs/create"
     write_request = SimpleNamespace(path=write_path, headers=Headers())
-    write_request._nanobot_webui_mutation_request = True
-    write_request._nanobot_webui_mutation_payload = {
+    write_request._threadkeep_webui_mutation_request = True
+    write_request._threadkeep_webui_mutation_payload = {
         "name": "manual",
         "workspaceId": "ws1",
     }
-    write_request._nanobot_trusted_proxy_authenticated = True
+    write_request._threadkeep_trusted_proxy_authenticated = True
     write_response = await router.dispatch(SimpleNamespace(), write_request, write_path)
     assert write_response.status_code == 200
     assert fake.calls[-1] == (

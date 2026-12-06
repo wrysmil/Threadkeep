@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from nanobot.writing.models import (
+from threadkeep.writing.models import (
     ArticleLimitError,
     normalize_article_fields,
     normalize_snapshot,

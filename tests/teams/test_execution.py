@@ -23,18 +23,18 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from nanobot.agent.hook import AgentHookContext
-from nanobot.agent.runner import AgentRunResult
-from nanobot.agent.subagent import (
+from threadkeep.agent.hook import AgentHookContext
+from threadkeep.agent.runner import AgentRunResult
+from threadkeep.agent.subagent import (
     SubagentExecutionResult,
     SubagentManager,
     SubagentStatus,
 )
-from nanobot.agents.runtime import ResolvedAgent
-from nanobot.bus.queue import MessageBus
-from nanobot.providers.base import GenerationSettings, LLMProvider, LLMUsage
-from nanobot.teams.execution import NO_EVENTS, TeamExecutionRequest, TeamMemberExecutor
-from nanobot.utils.llm_runtime import LLMRuntime
+from threadkeep.agents.runtime import ResolvedAgent
+from threadkeep.bus.queue import MessageBus
+from threadkeep.providers.base import GenerationSettings, LLMProvider, LLMUsage
+from threadkeep.teams.execution import NO_EVENTS, TeamExecutionRequest, TeamMemberExecutor
+from threadkeep.utils.llm_runtime import LLMRuntime
 
 
 class ListSink:

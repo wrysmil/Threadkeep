@@ -9,13 +9,12 @@
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 import pytest
 
-from nanobot.agent.hooks.memory_extraction import MemoryExtractionHook
-from nanobot.config.schema import AgentDefaults, Config
+from threadkeep.agent.hooks.memory_extraction import MemoryExtractionHook
+from threadkeep.config.schema import AgentDefaults, Config
 
 
 class TestAgentDefaultsMemoryIdleSeconds:
@@ -59,7 +58,7 @@ class TestMemoryExtractionHookIdleOverride:
 
     def test_init_param_overrides_instance_attribute(self, tmp_path: Path):
         """``idle_seconds=0.05`` 必须把实例属性覆写。"""
-        from nanobot.agent.hooks.memory_extraction import (
+        from threadkeep.agent.hooks.memory_extraction import (
             _PENDING_IDLE_TIMERS,
         )
 

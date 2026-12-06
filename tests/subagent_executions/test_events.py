@@ -1,6 +1,6 @@
 import json
 
-from nanobot.subagent_executions.events import ActivityThrottle, project_execution_event
+from threadkeep.subagent_executions.events import ActivityThrottle, project_execution_event
 
 
 def test_activity_throttle_preserves_lifecycle_and_separate_invocations():

@@ -19,9 +19,9 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from nanobot.evaluation.repository import EvaluationRepository
-from nanobot.evaluation.schemas import CaseWrite, RunCreate
-from nanobot.evaluation.services import EvaluationService, Profile
+from threadkeep.evaluation.repository import EvaluationRepository
+from threadkeep.evaluation.schemas import CaseWrite, RunCreate
+from threadkeep.evaluation.services import EvaluationService, Profile
 
 from .conftest import (
     make_case_payload,
@@ -33,7 +33,7 @@ from .conftest import (
 @pytest.fixture(autouse=True)
 def _restore_global_config_path() -> Any:
     """create_attempt 会切换全局配置路径上下文；用完必须还原，别影响后续用例。"""
-    from nanobot.config import loader
+    from threadkeep.config import loader
 
     previous = loader.get_config_path()
     yield
@@ -187,7 +187,7 @@ def test_unset_run_limits_keep_case_limits(
 def _fake_provider() -> Any:
     from unittest.mock import MagicMock
 
-    from nanobot.providers.base import GenerationSettings
+    from threadkeep.providers.base import GenerationSettings
 
     provider = MagicMock()
     provider.get_default_model.return_value = "eval-model"
@@ -260,8 +260,8 @@ def _team_snapshot(team_id: str = "creative") -> dict[str, Any]:
 
 async def test_worker_applies_tighter_run_iteration_limit(tmp_path: Path) -> None:
     """run 级限额更严时，Worker 真正使用的迭代上限必须跟着收紧。"""
-    from nanobot.evaluation.runtime_factory import create_attempt
-    from nanobot.evaluation.schemas import AgentWorkerBoot
+    from threadkeep.evaluation.runtime_factory import create_attempt
+    from threadkeep.evaluation.schemas import AgentWorkerBoot
 
     boot = AgentWorkerBoot.model_validate(
         _boot_payload(
@@ -280,8 +280,8 @@ async def test_worker_applies_tighter_run_iteration_limit(tmp_path: Path) -> Non
 
 async def test_skill_materialization_records_content_digest(tmp_path: Path) -> None:
     """技能必须真的物化到 attempt workspace，并留下内容哈希作为证据。"""
-    from nanobot.evaluation.runtime_factory import create_attempt
-    from nanobot.evaluation.schemas import AgentWorkerBoot
+    from threadkeep.evaluation.runtime_factory import create_attempt
+    from threadkeep.evaluation.schemas import AgentWorkerBoot
 
     content = "---\nname: demo\ndescription: 演示技能\n---\n正文\n"
     boot = AgentWorkerBoot.model_validate(
@@ -308,7 +308,7 @@ async def test_skill_materialization_records_content_digest(tmp_path: Path) -> N
 
 async def test_team_turn_stops_at_timeout(tmp_path: Path) -> None:
     """回合超时要真的停住：不能等回合自然结束再报成功。"""
-    from nanobot.evaluation.team_runtime import (
+    from threadkeep.evaluation.team_runtime import (
         IsolatedTeamRuntime,
         TeamRunRequest,
         build_frozen_team,
@@ -335,8 +335,8 @@ async def test_team_turn_stops_at_timeout(tmp_path: Path) -> None:
 
 async def test_missing_required_input_fails_at_setup(tmp_path: Path) -> None:
     """故意缺输入的用例必须在 setup 阶段报缺，不能用空文件假装任务成功。"""
-    from nanobot.evaluation.runtime_factory import create_attempt
-    from nanobot.evaluation.schemas import AgentWorkerBoot
+    from threadkeep.evaluation.runtime_factory import create_attempt
+    from threadkeep.evaluation.schemas import AgentWorkerBoot
 
     case_payload = make_case_payload(required_inputs=["data/missing.csv"])
     boot = AgentWorkerBoot.model_validate(_boot_payload(tmp_path, case_snapshot=case_payload))
@@ -355,7 +355,7 @@ def test_session_checkpoint_path_fits_windows_limit() -> None:
     import os
     from pathlib import PureWindowsPath
 
-    from nanobot.evaluation.runtime_factory import (
+    from threadkeep.evaluation.runtime_factory import (
         attempt_paths,
         compact_session_key,
     )

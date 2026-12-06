@@ -186,7 +186,7 @@ function experimentFixture(overrides: Partial<ExperimentDetail> = {}): Experimen
       {
         id: "cand-new",
         name: "候选 A",
-        mode: "zhixu",
+        mode: "threadkeep",
         agent_profile_id: "model:fast",
         memory_settings: {},
       },

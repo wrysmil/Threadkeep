@@ -34,7 +34,7 @@
   },
   "include": [
     "src",
-    "../nanobot/channels/*/webui/**/*.ts",
-    "../nanobot/channels/*/webui/**/*.tsx"
+    "../threadkeep/channels/*/webui/**/*.ts",
+    "../threadkeep/channels/*/webui/**/*.tsx"
   ]
 }

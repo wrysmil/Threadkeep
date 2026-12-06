@@ -1,6 +1,6 @@
 import pytest
 
-from nanobot.knowledge.tokenizer import tokenize_index, tokenize_query
+from threadkeep.knowledge.tokenizer import tokenize_index, tokenize_query
 
 
 def test_jieba_splits_cjk_into_words():

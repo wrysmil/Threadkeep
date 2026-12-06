@@ -7,12 +7,12 @@ from typing import Any
 
 import pytest
 
-from nanobot.webui.inbound_commands import WebUICommandRouter
-from nanobot.webui.session_projection import WebUISessionProjection
-from nanobot.webui.workspaces import WebUIWorkspaceController
-from nanobot.writing.database import WritingDatabase
-from nanobot.writing.repository import ArticleRepository
-from nanobot.writing.session_binding import WritingSessionBinder
+from threadkeep.webui.inbound_commands import WebUICommandRouter
+from threadkeep.webui.session_projection import WebUISessionProjection
+from threadkeep.webui.workspaces import WebUIWorkspaceController
+from threadkeep.writing.database import WritingDatabase
+from threadkeep.writing.repository import ArticleRepository
+from threadkeep.writing.session_binding import WritingSessionBinder
 
 
 class _Reader:

@@ -1,10 +1,10 @@
 {
   "$schema": "https://json.schemastore.org/package",
-  "name": "zhixu-desktop",
-  "productName": "知序",
+  "name": "threadkeep-desktop",
+  "productName": "Threadkeep",
   "version": "0.1.0",
   "private": true,
-  "description": "知序 — desktop shell (Electron) for the Agent-With-Memory WebUI. Page style referenced from Hope Agent.",
+  "description": "Threadkeep — desktop shell (Electron) for the Agent-With-Memory WebUI. Page style referenced from Hope Agent.",
   "author": "Agent-With-Memory",
   "main": "main.cjs",
   "scripts": {
@@ -20,8 +20,8 @@
     "electron-builder": "^25.1.8"
   },
   "build": {
-    "appId": "ai.zhixu.desktop",
-    "productName": "知序",
+    "appId": "ai.threadkeep.desktop",
+    "productName": "Threadkeep",
     "directories": {
       "output": "release"
     },
@@ -41,7 +41,7 @@
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "artifactName": "知序-Setup-${version}.${ext}"
+      "artifactName": "Threadkeep-Setup-${version}.${ext}"
     }
   }
 }

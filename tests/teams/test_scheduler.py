@@ -12,17 +12,17 @@ from typing import Any
 
 import pytest
 
-from nanobot.agent.subagent import SubagentExecutionResult
-from nanobot.agents.runtime import ResolvedAgent
-from nanobot.teams.models import (
+from threadkeep.agent.subagent import SubagentExecutionResult
+from threadkeep.agents.runtime import ResolvedAgent
+from threadkeep.teams.models import (
     AgentProfileSnapshot,
     TeamBinding,
     TeamLimits,
     TeamTaskInput,
     TeamValidationError,
 )
-from nanobot.teams.repository import DispatchKeyConflict, TeamRepository
-from nanobot.teams.scheduler import TeamScheduler
+from threadkeep.teams.repository import DispatchKeyConflict, TeamRepository
+from threadkeep.teams.scheduler import TeamScheduler
 
 BINDING = TeamBinding(team_id="content-team", team_revision=1, team_name="内容团队")
 

@@ -12,13 +12,13 @@ from __future__ import annotations
 import uuid
 from typing import Any
 
-from nanobot.evaluation.coverage import (
+from threadkeep.evaluation.coverage import (
     compute_coverage,
     evaluation_capability,
     summarize_coverage,
 )
-from nanobot.evaluation.schemas import TraceEvent
-from nanobot.evaluation.worker import resolve_target_identity
+from threadkeep.evaluation.schemas import TraceEvent
+from threadkeep.evaluation.worker import resolve_target_identity
 
 ATTEMPT_ID = str(uuid.uuid4())
 

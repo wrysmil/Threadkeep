@@ -1,37 +1,37 @@
-# Build an Email AI Agent with Zhixu
+# Build an Email AI Agent with Threadkeep
 
-This guide turns Zhixu into an email AI agent that polls IMAP for accepted
+This guide turns Threadkeep into an email AI agent that polls IMAP for accepted
 messages and replies through SMTP.
 
 ## What this guide builds
 
-- a dedicated mailbox for Zhixu
+- a dedicated mailbox for Threadkeep
 - IMAP and SMTP credentials in `config.json`
 - an allowed sender list
 - a gateway process that polls and replies
 
 ## Prerequisites
 
-- A working local Zhixu reply:
+- A working local Threadkeep reply:
 
 ```bash
-nanobot agent -m "Hello!"
+threadkeep agent -m "Hello!"
 ```
 
 - A mailbox for the bot.
 - IMAP and SMTP access. For Gmail, use an app password rather than your account
   password.
 
-## Install Zhixu
+## Install Threadkeep
 
 ```bash
 python -m pip install nanobot-ai
-nanobot onboard --wizard
+threadkeep onboard --wizard
 ```
 
 ## Enable the Email channel
 
-Merge this snippet into `~/.nanobot/config.json` and replace the addresses and
+Merge this snippet into `~/.threadkeep/config.json` and replace the addresses and
 passwords:
 
 ```json
@@ -42,13 +42,13 @@ passwords:
       "consentGranted": true,
       "imapHost": "imap.gmail.com",
       "imapPort": 993,
-      "imapUsername": "my-nanobot@gmail.com",
+      "imapUsername": "my-threadkeep@gmail.com",
       "imapPassword": "your-app-password",
       "smtpHost": "smtp.gmail.com",
       "smtpPort": 587,
-      "smtpUsername": "my-nanobot@gmail.com",
+      "smtpUsername": "my-threadkeep@gmail.com",
       "smtpPassword": "your-app-password",
-      "fromAddress": "my-nanobot@gmail.com",
+      "fromAddress": "my-threadkeep@gmail.com",
       "allowFrom": ["your-real-email@gmail.com"],
       "autoReplyEnabled": true
     }
@@ -56,11 +56,11 @@ passwords:
 }
 ```
 
-## Run nanobot gateway
+## Run threadkeep gateway
 
 ```bash
-nanobot channels status
-nanobot gateway
+threadkeep channels status
+threadkeep gateway
 ```
 
 ## Test a message

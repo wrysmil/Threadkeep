@@ -5,10 +5,10 @@ from typing import Any, cast
 
 import pytest
 
-from nanobot.agent.context import ContextBuilder
-from nanobot.agent.loop import AgentLoop
-from nanobot.memory.provenance import memory_workspace_id
-from nanobot.security.workspace_access import WorkspaceScopeResolver
+from threadkeep.agent.context import ContextBuilder
+from threadkeep.agent.loop import AgentLoop
+from threadkeep.memory.provenance import memory_workspace_id
+from threadkeep.security.workspace_access import WorkspaceScopeResolver
 
 
 def test_visibility_includes_global_and_project(tmp_path: Path) -> None:
@@ -72,7 +72,7 @@ def test_channel_without_workspace_sees_only_global(tmp_path: Path) -> None:
 @pytest.mark.asyncio
 async def test_retrieval_section_forwards_visibility_to_engine(tmp_path: Path) -> None:
     """loop → context → engine 的自动注入保留可见集合。"""
-    from nanobot.memory.retrieval.candidate import MemoryHit
+    from threadkeep.memory.retrieval.candidate import MemoryHit
 
     seen = []
 

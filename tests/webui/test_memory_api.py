@@ -1,4 +1,4 @@
-"""Tests for payload conversion and pure action functions in nanobot.webui.memory_api."""
+"""Tests for payload conversion and pure action functions in threadkeep.webui.memory_api."""
 
 from __future__ import annotations
 
@@ -8,9 +8,9 @@ from pathlib import Path
 
 import pytest
 
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.lifecycle import MemoryLifecycle
-from nanobot.memory.models import (
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.lifecycle import MemoryLifecycle
+from threadkeep.memory.models import (
     Episode,
     EpisodeOutcome,
     EpisodeSource,
@@ -19,11 +19,11 @@ from nanobot.memory.models import (
     MemoryType,
     ScratchpadEntry,
 )
-from nanobot.memory.repository import (
+from threadkeep.memory.repository import (
     add_episode,
     add_memory,
 )
-from nanobot.webui.memory_api import (
+from threadkeep.webui.memory_api import (
     MemoryServices,
     WebUIMemoryError,
     create_memory,
@@ -315,7 +315,7 @@ def test_stats_includes_memory_md_field(services: MemoryServices):
 
 def test_stats_reports_last_daily_consolidation(services: MemoryServices):
     """跑过一次每日盘账后，stats 里能读到它的计数与语义去重状态。"""
-    from nanobot.memory import decay
+    from threadkeep.memory import decay
 
     decay.run_consolidation(
         services.database, workspace_id=services.workspace_id, trigger="cron"
@@ -347,7 +347,7 @@ def test_stats_memory_md_no_lifecycle(services: MemoryServices):
 
 def test_stats_reports_last_consolidation(services: MemoryServices):
     """跑过一次 Dream 整理后，stats 里能读到它的计数。"""
-    from nanobot.memory.dream_audit import begin_run, end_run
+    from threadkeep.memory.dream_audit import begin_run, end_run
 
     audit = begin_run(services.database, services.workspace_id, trigger="cron")
     audit.record_added()

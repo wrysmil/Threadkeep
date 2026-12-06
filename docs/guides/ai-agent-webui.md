@@ -1,6 +1,6 @@
-# How to Use an AI Agent WebUI with Zhixu
+# How to Use an AI Agent WebUI with Threadkeep
 
-Zhixu includes a browser WebUI for persistent chat sessions, visible agent
+Threadkeep includes a browser WebUI for persistent chat sessions, visible agent
 activity, workspace controls, Apps, MCP presets, Skills, settings, and
 Automations.
 
@@ -21,8 +21,8 @@ workspace selection, Apps, Skills, and scheduled automations.
 
 ```bash
 python -m pip install nanobot-ai
-nanobot onboard --wizard
-nanobot agent -m "Hello!"
+threadkeep onboard --wizard
+threadkeep agent -m "Hello!"
 ```
 
 The published wheel already includes the WebUI bundle. You only need the
@@ -31,13 +31,13 @@ The published wheel already includes the WebUI bundle. You only need the
 ## Minimal working example
 
 ```bash
-nanobot webui
+threadkeep webui
 ```
 
 The launcher checks setup, enables the local WebSocket channel after
 confirmation, starts the gateway, and opens the browser.
 
-When Zhixu edits a file, the WebUI activity timeline can show the changed
+When Threadkeep edits a file, the WebUI activity timeline can show the changed
 line counts, a unified diff, and an **Open file** action for a read-only
 preview. File previews use the chat's current workspace access mode: restricted
 access stays inside the selected workspace, while Full Access can preview files
@@ -45,9 +45,9 @@ outside the workspace when the gateway allows it.
 
 ## Production notes
 
-- Use `nanobot gateway --background` when you do not want to keep a terminal open, then open the
+- Use `threadkeep gateway --background` when you do not want to keep a terminal open, then open the
   configured WebUI URL in a browser.
-- Use `nanobot gateway status`, `logs`, `restart`, and `stop` to manage a
+- Use `threadkeep gateway status`, `logs`, `restart`, and `stop` to manage a
   background gateway.
 - If you expose the WebUI beyond localhost, set a token issue secret and review
   workspace/tool access.
@@ -64,11 +64,11 @@ outside the workspace when the gateway allows it.
 - The WebUI is served by the WebSocket channel on port `8765` by default.
 - The gateway health endpoint is separate from the browser UI.
 - If the page opens but messages fail, check provider setup with
-  `nanobot agent -m "Hello!"`.
+  `threadkeep agent -m "Hello!"`.
 
-## Related Zhixu docs
+## Related Threadkeep docs
 
-- [Zhixu WebUI](../webui.md)
+- [Threadkeep WebUI](../webui.md)
 - [Quick Start](../quick-start.md)
 - [WebSocket protocol](../websocket.md)
 - [Configuration](../configuration.md)

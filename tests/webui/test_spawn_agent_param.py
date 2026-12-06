@@ -7,10 +7,10 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from nanobot.agent.tools.context import RequestContext, request_context
-from nanobot.agent.tools.spawn import SpawnTool
-from nanobot.providers.base import GenerationSettings, LLMProvider
-from nanobot.utils.llm_runtime import LLMRuntime
+from threadkeep.agent.tools.context import RequestContext, request_context
+from threadkeep.agent.tools.spawn import SpawnTool
+from threadkeep.providers.base import GenerationSettings, LLMProvider
+from threadkeep.utils.llm_runtime import LLMRuntime
 
 
 def _runtime(model: str = "test-model") -> LLMRuntime:
@@ -33,7 +33,7 @@ class _FakeManager:
 
 def test_agent_is_in_the_json_schema(tmp_path: Path) -> None:
     # tool_parameters 把 schema 关在闭包里，只经 parameters 属性暴露
-    # （nanobot/agent/tools/base.py:338），所以必须走实例。
+    # （threadkeep/agent/tools/base.py:338），所以必须走实例。
     params = SpawnTool(_FakeManager(tmp_path)).parameters  # type: ignore[arg-type]
     assert "agent" in params["properties"]
     assert params["required"] == ["task"]
@@ -92,9 +92,9 @@ async def test_execute_rejects_bad_agent_before_spawning(tmp_path: Path) -> None
 
     后台路径的失败要等任务跑完才通过 announce 回到 LLM，模型会以为派发成功。
     """
-    from nanobot.agent.subagent import SubagentManager
-    from nanobot.agents.runtime import AgentProfileRuntime
-    from nanobot.bus.queue import MessageBus
+    from threadkeep.agent.subagent import SubagentManager
+    from threadkeep.agents.runtime import AgentProfileRuntime
+    from threadkeep.bus.queue import MessageBus
 
     manager = SubagentManager(
         workspace=tmp_path,

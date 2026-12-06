@@ -11,11 +11,11 @@ import json
 from pathlib import Path
 from typing import Any
 
-from nanobot.bus.events import OutboundMessage
-from nanobot.teams.events import TeamRunUpdateEvent, project_run_snapshot, project_team_event
-from nanobot.teams.models import TeamEvent
-from nanobot.webui.outbound_projection import WebUIOutboundProjector
-from nanobot.webui.outbound_wire import project_notification
+from threadkeep.bus.events import OutboundMessage
+from threadkeep.teams.events import TeamRunUpdateEvent, project_run_snapshot, project_team_event
+from threadkeep.teams.models import TeamEvent
+from threadkeep.webui.outbound_projection import WebUIOutboundProjector
+from threadkeep.webui.outbound_wire import project_notification
 
 FIXTURE = Path(__file__).resolve().parents[1] / "fixtures" / "teams" / "event.json"
 

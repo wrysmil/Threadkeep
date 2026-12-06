@@ -14,12 +14,12 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from nanobot.agent.autocompact import AutoCompact
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.extractor import MemoryExtractor
-from nanobot.memory.models import Memory, MemoryPriority, MemoryType
-from nanobot.memory.repository import list_memories, search_memories
-from nanobot.session.manager import Session, SessionManager
+from threadkeep.agent.autocompact import AutoCompact
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.extractor import MemoryExtractor
+from threadkeep.memory.models import Memory, MemoryPriority, MemoryType
+from threadkeep.memory.repository import list_memories, search_memories
+from threadkeep.session.manager import Session, SessionManager
 
 
 class _DummyRuntime:

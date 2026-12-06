@@ -5,12 +5,12 @@ from pathlib import Path
 
 import pytest
 
-from nanobot.memory.database import MemoryDatabase
-from nanobot.webui import memory_api
-from nanobot.webui.memory_api import WebUIMemoryError
-from nanobot.webui.memory_routes import MemorySettingsHandler, MemorySettingsOperations
-from nanobot.webui.memory_services import MemoryServices
-from nanobot.webui.settings_contracts import SettingsRequest
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.webui import memory_api
+from threadkeep.webui.memory_api import WebUIMemoryError
+from threadkeep.webui.memory_routes import MemorySettingsHandler, MemorySettingsOperations
+from threadkeep.webui.memory_services import MemoryServices
+from threadkeep.webui.settings_contracts import SettingsRequest
 
 
 @pytest.fixture
@@ -151,9 +151,9 @@ def test_document_update_requires_positive_version(services: MemoryServices) -> 
 
 
 def test_document_routes_are_registered() -> None:
-    import nanobot.agent  # noqa: F401  先完整加载 agent，绕开既有循环导入
-    from nanobot.webui.settings_routes import _MEMORY_MUTATION_PATHS, _SYSTEM_ROUTES
-    from nanobot.webui.ws_http import _WEBUI_MUTATION_PATHS
+    import threadkeep.agent  # noqa: F401  先完整加载 agent，绕开既有循环导入
+    from threadkeep.webui.settings_routes import _MEMORY_MUTATION_PATHS, _SYSTEM_ROUTES
+    from threadkeep.webui.ws_http import _WEBUI_MUTATION_PATHS
 
     assert _SYSTEM_ROUTES["/api/settings/memory/documents"] == "memory-documents"
     assert (

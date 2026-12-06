@@ -7,11 +7,11 @@ from pathlib import Path
 import pytest
 from loguru import logger
 
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.models import Episode, Memory, MemoryType
-from nanobot.memory.repository import add_episode, add_memory, search_memories
-from nanobot.memory.retrieval.engine import RetrievalEngine
-from nanobot.memory.retrieval.store_adapter import MemoryStoreAdapter
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.models import Episode, Memory, MemoryType
+from threadkeep.memory.repository import add_episode, add_memory, search_memories
+from threadkeep.memory.retrieval.engine import RetrievalEngine
+from threadkeep.memory.retrieval.store_adapter import MemoryStoreAdapter
 
 _CHINESE_MEMORY = "用户热爱创作，希望AI主动提供创作灵感"
 _SECOND_MEMORY = "用户希望定期收到AI主动推送的灵感内容"
@@ -552,7 +552,7 @@ def test_vector_only_candidates_use_same_validity_rule(tmp_path, include_inactiv
 
 def test_management_queries_can_exclude_inactive(tmp_path):
     """管理查询默认展示失效记录，也可显式 include_inactive=False 只看当前事实。"""
-    from nanobot.memory.repository import list_memories, search_memories
+    from threadkeep.memory.repository import list_memories, search_memories
 
     database = MemoryDatabase(tmp_path)
     database.ensure_schema()

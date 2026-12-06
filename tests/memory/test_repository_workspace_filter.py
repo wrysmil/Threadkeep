@@ -8,9 +8,9 @@
 
 from __future__ import annotations
 
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.models import Episode, Memory, MemoryType
-from nanobot.memory.repository import (
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.models import Episode, Memory, MemoryType
+from threadkeep.memory.repository import (
     add_episode,
     add_memory,
     known_workspace_ids,

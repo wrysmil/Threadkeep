@@ -4,11 +4,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from nanobot.knowledge.graph.extractor import ExtractionResult, GraphExtractionError
-from nanobot.knowledge.graph.models import GraphExpansion
-from nanobot.knowledge.graph.repo import GraphRepository
-from nanobot.knowledge.graph.service import GraphService
-from nanobot.knowledge.service import KnowledgeService
+from threadkeep.knowledge.graph.extractor import ExtractionResult, GraphExtractionError
+from threadkeep.knowledge.graph.models import GraphExpansion
+from threadkeep.knowledge.graph.repo import GraphRepository
+from threadkeep.knowledge.graph.service import GraphService
+from threadkeep.knowledge.service import KnowledgeService
 
 from .graph_fakes import FakeGraphStore
 

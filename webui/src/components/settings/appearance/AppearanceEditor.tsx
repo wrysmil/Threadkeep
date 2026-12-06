@@ -83,7 +83,7 @@ export function AppearanceEditor({ preview = false }: { preview?: boolean }) {
           <input readOnly value={tx("sampleInput", "A new idea…")} aria-label={tx("sampleInputLabel", "Example input")}
             className="h-9 min-w-0 max-w-full flex-1 rounded-control border border-input bg-background px-3 text-[13px]" />
         </div>
-        <pre className="mt-4 overflow-x-auto rounded-control bg-muted/60 p-3 font-mono text-[12px]"><code>{'const idea = "你好, Zhixu";'}</code></pre>
+        <pre className="mt-4 overflow-x-auto rounded-control bg-muted/60 p-3 font-mono text-[12px]"><code>{'const idea = "你好, Threadkeep";'}</code></pre>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-[12px] text-muted-foreground">{preview

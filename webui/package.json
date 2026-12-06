@@ -1,5 +1,5 @@
 {
-  "name": "zhixu-webui",
+  "name": "threadkeep-webui",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -10,7 +10,7 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
-    "lint": "cd .. && eslint --config webui/eslint.config.js webui/src \"nanobot/channels/*/webui/**/*.{ts,tsx}\" --max-warnings 0"
+    "lint": "cd .. && eslint --config webui/eslint.config.js webui/src \"threadkeep/channels/*/webui/**/*.{ts,tsx}\" --max-warnings 0"
   },
   "dependencies": {
     "@radix-ui/react-alert-dialog": "^1.1.4",

@@ -1,7 +1,7 @@
 // Agent Team 前端的领域类型。
 //
 // 真相源是 `.ai-runtime-artifacts/contracts/2026-10-15-agent-team-contract.md` §1，
-// 与 Python 侧 `nanobot/teams/models.py` 逐字段同名（线格式一律 camelCase）。
+// 与 Python 侧 `threadkeep/teams/models.py` 逐字段同名（线格式一律 camelCase）。
 // 跨语言锚点由 `tests/fixtures/teams/{definition,snapshot,event}.json` 固定，
 // 改这里必须同步改 fixture 与 Python 类型，否则边界测试会先失败。
 

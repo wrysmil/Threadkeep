@@ -6,7 +6,7 @@ from uuid import UUID
 
 import pytest
 
-from nanobot.subagent_executions import ExecutionRepository, WriterBusy
+from threadkeep.subagent_executions import ExecutionRepository, WriterBusy
 
 
 def create(repo: ExecutionRepository, chat: str = "chat"):
@@ -166,7 +166,7 @@ def test_private_result_fields_never_persist_or_project(tmp_path: Path):
 
 
 def test_tool_boundaries_survive_progress_throttling(monkeypatch):
-    monkeypatch.setattr("nanobot.subagent_executions.events.time.monotonic", lambda: 10.0)
+    monkeypatch.setattr("threadkeep.subagent_executions.events.time.monotonic", lambda: 10.0)
     repo = ExecutionRepository()
     item = create(repo)
     repo.set_phase(item.invocation_id, "preparing", last_action="准备")

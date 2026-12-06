@@ -1,6 +1,6 @@
-# How to Connect an AI Agent to Chat Apps with Zhixu
+# How to Connect an AI Agent to Chat Apps with Threadkeep
 
-Zhixu can run as a self-hosted chatbot or AI agent in Telegram, Discord,
+Threadkeep can run as a self-hosted chatbot or AI agent in Telegram, Discord,
 Slack, WeChat, Email, Mattermost, and other chat apps. The gateway receives chat
 messages, runs the agent, and sends replies back to the same channel.
 
@@ -20,8 +20,8 @@ private DMs, team channels, group chats, email threads, or bot workspaces.
 
 ```bash
 python -m pip install nanobot-ai
-nanobot onboard --wizard
-nanobot webui
+threadkeep onboard --wizard
+threadkeep webui
 ```
 
 Send `Hello!` in the WebUI before adding a channel. Then choose one platform guide for the bot/account prerequisites:
@@ -53,13 +53,13 @@ If your installed release does not show **Settings → Channels**, use the full 
 Check status from the terminal when you need a lower-level confirmation:
 
 ```bash
-nanobot channels status
+threadkeep channels status
 ```
 
-The `nanobot webui` command already runs the gateway. For a chat-only or server deployment, start it directly:
+The `threadkeep webui` command already runs the gateway. For a chat-only or server deployment, start it directly:
 
 ```bash
-nanobot gateway
+threadkeep gateway
 ```
 
 Use the full [Chat Apps reference](../chat-apps.md) when you manage `config.json` directly or need platform-specific advanced settings.
@@ -81,14 +81,14 @@ Use the full [Chat Apps reference](../chat-apps.md) when you manage `config.json
 
 ## Troubleshooting
 
-- If `nanobot channels status` does not show the channel, the config key or
+- If `threadkeep channels status` does not show the channel, the config key or
   optional dependency is likely missing.
 - If the first DM returns a pairing code, approve the pending request in the WebUI or use `/pairing approve <code>` from an authorized chat.
-- If messages do not arrive, run `nanobot gateway --verbose` and compare
+- If messages do not arrive, run `threadkeep gateway --verbose` and compare
   platform credentials, event permissions, and allow lists.
 - If group replies are unexpected, review that channel's group policy.
 
-## Related Zhixu docs
+## Related Threadkeep docs
 
 - [Chat Apps](../chat-apps.md)
 - [Configuration](../configuration.md#channel-settings)

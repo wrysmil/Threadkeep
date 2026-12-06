@@ -9,7 +9,7 @@ from typing import Any
 import httpx
 import pytest
 
-from nanobot.knowledge.questions import (
+from threadkeep.knowledge.questions import (
     OpenAICompatQuestionGenerator,
     QuestionGenerationError,
     build_question_generator,

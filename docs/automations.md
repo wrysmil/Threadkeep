@@ -1,22 +1,22 @@
 # Automations
 
-<!-- Meta description: Create, run, and manage Zhixu scheduled automations, local triggers, and heartbeat-backed background checks. -->
+<!-- Meta description: Create, run, and manage Threadkeep scheduled automations, local triggers, and heartbeat-backed background checks. -->
 
 Automations are agent turns that run later in a linked topic. Use them
-when Zhixu should do work without someone actively typing: reminders,
+when Threadkeep should do work without someone actively typing: reminders,
 recurring checks, nightly summaries, CI follow-ups, local script reports, or
 webhook-driven events.
 
 Create automations from the chat channel or WebUI topic where the
-result should appear. That lets Zhixu keep the right session history,
+result should appear. That lets Threadkeep keep the right session history,
 workspace, and reply target.
 
 ## Choose an Automation Type
 
 | Type | Starts from | Best for | Created with |
 |---|---|---|---|
-| Scheduled automation | Time, interval, or cron expression | Recurring reminders, scheduled summaries, one-time future tasks | Ask Zhixu in the target topic to schedule it with the `cron` tool |
-| Local trigger | A local `nanobot trigger ...` command | CI jobs, webhooks, shell scripts, generated reports | `/trigger <name>` in the target topic |
+| Scheduled automation | Time, interval, or cron expression | Recurring reminders, scheduled summaries, one-time future tasks | Ask Threadkeep in the target topic to schedule it with the `cron` tool |
+| Local trigger | A local `threadkeep trigger ...` command | CI jobs, webhooks, shell scripts, generated reports | `/trigger <name>` in the target topic |
 | Heartbeat | Protected system schedule | Quiet recurring checks that should only report useful results | Edit `<workspace>/HEARTBEAT.md` |
 | Memory consolidation | Protected system schedule (daily) | Merge duplicates, decay and archive stale memories across the whole store | `agents.defaults.consolidate` in the config file |
 
@@ -26,22 +26,22 @@ are system-managed and protected from normal automation edits.
 
 ## Before You Create One
 
-Keep `nanobot gateway` running. The gateway owns background delivery for chat
+Keep `threadkeep gateway` running. The gateway owns background delivery for chat
 apps, WebUI topics, scheduled automations, local triggers, heartbeat, and
 Dream jobs.
 
 Use the same workspace and config for the gateway and any process that sends
-local trigger messages. If you run multiple Zhixu instances, pass the matching
-`--config` or `--workspace` option to `nanobot trigger`.
+local trigger messages. If you run multiple Threadkeep instances, pass the matching
+`--config` or `--workspace` option to `threadkeep trigger`.
 
 Create each automation from the target topic. An automation without a linked
-topic cannot be enabled or run from the WebUI because Zhixu would not know
+topic cannot be enabled or run from the WebUI because Threadkeep would not know
 where to deliver the turn.
 
 ## Scheduled Automations
 
 Scheduled automations are created by the agent's `cron` tool. In practice, ask
-Zhixu from the target chat or WebUI topic:
+Threadkeep from the target chat or WebUI topic:
 
 ```text
 Every weekday at 9am, check open pull requests and summarize blockers here.
@@ -55,7 +55,7 @@ Tomorrow at 4pm, remind me to send the release notes.
 
 The cron tool supports interval schedules, cron expressions, and one-time
 scheduled tasks. Cron expressions can include an IANA timezone such as
-`America/Vancouver`; otherwise Zhixu uses the runtime default timezone.
+`America/Vancouver`; otherwise Threadkeep uses the runtime default timezone.
 
 Scheduled automations normally deliver the result back to the session where they
 were created. Use them for work that should run on a predictable schedule and
@@ -67,7 +67,7 @@ report, use heartbeat instead of a user-created scheduled automation.
 ## Local Triggers
 
 Local triggers let a local script or external service send a message into a
-specific Zhixu session later.
+specific Threadkeep session later.
 
 Create the trigger from the chat or WebUI topic where future messages should
 arrive:
@@ -76,30 +76,30 @@ arrive:
 /trigger PR review
 ```
 
-Zhixu replies with a trigger ID and a command shaped like:
+Threadkeep replies with a trigger ID and a command shaped like:
 
 ```bash
-nanobot trigger trg_8K4P2Q9X "Review PR #4502"
+threadkeep trigger trg_8K4P2Q9X "Review PR #4502"
 ```
 
-Replace the quoted text with the message Zhixu should receive. For generated
+Replace the quoted text with the message Threadkeep should receive. For generated
 or longer content, pipe stdin:
 
 ```bash
-generate-report | nanobot trigger trg_8K4P2Q9X
+generate-report | threadkeep trigger trg_8K4P2Q9X
 ```
 
 For multiple instances, use the same config or workspace selector as the
 gateway:
 
 ```bash
-nanobot trigger --config ./bot-a/config.json trg_8K4P2Q9X "Nightly report"
-nanobot trigger --workspace ./bot-a/workspace trg_8K4P2Q9X "Nightly report"
+threadkeep trigger --config ./bot-a/config.json trg_8K4P2Q9X "Nightly report"
+threadkeep trigger --workspace ./bot-a/workspace trg_8K4P2Q9X "Nightly report"
 ```
 
-Zhixu does not provide a built-in public webhook receiver for local triggers.
-If GitHub, CI, or another external system should wake Zhixu, run your own
-small webhook service and have it call `nanobot trigger` after it builds the
+Threadkeep does not provide a built-in public webhook receiver for local triggers.
+If GitHub, CI, or another external system should wake Threadkeep, run your own
+small webhook service and have it call `threadkeep trigger` after it builds the
 final message.
 
 ## Heartbeat
@@ -113,7 +113,7 @@ Use heartbeat for checks such as "watch this repo for important failures" or
 a scheduled automation instead when every run should produce a visible reminder
 or report.
 
-Heartbeat is enabled by default when `nanobot gateway` starts. Configure it in
+Heartbeat is enabled by default when `threadkeep gateway` starts. Configure it in
 [`configuration.md#gateway-heartbeat`](./configuration.md#gateway-heartbeat).
 
 ## Memory Consolidation (`memory_consolidate`)
@@ -164,7 +164,7 @@ Use the WebUI Automations view to:
 - inspect protected system automations without changing them.
 
 Local triggers do not have a WebUI "Run now" action because each run needs a
-message. Copy the `nanobot trigger ...` command from the WebUI and replace
+message. Copy the `threadkeep trigger ...` command from the WebUI and replace
 `"message"` with the content that should be delivered.
 
 ## Delivery and Reliability
@@ -204,18 +204,18 @@ For a CI follow-up, create a trigger once:
 Then have your CI or webhook adapter call:
 
 ```bash
-nanobot trigger <trigger-id> "Build failed on main. Inspect the logs and suggest the next fix."
+threadkeep trigger <trigger-id> "Build failed on main. Inspect the logs and suggest the next fix."
 ```
 
 For a local report script:
 
 ```bash
-generate-report | nanobot trigger <trigger-id>
+generate-report | threadkeep trigger <trigger-id>
 ```
 
 ## Troubleshooting
 
-If an automation does not run, check that `nanobot gateway` is running, the
+If an automation does not run, check that `threadkeep gateway` is running, the
 automation is enabled, and it was created from a linked topic.
 
 If a local trigger waits forever, confirm the command uses the same workspace or
@@ -231,6 +231,6 @@ the WebUI Automations view.
 
 - [`webui.md#automations`](./webui.md#automations) for the browser management view
 - [`chat-commands.md#local-triggers`](./chat-commands.md#local-triggers) for `/trigger`
-- [`cli-reference.md#local-triggers`](./cli-reference.md#local-triggers) for `nanobot trigger`
+- [`cli-reference.md#local-triggers`](./cli-reference.md#local-triggers) for `threadkeep trigger`
 - [`configuration.md#gateway-heartbeat`](./configuration.md#gateway-heartbeat) for heartbeat settings
 - [`guides/long-running-ai-agent.md`](./guides/long-running-ai-agent.md) for long-running agent work

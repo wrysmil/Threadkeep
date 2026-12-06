@@ -14,9 +14,9 @@ from typing import Any
 
 import pytest
 
-from nanobot.teams.database import SCHEMA_VERSION, TeamDatabase
-from nanobot.teams.models import TeamBinding, TeamDefinition, TeamValidationError
-from nanobot.teams.repository import (
+from threadkeep.teams.database import SCHEMA_VERSION, TeamDatabase
+from threadkeep.teams.models import TeamBinding, TeamDefinition, TeamValidationError
+from threadkeep.teams.repository import (
     DispatchKeyConflict,
     RequestReplayConflict,
     RunNotFound,

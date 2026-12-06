@@ -1,8 +1,8 @@
 """写路径 best-effort 钩子：向量失败绝不影响 SQLite 写入。"""
 from __future__ import annotations
 
-from nanobot.memory.models import Memory, MemoryType
-from nanobot.memory.vector.indexer import (
+from threadkeep.memory.models import Memory, MemoryType
+from threadkeep.memory.vector.indexer import (
     index_memory_best_effort,
     remove_memory_best_effort,
     set_active_indexer,
@@ -62,8 +62,8 @@ def test_no_indexer_registered_is_noop():
 
 
 def test_hook_records_into_store(tmp_path):
-    from nanobot.memory.database import MemoryDatabase
-    from nanobot.memory.vector.indexer import MemoryIndexer
+    from threadkeep.memory.database import MemoryDatabase
+    from threadkeep.memory.vector.indexer import MemoryIndexer
 
     store = _RecordingStore()
     db = MemoryDatabase(tmp_path)
@@ -76,8 +76,8 @@ def test_hook_records_into_store(tmp_path):
 
 def test_hook_swallows_store_failure(tmp_path):
     """D4 的写路径版本：向量炸了，钩子不抛。"""
-    from nanobot.memory.database import MemoryDatabase
-    from nanobot.memory.vector.indexer import MemoryIndexer
+    from threadkeep.memory.database import MemoryDatabase
+    from threadkeep.memory.vector.indexer import MemoryIndexer
 
     db = MemoryDatabase(tmp_path)
     set_active_indexer(MemoryIndexer(_BoomStore(), db))

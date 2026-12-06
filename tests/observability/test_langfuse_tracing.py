@@ -1,4 +1,4 @@
-from nanobot.observability import langfuse_tracing as lt
+from threadkeep.observability import langfuse_tracing as lt
 
 
 class FakeSpan:
@@ -68,7 +68,7 @@ def test_trace_lifecycle(monkeypatch) -> None:
             user_input="hello",
         )
         assert handle.trace_id == "a" * 32
-        assert fake.started["name"] == "zhixu.turn"
+        assert fake.started["name"] == "threadkeep.turn"
         assert fake.trace_updates["session_id"] == "sess"
         assert fake.trace_updates["user_id"] == lt.hashed_user_id("websocket", "u1")
 
@@ -121,7 +121,7 @@ def test_client_factory_error_is_fail_open(monkeypatch) -> None:
 
 
 def test_finish_writes_used_prompt_versions_into_trace_metadata(monkeypatch) -> None:
-    from nanobot.observability import langfuse_prompts as lp
+    from threadkeep.observability import langfuse_prompts as lp
 
     monkeypatch.setenv("LANGFUSE_PUBLIC_KEY", "pk")
     monkeypatch.setenv("LANGFUSE_SECRET_KEY", "sk")
@@ -141,5 +141,5 @@ def test_finish_writes_used_prompt_versions_into_trace_metadata(monkeypatch) -> 
         lt.set_client_factory(None)
         lp.reset_turn_state()
 
-    assert fake.trace_updates["metadata"] == {"prompts": {"zhixu/profile/commander": 5}}
+    assert fake.trace_updates["metadata"] == {"prompts": {"threadkeep/profile/commander": 5}}
 

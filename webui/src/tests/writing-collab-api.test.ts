@@ -1024,8 +1024,8 @@ describe("snapshot reconnect", () => {
 // 跨端 snapshot_digest（契约 A §5.3）与协作 chat_id（契约 §3）
 //
 // 期望值由服务端真实实现生成，命令：
-//   /Users/mima0000/Documents/学习-001/do-project/zhixu/.venv/bin/python \
-//     -c "from nanobot.writing.models import normalize_article_fields, snapshot_digest; ..."
+//   /Users/mima0000/Documents/学习-001/do-project/threadkeep/.venv/bin/python \
+//     -c "from threadkeep.writing.models import normalize_article_fields, snapshot_digest; ..."
 // （脚本见 /tmp/wu13_digest_fixture.py，逐 fixture 打印 canonical 与 digest）
 // ---------------------------------------------------------------------------
 

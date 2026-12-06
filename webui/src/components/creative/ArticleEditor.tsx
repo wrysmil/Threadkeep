@@ -57,7 +57,7 @@ export type WritingSelectionAction =
 
 type TextSelection = { start: number; end: number; text: string };
 
-const CHAT_WIDTH_KEY = "zhixu.creative.chat-width";
+const CHAT_WIDTH_KEY = "threadkeep.creative.chat-width";
 const CHAT_WIDTH_MIN = 340;
 const CHAT_WIDTH_MAX = 480;
 const CHAT_WIDTH_DEFAULT = 380;

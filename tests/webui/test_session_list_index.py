@@ -10,16 +10,16 @@ from pathlib import Path
 
 import pytest
 
-import nanobot.webui.session_list_index as session_list_index
-from nanobot.cron.session_turns import CRON_HISTORY_META
-from nanobot.providers.base import ProviderConversationState
-from nanobot.security.workspace_access import WORKSPACE_SCOPE_METADATA_KEY
-from nanobot.session.automation_turns import AUTOMATION_HISTORY_META
-from nanobot.session.history_visibility import HIDDEN_HISTORY_META
-from nanobot.session.manager import SessionManager
-from nanobot.session.model_selection import SESSION_MODEL_PRESET_METADATA_KEY
-from nanobot.session.recovery import RECOVERY_METADATA_KEY
-from nanobot.teams.binding import SESSION_TEAM_BINDING_KEY
+import threadkeep.webui.session_list_index as session_list_index
+from threadkeep.cron.session_turns import CRON_HISTORY_META
+from threadkeep.providers.base import ProviderConversationState
+from threadkeep.security.workspace_access import WORKSPACE_SCOPE_METADATA_KEY
+from threadkeep.session.automation_turns import AUTOMATION_HISTORY_META
+from threadkeep.session.history_visibility import HIDDEN_HISTORY_META
+from threadkeep.session.manager import SessionManager
+from threadkeep.session.model_selection import SESSION_MODEL_PRESET_METADATA_KEY
+from threadkeep.session.recovery import RECOVERY_METADATA_KEY
+from threadkeep.teams.binding import SESSION_TEAM_BINDING_KEY
 
 
 @pytest.fixture(autouse=True)

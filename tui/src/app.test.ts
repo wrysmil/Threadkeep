@@ -15,7 +15,7 @@ import {
 } from "@opentui/core/testing"
 
 import {
-  ZhixuTui,
+  ThreadkeepTui,
   sessionExitMessage,
   terminalModelFailureLine,
   type AppOptions,
@@ -37,7 +37,7 @@ const options: AppOptions = {
   apiToken: "",
   model: "test/model",
   modelPreset: "default",
-  workspace: "/tmp/nanobot-workspace",
+  workspace: "/tmp/threadkeep-workspace",
   version: "test",
   access: "workspace access",
   theme: "auto",
@@ -61,7 +61,7 @@ function occurrences(frame: string, value: string): number {
 
 test("formats a reusable session ID after exit", () => {
   expect(sessionExitMessage("resume-chat")).toBe(
-    "Resume with: nanobot agent --session websocket:resume-chat\n",
+    "Resume with: threadkeep agent --session websocket:resume-chat\n",
   )
 })
 
@@ -132,14 +132,14 @@ function client(
   }
 }
 
-const mount = (setup: TestRendererSetup, sent: string[] = []) => ZhixuTui.mount(
+const mount = (setup: TestRendererSetup, sent: string[] = []) => ThreadkeepTui.mount(
   setup.renderer,
   options,
   client(sent),
   new MockTreeSitterClient({ autoResolveTimeout: 0 }),
 )
 
-describe("ZhixuTui layout", () => {
+describe("ThreadkeepTui layout", () => {
   let setup: TestRendererSetup | undefined
 
   afterEach(() => {
@@ -204,7 +204,7 @@ describe("ZhixuTui layout", () => {
 
       expect(setup.renderer.width).toBe(width)
       expect(setup.renderer.height).toBe(height)
-      expect(occurrences(frame, "Ask nanobot anything")).toBe(1)
+      expect(occurrences(frame, "Ask threadkeep anything")).toBe(1)
       expect(occurrences(frame, "Ready")).toBe(0)
       expect(occurrences(frame, "Getting ready…")).toBe(1)
       expect(occurrences(frame, "default ▾")).toBe(1)
@@ -305,7 +305,7 @@ describe("ZhixuTui layout", () => {
     const app = mount(setup)
     const composer = (app as unknown as { composer: TextareaRenderable }).composer
     await setup.renderOnce()
-    expect(setup.captureCharFrame()).toContain("Ask nanobot anything")
+    expect(setup.captureCharFrame()).toContain("Ask threadkeep anything")
 
     setup.mockInput.typeText("bu")
     await setup.flush()
@@ -314,14 +314,14 @@ describe("ZhixuTui layout", () => {
     expect(composer.plainText).toBe("bu")
     expect(composer.placeholder).toBeNull()
     expect(frame).toContain("bu")
-    expect(frame).not.toContain("Ask nanobot anything")
-    expect(frame).not.toContain("buAsk nanobot anything")
+    expect(frame).not.toContain("Ask threadkeep anything")
+    expect(frame).not.toContain("buAsk threadkeep anything")
 
     setup.mockInput.pressBackspace()
     setup.mockInput.pressBackspace()
     await setup.flush()
-    expect(composer.placeholder).toBe("Ask nanobot anything")
-    expect(setup.captureCharFrame()).toContain("Ask nanobot anything")
+    expect(composer.placeholder).toBe("Ask threadkeep anything")
+    expect(setup.captureCharFrame()).toContain("Ask threadkeep anything")
   })
 
   test("compacts large pastes in the composer without changing the sent text", async () => {
@@ -365,7 +365,7 @@ describe("ZhixuTui layout", () => {
       recordSend(content, messageOptions)
       return `image-turn-${sent.length}`
     }
-    const app = ZhixuTui.mount(
+    const app = ThreadkeepTui.mount(
       setup.renderer,
       options,
       transport,
@@ -459,7 +459,7 @@ describe("ZhixuTui layout", () => {
       dispose: async () => undefined,
     }
     setup = await createRenderer({ width: 72, height: 20, screenMode: "alternate-screen" })
-    const app = ZhixuTui.mount(
+    const app = ThreadkeepTui.mount(
       setup.renderer,
       options,
       client(),
@@ -536,7 +536,7 @@ describe("ZhixuTui layout", () => {
       dispose: async () => undefined,
     }
     setup = await createRenderer({ width: 72, height: 20, screenMode: "alternate-screen" })
-    const app = ZhixuTui.mount(
+    const app = ThreadkeepTui.mount(
       setup.renderer,
       options,
       client(sent),
@@ -565,7 +565,7 @@ describe("ZhixuTui layout", () => {
       dispose: async () => undefined,
     }
     setup = await createRenderer({ width: 72, height: 20, screenMode: "alternate-screen" })
-    const app = ZhixuTui.mount(
+    const app = ThreadkeepTui.mount(
       setup.renderer,
       options,
       client(sent),
@@ -610,7 +610,7 @@ describe("ZhixuTui layout", () => {
       dispose: async () => { disposed = true },
     }
     setup = await createRenderer({ width: 72, height: 20, screenMode: "alternate-screen" })
-    const app = ZhixuTui.mount(
+    const app = ThreadkeepTui.mount(
       setup.renderer,
       options,
       client(),
@@ -633,7 +633,7 @@ describe("ZhixuTui layout", () => {
     const sent: string[] = []
     const sentOptions: MessageOptions[] = []
     setup = await createRenderer({ width: 88, height: 24, screenMode: "alternate-screen" })
-    const app = ZhixuTui.mount(
+    const app = ThreadkeepTui.mount(
       setup.renderer,
       options,
       client(sent, [], [], sentOptions),
@@ -956,7 +956,7 @@ describe("ZhixuTui layout", () => {
     setup = await createRenderer({ width: 80, height: 24, screenMode: "alternate-screen" })
     const sent: string[] = []
     const sentOptions: MessageOptions[] = []
-    const app = ZhixuTui.mount(
+    const app = ThreadkeepTui.mount(
       setup.renderer,
       options,
       client(sent, [], [], sentOptions),
@@ -1004,9 +1004,9 @@ describe("ZhixuTui layout", () => {
     const attached: string[] = []
     const newChats: string[] = []
     const transport = client([], attached, newChats)
-    const app = ZhixuTui.mount(
+    const app = ThreadkeepTui.mount(
       setup.renderer,
-      { ...options, apiUrl: "http://nanobot.test", apiToken: "secret" },
+      { ...options, apiUrl: "http://threadkeep.test", apiToken: "secret" },
       transport,
       new MockTreeSitterClient({ autoResolveTimeout: 0 }),
     )
@@ -1076,9 +1076,9 @@ describe("ZhixuTui layout", () => {
         activeChatId = chatId
       },
     }
-    const app = ZhixuTui.mount(
+    const app = ThreadkeepTui.mount(
       setup.renderer,
-      { ...options, apiUrl: "http://nanobot.test", apiToken: "secret" },
+      { ...options, apiUrl: "http://threadkeep.test", apiToken: "secret" },
       transport,
       new MockTreeSitterClient({ autoResolveTimeout: 0 }),
     )
@@ -1145,7 +1145,7 @@ describe("ZhixuTui layout", () => {
       if (url.endsWith("/webui/bootstrap")) {
         bootstrapRequests += 1
         return new Response(JSON.stringify({
-          ws_url: "ws://nanobot.test/ws",
+          ws_url: "ws://threadkeep.test/ws",
           token: "fresh-websocket-token",
           api_token: "fresh-api-token",
         }))
@@ -1161,13 +1161,13 @@ describe("ZhixuTui layout", () => {
       }
       return new Response("{}")
     }) as typeof fetch
-    const app = ZhixuTui.mount(
+    const app = ThreadkeepTui.mount(
       setup.renderer,
       {
         ...options,
-        bootstrapUrl: "http://nanobot.test/webui/bootstrap",
+        bootstrapUrl: "http://threadkeep.test/webui/bootstrap",
         bootstrapSecret: "bootstrap-secret",
-        apiUrl: "http://nanobot.test",
+        apiUrl: "http://threadkeep.test",
         apiToken: "expired-api-token",
       },
       client(),
@@ -1224,7 +1224,7 @@ describe("ZhixuTui layout", () => {
 
   test("returns a default-following chat to the canonical default preset", async () => {
     setup = await createRenderer({ width: 96, height: 20, screenMode: "alternate-screen" })
-    const app = ZhixuTui.mount(
+    const app = ThreadkeepTui.mount(
       setup.renderer,
       { ...options, model: "openai/gpt-5.6", modelPreset: "Codex" },
       client(),
@@ -1256,9 +1256,9 @@ describe("ZhixuTui layout", () => {
       })))
     }) as typeof fetch
     const sent: string[] = []
-    const app = ZhixuTui.mount(
+    const app = ThreadkeepTui.mount(
       setup.renderer,
-      { ...options, apiUrl: "http://nanobot.test", apiToken: "secret" },
+      { ...options, apiUrl: "http://threadkeep.test", apiToken: "secret" },
       client(sent),
       new MockTreeSitterClient({ autoResolveTimeout: 0 }),
     )
@@ -1321,9 +1321,9 @@ describe("ZhixuTui layout", () => {
       return new Response(JSON.stringify({ sessions: [] }))
     }) as typeof fetch
     setup = await createRenderer({ width: 96, height: 24, screenMode: "alternate-screen" })
-    const app = ZhixuTui.mount(
+    const app = ThreadkeepTui.mount(
       setup.renderer,
-      { ...options, apiUrl: "http://nanobot.test", apiToken: "secret" },
+      { ...options, apiUrl: "http://threadkeep.test", apiToken: "secret" },
       client(sent, [], [], [], [], scopes),
       new MockTreeSitterClient({ autoResolveTimeout: 0 }),
     )
@@ -1386,7 +1386,7 @@ describe("ZhixuTui layout", () => {
       expect(ui.composer.focused).toBe(true)
 
       expect(scopes).toEqual([{
-        project_path: "/tmp/nanobot-workspace",
+        project_path: "/tmp/threadkeep-workspace",
         access_mode: "full",
         restrict_to_workspace: false,
       }])
@@ -1436,9 +1436,9 @@ describe("ZhixuTui layout", () => {
     }) as typeof fetch
     const attached: string[] = []
     setup = await createRenderer({ width: 96, height: 24, screenMode: "alternate-screen" })
-    const app = ZhixuTui.mount(
+    const app = ThreadkeepTui.mount(
       setup.renderer,
-      { ...options, apiUrl: "http://nanobot.test", apiToken: "secret" },
+      { ...options, apiUrl: "http://threadkeep.test", apiToken: "secret" },
       client([], attached),
       new MockTreeSitterClient({ autoResolveTimeout: 0 }),
     )
@@ -1453,7 +1453,7 @@ describe("ZhixuTui layout", () => {
       await waitUntil(() => (app as unknown as { ready: boolean }).ready)
       await setup.renderOnce()
       const titleItems = ui.title.getChildren() as TextRenderable[]
-      expect(titleItems.some((item) => item.id === "nanobot-tui-title-text")).toBe(false)
+      expect(titleItems.some((item) => item.id === "threadkeep-tui-title-text")).toBe(false)
       expect(ui.sessionMenu.visible).toBe(false)
 
       ui.composer.setText("/sessions")
@@ -1491,7 +1491,7 @@ describe("ZhixuTui layout", () => {
       }
       return new Promise((resolve) => { deferredResolve = resolve })
     }
-    const app = ZhixuTui.mount(
+    const app = ThreadkeepTui.mount(
       setup.renderer,
       options,
       recoveryClient,
@@ -1662,9 +1662,9 @@ describe("ZhixuTui layout", () => {
       })
     }) as typeof fetch
     const sent: string[] = []
-    const app = ZhixuTui.mount(
+    const app = ThreadkeepTui.mount(
       setup.renderer,
-      { ...options, apiUrl: "http://nanobot.test", apiToken: "secret" },
+      { ...options, apiUrl: "http://threadkeep.test", apiToken: "secret" },
       client(sent),
       new MockTreeSitterClient({ autoResolveTimeout: 0 }),
     )
@@ -1708,9 +1708,9 @@ describe("ZhixuTui layout", () => {
         resolveFetch = resolve
       })
     }) as typeof fetch
-    const app = ZhixuTui.mount(
+    const app = ThreadkeepTui.mount(
       setup.renderer,
-      { ...options, apiUrl: "http://nanobot.test", apiToken: "secret" },
+      { ...options, apiUrl: "http://threadkeep.test", apiToken: "secret" },
       client(),
       new MockTreeSitterClient({ autoResolveTimeout: 0 }),
     )
@@ -1758,9 +1758,9 @@ describe("ZhixuTui layout", () => {
         archived_summary_at: "2026-08-13T10:00:00Z",
       })))
     }) as typeof fetch
-    const app = ZhixuTui.mount(
+    const app = ThreadkeepTui.mount(
       setup.renderer,
-      { ...options, apiUrl: "http://nanobot.test", apiToken: "secret" },
+      { ...options, apiUrl: "http://threadkeep.test", apiToken: "secret" },
       client(),
       new MockTreeSitterClient({ autoResolveTimeout: 0 }),
     )
@@ -1789,7 +1789,7 @@ describe("ZhixuTui layout", () => {
       await setup.renderOnce()
       const compact = setup.captureCharFrame()
       expect(occurrences(compact, "Agent context")).toBe(0)
-      expect(occurrences(compact, "Ask nanobot anything")).toBe(1)
+      expect(occurrences(compact, "Ask threadkeep anything")).toBe(1)
 
       setup.mockInput.pressEscape()
       await waitUntil(() => !ui.contextPanel.visible)
@@ -1863,7 +1863,7 @@ describe("ZhixuTui layout", () => {
     expect(frame).toContain("1/2 · src/first.ts · +2 -1")
     expect(frame).toContain("const newValue = 2")
     expect(frame).toContain("Diff truncated by the gateway")
-    expect(frame).not.toContain("Ask nanobot anything")
+    expect(frame).not.toContain("Ask threadkeep anything")
 
     setup.mockInput.pressArrow("right")
     await setup.flush()
@@ -1883,7 +1883,7 @@ describe("ZhixuTui layout", () => {
     setup.mockInput.pressEscape()
     await waitUntil(() => !ui.diffViewer.visible)
     await setup.flush()
-    expect(setup.captureCharFrame()).toContain("Ask nanobot anything")
+    expect(setup.captureCharFrame()).toContain("Ask threadkeep anything")
   })
 
   test("loads earlier transcript pages in place when PageUp reaches the top", async () => {
@@ -1909,9 +1909,9 @@ describe("ZhixuTui layout", () => {
           : { has_more_before: true, before_cursor: "older-page" },
       })))
     }) as typeof fetch
-    const app = ZhixuTui.mount(
+    const app = ThreadkeepTui.mount(
       setup.renderer,
-      { ...options, apiUrl: "http://nanobot.test", apiToken: "secret", chatId: "chat" },
+      { ...options, apiUrl: "http://threadkeep.test", apiToken: "secret", chatId: "chat" },
       client(),
       new MockTreeSitterClient({ autoResolveTimeout: 0 }),
     )
@@ -1947,9 +1947,9 @@ describe("ZhixuTui layout", () => {
       chat_id: "chat",
       text: [
         "中文、emoji 👨‍💻 and combining text é reflow with the terminal.",
-        "https://nanobot.test/a-very-long-unbroken-path-that-must-not-break-the-layout",
+        "https://threadkeep.test/a-very-long-unbroken-path-that-must-not-break-the-layout",
         "```ts",
-        "const greeting = '你好，nanobot'",
+        "const greeting = '你好，threadkeep'",
         "```",
       ].join("\n\n"),
     })
@@ -1992,7 +1992,7 @@ describe("ZhixuTui layout", () => {
       event: "delta",
       chat_id: "chat",
       text: Array.from({ length: 80 }, (_, index) => (
-        `### Section ${index + 1}\n中文长回答、**bold** and [link](https://nanobot.test/${index + 1})`
+        `### Section ${index + 1}\n中文长回答、**bold** and [link](https://threadkeep.test/${index + 1})`
       )).join("\n\n"),
     })
     app.accept({ event: "stream_end", chat_id: "chat" })
@@ -2106,7 +2106,7 @@ describe("ZhixuTui layout", () => {
 
   test("renders fenced plain text from light-theme history", async () => {
     setup = await createRenderer({ width: 100, height: 30, screenMode: "alternate-screen" })
-    const app = ZhixuTui.mount(
+    const app = ThreadkeepTui.mount(
       setup.renderer,
       { ...options, theme: "light" },
       client(),
@@ -2241,7 +2241,7 @@ describe("ZhixuTui layout", () => {
 
   test("distinguishes the composer with a quiet focus edge", async () => {
     setup = await createRenderer({ width: 72, height: 20, screenMode: "alternate-screen" })
-    const app = ZhixuTui.mount(
+    const app = ThreadkeepTui.mount(
       setup.renderer,
       { ...options, theme: "light" },
       client(),
@@ -2271,7 +2271,7 @@ describe("ZhixuTui layout", () => {
     await setup.renderOnce()
 
     const composerLine = setup.captureCharFrame().split("\n")
-      .find((line) => line.includes("Ask nanobot anything")) || ""
+      .find((line) => line.includes("Ask threadkeep anything")) || ""
     expect(composerLine).toContain("│")
     expect(composerLine).not.toContain("┌")
     expect(composerLine).not.toContain("┐")
@@ -2279,7 +2279,7 @@ describe("ZhixuTui layout", () => {
 
   test("uses asymmetric roles instead of chat bubbles", async () => {
     setup = await createRenderer({ width: 72, height: 24, screenMode: "alternate-screen" })
-    const app = ZhixuTui.mount(
+    const app = ThreadkeepTui.mount(
       setup.renderer,
       { ...options, theme: "dark" },
       client(),
@@ -2295,7 +2295,7 @@ describe("ZhixuTui layout", () => {
     const frame = setup.captureCharFrame()
     const userLine = frame.split("\n").find((line) => line.includes("User question")) || ""
     const agentLine = frame.split("\n").find((line) => line.includes("Agent **answer**")) || ""
-    const headerLine = frame.split("\n").find((line) => line.includes(">_  nanobot")) || ""
+    const headerLine = frame.split("\n").find((line) => line.includes(">_  threadkeep")) || ""
     const headerBorder = frame.split("\n").find((line) => line.includes("╭")) || ""
 
     expect(userLine).toContain("› User question")
@@ -2347,7 +2347,7 @@ describe("ZhixuTui layout", () => {
 
   test("keeps an explicit theme stable when the terminal reports another mode", async () => {
     setup = await createRenderer({ width: 72, height: 20, screenMode: "alternate-screen" })
-    const app = ZhixuTui.mount(
+    const app = ThreadkeepTui.mount(
       setup.renderer,
       { ...options, theme: "light" },
       client(),
@@ -2376,7 +2376,7 @@ describe("ZhixuTui layout", () => {
     Object.defineProperty(setup.renderer, "themeMode", { configurable: true, value: "light" })
     const transport = client()
     transport.connect = () => { connected = true }
-    const app = ZhixuTui.mount(
+    const app = ThreadkeepTui.mount(
       setup.renderer,
       options,
       transport,
@@ -2400,7 +2400,7 @@ describe("ZhixuTui layout", () => {
     Object.defineProperty(setup.renderer, "themeMode", { configurable: true, value: null })
     const transport = client()
     transport.connect = () => { connected = true }
-    const app = ZhixuTui.mount(
+    const app = ThreadkeepTui.mount(
       setup.renderer,
       options,
       transport,
@@ -2457,7 +2457,7 @@ describe("ZhixuTui layout", () => {
     app.accept({
       event: "stream_end",
       chat_id: "chat",
-      text: "canonical https://nanobot.test/signed/current",
+      text: "canonical https://threadkeep.test/signed/current",
       resuming: true,
       merge_next: true,
     })
@@ -2465,14 +2465,14 @@ describe("ZhixuTui layout", () => {
     app.accept({
       event: "stream_end",
       chat_id: "chat",
-      text: "final https://nanobot.test/signed/current tail",
+      text: "final https://threadkeep.test/signed/current tail",
     })
     app.accept({ event: "turn_end", chat_id: "chat" })
     await setup.flush()
     const frame = setup.captureCharFrame()
 
-    expect(frame).toContain("final https://nanobot.test/signed/current tail")
-    expect(frame).not.toContain("canonical https://nanobot.test/signed/current")
+    expect(frame).toContain("final https://threadkeep.test/signed/current tail")
+    expect(frame).not.toContain("canonical https://threadkeep.test/signed/current")
     expect(frame).not.toContain("draft signed://expired")
   })
 
@@ -2614,7 +2614,7 @@ describe("ZhixuTui layout", () => {
     expect(status.plainText).not.toContain("pwd")
     app.accept({ event: "turn_end", chat_id: "chat" })
     await setup.flush()
-    expect(ui.composer.placeholder).toBe("Ask nanobot anything")
+    expect(ui.composer.placeholder).toBe("Ask threadkeep anything")
   })
 
   test("updates retry state in place and ends failed turns explicitly", async () => {
@@ -2755,7 +2755,7 @@ describe("ZhixuTui layout", () => {
         phase: "end" as const,
         call_id: `read-${index}`,
         name: "read_file",
-        arguments: { path: `/tmp/nanobot-workspace/src/file-${index}.ts` },
+        arguments: { path: `/tmp/threadkeep-workspace/src/file-${index}.ts` },
       })),
     })
     await setup.renderOnce()
@@ -2842,7 +2842,7 @@ describe("ZhixuTui layout", () => {
     expect(state()).toBe(false)
     const restored = setup.captureCharFrame()
     expect(restored).not.toContain("stale partial response")
-    expect(occurrences(restored, ">_  nanobot")).toBe(1)
+    expect(occurrences(restored, ">_  threadkeep")).toBe(1)
     app.accept({
       event: "goal_status",
       chat_id: "chat",
@@ -2918,7 +2918,7 @@ describe("ZhixuTui layout", () => {
       elapsedMs: 3_500,
       health: "unreachable",
     })
-    expect(ui.status.plainText).toBe("Zhixu is taking longer to respond…")
+    expect(ui.status.plainText).toBe("Threadkeep is taking longer to respond…")
     expect(ui.status.plainText).not.toContain("Unable")
 
     ui.handleStatus("error", "gateway bootstrap failed: HTTP 401", {
@@ -2926,7 +2926,7 @@ describe("ZhixuTui layout", () => {
       attempt: 9,
       elapsedMs: 3_800,
     })
-    expect(ui.status.plainText).toBe("Zhixu unavailable · restart nanobot")
+    expect(ui.status.plainText).toBe("Threadkeep unavailable · restart threadkeep")
     expect(ui.status.plainText).not.toContain("gateway")
     expect(ui.status.plainText).not.toContain("127.0.0.1")
     expect(ui.status.plainText).not.toContain("HTTP")
@@ -3035,9 +3035,9 @@ describe("ZhixuTui layout", () => {
     globalThis.fetch = (() => new Promise<Response>((resolve) => {
       resolveFetch = resolve
     })) as unknown as typeof fetch
-    const app = ZhixuTui.mount(
+    const app = ThreadkeepTui.mount(
       setup.renderer,
-      { ...options, apiUrl: "http://nanobot.test", apiToken: "token", chatId: "chat" },
+      { ...options, apiUrl: "http://threadkeep.test", apiToken: "token", chatId: "chat" },
       client(),
       new MockTreeSitterClient({ autoResolveTimeout: 0 }),
     )
@@ -3070,9 +3070,9 @@ describe("ZhixuTui layout", () => {
     globalThis.fetch = (() => new Promise<Response>((resolve) => {
       resolveFetch = resolve
     })) as unknown as typeof fetch
-    const app = ZhixuTui.mount(
+    const app = ThreadkeepTui.mount(
       setup.renderer,
-      { ...options, apiUrl: "http://nanobot.test", apiToken: "token", chatId: "chat" },
+      { ...options, apiUrl: "http://threadkeep.test", apiToken: "token", chatId: "chat" },
       client(),
       new MockTreeSitterClient({ autoResolveTimeout: 0 }),
     )
@@ -3117,9 +3117,9 @@ describe("ZhixuTui layout", () => {
         resolveReconnect = resolve
       })
     }) as unknown as typeof fetch
-    const app = ZhixuTui.mount(
+    const app = ThreadkeepTui.mount(
       setup.renderer,
-      { ...options, apiUrl: "http://nanobot.test", apiToken: "token", chatId: "chat" },
+      { ...options, apiUrl: "http://threadkeep.test", apiToken: "token", chatId: "chat" },
       client(sent),
       new MockTreeSitterClient({ autoResolveTimeout: 0 }),
     )
@@ -3210,7 +3210,7 @@ describe("ZhixuTui layout", () => {
     const exited: string[] = []
     const transport = client()
     transport.close = () => { closed = true }
-    const app = ZhixuTui.mount(
+    const app = ThreadkeepTui.mount(
       setup.renderer,
       {
         ...options,
@@ -3237,7 +3237,7 @@ describe("ZhixuTui layout", () => {
     let closed = false
     const transport = client()
     transport.close = () => { closed = true }
-    ZhixuTui.mount(
+    ThreadkeepTui.mount(
       setup.renderer,
       options,
       transport,
@@ -3257,7 +3257,7 @@ describe("ZhixuTui layout", () => {
     let closed = false
     const transport = client()
     transport.close = () => { closed = true }
-    const app = ZhixuTui.mount(
+    const app = ThreadkeepTui.mount(
       setup.renderer,
       options,
       transport,
@@ -3278,7 +3278,7 @@ describe("ZhixuTui layout", () => {
     let closed = false
     const transport = client(sent)
     transport.close = () => { closed = true }
-    const app = ZhixuTui.mount(
+    const app = ThreadkeepTui.mount(
       setup.renderer,
       options,
       transport,
@@ -3310,7 +3310,7 @@ describe("ZhixuTui layout", () => {
     let closed = false
     const transport = client(sent)
     transport.close = () => { closed = true }
-    const app = ZhixuTui.mount(
+    const app = ThreadkeepTui.mount(
       setup.renderer,
       {
         ...options,
@@ -3343,7 +3343,7 @@ describe("ZhixuTui layout", () => {
     setup = await createRenderer({ width: 72, height: 20, screenMode: "alternate-screen" })
     let detached = false
     const transport = { ...client(), activeChatId: "" }
-    const app = ZhixuTui.mount(
+    const app = ThreadkeepTui.mount(
       setup.renderer,
       { ...options, onDetach: (chatId) => {
         expect(chatId).toBeUndefined()
@@ -3362,7 +3362,7 @@ describe("ZhixuTui layout", () => {
   })
 })
 
-describe("ZhixuTui with a Herdr pane title reporter", () => {
+describe("ThreadkeepTui with a Herdr pane title reporter", () => {
   test("keeps the full terminal experience while reporting task titles", async () => {
     const setup = await createTestRenderer({ width: 80, height: 22, screenMode: "alternate-screen" })
     const titles: string[] = []
@@ -3371,7 +3371,7 @@ describe("ZhixuTui with a Herdr pane title reporter", () => {
       reportTitle(title) { titles.push(title) },
       release() { released = true },
     }
-    const app = ZhixuTui.mount(
+    const app = ThreadkeepTui.mount(
       setup.renderer,
       options,
       client(),
@@ -3409,7 +3409,7 @@ describe("ZhixuTui with a Herdr pane title reporter", () => {
     })
     await setup.flush()
     const activeFrame = setup.captureCharFrame()
-    expect(activeFrame).toContain(">_  nanobot")
+    expect(activeFrame).toContain(">_  threadkeep")
     expect(activeFrame).toContain("default ▾")
     expect(occurrences(activeFrame, "› Ship the Herdr integration")).toBe(1)
     expect(occurrences(activeFrame, "app.ts")).toBe(1)
@@ -3448,15 +3448,15 @@ if (process.platform !== "win32") {
       cwd: import.meta.dir.replace(/\/src$/u, ""),
       env: {
         ...process.env,
-        NANOBOT_TUI_WS_URL: "ws://127.0.0.1:9/ws",
-        NANOBOT_TUI_API_URL: "",
-        NANOBOT_TUI_API_TOKEN: "",
-        NANOBOT_TUI_CHAT_ID: "resume-chat",
-        NANOBOT_TUI_MODEL: "test/model",
-        NANOBOT_TUI_WORKSPACE: "/tmp/nanobot-test",
-        NANOBOT_TUI_VERSION: "test",
-        NANOBOT_TUI_ACCESS: "workspace access",
-        NANOBOT_TUI_THEME: "dark",
+        THREADKEEP_TUI_WS_URL: "ws://127.0.0.1:9/ws",
+        THREADKEEP_TUI_API_URL: "",
+        THREADKEEP_TUI_API_TOKEN: "",
+        THREADKEEP_TUI_CHAT_ID: "resume-chat",
+        THREADKEEP_TUI_MODEL: "test/model",
+        THREADKEEP_TUI_WORKSPACE: "/tmp/threadkeep-test",
+        THREADKEEP_TUI_VERSION: "test",
+        THREADKEEP_TUI_ACCESS: "workspace access",
+        THREADKEEP_TUI_THEME: "dark",
       },
       stdout: "pipe",
       stderr: "pipe",
@@ -3488,7 +3488,7 @@ if (process.platform !== "win32") {
     expect(output).toContain("\x1b[?1049l")
     expect(output.indexOf("\x1b[?1049l")).toBeLessThan(output.indexOf("Resume with:"))
     expect(output).toContain(
-      "Resume with: nanobot agent --session websocket:resume-chat\n",
+      "Resume with: threadkeep agent --session websocket:resume-chat\n",
     )
   })
 }

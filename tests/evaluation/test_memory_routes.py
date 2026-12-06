@@ -24,15 +24,15 @@ import pytest
 from aiohttp import FormData
 from aiohttp.test_utils import TestClient, TestServer
 
-from nanobot.evaluation.auth import AuthConfig
-from nanobot.evaluation.database import EvaluationDatabase
-from nanobot.evaluation.errors import status_for
-from nanobot.evaluation.memory.models import MemoryCapabilities
-from nanobot.evaluation.memory.repository import MemoryRepository
-from nanobot.evaluation.repository import EvaluationRepository
-from nanobot.evaluation.scheduler import SchedulerConfig
-from nanobot.evaluation.server import API_PREFIX, create_app
-from nanobot.evaluation.services import EvaluationService
+from threadkeep.evaluation.auth import AuthConfig
+from threadkeep.evaluation.database import EvaluationDatabase
+from threadkeep.evaluation.errors import status_for
+from threadkeep.evaluation.memory.models import MemoryCapabilities
+from threadkeep.evaluation.memory.repository import MemoryRepository
+from threadkeep.evaluation.repository import EvaluationRepository
+from threadkeep.evaluation.scheduler import SchedulerConfig
+from threadkeep.evaluation.server import API_PREFIX, create_app
+from threadkeep.evaluation.services import EvaluationService
 
 from .conftest import make_suite_payload
 from .http_app import PASSPHRASE, default_profiles
@@ -53,7 +53,7 @@ MISSING = "00000000-0000-4000-8000-000000000000"
 
 def _supported_capabilities(**overrides: Any) -> MemoryCapabilities:
     """全能力可用；个别用例把它覆盖成缺能力来验证 422。"""
-    from nanobot.evaluation.memory.models import MemoryCapability
+    from threadkeep.evaluation.memory.models import MemoryCapability
 
     fields = {name: MemoryCapability(status="supported") for name in MemoryCapabilities.model_fields}
     fields.update(overrides)
@@ -424,7 +424,7 @@ async def test_import_rejects_hash_mismatch(
 async def test_import_over_upload_limit_is_413(
     client: TestClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from nanobot.evaluation.memory import routes as memory_routes
+    from threadkeep.evaluation.memory import routes as memory_routes
 
     monkeypatch.setattr(memory_routes, "MAX_UPLOAD_BYTES", 1024)
     csrf = await _login(client)
@@ -529,7 +529,7 @@ async def test_streaming_upload_exceeds_json_body_limit_without_raising_it(
     client: TestClient,
 ) -> None:
     """6MiB 上传成功，但全站 JSON 正文上限仍是 5MiB（流式 multipart 不受牵连）。"""
-    from nanobot.evaluation import server as server_module
+    from threadkeep.evaluation import server as server_module
 
     assert server_module.MAX_BODY_BYTES == 5 * 1024 * 1024
     csrf = await _login(client)
@@ -812,7 +812,7 @@ async def test_in_flight_idempotency_key_is_409(
     _suite, revision, _ids = _prepare_dataset(repository, database)
     payload = _experiment_payload(str(revision["id"]))
     # 幂等摘要按**服务层实际消费的**严格模型算（默认值补齐后），不是原始 dict。
-    from nanobot.evaluation.schemas import MemoryExperimentCreate
+    from threadkeep.evaluation.schemas import MemoryExperimentCreate
 
     digest = repository.request_digest(
         MemoryExperimentCreate.model_validate(payload).model_dump(mode="json")

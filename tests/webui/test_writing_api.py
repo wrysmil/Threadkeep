@@ -12,9 +12,9 @@ from typing import Any
 
 import pytest
 
-from nanobot.webui import writing_api
-from nanobot.webui.settings_contracts import WebUISettingsError
-from nanobot.webui.writing_services import WritingServices
+from threadkeep.webui import writing_api
+from threadkeep.webui.settings_contracts import WebUISettingsError
+from threadkeep.webui.writing_services import WritingServices
 
 
 @pytest.fixture

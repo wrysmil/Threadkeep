@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import pytest
 
-from nanobot.knowledge.fusion import (
+from threadkeep.knowledge.fusion import (
     RouteSpec,
     SearchHit,
     SearchResult,
@@ -30,8 +30,8 @@ from nanobot.knowledge.fusion import (
     weighted_rrf,
     weighted_rrf_multi,
 )
-from nanobot.knowledge.repository import FtsHit
-from nanobot.knowledge.tokenizer import tokenize_index
+from threadkeep.knowledge.repository import FtsHit
+from threadkeep.knowledge.tokenizer import tokenize_index
 
 
 def _hit(

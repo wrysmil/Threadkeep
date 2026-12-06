@@ -6,16 +6,16 @@ import hashlib
 
 import pytest
 
-import nanobot.knowledge.ingestor as ingestor_module
-from nanobot.knowledge.chunker import ChunkDraft
-from nanobot.knowledge.database import KnowledgeDatabase
-from nanobot.knowledge.embedding import EmbeddingError, EmbeddingUnavailable
-from nanobot.knowledge.extractor import KnowledgeExtractionError
-from nanobot.knowledge.ingestor import Ingestor, chunk_id_for
-from nanobot.knowledge.questions import QuestionGenerationError
-from nanobot.knowledge.repository import KnowledgeRepository
-from nanobot.knowledge.tokenizer import tokenize_index, tokenize_query
-from nanobot.knowledge.vector import VectorStoreError
+import threadkeep.knowledge.ingestor as ingestor_module
+from threadkeep.knowledge.chunker import ChunkDraft
+from threadkeep.knowledge.database import KnowledgeDatabase
+from threadkeep.knowledge.embedding import EmbeddingError, EmbeddingUnavailable
+from threadkeep.knowledge.extractor import KnowledgeExtractionError
+from threadkeep.knowledge.ingestor import Ingestor, chunk_id_for
+from threadkeep.knowledge.questions import QuestionGenerationError
+from threadkeep.knowledge.repository import KnowledgeRepository
+from threadkeep.knowledge.tokenizer import tokenize_index, tokenize_query
+from threadkeep.knowledge.vector import VectorStoreError
 
 CONTENT = "部署失败怎么回滚？" * 60
 

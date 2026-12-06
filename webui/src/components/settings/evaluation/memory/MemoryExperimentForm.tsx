@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 export type MemoryTrack = "extraction" | "retrieval" | "end_to_end";
 export type MemorySplit = "development" | "calibration" | "regression";
 export type MemoryModelMode = "real" | "scripted";
-export type MemoryCandidateMode = "zhixu" | "no_persistent_memory";
+export type MemoryCandidateMode = "threadkeep" | "no_persistent_memory";
 
 export const MEMORY_TRACKS: readonly MemoryTrack[] = ["extraction", "retrieval", "end_to_end"];
 export const MEMORY_DEFAULT_MAX_TRIALS = 200;
@@ -342,7 +342,7 @@ export function MemoryExperimentForm({
   const [candidates, setCandidates] = useState<CandidateState[]>([
     {
       name: "候选 1",
-      mode: "zhixu",
+      mode: "threadkeep",
       agentProfileId: modelProfiles[0]?.id ?? "",
       extractorProfileId: "",
       settings: {},
@@ -464,7 +464,7 @@ export function MemoryExperimentForm({
       current.map((candidate) =>
         next === "end_to_end" || candidate.mode !== "no_persistent_memory"
           ? candidate
-          : { ...candidate, mode: "zhixu" },
+          : { ...candidate, mode: "threadkeep" },
       ),
     );
   };
@@ -505,7 +505,7 @@ export function MemoryExperimentForm({
         agent_profile_id: candidate.agentProfileId,
         extractor_profile_id: candidate.extractorProfileId || null,
         memory_settings:
-          candidate.mode === "zhixu" ? normalizeSettings(candidate.settings) : {},
+          candidate.mode === "threadkeep" ? normalizeSettings(candidate.settings) : {},
       })),
       repetitions,
       model_mode: modelMode,
@@ -806,7 +806,7 @@ export function MemoryExperimentForm({
                       })
                     }
                   >
-                    <option value="zhixu">{tr("mode.zhixu", "知序记忆")}</option>
+                    <option value="threadkeep">{tr("mode.threadkeep", "Threadkeep记忆")}</option>
                     <option value="no_persistent_memory" disabled={track !== "end_to_end"}>
                       {tr("mode.noPersistentMemory", "无持久记忆参考组")}
                     </option>
@@ -851,7 +851,7 @@ export function MemoryExperimentForm({
                 </div>
               </div>
 
-              {candidate.mode === "zhixu" && capabilities.settings.length > 0 ? (
+              {candidate.mode === "threadkeep" && capabilities.settings.length > 0 ? (
                 <div className="space-y-2 rounded-control border border-border/60 bg-background p-3">
                   <p className="text-[12px] font-medium text-muted-foreground">
                     {tr("settings", "记忆参数（仅展示后端支持且会生效的字段）")}
@@ -923,7 +923,7 @@ export function MemoryExperimentForm({
                 ...current,
                 {
                   name: `候选 ${current.length + 1}`,
-                  mode: "zhixu",
+                  mode: "threadkeep",
                   agentProfileId: modelProfiles[0]?.id ?? "",
                   extractorProfileId: "",
                   settings: {},

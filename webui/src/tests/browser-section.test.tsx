@@ -108,7 +108,7 @@ describe("BrowserSection", () => {
 
   it("restores the browser history for its dock scope", () => {
     sessionStorage.setItem(
-      "zhixu.dock.browser.websocket:home",
+      "threadkeep.dock.browser.websocket:home",
       JSON.stringify({ history: ["https://example.com/"], index: 0 }),
     );
     render(<BrowserSection scope="websocket:home" />);

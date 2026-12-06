@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 from pydantic import TypeAdapter, ValidationError
 
-from nanobot.evaluation.schemas import (
+from threadkeep.evaluation.schemas import (
     AgentWorkerResult,
     AssertionResult,
     CaseRead,
@@ -27,7 +27,7 @@ from nanobot.evaluation.schemas import (
     TraceEvent,
     WorkerBoot,
 )
-from nanobot.evaluation.validation import resolve_inside, validate_relative_path
+from threadkeep.evaluation.validation import resolve_inside, validate_relative_path
 
 # 载荷工厂的唯一真相源在 conftest（WU-01 拥有），测试模块按契约原文直接引用其产物。
 from .conftest import make_case_payload, make_rubric_payload, make_tool_fixture_case_payload
@@ -173,7 +173,7 @@ def test_relative_path_syntax_accepts_clean_paths(relative: str) -> None:
 
 
 # =========================================================================== 输入模型
-# 以下切片依赖 nanobot.evaluation.schemas：契约 §2 的 CaseWrite/CaseRead/SuiteWrite/
+# 以下切片依赖 threadkeep.evaluation.schemas：契约 §2 的 CaseWrite/CaseRead/SuiteWrite/
 # SuiteRead/RunCreate，全部 extra="forbid"、整数与布尔严格区分、上限取契约原文。
 
 

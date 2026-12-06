@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from nanobot.trajectory.models import (
+from threadkeep.trajectory.models import (
     SCHEMA_VERSION,
     CommitBatch,
     TrajectoryEvent,
     TrajectoryRecord,
 )
-from nanobot.webui.outbound_wire import encode_trajectory_batch
+from threadkeep.webui.outbound_wire import encode_trajectory_batch
 
 
 def test_encode_trajectory_batch_uses_snake_frame_and_camel_payload() -> None:

@@ -7,7 +7,7 @@
     "light": "浅色",
     "dark": "深色",
     "theme": "主题",
-    "zhixu": "知序",
+    "threadkeep": "Threadkeep",
     "graphite": "石墨",
     "ocean": "海蓝",
     "sand": "暖砂",
@@ -338,26 +338,26 @@
     }
   },
   "app": {
-    "brand": "知序",
+    "brand": "Threadkeep",
     "loading": {
-      "connecting": "正在連線到 知序…",
-      "boot": "正在載入 知序…"
+      "connecting": "正在連線到 Threadkeep…",
+      "boot": "正在載入 Threadkeep…"
     },
     "error": {
-      "title": "無法連線到 知序",
-      "gatewayHint": "請確認閘道已啟動（`nanobot gateway`），並且目前頁面與閘道在同一台機器上開啟。"
+      "title": "無法連線到 Threadkeep",
+      "gatewayHint": "請確認閘道已啟動（`threadkeep gateway`），並且目前頁面與閘道在同一台機器上開啟。"
     },
     "auth": {
       "label": "密碼",
       "local": "本機工作空間",
-      "title": "連線到知序",
-      "subtitle": "這個知序實例執行在你自己的機器上，輸入 WebUI 密碼即可繼續。",
+      "title": "連線到Threadkeep",
+      "subtitle": "這個Threadkeep實例執行在你自己的機器上，輸入 WebUI 密碼即可繼續。",
       "showPassword": "顯示密碼",
       "hidePassword": "隱藏密碼",
       "submit": "連線",
       "required": "請輸入密碼。",
       "invalid": "密碼錯誤，請再試一次。",
-      "hint": "密碼位置：~/.nanobot/config.json → channels.websocket.tokenIssueSecret"
+      "hint": "密碼位置：~/.threadkeep/config.json → channels.websocket.tokenIssueSecret"
     },
     "account": {
       "section": "帳戶",
@@ -366,8 +366,8 @@
     },
     "system": {
       "section": "系統",
-      "restartHint": "重新啟動 知序 以套用執行階段變更。",
-      "restart": "重新啟動 知序",
+      "restartHint": "重新啟動 Threadkeep 以套用執行階段變更。",
+      "restart": "重新啟動 Threadkeep",
       "restarting": "正在重新啟動…",
       "restartEngine": "重新啟動引擎",
       "restartingEngine": "正在重新啟動引擎…"
@@ -376,11 +376,11 @@
       "completed": "重新啟動已完成，耗時 {{seconds}} 秒。"
     },
     "documentTitle": {
-      "base": "知序",
-      "chat": "{{title}} · 知序"
+      "base": "Threadkeep",
+      "chat": "{{title}} · Threadkeep"
     },
     "meta": {
-      "description": "知序 · 你的記憶夥伴"
+      "description": "Threadkeep · 你的記憶夥伴"
     },
     "pairing": {
       "title": "配對聊天使用者",
@@ -966,7 +966,7 @@
           "maxTotalCost": "Cost budget (optional)",
           "maxTrials": "Total trial budget",
           "mode.noPersistentMemory": "No persistent memory reference",
-          "mode.zhixu": "Zhixu memory",
+          "mode.threadkeep": "Threadkeep memory",
           "modeHint": "The no-persistent-memory reference is only valid for end-to-end runs; it never ranks extraction algorithms.",
           "modelMode": "Model mode",
           "modelMode.real": "Real model",
@@ -1184,7 +1184,7 @@
       "language": "語言",
       "provider": "供應商",
       "model": "模型",
-      "restart": "重新啟動 知序",
+      "restart": "重新啟動 Threadkeep",
       "configPath": "設定檔路徑",
       "activePreset": "目前預設",
       "gateway": "閘道",
@@ -1260,7 +1260,7 @@
       "selectedModelValue": "由選取的模型決定。",
       "brandLogos": "在設定中顯示第三方供應商與 CLI 圖示。",
       "browserNotifications": "僅在頁面位於背景時通知，預設關閉。",
-      "cliAppsCatalog": "只安裝 知序 可在本機執行的應用程式專用 CLI 轉接器；不會改動原生應用程式。",
+      "cliAppsCatalog": "只安裝 Threadkeep 可在本機執行的應用程式專用 CLI 轉接器；不會改動原生應用程式。",
       "cliAppsFilter": "依應用程式、類別或功能搜尋。",
       "logs": "開啟原生引擎日誌資料夾。",
       "diagnostics": "匯出一份簡短的執行階段報告，以供疑難排解。",
@@ -1310,11 +1310,11 @@
       "loadError": "無法載入設定",
       "unsaved": "有未儲存的變更。",
       "upToDate": "已是最新。",
-      "savedRestart": "已儲存。重新啟動 知序 後生效。",
+      "savedRestart": "已儲存。重新啟動 Threadkeep 後生效。",
       "restartAfterSaving": "請先儲存變更，準備就緒後再重新啟動。",
       "savedRestartApply": "已儲存。準備就緒後即可重新啟動。",
       "imageProviderRestart": "已儲存圖片供應商變更。準備就緒後即可重新啟動。",
-      "hostRestartAfterSaving": "儲存變更後，知序 將重新啟動引擎。",
+      "hostRestartAfterSaving": "儲存變更後，Threadkeep 將重新啟動引擎。",
       "hostRestartPending": "已儲存。準備就緒後將重新啟動引擎。",
       "hostApiUnavailable": "主機操作僅能在原生應用程式中使用。",
       "logsOpened": "已開啟日誌資料夾。",
@@ -1338,7 +1338,7 @@
       "exporting": "正在匯出…"
     },
     "byok": {
-      "description": "使用自備的供應商金鑰。知序 會從目前的設定檔讀取這些值，只有已設定的供應商可用於模型預設。",
+      "description": "使用自備的供應商金鑰。Threadkeep 會從目前的設定檔讀取這些值，只有已設定的供應商可用於模型預設。",
       "configured": "已設定",
       "notConfigured": "未設定",
       "configuredSection": "已設定",
@@ -1536,7 +1536,7 @@
       "empty": "沒有符合此篩選條件的 CLI 應用程式。",
       "readyTitle": "@{{name}} 已就緒",
       "readyStatus": "就緒",
-      "readyPrompt": "請 知序 使用 @{{name}} 完成這項任務。",
+      "readyPrompt": "請 Threadkeep 使用 @{{name}} 完成這項任務。",
       "readyTry": "試用 @{{name}}",
       "readyCopied": "已複製",
       "openChat": "開啟聊天",
@@ -1586,7 +1586,7 @@
       "saveCustom": "儲存 MCP",
       "configImport": "匯入 mcp.json",
       "importConfig": "匯入",
-      "restartRequired": "重新啟動 知序 以連線更新後的 MCP 工具。",
+      "restartRequired": "重新啟動 Threadkeep 以連線更新後的 MCP 工具。",
       "toolsFound": "{{count}} 個工具",
       "loading": "正在載入 MCP 預設…",
       "empty": "沒有符合此篩選條件的 MCP 預設。",
@@ -1614,14 +1614,14 @@
       "preparingSignIn": "正在準備安全登入…",
       "openSignInToContinue": "開啟登入頁面以繼續。",
       "finishSignInInBrowser": "請在瀏覽器視窗中完成登入。",
-      "manualCallbackRequired": "完成登入後，將回呼 URL 貼到 知序。",
+      "manualCallbackRequired": "完成登入後，將回呼 URL 貼到 Threadkeep。",
       "manualCallbackHelp": "授權後，localhost 頁面將無法開啟。請複製網址列中的完整 URL 並貼到這裡。",
       "finishingConnection": "正在完成連線…",
       "activatingTools": "正在啟用工具…",
       "connected": "已連線。",
       "connectionFailed": "連線失敗。",
       "connectionCancelled": "已取消連線。",
-      "reloadFailed": "已登入，但 知序 無法連接這些工具。請嘗試重新啟動 知序。",
+      "reloadFailed": "已登入，但 Threadkeep 無法連接這些工具。請嘗試重新啟動 Threadkeep。",
       "oauthFailed": "無法連線，請重新登入。",
       "statusMissingDependency": "需要相依項",
       "statusComingSoon": "即將推出",
@@ -1674,7 +1674,7 @@
     "api": {
       "title": "API 伺服器",
       "openaiCompatible": "OpenAI 相容 API",
-      "description": "讓 SDK 與其他智能體透過本機 /v1 端點連線 知序。",
+      "description": "讓 SDK 與其他智能體透過本機 /v1 端點連線 Threadkeep。",
       "start": "啟動 API 伺服器",
       "starting": "正在啟動…",
       "stop": "停止",
@@ -1694,15 +1694,15 @@
     },
     "observability": {
       "title": "可觀測性",
-      "configured": "知序 已偵測到追蹤憑證。",
-      "environment": "設定 LANGFUSE_SECRET_KEY 和 LANGFUSE_PUBLIC_KEY 後重新啟動 知序。",
+      "configured": "Threadkeep 已偵測到追蹤憑證。",
+      "environment": "設定 LANGFUSE_SECRET_KEY 和 LANGFUSE_PUBLIC_KEY 後重新啟動 Threadkeep。",
       "enable": "啟用追蹤支援"
     },
     "legal": {
       "thirdPartyBrands": "產品名稱、Logo 與品牌均為各自擁有者的財產。僅供識別之用，不代表任何形式的背書。"
     },
     "apps": {
-      "description": "將工具新增至 知序，再於聊天中使用 @ 指定工具。",
+      "description": "將工具新增至 Threadkeep，再於聊天中使用 @ 指定工具。",
       "cliLabel": "應用程式",
       "mcpLabel": "MCP",
       "channelLabel": "通訊管道",
@@ -1725,21 +1725,21 @@
       "browseApps": "瀏覽應用程式",
       "browseIntegrations": "瀏覽 MCP 工具",
       "emptyIntegrationsHint": "可在下方新增自訂 MCP 伺服器。",
-      "restartRequired": "重新啟動 知序 以套用更新後的應用程式與 MCP 工具。"
+      "restartRequired": "重新啟動 Threadkeep 以套用更新後的應用程式與 MCP 工具。"
     },
     "channels": {
-      "description": "將聊天應用程式、電子郵件與 WebUI 連線至 知序。",
+      "description": "將聊天應用程式、電子郵件與 WebUI 連線至 Threadkeep。",
       "caption": "已啟用 {{enabled}} 個 · 共 {{total}} 個通訊管道",
       "searchPlaceholder": "搜尋通訊管道",
       "backToChannels": "所有通訊管道",
       "catalog": "通訊管道",
       "loading": "正在載入通訊管道…",
       "empty": "沒有符合條件的通訊管道。",
-      "restartRequired": "重新啟動 知序 以套用更新後的通訊管道支援。",
+      "restartRequired": "重新啟動 Threadkeep 以套用更新後的通訊管道支援。",
       "requires": "需要：{{requirements}}",
       "setUp": "設定",
       "setupGuide": "設定指南",
-      "setupSummary": "啟用此通訊管道只會開啟 知序 的支援功能。請新增平台憑證，然後重新啟動 知序。",
+      "setupSummary": "啟用此通訊管道只會開啟 Threadkeep 的支援功能。請新增平台憑證，然後重新啟動 Threadkeep。",
       "configKeys": "設定欄位",
       "enable": "啟用通訊管道",
       "disable": "停用通訊管道",
@@ -1794,7 +1794,7 @@
         "unsupported": "手動設定"
       }
     },
-    "zhixuFeatures": {
+    "threadkeepFeatures": {
       "enabled": "已啟用",
       "enable": "啟用",
       "disable": "停用",
@@ -1802,7 +1802,7 @@
       "missingDependency": "缺少支援套件",
       "installSupport": "安裝支援套件",
       "installConfirmTitle": "安裝 {{name}} 的支援套件？",
-      "installConfirmDescription": "知序 將安裝 {{name}} 所需的元件並啟用支援。要繼續嗎？",
+      "installConfirmDescription": "Threadkeep 將安裝 {{name}} 所需的元件並啟用支援。要繼續嗎？",
       "installConfirmAction": "安裝並啟用",
       "websocketRequired": "WebUI 需要此功能",
       "channelDisabled": "通訊管道已停用",
@@ -1946,7 +1946,7 @@
       "signedInAs": "已使用 {{account}} 登入",
       "signInHelp": "請從這臺裝置登入；系統不會將 API 金鑰儲存在設定中。",
       "remoteSignInHelp": "點擊「登入」在你的電腦上開啟 xAI，完成登入後貼上頁面顯示的授權碼。",
-      "codexRemoteSignInHelp": "請在此瀏覽器中登入，然後將完整的 localhost 回呼 URL 貼回 知序。",
+      "codexRemoteSignInHelp": "請在此瀏覽器中登入，然後將完整的 localhost 回呼 URL 貼回 Threadkeep。",
       "signInRequired": "需要登入",
       "signInBeforeSaving": "請先登入此供應商，再儲存模型預設。",
       "signedIn": "已登入",
@@ -1954,9 +1954,9 @@
       "proxyLabel": "網路代理",
       "proxySaveBeforeSignIn": "請先儲存代理變更再登入。",
       "saveProxy": "儲存代理",
-      "localCodeHelp": "請在瀏覽器中完成登入。知序 通常會自動完成；若未自動完成，請將授權碼貼到下方。",
+      "localCodeHelp": "請在瀏覽器中完成登入。Threadkeep 通常會自動完成；若未自動完成，請將授權碼貼到下方。",
       "remoteCodeHelp": "點擊「登入」在你的電腦上開啟 xAI。完成登入後，請將 xAI 顯示的授權碼貼到下方。",
-      "localCallbackHelp": "請在瀏覽器中完成登入。知序 通常會自動完成；若未自動完成，請複製網址列中的完整 localhost 回呼 URL 並貼到下方。",
+      "localCallbackHelp": "請在瀏覽器中完成登入。Threadkeep 通常會自動完成；若未自動完成，請複製網址列中的完整 localhost 回呼 URL 並貼到下方。",
       "remoteCallbackHelp": "請在此瀏覽器中開啟 ChatGPT 並完成登入。當 localhost 頁面無法開啟時，請複製網址列中的完整 URL 並貼到下方。",
       "authorizationCode": "授權碼",
       "callbackUrl": "完整回呼 URL",
@@ -1999,7 +1999,7 @@
       "deleteConfirmAction": "刪除技能",
       "instructionsTitle": "技能說明",
       "setupRequired": "需要設定",
-      "setupDescription": "請在執行 知序 的裝置上安裝缺少的相依套件，然後重新檢查。",
+      "setupDescription": "請在執行 Threadkeep 的裝置上安裝缺少的相依套件，然後重新檢查。",
       "copySetupCommand": "複製設定指令",
       "checkAgain": "重新檢查",
       "marketplaceSearchFailed": "暫時無法搜尋技能市集。",
@@ -2058,7 +2058,7 @@
     },
     "memory": {
       "pageEyebrow": "關於你的記憶",
-      "pageSubtitle": "檢視、補充和整理知序記下的事。",
+      "pageSubtitle": "檢視、補充和整理Threadkeep記下的事。",
       "tabSemantic": "長期資訊",
       "tabEpisode": "對話片段",
       "tabsLabel": "記憶分類",
@@ -2097,10 +2097,10 @@
       "empty": "這裡還沒有記憶",
       "newTitle": "新增記憶",
       "editTitle": "編輯記憶",
-      "newDescription": "寫下一件你希望知序記住的事。",
+      "newDescription": "寫下一件你希望Threadkeep記住的事。",
       "editDescription": "編輯這筆記憶",
       "fieldContent": "內容",
-      "contentPlaceholder": "你希望知序記住什麼？",
+      "contentPlaceholder": "你希望Threadkeep記住什麼？",
       "fieldType": "類型",
       "fieldPriority": "優先度",
       "fieldImportance": "重要性",
@@ -2502,7 +2502,7 @@
         "dismissError": "關閉錯誤",
         "editorAria": "身分檔案內容",
         "soulWarning": "SOUL 定義 Agent 的核心價值觀與人格基礎，全文直接注入系統提示詞，修改立即生效。刪除關鍵原則可能導致 Agent 喪失誠實校準與安全邊界等核心約束。",
-        "agentWarning": "AGENT 定義任務執行流程、工具使用規範與禁止行為。不當修改可能導致 Agent 無法正確執行任務或繞過安全限制。知序會在儲存後自動重新編譯。",
+        "agentWarning": "AGENT 定義任務執行流程、工具使用規範與禁止行為。不當修改可能導致 Agent 無法正確執行任務或繞過安全限制。Threadkeep會在儲存後自動重新編譯。",
         "userWarning": "此檔案由學習系統自動維護，lifecycle 重新整理時會整體覆寫，你在這裡的修改可能被沖掉。",
         "memoryWarning": "此檔案由記憶系統每日更新，手動修改的內容可能在下次更新時被覆蓋。需要長期規則請用記憶系統的 add_memory。",
         "policiesMdWarning": "此檔案內容會作為系統提示詞的「## Policies」段落追加（只追加，不覆寫內建段落）。內容與出廠模板逐字相同時視為未客製、不會注入，寫下你自己的約束才會生效。",
@@ -3187,7 +3187,7 @@
       "imageQuickActions": {
         "icon": {
           "title": "設計應用程式圖示",
-          "prompt": "請為 知序 產生一個簡潔的 1:1 應用程式圖示：友善的機器人、簡約向量風格、柔和的藍白配色，不含文字。"
+          "prompt": "請為 Threadkeep 產生一個簡潔的 1:1 應用程式圖示：友善的機器人、簡約向量風格、柔和的藍白配色，不含文字。"
         },
         "sticker": {
           "title": "製作貼圖",
@@ -3428,7 +3428,7 @@
             "description": "取消這個對話中正在執行的智能體回合。"
           },
           "restart": {
-            "title": "重新啟動 知序",
+            "title": "重新啟動 Threadkeep",
             "description": "重新啟動目前的 bot 處理程序。"
           },
           "status": {
@@ -3509,7 +3509,7 @@
         "agentGroup": "智能體",
         "cliGroup": "CLI 應用程式",
         "mcpGroup": "MCP 伺服器",
-        "sessionGroup": "知序 對話",
+        "sessionGroup": "Threadkeep 對話",
         "agentBadge": "智能體",
         "defaultAgentBadge": "預設主 Agent",
         "cliBadge": "CLI",
@@ -3519,7 +3519,7 @@
         "mcpDescription": "將 @{{name}} 作為 MCP 伺服器使用",
         "cliTitle": "CLI 應用程式：{{name}}",
         "mcpTitle": "MCP 伺服器：{{name}}",
-        "sessionBadge": "知序 對話",
+        "sessionBadge": "Threadkeep 對話",
         "sessionDescription": "引用先前的對話 @{{name}}"
       },
       "workspace": {
@@ -3558,7 +3558,7 @@
       "railAria": "使用者提示詞導覽"
     },
     "welcome": {
-      "eyebrow": "知序 · 你的記憶夥伴",
+      "eyebrow": "Threadkeep · 你的記憶夥伴",
       "title": "記住你的一切",
       "description": "你的偏好、經歷和在意的事，讓每一次對話，都從了解你開始。",
       "startersLabel": "從一件關於你的事開始",
@@ -3732,7 +3732,7 @@
     "close": "關閉檔案預覽",
     "loading": "正在載入預覽…",
     "failed": "無法預覽這個檔案。",
-    "routeMissing": "檔案預覽需要最新版本的閘道。請重新啟動 知序 閘道後再試一次。",
+    "routeMissing": "檔案預覽需要最新版本的閘道。請重新啟動 Threadkeep 閘道後再試一次。",
     "resize": "調整檔案預覽寬度",
     "pickFile": "選擇檔案後在這裡預覽。",
     "truncated": "檔案較大，因此預覽內容已截斷。",
@@ -3864,7 +3864,7 @@
       "usePath": "使用路徑",
       "absolutePathRequired": "請輸入這台機器上的絕對資料夾路徑。"
     },
-    "brand": "知序",
+    "brand": "Threadkeep",
     "nav": {
       "assistant": "助手",
       "creative": "創作",
@@ -3879,7 +3879,7 @@
       "badge": "介面預覽 · 範例內容"
     },
     "home": {
-      "eyebrow": "知序工作台",
+      "eyebrow": "Threadkeep工作台",
       "title": "今天想完成什麼？",
       "subtitle": "一句自由任務直接開始，或從下面的能力進入。",
       "taskAria": "自由任務",

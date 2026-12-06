@@ -12,13 +12,12 @@ from typing import Any
 import pytest
 from aiohttp.test_utils import TestClient, TestServer
 
-from nanobot.evaluation.repository import EvaluationRepository
-from nanobot.evaluation.server import API_PREFIX
+from threadkeep.evaluation.repository import EvaluationRepository
+from threadkeep.evaluation.server import API_PREFIX
 
 from .http_app import build_app
 from .http_app import login as _login
 from .http_app import run_request as _run_request
-
 
 MISSING = "00000000-0000-4000-8000-000000000000"
 

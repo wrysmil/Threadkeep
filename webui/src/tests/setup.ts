@@ -67,6 +67,6 @@ beforeAll(async () => {
 beforeEach(async () => {
   await i18n.changeLanguage("en");
   document.documentElement.lang = "en";
-  document.title = "nanobot";
-  localStorage.setItem("zhixu.locale", "en");
+  document.title = "threadkeep";
+  localStorage.setItem("threadkeep.locale", "en");
 });

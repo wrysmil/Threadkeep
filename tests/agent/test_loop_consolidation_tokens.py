@@ -2,14 +2,14 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from nanobot.agent.loop import AgentLoop
-from nanobot.bus.queue import MessageBus
-from nanobot.providers.base import (
+from threadkeep.agent.loop import AgentLoop
+from threadkeep.bus.queue import MessageBus
+from threadkeep.providers.base import (
     GenerationSettings,
     LLMResponse,
     ProviderConversationState,
 )
-from nanobot.session.summary import SUMMARY_CONTINUATION_TEXT
+from threadkeep.session.summary import SUMMARY_CONTINUATION_TEXT
 
 
 def _make_loop(

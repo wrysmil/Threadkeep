@@ -22,18 +22,18 @@ from types import SimpleNamespace
 
 import pytest
 
-from nanobot.agent.tools.memory_admin import AddMemoryTool, MemoryDeleteTool
-from nanobot.memory import decay
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.lifecycle import MemoryLifecycle
-from nanobot.memory.models import Memory, MemoryPriority, MemoryType
-from nanobot.memory.profile_extractor import ProfileExtractor
-from nanobot.memory.repository import add_memory, get_memory, list_memories
-from nanobot.memory.retrieval.candidate import hit_from_memory
-from nanobot.memory.retrieval.engine import RetrievalEngine
-from nanobot.memory.retrieval.store_adapter import MemoryStoreAdapter
-from nanobot.webui.memory_api import stats_payload
-from nanobot.webui.memory_services import MemoryServices
+from threadkeep.agent.tools.memory_admin import AddMemoryTool, MemoryDeleteTool
+from threadkeep.memory import decay
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.lifecycle import MemoryLifecycle
+from threadkeep.memory.models import Memory, MemoryPriority, MemoryType
+from threadkeep.memory.profile_extractor import ProfileExtractor
+from threadkeep.memory.repository import add_memory, get_memory, list_memories
+from threadkeep.memory.retrieval.candidate import hit_from_memory
+from threadkeep.memory.retrieval.engine import RetrievalEngine
+from threadkeep.memory.retrieval.store_adapter import MemoryStoreAdapter
+from threadkeep.webui.memory_api import stats_payload
+from threadkeep.webui.memory_services import MemoryServices
 
 WS = "test-ws-1103"
 

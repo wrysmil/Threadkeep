@@ -14,16 +14,16 @@ from typing import Any
 
 import pytest
 
-from nanobot.webui import writing_api
-from nanobot.webui.settings_contracts import SettingsRequest
-from nanobot.webui.writing_routes import (
+from threadkeep.webui import writing_api
+from threadkeep.webui.settings_contracts import SettingsRequest
+from threadkeep.webui.writing_routes import (
     WRITING_ACTION_NAMES,
     WritingSettingsHandler,
     WritingSettingsOperations,
 )
-from nanobot.webui.writing_services import WritingServices
-from nanobot.writing import apply as writing_apply
-from nanobot.writing.apply import WritingActor
+from threadkeep.webui.writing_services import WritingServices
+from threadkeep.writing import apply as writing_apply
+from threadkeep.writing.apply import WritingActor
 
 
 @pytest.fixture

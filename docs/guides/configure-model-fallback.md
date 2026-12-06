@@ -1,6 +1,6 @@
-# How to Configure Model Fallback in Zhixu
+# How to Configure Model Fallback in Threadkeep
 
-Model fallback lets Zhixu try a primary model first, then fall back to one or
+Model fallback lets Threadkeep try a primary model first, then fall back to one or
 more named presets when the primary provider fails or rate-limits.
 
 ## What you will build
@@ -18,15 +18,15 @@ outages, local model downtime, or cost-sensitive routing.
 
 ```bash
 python -m pip install nanobot-ai
-nanobot onboard --wizard
-nanobot agent -m "Hello!"
+threadkeep onboard --wizard
+threadkeep agent -m "Hello!"
 ```
 
 Verify each provider works before adding it as a fallback.
 
 ## Minimal working example
 
-Merge this shape into `~/.nanobot/config.json` and replace provider/model names
+Merge this shape into `~/.threadkeep/config.json` and replace provider/model names
 with ones you control:
 
 ```json
@@ -84,7 +84,7 @@ for common providers.
 - If output is truncated after fallback, review `maxTokens` and
   `contextWindowTokens`.
 
-## Related Zhixu docs
+## Related Threadkeep docs
 
 - [Providers and Models](../providers.md)
 - [Provider Cookbook: Fallback Presets](../provider-cookbook.md#recipe-fallback-presets)

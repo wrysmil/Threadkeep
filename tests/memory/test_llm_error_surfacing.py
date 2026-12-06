@@ -3,7 +3,7 @@
 背景（2026-09-15 spec §2，systematic-debugging Phase 1 取证）：
 provider 层在 HTTP 失败时**不抛异常**，而是返回
 ``LLMResponse(content="Error: {...}", finish_reason="error")``
-（``nanobot/providers/openai_compat_provider.py`` 的 ``_handle_error``）。
+（``threadkeep/providers/openai_compat_provider.py`` 的 ``_handle_error``）。
 记忆抽取原先只看 ``content``，于是 403 被报成 ``unparseable JSON``，
 错误文本甚至会被当成草稿本正文落库。
 
@@ -18,10 +18,10 @@ from typing import Any
 import pytest
 from loguru import logger
 
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.extractor import MemoryExtractor
-from nanobot.memory.llm_error import response_error
-from nanobot.memory.profile_extractor import ProfileExtractor
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.extractor import MemoryExtractor
+from threadkeep.memory.llm_error import response_error
+from threadkeep.memory.profile_extractor import ProfileExtractor
 
 # 真实错误体（来自 2026-09-15 22:10 的 gateway 日志）。
 _AUTH_ERROR_BODY = (

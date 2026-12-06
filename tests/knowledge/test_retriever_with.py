@@ -14,11 +14,11 @@ from __future__ import annotations
 import hashlib
 from pathlib import Path
 
-from nanobot.knowledge.embedding import NoneEmbedder
-from nanobot.knowledge.repository import ChunkRecord, KnowledgeRepository
-from nanobot.knowledge.retriever import Retriever, RetrieverSettings
-from nanobot.knowledge.service import KnowledgeService
-from nanobot.knowledge.tokenizer import tokenize_index
+from threadkeep.knowledge.embedding import NoneEmbedder
+from threadkeep.knowledge.repository import ChunkRecord, KnowledgeRepository
+from threadkeep.knowledge.retriever import Retriever, RetrieverSettings
+from threadkeep.knowledge.service import KnowledgeService
+from threadkeep.knowledge.tokenizer import tokenize_index
 
 WORKSPACE = "retriever-with-ws"
 KB_NAME = "retriever-with-kb"

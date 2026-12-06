@@ -5,8 +5,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from nanobot.agent.tools.context import RequestContext, request_context
-from nanobot.agent.tools.memory_search import MemorySearchTool
+from threadkeep.agent.tools.context import RequestContext, request_context
+from threadkeep.agent.tools.memory_search import MemorySearchTool
 
 
 class _FakeSessions:

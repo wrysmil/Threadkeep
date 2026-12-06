@@ -6,8 +6,8 @@ from dataclasses import replace
 from types import SimpleNamespace
 from typing import Any
 
-from nanobot.evaluation.worker import WorkerTraceHook, make_model_call_observer
-from nanobot.llm_usage.models import LLMCallRecord
+from threadkeep.evaluation.worker import WorkerTraceHook, make_model_call_observer
+from threadkeep.llm_usage.models import LLMCallRecord
 
 
 def call_record(*, model: str = "demo") -> LLMCallRecord:

@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from nanobot.agents.models import AgentProfile
-from nanobot.agents.runtime import render_profile_prompt
+from threadkeep.agents.models import AgentProfile
+from threadkeep.agents.runtime import render_profile_prompt
 
 
 def _render(prompt: str, *, name: str = "档案", description: str = "") -> str:

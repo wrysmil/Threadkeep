@@ -4,10 +4,10 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from nanobot.agent.loop import AgentLoop
-from nanobot.bus.events import INBOUND_META_USER_SHELL, InboundMessage, OutboundMessage
-from nanobot.command.builtin import cmd_user_shell
-from nanobot.command.router import CommandContext
+from threadkeep.agent.loop import AgentLoop
+from threadkeep.bus.events import INBOUND_META_USER_SHELL, InboundMessage, OutboundMessage
+from threadkeep.command.builtin import cmd_user_shell
+from threadkeep.command.router import CommandContext
 
 
 def _context(loop: MagicMock, *, trusted: bool, command: str = "pwd") -> CommandContext:

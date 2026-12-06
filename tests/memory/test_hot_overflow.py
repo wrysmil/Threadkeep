@@ -4,18 +4,18 @@ from pathlib import Path
 
 import pytest
 
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.lifecycle import MemoryLifecycle, select_core_facts
-from nanobot.memory.models import Memory, MemorySpace, MemoryType
-from nanobot.memory.repository import (
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.lifecycle import MemoryLifecycle, select_core_facts
+from threadkeep.memory.models import Memory, MemorySpace, MemoryType
+from threadkeep.memory.repository import (
     add_memory,
     add_memory_space,
     ensure_default_space,
     get_memory,
     list_memories,
 )
-from nanobot.memory.space_transfer import transfer_hot_overflow
-from nanobot.webui.memory_services import MemoryServices
+from threadkeep.memory.space_transfer import transfer_hot_overflow
+from threadkeep.webui.memory_services import MemoryServices
 
 
 @pytest.fixture

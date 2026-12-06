@@ -1,8 +1,8 @@
 """vector_sync_state 表读写契约（Q2 选新表）。"""
 from __future__ import annotations
 
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.repository import get_vector_sync_state, upsert_vector_sync_state
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.repository import get_vector_sync_state, upsert_vector_sync_state
 
 
 def test_sync_state_roundtrip(tmp_path):

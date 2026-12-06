@@ -3,7 +3,7 @@ import json
 import httpx
 import pytest
 
-from nanobot.knowledge.embedding import (
+from threadkeep.knowledge.embedding import (
     EmbeddingError,
     EmbeddingUnavailable,
     LocalEmbedder,
@@ -743,6 +743,6 @@ def test_build_embedder_auto_still_falls_back_to_none(monkeypatch):
         timeout_seconds=5,
         local_available=False,
     )
-    from nanobot.knowledge.embedding import NoneEmbedder
+    from threadkeep.knowledge.embedding import NoneEmbedder
 
     assert isinstance(embedder, NoneEmbedder)

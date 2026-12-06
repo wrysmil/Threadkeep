@@ -4,7 +4,7 @@
 §7（内置 Skill→角色配套）、§9（批次与限额）。plan Task 6 冻结了 `TaskRecipe` / `RECIPES` /
 六个限额常量 / `FrozenContext` / `prepare_frozen` 的接口形状。
 
-`roles` 与 `lead_role` 的口径：`nanobot/teams/models.py::_check_members` 规定
+`roles` 与 `lead_role` 的口径：`threadkeep/teams/models.py::_check_members` 规定
 「leaderAgentId must not also be a member」，固定团队的主编（`lead_role` =
 `writing-editor`）不是成员，所以 `roles` 只列**可派成员任务**的角色白名单，主编不占名额。
 """
@@ -18,10 +18,10 @@ from pathlib import Path
 
 import pytest
 
-from nanobot.agent.skills import BUILTIN_SKILLS_DIR, SkillsLoader
-from nanobot.agents.models import AgentSelection
-from nanobot.writing.collab.models import ACTIONS
-from nanobot.writing.collab.preparation import (
+from threadkeep.agent.skills import BUILTIN_SKILLS_DIR, SkillsLoader
+from threadkeep.agents.models import AgentSelection
+from threadkeep.writing.collab.models import ACTIONS
+from threadkeep.writing.collab.preparation import (
     FrozenContext,
     FrozenSkill,
     MaterialNotFoundError,
@@ -29,7 +29,7 @@ from nanobot.writing.collab.preparation import (
     SkillUnavailableError,
     prepare_frozen,
 )
-from nanobot.writing.collab.recipe import (
+from threadkeep.writing.collab.recipe import (
     ACTION_IDEATE,
     ACTION_RESEARCH,
     ACTION_REVIEW_ALL,
@@ -112,7 +112,7 @@ def _material(material_id: str) -> dict[str, str]:
 
 
 def _snapshot(materials: Sequence[Mapping[str, str]] = ()) -> dict[str, object]:
-    """文章快照（`nanobot.writing.models.normalize_article_fields` 的键口径）。"""
+    """文章快照（`threadkeep.writing.models.normalize_article_fields` 的键口径）。"""
     return {
         "title": "测试文章",
         "status": "draft",
@@ -325,7 +325,7 @@ def test_prepare_rejects_skill_with_unmet_requirements(tmp_path: Path) -> None:
         "---\n"
         f"name: {_BRIEF_SKILL}\n"
         "description: 依赖未满足的测试技能。\n"
-        'metadata: {"nanobot": {"requires": {"bins": ["nanobot-definitely-missing-bin"]}}}\n'
+        'metadata: {"threadkeep": {"requires": {"bins": ["threadkeep-definitely-missing-bin"]}}}\n'
         "---\n\n正文\n",
         encoding="utf-8",
     )
@@ -334,7 +334,7 @@ def test_prepare_rejects_skill_with_unmet_requirements(tmp_path: Path) -> None:
         _prepare(_loader(tmp_path), RECIPES[ACTION_IDEATE])
     assert _BRIEF_SKILL in str(rejected.value)
     assert "missing requirements" in str(rejected.value)
-    assert "nanobot-definitely-missing-bin" in str(rejected.value)
+    assert "threadkeep-definitely-missing-bin" in str(rejected.value)
 
 
 def test_prepare_rejects_skill_excluded_by_agent_profile(tmp_path: Path) -> None:

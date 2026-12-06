@@ -41,8 +41,8 @@ export function consumeDockTerminalPanelRequest(): boolean {
   terminalPanelRequested = false;
   return requested;
 }
-const PERSIST_PREFIX = "nanobot.dock.terminals.";
-const PERSIST_TABS_PREFIX = "nanobot.dock.tabs.";
+const PERSIST_PREFIX = "threadkeep.dock.terminals.";
+const PERSIST_TABS_PREFIX = "threadkeep.dock.tabs.";
 
 export interface PersistedTerminal {
   id: string;

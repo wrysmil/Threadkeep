@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test"
 
 import {
-  ZhixuClient,
+  ThreadkeepClient,
   GatewayConnectionError,
   connectionEndpoint,
   fetchAvailableSkills,
@@ -57,7 +57,7 @@ describe("gateway protocol", () => {
     globalThis.fetch = (async (_input: string | URL | Request, init?: RequestInit) => {
       headers = new Headers(init?.headers)
       return new Response(JSON.stringify({
-        ws_url: "ws://nanobot.test/ws?mode=local",
+        ws_url: "ws://threadkeep.test/ws?mode=local",
         token: "socket token",
         api_token: "api-token",
       }))
@@ -65,15 +65,15 @@ describe("gateway protocol", () => {
 
     try {
       const connection = await fetchGatewayConnection(
-        "http://nanobot.test/webui/bootstrap",
+        "http://threadkeep.test/webui/bootstrap",
         "bootstrap-secret",
-        "http://nanobot.test",
+        "http://threadkeep.test",
         "tui-42",
       )
-      expect(headers?.get("X-Zhixu-Auth")).toBe("bootstrap-secret")
+      expect(headers?.get("X-Threadkeep-Auth")).toBe("bootstrap-secret")
       expect(connection).toEqual({
-        wsUrl: "ws://nanobot.test/ws?mode=local&token=socket+token&client_id=tui-42",
-        apiUrl: "http://nanobot.test",
+        wsUrl: "ws://threadkeep.test/ws?mode=local&token=socket+token&client_id=tui-42",
+        apiUrl: "http://threadkeep.test",
         apiToken: "api-token",
       })
     } finally {
@@ -122,9 +122,9 @@ describe("gateway protocol", () => {
 
     try {
       await expect(fetchGatewayConnection(
-        "http://nanobot.test/webui/bootstrap",
+        "http://threadkeep.test/webui/bootstrap",
         "bootstrap-secret",
-        "http://nanobot.test",
+        "http://threadkeep.test",
         "tui-42",
       )).rejects.toMatchObject({
         message: "gateway bootstrap response is invalid",
@@ -146,12 +146,12 @@ describe("gateway protocol", () => {
 
     try {
       await expect(fetchSlashCommands(
-        "http://nanobot.test",
+        "http://threadkeep.test",
         "expired-api-token",
         async (rejectedApiToken) => {
           expect(rejectedApiToken).toBe("expired-api-token")
           reauthenticationRequests += 1
-          return { apiUrl: "http://nanobot.test", apiToken: "fresh-api-token" }
+          return { apiUrl: "http://threadkeep.test", apiToken: "fresh-api-token" }
         },
       )).rejects.toMatchObject({ message: "command request failed: HTTP 401" })
       expect(reauthenticationRequests).toBe(1)
@@ -185,7 +185,7 @@ describe("gateway protocol", () => {
     try {
       const connections: string[] = []
       let healthChecks = 0
-      const client = new ZhixuClient({
+      const client = new ThreadkeepClient({
         resolveConnection: () => new Promise((resolve) => { resolveConnection = resolve }),
         checkHealth: async () => {
           healthChecks += 1
@@ -199,12 +199,12 @@ describe("gateway protocol", () => {
       await Bun.sleep(1)
       expect(requestedUrl).toBe("")
       resolveConnection?.({
-        wsUrl: "ws://nanobot.test/ws?token=fresh",
-        apiUrl: "http://nanobot.test",
+        wsUrl: "ws://threadkeep.test/ws?token=fresh",
+        apiUrl: "http://threadkeep.test",
         apiToken: "fresh-api-token",
       })
       await Bun.sleep(1)
-      expect(requestedUrl).toBe("ws://nanobot.test/ws?token=fresh")
+      expect(requestedUrl).toBe("ws://threadkeep.test/ws?token=fresh")
       expect(connections).toEqual(["fresh-api-token"])
       expect(healthChecks).toBe(0)
       client.close()
@@ -228,13 +228,13 @@ describe("gateway protocol", () => {
     })
 
     try {
-      const client = new ZhixuClient({
+      const client = new ThreadkeepClient({
         resolveConnection: async () => {
           attempts += 1
           if (attempts === 1) throw new Error("gateway is still starting")
           return {
-            wsUrl: "ws://nanobot.test/ws?token=second",
-            apiUrl: "http://nanobot.test",
+            wsUrl: "ws://threadkeep.test/ws?token=second",
+            apiUrl: "http://threadkeep.test",
             apiToken: "second-api-token",
           }
         },
@@ -245,7 +245,7 @@ describe("gateway protocol", () => {
       client.connect()
       for (let index = 0; index < 20 && !requestedUrl; index += 1) await Bun.sleep(2)
       expect(attempts).toBe(2)
-      expect(requestedUrl).toBe("ws://nanobot.test/ws?token=second")
+      expect(requestedUrl).toBe("ws://threadkeep.test/ws?token=second")
       client.close()
     } finally {
       Object.defineProperty(globalThis, "WebSocket", { configurable: true, value: original })
@@ -271,7 +271,7 @@ describe("gateway protocol", () => {
       },
     )
     globalThis.fetch = (() => Promise.reject(refused)) as unknown as typeof fetch
-    const client = new ZhixuClient({
+    const client = new ThreadkeepClient({
       resolveConnection: () => fetchGatewayConnection(
         bootstrapUrl,
         bootstrapSecret,
@@ -327,7 +327,7 @@ describe("gateway protocol", () => {
         }
       },
     })
-    const client = new ZhixuClient({
+    const client = new ThreadkeepClient({
       resolveConnection: async () => {
         attempts += 1
         if (!available) {
@@ -382,7 +382,7 @@ describe("gateway protocol", () => {
   test("reports a permanent bootstrap rejection without retrying", async () => {
     let attempts = 0
     const statuses: string[] = []
-    const client = new ZhixuClient({
+    const client = new ThreadkeepClient({
       resolveConnection: async () => {
         attempts += 1
         throw new GatewayConnectionError("gateway bootstrap failed: HTTP 401", false)
@@ -436,8 +436,8 @@ describe("gateway protocol", () => {
 
     try {
       const events: InboundEvent[] = []
-      const client = new ZhixuClient({
-        url: "ws://nanobot.test/ws",
+      const client = new ThreadkeepClient({
+        url: "ws://threadkeep.test/ws",
         chatId: "terminal",
         initialWorkspaceScope: {
           project_path: "/tmp/project",
@@ -526,8 +526,8 @@ describe("gateway protocol", () => {
     })
 
     try {
-      const client = new ZhixuClient({
-        url: "ws://nanobot.test/ws",
+      const client = new ThreadkeepClient({
+        url: "ws://threadkeep.test/ws",
         initialWorkspaceScope: {
           project_path: "/tmp/launch-project",
           access_mode: "restricted",
@@ -587,7 +587,7 @@ describe("gateway protocol", () => {
     }) as typeof fetch
 
     try {
-      expect(await fetchRuntimeControls("http://nanobot.test", "secret")).toEqual({
+      expect(await fetchRuntimeControls("http://threadkeep.test", "secret")).toEqual({
         modelPresets: [{ name: "Codex", model: "openai-codex/gpt-5.6" }],
         canUseFullAccess: true,
       })
@@ -606,7 +606,7 @@ describe("gateway protocol", () => {
         : new Response("", { status: 404 }),
     )) as typeof fetch
     try {
-      expect(await fetchRuntimeControls("http://nanobot.test", "secret")).toEqual({
+      expect(await fetchRuntimeControls("http://threadkeep.test", "secret")).toEqual({
         modelPresets: [{ name: "fast", model: "openai/gpt-5.6" }],
         canUseFullAccess: false,
       })
@@ -631,8 +631,8 @@ describe("gateway protocol", () => {
     try {
       const statuses: string[] = []
       const events: InboundEvent[] = []
-      const client = new ZhixuClient({
-        url: "ws://nanobot.test/ws",
+      const client = new ThreadkeepClient({
+        url: "ws://threadkeep.test/ws",
         onEvent: (event) => events.push(event),
         onStatus: (status, detail) => statuses.push(`${status}:${detail || ""}`),
       })
@@ -720,8 +720,8 @@ describe("gateway protocol", () => {
     })
     const events: InboundEvent[] = []
     const statuses: string[] = []
-    const client = new ZhixuClient({
-      url: "ws://nanobot.test/ws",
+    const client = new ThreadkeepClient({
+      url: "ws://threadkeep.test/ws",
       onEvent: (event) => events.push(event),
       onStatus: (status, detail) => statuses.push(`${status}:${detail || ""}`),
     })
@@ -770,8 +770,8 @@ describe("gateway protocol", () => {
     try {
       const events: InboundEvent[] = []
       const statuses: string[] = []
-      const client = new ZhixuClient({
-        url: "ws://nanobot.test/ws",
+      const client = new ThreadkeepClient({
+        url: "ws://threadkeep.test/ws",
         onEvent: (event) => events.push(event),
         onStatus: (status, detail) => statuses.push(`${status}:${detail || ""}`),
       })
@@ -821,8 +821,8 @@ describe("gateway protocol", () => {
     try {
       const events: InboundEvent[] = []
       const statuses: string[] = []
-      const client = new ZhixuClient({
-        url: "ws://nanobot.test/ws",
+      const client = new ThreadkeepClient({
+        url: "ws://threadkeep.test/ws",
         onEvent: (event) => events.push(event),
         onStatus: (status, detail) => statuses.push(`${status}:${detail || ""}`),
       })
@@ -902,8 +902,8 @@ describe("gateway protocol", () => {
         detail?: string
         info?: ConnectionStatusInfo
       }> = []
-      const client = new ZhixuClient({
-        url: "ws://nanobot.test/ws",
+      const client = new ThreadkeepClient({
+        url: "ws://threadkeep.test/ws",
         reconnectDelayMs: 1,
         onEvent: () => undefined,
         onStatus: (status, detail, info) => statuses.push({ status, detail, info }),
@@ -926,7 +926,7 @@ describe("gateway protocol", () => {
       expect(reconnecting).toMatchObject({
         status: "reconnecting",
         detail: "connection closed",
-        info: { endpoint: "nanobot.test", attempt: 1 },
+        info: { endpoint: "threadkeep.test", attempt: 1 },
       })
       sockets[1]?.emit("open")
       sockets[1]?.emit("message", {
@@ -956,8 +956,8 @@ describe("gateway protocol", () => {
 
     try {
       const statuses: string[] = []
-      const client = new ZhixuClient({
-        url: "ws://nanobot.test/ws",
+      const client = new ThreadkeepClient({
+        url: "ws://threadkeep.test/ws",
         onEvent: () => undefined,
         onStatus: (status, detail) => statuses.push(`${status}:${detail || ""}`),
       })
@@ -1026,7 +1026,7 @@ describe("gateway protocol", () => {
     }) as typeof fetch
 
     try {
-      const history = await fetchHistory("http://nanobot.test", "token", "chat", "newer-page")
+      const history = await fetchHistory("http://threadkeep.test", "token", "chat", "newer-page")
       expect(history).toEqual({
         messages: [
           { role: "user", content: "hello", turnId: "turn-1" },
@@ -1077,7 +1077,7 @@ describe("gateway protocol", () => {
       ],
     }), { preconnect: original.preconnect })
     try {
-      const history = await fetchHistory("http://nanobot.test", "token", "chat")
+      const history = await fetchHistory("http://threadkeep.test", "token", "chat")
       expect(history.messages).toEqual([
         { role: "assistant", content: "before", forkIndex: 0 },
         ...(["started", "succeeded", "failed", "cancelled"] as const).map((phase) => ({
@@ -1117,7 +1117,7 @@ describe("gateway protocol", () => {
     })))) as unknown as typeof fetch
 
     try {
-      expect(await fetchSessionContext("http://nanobot.test", "secret", "chat")).toEqual({
+      expect(await fetchSessionContext("http://threadkeep.test", "secret", "chat")).toEqual({
         totalMessages: 24,
         archivedMessages: 16,
         replayMessages: 10,
@@ -1166,7 +1166,7 @@ describe("gateway protocol", () => {
     }) as typeof fetch
 
     try {
-      expect(await fetchSlashCommands("http://nanobot.test", "secret")).toEqual([{
+      expect(await fetchSlashCommands("http://threadkeep.test", "secret")).toEqual([{
         command: "/history",
         title: "History",
         description: "Show recent messages",
@@ -1216,7 +1216,7 @@ describe("gateway protocol", () => {
     }) as typeof fetch
 
     try {
-      expect(await fetchAvailableSkills("http://nanobot.test", "secret")).toEqual([{
+      expect(await fetchAvailableSkills("http://threadkeep.test", "secret")).toEqual([{
         name: "verify",
         description: "Verify public behavior",
         source: "builtin",
@@ -1239,7 +1239,7 @@ describe("gateway protocol", () => {
     })))) as unknown as typeof fetch
 
     try {
-      expect(await fetchSlashCommands("http://nanobot.test", "secret")).toEqual([])
+      expect(await fetchSlashCommands("http://threadkeep.test", "secret")).toEqual([])
     } finally {
       globalThis.fetch = original
     }
@@ -1274,7 +1274,7 @@ describe("gateway protocol", () => {
     }) as typeof fetch
 
     try {
-      expect(await fetchSessions("http://nanobot.test", "secret")).toEqual([{
+      expect(await fetchSessions("http://threadkeep.test", "secret")).toEqual([{
         chatId: "chat-1",
         title: "Pinned release",
         preview: "Prepare the release",
@@ -1317,7 +1317,7 @@ describe("gateway protocol", () => {
     }) as typeof fetch
 
     try {
-      expect(await fetchMentionCandidates("http://nanobot.test", "secret")).toEqual([
+      expect(await fetchMentionCandidates("http://threadkeep.test", "secret")).toEqual([
         {
           kind: "cli",
           name: "github",

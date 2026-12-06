@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-IDENTITY = Path("nanobot/templates/agent/identity.md")
+IDENTITY = Path("threadkeep/templates/agent/identity.md")
 
 
 class TestIdentityTemplate:

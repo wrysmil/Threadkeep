@@ -16,8 +16,8 @@ from typing import Any
 
 import pytest
 
-from nanobot.agent.hook import AgentRunHookContext
-from nanobot.agent.hooks.memory_extraction import (
+from threadkeep.agent.hook import AgentRunHookContext
+from threadkeep.agent.hooks.memory_extraction import (
     _PENDING_IDLE_TIMERS,
     MemoryExtractionHook,
 )

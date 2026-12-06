@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pytest
 
-from nanobot.subagent_executions.activity_detail import (
+from threadkeep.subagent_executions.activity_detail import (
     ACTIVITY_TEXT_MAX_CHARS,
     project_tool_activity,
     redact_activity_text,

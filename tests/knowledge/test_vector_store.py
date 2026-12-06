@@ -6,7 +6,7 @@ import hashlib
 
 import pytest
 
-from nanobot.knowledge.vector import (
+from threadkeep.knowledge.vector import (
     BATCH_SIZE,
     VectorDimensionError,
     VectorRecord,
@@ -21,9 +21,9 @@ chromadb = pytest.importorskip("chromadb")
 def _stored_chunk_type():
     """StoredChunk 当前在 repository，Task 5 会迁到 models；两处都兼容。"""
     try:
-        from nanobot.knowledge.models import StoredChunk
+        from threadkeep.knowledge.models import StoredChunk
     except ImportError:  # pragma: no cover - 迁移期兼容
-        from nanobot.knowledge.repository import StoredChunk
+        from threadkeep.knowledge.repository import StoredChunk
 
     return StoredChunk
 

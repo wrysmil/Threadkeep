@@ -4,13 +4,13 @@ from pathlib import Path
 
 import pytest
 
-from nanobot.identity.catalog import (
+from threadkeep.identity.catalog import (
     CHAR_LIMIT,
     IDENTITY_DIR_NAME,
     IdentityFileSpec,
     char_limit_for,
 )
-from nanobot.identity.store import IdentityStore, IdentityStoreError
+from threadkeep.identity.store import IdentityStore, IdentityStoreError
 
 # 各种形态的越界输入：相对穿越、Windows 分隔符、POSIX/Windows 绝对路径、
 # 混在合法前缀后面的穿越、被编码的穿越片段、截断名。

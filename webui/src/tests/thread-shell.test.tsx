@@ -9,7 +9,7 @@ import { ThreadShell } from "@/components/thread/ThreadShell";
 import i18n from "@/i18n";
 import type { AgentProfile } from "@/lib/agents/types";
 import { CLI_APPS_CHANGED_EVENT } from "@/lib/cli-app-events";
-import type { CanonicalRunSnapshot, StreamError } from "@/lib/zhixu-client";
+import type { CanonicalRunSnapshot, StreamError } from "@/lib/threadkeep-client";
 import { SESSION_AGENT_STORAGE_KEY } from "@/lib/session-agent-preference";
 import { ClientProvider } from "@/providers/ClientProvider";
 import type { CliAppsPayload, ConnectionStatus, SettingsPayload, UIMessage } from "@/lib/types";
@@ -228,7 +228,7 @@ function wrap(
 ) {
   return (
     <ClientProvider
-      client={client as unknown as import("@/lib/zhixu-client").ZhixuClient}
+      client={client as unknown as import("@/lib/threadkeep-client").ThreadkeepClient}
       token={token}
       modelName={modelName ?? null}
     >
@@ -1280,7 +1280,7 @@ describe("ThreadShell", () => {
           client,
           <ThreadShell
             session={null}
-            title="nanobot"
+            title="threadkeep"
             onToggleSidebar={() => {}}
             onGoHome={() => {}}
             onNewChat={onNewChat}
@@ -1305,7 +1305,7 @@ describe("ThreadShell", () => {
         client,
         <ThreadShell
           session={null}
-          title="nanobot"
+          title="threadkeep"
           onToggleSidebar={() => {}}
           onGoHome={() => {}}
           onNewChat={onNewChat}
@@ -1333,7 +1333,7 @@ describe("ThreadShell", () => {
         client,
         <ThreadShell
           session={null}
-          title="nanobot"
+          title="threadkeep"
           onToggleSidebar={() => {}}
           onGoHome={() => {}}
           onCreateChat={onCreateChat}
@@ -1367,7 +1367,7 @@ describe("ThreadShell", () => {
         client,
         <ThreadShell
           session={null}
-          title="nanobot"
+          title="threadkeep"
           onToggleSidebar={() => {}}
           onGoHome={() => {}}
           onCreateChat={vi.fn()}
@@ -1400,7 +1400,7 @@ describe("ThreadShell", () => {
     const view = (currentSession: ReturnType<typeof session> | null) => wrap(client, (
       <ThreadShell
         session={currentSession}
-        title={currentSession ? "New chat" : "nanobot"}
+        title={currentSession ? "New chat" : "threadkeep"}
         onToggleSidebar={() => {}}
         onCreateChat={onCreateChat}
         settingsSnapshot={settings}
@@ -1451,7 +1451,7 @@ describe("ThreadShell", () => {
         client,
         <ThreadShell
           session={null}
-          title="nanobot"
+          title="threadkeep"
           onToggleSidebar={() => {}}
           onCreateChat={onCreateChat}
         />,
@@ -1521,7 +1521,7 @@ describe("ThreadShell", () => {
         client,
         <ThreadShell
           session={null}
-          title="nanobot"
+          title="threadkeep"
           onToggleSidebar={() => {}}
           onCreateChat={onCreateChat}
         />,
@@ -1586,7 +1586,7 @@ describe("ThreadShell", () => {
         client,
         <ThreadShell
           session={null}
-          title="nanobot"
+          title="threadkeep"
           onToggleSidebar={() => {}}
           onCreateChat={onCreateChat}
         />,
@@ -1650,7 +1650,7 @@ describe("ThreadShell", () => {
   it("prepares a suggested task without creating a chat or sending a message", async () => {
     const client = makeClient();
     const createChat = vi.fn();
-    render(wrap(client, <ThreadShell session={null} title="nanobot" onToggleSidebar={() => {}}
+    render(wrap(client, <ThreadShell session={null} title="threadkeep" onToggleSidebar={() => {}}
       onCreateChat={createChat} />));
     await act(async () => {});
     fireEvent.click(screen.getByRole("button", { name: /Share my preferences/ }));
@@ -1682,7 +1682,7 @@ describe("ThreadShell", () => {
         client,
         <ThreadShell
           session={null}
-          title="nanobot"
+          title="threadkeep"
           onToggleSidebar={() => {}}
           onGoHome={() => {}}
           onNewChat={() => {}}
@@ -1692,7 +1692,7 @@ describe("ThreadShell", () => {
     await act(async () => {});
 
     expect(screen.getByText(HERO_GREETING_PATTERN)).toBeInTheDocument();
-    expect(screen.getByText("Zhixu \u00b7 Your memory companion")).toBeInTheDocument();
+    expect(screen.getByText("Threadkeep \u00b7 Your memory companion")).toBeInTheDocument();
     expect(screen.getByPlaceholderText("Share an update, or tell me something you'd like to remember…")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Write code" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Create a project plan" })).not.toBeInTheDocument();
@@ -1941,7 +1941,7 @@ describe("ThreadShell", () => {
           client,
           <ThreadShell
             session={null}
-            title="nanobot"
+            title="threadkeep"
             onToggleSidebar={() => {}}
             onNewChat={() => {}}
           />,
@@ -3816,7 +3816,7 @@ describe("ThreadShell", () => {
         client,
         <ThreadShell
           session={null}
-          title="nanobot"
+          title="threadkeep"
           onToggleSidebar={() => {}}
           onNewChat={() => {}}
         />,
@@ -3885,7 +3885,7 @@ describe("ThreadShell", () => {
         client,
         <ThreadShell
           session={null}
-          title="nanobot"
+          title="threadkeep"
           onToggleSidebar={() => {}}
           onNewChat={() => {}}
         />,
@@ -3915,7 +3915,7 @@ describe("ThreadShell", () => {
         client,
         <ThreadShell
           session={null}
-          title="nanobot"
+          title="threadkeep"
           onToggleSidebar={() => {}}
           onNewChat={() => {}}
           settingsSnapshot={{
@@ -4556,7 +4556,7 @@ describe("ThreadShell", () => {
     vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL) => {
       if (String(input).includes("/api/settings/agents")) {
         return Promise.resolve(httpJson({
-          agents: [agent("commander", "知序指挥官"), agent("writer", "写手")],
+          agents: [agent("commander", "Threadkeep指挥官"), agent("writer", "写手")],
         }));
       }
       return Promise.resolve({ ok: false, status: 404, json: async () => ({}) });
@@ -4570,7 +4570,7 @@ describe("ThreadShell", () => {
     // 存过就按存过的显示，而不是回到默认主 Agent。
     const chip = await screen.findByRole("button", { name: "Current agent: 写手" });
     await user.click(chip);
-    await user.click(await screen.findByRole("button", { name: /知序指挥官/ }));
+    await user.click(await screen.findByRole("button", { name: /Threadkeep指挥官/ }));
 
     // 改选写回本地存储，且只动当前 chat 这一条。
     expect(JSON.parse(window.localStorage.getItem(SESSION_AGENT_STORAGE_KEY) ?? "{}")).toEqual({

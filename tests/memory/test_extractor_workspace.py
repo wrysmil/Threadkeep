@@ -6,23 +6,23 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from nanobot import workspace_identity
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.extractor import (
+from tests.memory.test_extractor import _FakeProvider, _make_extractor
+from threadkeep import workspace_identity
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.extractor import (
     FilteredExtractionResult,
     LLMEpisodeItem,
     LLMExtractionResult,
     LLMMemoryItem,
     MemoryExtractor,
 )
-from nanobot.memory.provenance import (
+from threadkeep.memory.provenance import (
     extraction_provenance,
     session_memory_workspace_id,
     workspace_from_path,
 )
-from nanobot.memory.repository import get_episode, get_memory, list_memories
-from nanobot.session.manager import Session
-from tests.memory.test_extractor import _FakeProvider, _make_extractor
+from threadkeep.memory.repository import get_episode, get_memory, list_memories
+from threadkeep.session.manager import Session
 
 
 @pytest.fixture(autouse=True)
@@ -94,7 +94,7 @@ def test_persist_tags_memory_and_episode_with_session_workspace(
         else:
             snapshot = workspace_from_path(str(tmp_path / project_name))
             assert provenance["workspaces"] == [{**snapshot, "id": expected_id}]
-            marker = tmp_path / project_name / ".nanobot" / "workspace-id"
+            marker = tmp_path / project_name / ".threadkeep" / "workspace-id"
             assert marker.read_text(encoding="utf-8").strip() == expected_id
 
 

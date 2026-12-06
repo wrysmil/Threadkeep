@@ -5,8 +5,8 @@ import asyncio
 
 import pytest
 
-from nanobot.bus.events import RUNTIME_CONTROL_MEMORY_RELOAD, InboundMessage
-from nanobot.memory.reload import handle_memory_reload, request_memory_reload
+from threadkeep.bus.events import RUNTIME_CONTROL_MEMORY_RELOAD, InboundMessage
+from threadkeep.memory.reload import handle_memory_reload, request_memory_reload
 
 
 @pytest.mark.asyncio

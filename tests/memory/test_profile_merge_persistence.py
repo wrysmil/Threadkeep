@@ -14,9 +14,9 @@ from typing import Any
 
 import pytest
 
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.extractor import MemoryExtractor
-from nanobot.memory.repository import list_memories, search_memories
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.extractor import MemoryExtractor
+from threadkeep.memory.repository import list_memories, search_memories
 
 # ---------------------------------------------------------------------------
 # Fakes
@@ -76,7 +76,7 @@ def _make(db: MemoryDatabase, semantic: str) -> MemoryExtractor:
 
 
 def _session(messages: list[dict[str, Any]]):
-    from nanobot.session.manager import Session
+    from threadkeep.session.manager import Session
 
     return Session(key="s1", messages=messages)
 

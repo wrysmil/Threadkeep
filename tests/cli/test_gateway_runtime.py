@@ -11,10 +11,10 @@ import asyncio
 import time
 from contextlib import suppress
 
-from nanobot.agent.hook import AgentRunHookContext
-from nanobot.agent.tools.mcp import MCPProvider
-from nanobot.agent.tools.registry import ToolRegistry
-from nanobot.cli.gateway_runtime import (
+from threadkeep.agent.hook import AgentRunHookContext
+from threadkeep.agent.tools.mcp import MCPProvider
+from threadkeep.agent.tools.registry import ToolRegistry
+from threadkeep.cli.gateway_runtime import (
     _close_gateway_runtime,
     _gateway_readiness_payload,
     _MCPReadinessHook,

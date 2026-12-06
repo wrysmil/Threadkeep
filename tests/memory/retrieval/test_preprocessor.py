@@ -5,7 +5,7 @@ import inspect
 
 import pytest
 
-from nanobot.memory.retrieval.preprocessor import MemoryQueryPreprocessor
+from threadkeep.memory.retrieval.preprocessor import MemoryQueryPreprocessor
 
 
 class TestGate:
@@ -32,7 +32,7 @@ class TestGate:
         [
             "hi",            # ≤3 字英文
             "嗯嗯",          # ≤3 字非控制词
-            "知序",          # 中文短子串查询
+            "Threadkeep",          # 中文短子串查询
             "健身",
             "那个项目",      # 不自足短查询（补全交给 decomposer）
             "明天天气?",     # 提示词字符
@@ -125,10 +125,10 @@ class TestPrepare:
 
     def test_prepare_short_query_passes(self):
         """短查询（含中文子串）不再被长度规则拒绝。"""
-        prepared = MemoryQueryPreprocessor.prepare("知序")
+        prepared = MemoryQueryPreprocessor.prepare("Threadkeep")
         assert prepared.skip is False
         assert prepared.reason == ""
-        assert prepared.cleaned_query == "知序"
+        assert prepared.cleaned_query == "Threadkeep"
 
     def test_prepare_pass_case(self):
         prepared = MemoryQueryPreprocessor.prepare(

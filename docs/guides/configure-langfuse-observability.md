@@ -1,13 +1,13 @@
-# How to Configure Langfuse Observability for Zhixu
+# How to Configure Langfuse Observability for Threadkeep
 
-Zhixu can trace supported OpenAI-compatible provider calls through Langfuse's
+Threadkeep can trace supported OpenAI-compatible provider calls through Langfuse's
 OpenAI SDK wrapper.
 
 ## What you will build
 
-- Langfuse installed in the same Python environment as Zhixu
+- Langfuse installed in the same Python environment as Threadkeep
 - Langfuse environment variables set before startup
-- one traced Zhixu model call
+- one traced Threadkeep model call
 
 ## When to use this
 
@@ -16,18 +16,18 @@ cost, or prompt behavior during development or production operation.
 
 ## Install
 
-Install Zhixu and prove the agent works:
+Install Threadkeep and prove the agent works:
 
 ```bash
 python -m pip install nanobot-ai
-nanobot onboard --wizard
-nanobot agent -m "Hello!"
+threadkeep onboard --wizard
+threadkeep agent -m "Hello!"
 ```
 
 Install Langfuse:
 
 ```bash
-nanobot plugins enable langfuse
+threadkeep plugins enable langfuse
 ```
 
 ### Self-hosted Langfuse in Docker
@@ -40,7 +40,7 @@ docker compose up -d
 ```
 
 First boot creates the organization, project, API keys, and admin user from the
-`LANGFUSE_INIT_*` values in `docker/langfuse/.env` (gitignored). Then point Zhixu
+`LANGFUSE_INIT_*` values in `docker/langfuse/.env` (gitignored). Then point Threadkeep
 at the local instance:
 
 ```powershell
@@ -55,13 +55,13 @@ ports, credentials, data retention, and upgrade notes.
 
 ## Minimal working example
 
-Set credentials before starting Zhixu:
+Set credentials before starting Threadkeep:
 
 ```bash
 export LANGFUSE_SECRET_KEY="sk-lf-..."
 export LANGFUSE_PUBLIC_KEY="pk-lf-..."
 export LANGFUSE_BASE_URL="https://cloud.langfuse.com"
-nanobot agent -m "Hello!"
+threadkeep agent -m "Hello!"
 ```
 
 PowerShell:
@@ -70,7 +70,7 @@ PowerShell:
 $env:LANGFUSE_SECRET_KEY = "sk-lf-..."
 $env:LANGFUSE_PUBLIC_KEY = "pk-lf-..."
 $env:LANGFUSE_BASE_URL = "https://cloud.langfuse.com"
-nanobot agent -m "Hello!"
+threadkeep agent -m "Hello!"
 ```
 
 ## Production notes
@@ -93,9 +93,9 @@ nanobot agent -m "Hello!"
 - If no traces appear, confirm the service process sees the environment
   variables.
 - Confirm the provider path is OpenAI-compatible.
-- Run one local `nanobot agent -m "Hello!"` call before debugging service logs.
+- Run one local `threadkeep agent -m "Hello!"` call before debugging service logs.
 
-## Related Zhixu docs
+## Related Threadkeep docs
 
 - [Configuration: Langfuse Observability](../configuration.md#langfuse-observability)
 - [Provider Cookbook: Langfuse Tracing](../provider-cookbook.md#recipe-langfuse-tracing)

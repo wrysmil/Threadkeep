@@ -22,15 +22,15 @@ from typing import Any
 
 import pytest
 
-from nanobot.teams.binding import SESSION_TEAM_BINDING_KEY, TeamBinding
-from nanobot.teams.repository import TeamRepository
-from nanobot.teams.runs import TeamRunController
-from nanobot.teams.turn import (
+from threadkeep.teams.binding import SESSION_TEAM_BINDING_KEY, TeamBinding
+from threadkeep.teams.repository import TeamRepository
+from threadkeep.teams.runs import TeamRunController
+from threadkeep.teams.turn import (
     TeamLeaderTurns,
     build_team_turns,
     resolve_session_runtime,
 )
-from nanobot.writing.collab.team_port import TeamWritingPort, builtin_team_definition
+from threadkeep.writing.collab.team_port import TeamWritingPort, builtin_team_definition
 
 BINDING = TeamBinding(team_id="content-team", team_revision=1, team_name="内容团队")
 SESSION_KEY = "websocket:art-1:partner"
@@ -450,7 +450,7 @@ async def test_retry_drive_falls_back_to_the_global_runtime() -> None:
 
 
 def _frozen_context(**kwargs: Any) -> Any:
-    from nanobot.writing.collab.preparation import FrozenContext
+    from threadkeep.writing.collab.preparation import FrozenContext
 
     return FrozenContext(
         skills=(),
@@ -464,7 +464,7 @@ def _frozen_context(**kwargs: Any) -> Any:
 
 
 def _collab_runner(tmp_path: Path, *, team_turns: Any, model_id: Any) -> Any:
-    from nanobot.webui import gateway_services
+    from threadkeep.webui import gateway_services
 
     return gateway_services.build_writing_collab_runner(
         workspace_path=tmp_path,
@@ -488,7 +488,7 @@ def _idle_turns(*, session_runtime_provider: Any) -> SimpleNamespace:
 
 def _patch_prepare_frozen(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
-        "nanobot.writing.collab.preparation.prepare_frozen",
+        "threadkeep.writing.collab.preparation.prepare_frozen",
         lambda **kwargs: _frozen_context(**kwargs),
     )
 
@@ -496,7 +496,7 @@ def _patch_prepare_frozen(monkeypatch: pytest.MonkeyPatch) -> None:
 def _patch_collaboration(
     monkeypatch: pytest.MonkeyPatch, *, session_key: str = SESSION_KEY
 ) -> None:
-    from nanobot.writing.collab.repository import CollabRepository
+    from threadkeep.writing.collab.repository import CollabRepository
 
     monkeypatch.setattr(
         CollabRepository,

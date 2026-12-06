@@ -8,17 +8,17 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from nanobot.memory import decay
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.lifecycle import MEMORY_MD_MAX_CHARS, MemoryLifecycle
-from nanobot.memory.models import Memory, MemoryPriority, MemoryType
-from nanobot.memory.repository import (
+from threadkeep.memory import decay
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.lifecycle import MEMORY_MD_MAX_CHARS, MemoryLifecycle
+from threadkeep.memory.models import Memory, MemoryPriority, MemoryType
+from threadkeep.memory.repository import (
     add_memory,
     get_memory,
     list_memories,
     touch_memories,
 )
-from nanobot.webui.memory_services import MemoryServices
+from threadkeep.webui.memory_services import MemoryServices
 
 WS = "test-ws"
 
@@ -113,7 +113,7 @@ def test_archive_does_not_rewrite_updated_at(services):
 
 def test_semantic_dedup_status_is_recorded(services, monkeypatch):
     """向量后端不可用时，盘账审计必须写清「语义去重被跳过」。"""
-    from nanobot.memory.vector import indexer
+    from threadkeep.memory.vector import indexer
 
     monkeypatch.setattr(indexer, "get_active_store", lambda: None)
     _seed(services, _mem("一条普通事实"))

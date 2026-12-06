@@ -5,9 +5,9 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from nanobot.bus.events import OutboundMessage
-from nanobot.command.builtin import cmd_stop
-from nanobot.command.router import CommandContext
+from threadkeep.bus.events import OutboundMessage
+from threadkeep.command.builtin import cmd_stop
+from threadkeep.command.router import CommandContext
 
 
 @pytest.mark.asyncio

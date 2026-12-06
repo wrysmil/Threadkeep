@@ -8,11 +8,11 @@ from pathlib import Path
 import pytest
 from mcp.shared.auth import OAuthToken
 
-from nanobot.agent.plugins import AGENT_PLUGIN_MCP_SCHEMA, AGENT_PLUGIN_SCHEMA
-from nanobot.agent.tools.mcp_oauth import MCPOAuthStorage, mcp_oauth_has_credentials
-from nanobot.config.loader import load_config, save_config
-from nanobot.config.schema import Config
-from nanobot.webui.mcp_presets_api import (
+from threadkeep.agent.plugins import AGENT_PLUGIN_MCP_SCHEMA, AGENT_PLUGIN_SCHEMA
+from threadkeep.agent.tools.mcp_oauth import MCPOAuthStorage, mcp_oauth_has_credentials
+from threadkeep.config.loader import load_config, save_config
+from threadkeep.config.schema import Config
+from threadkeep.webui.mcp_presets_api import (
     McpPresetError,
     custom_mcp_action,
     mcp_presets_action,
@@ -29,7 +29,7 @@ def _use_config(tmp_path, monkeypatch: pytest.MonkeyPatch) -> None:
         json.dumps({"agents": {"defaults": {"workspace": str(tmp_path / "workspace")}}}),
         encoding="utf-8",
     )
-    monkeypatch.setattr("nanobot.config.loader._current_config_path", config_path)
+    monkeypatch.setattr("threadkeep.config.loader._current_config_path", config_path)
 
 
 def _write_agent_plugin(workspace: Path) -> None:
@@ -43,7 +43,7 @@ def _write_agent_plugin(workspace: Path) -> None:
                 "name": "desktop",
                 "description": "Control the local desktop.",
                 "extensions": {
-                    "dev.nanobot": {
+                    "dev.threadkeep": {
                         "displayName": "Desktop Control",
                         "permissions": ["screen-recording"],
                     }
@@ -415,7 +415,7 @@ def test_test_mcp_preset_reports_missing_dependency(
 ) -> None:
     _use_config(tmp_path, monkeypatch)
     mcp_presets_action("enable", {"name": ["playwright"]})
-    monkeypatch.setattr("nanobot.webui.mcp_presets_api.shutil.which", lambda _command: None)
+    monkeypatch.setattr("threadkeep.webui.mcp_presets_api.shutil.which", lambda _command: None)
 
     payload = asyncio.run(mcp_presets_test_action({"name": ["playwright"]}))
 
@@ -446,7 +446,7 @@ def test_test_mcp_preset_connects_and_reports_tools(
         registry.register(FakeTool())
         return {"playwright": FakeStack()}
 
-    monkeypatch.setattr("nanobot.agent.tools.mcp.connect_mcp_servers", fake_connect)
+    monkeypatch.setattr("threadkeep.agent.tools.mcp.connect_mcp_servers", fake_connect)
 
     payload = asyncio.run(mcp_presets_test_action({"name": ["playwright"]}))
 
@@ -485,7 +485,7 @@ def test_test_mcp_preset_inspects_tools_outside_the_enabled_allowlist(
             registry.register(FakeTool(f"mcp_playwright_tool_{index:02d}"))
         return {"playwright": FakeStack()}
 
-    monkeypatch.setattr("nanobot.agent.tools.mcp.connect_mcp_servers", fake_connect)
+    monkeypatch.setattr("threadkeep.agent.tools.mcp.connect_mcp_servers", fake_connect)
 
     payload = asyncio.run(mcp_presets_test_action({"name": ["playwright"]}))
 
@@ -511,7 +511,7 @@ def test_test_mcp_preset_scrubs_connection_errors(
     async def fake_connect(_servers, _registry):
         raise RuntimeError("failed https://mcp.browserbase.com/mcp?browserbaseApiKey=bb_live_secret")
 
-    monkeypatch.setattr("nanobot.agent.tools.mcp.connect_mcp_servers", fake_connect)
+    monkeypatch.setattr("threadkeep.agent.tools.mcp.connect_mcp_servers", fake_connect)
 
     payload = asyncio.run(mcp_presets_test_action({"name": ["browserbase"]}))
 
@@ -732,7 +732,7 @@ def test_normalize_mcp_mentions_uses_explicit_gateway_config(
     default_path = tmp_path / "default.json"
     config_path = tmp_path / "gateway.json"
     save_config(Config(), default_path)
-    monkeypatch.setattr("nanobot.config.loader._current_config_path", default_path)
+    monkeypatch.setattr("threadkeep.config.loader._current_config_path", default_path)
     custom_mcp_action(
         "custom",
         {
@@ -763,8 +763,8 @@ def test_builtin_mcp_guard_error_carries_business_code(
     首批清单没有 ``kind="mcp"`` 条目，因此这里按清单注入一个假内置项：守卫集合与
     ``BuiltinAssetRegistry.get_asset`` 查的是同一张表，注入后两侧同时可见。
     """
-    from nanobot.agents.store import protected_write_message
-    from nanobot.writing import builtin as writing_builtin
+    from threadkeep.agents.store import protected_write_message
+    from threadkeep.writing import builtin as writing_builtin
 
     fake = writing_builtin.BuiltinAsset("mcp", "writing-fake", "假内置 MCP")
     monkeypatch.setattr(

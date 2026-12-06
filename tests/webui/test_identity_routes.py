@@ -17,15 +17,15 @@ from typing import Any
 
 import pytest
 
-from nanobot.identity.catalog import CHAR_LIMIT, IDENTITY_DIR_NAME, char_limit_for
-from nanobot.identity.store import IdentityStore, IdentityStoreError
-from nanobot.webui import identity_api
-from nanobot.webui.identity_routes import (
+from threadkeep.identity.catalog import CHAR_LIMIT, IDENTITY_DIR_NAME, char_limit_for
+from threadkeep.identity.store import IdentityStore, IdentityStoreError
+from threadkeep.webui import identity_api
+from threadkeep.webui.identity_routes import (
     IDENTITY_ACTION_NAMES,
     IdentitySettingsHandler,
     IdentitySettingsOperations,
 )
-from nanobot.webui.settings_contracts import (
+from threadkeep.webui.settings_contracts import (
     SettingsRequest,
     SettingsRouteResult,
     WebUISettingsError,
@@ -239,9 +239,9 @@ def test_list_presets_returns_five_with_content(handler: IdentitySettingsHandler
 @pytest.fixture()
 def real_lifecycle(tmp_path: Path):
     """真实的 MemoryLifecycle，用于验证 write_memory_md 的备份/上限语义。"""
-    from nanobot.memory.database import MemoryDatabase
-    from nanobot.memory.lifecycle import MemoryLifecycle
-    from nanobot.webui.memory_services import MemoryServices
+    from threadkeep.memory.database import MemoryDatabase
+    from threadkeep.memory.lifecycle import MemoryLifecycle
+    from threadkeep.webui.memory_services import MemoryServices
 
     database = MemoryDatabase(tmp_path)
     database.init_schema()
@@ -253,7 +253,7 @@ def test_memory_md_write_through_real_lifecycle_creates_backup(
     workspace: Path, real_lifecycle
 ):
     """端到端：identity_write_file -> core-note 记录 + 导出文件（.bak 语义保留）。"""
-    from nanobot.memory.lifecycle import read_core_note
+    from threadkeep.memory.lifecycle import read_core_note
 
     result = identity_api.identity_write_file(
         workspace, "MEMORY.md", "# 手工记忆", lifecycle=real_lifecycle
@@ -266,7 +266,7 @@ def test_memory_md_write_through_real_lifecycle_creates_backup(
 
     memory_file = real_lifecycle.memory_file
     content = memory_file.read_text(encoding="utf-8")
-    assert "zhixu:core-note:begin" in content
+    assert "threadkeep:core-note:begin" in content
     assert "手工记忆" in content
     # 第一次写入前没有旧文件，因此没有备份
     assert not memory_file.with_suffix(".md.bak").exists()
@@ -281,7 +281,7 @@ def test_memory_md_write_through_real_lifecycle_creates_backup(
 
 
 def test_memory_md_over_limit_through_real_lifecycle_is_4xx(workspace: Path, real_lifecycle):
-    from nanobot.memory.lifecycle import MEMORY_MD_MAX_CHARS
+    from threadkeep.memory.lifecycle import MEMORY_MD_MAX_CHARS
 
     operations = IdentitySettingsOperations(
         list_files=partial(identity_api.identity_list_files, workspace),
@@ -387,7 +387,7 @@ def test_write_creates_missing_whitelisted_file(
 
 def test_write_soul_triggers_auto_compile(handler: IdentitySettingsHandler, workspace: Path):
     """保存编译源文件后，runtime 产物应新鲜，无需任何手动编译动作。"""
-    from nanobot.identity.compiler import compiled_status
+    from threadkeep.identity.compiler import compiled_status
 
     assert compiled_status(workspace)["compiled"] is False  # 前置：从未编译
 
@@ -404,7 +404,7 @@ def test_write_soul_triggers_auto_compile(handler: IdentitySettingsHandler, work
 
 def test_write_memory_does_not_compile(handler: IdentitySettingsHandler, workspace: Path):
     """MEMORY.md 走 lifecycle 分支，不是编译源，保存不该触发编译。"""
-    from nanobot.identity.compiler import compiled_status
+    from threadkeep.identity.compiler import compiled_status
 
     handler.handle(
         "identity-write-file",

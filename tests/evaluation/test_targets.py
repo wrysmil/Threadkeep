@@ -11,8 +11,8 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from nanobot.evaluation.repository import EvaluationRepository
-from nanobot.evaluation.schemas import RunCreate
+from threadkeep.evaluation.repository import EvaluationRepository
+from threadkeep.evaluation.schemas import RunCreate
 
 from .conftest import make_case_payload
 
@@ -70,7 +70,7 @@ class _StubRuntime:
 
 def _team_factory(*, status: str = "succeeded", answer: str = "团队结论 alpha", seen=None):
     """隔离团队运行时工厂替身：只回放结论，不触网、不碰日常团队库。"""
-    from nanobot.evaluation.team_runtime import IsolatedTeamRuntime, TeamRunOutcome
+    from threadkeep.evaluation.team_runtime import IsolatedTeamRuntime, TeamRunOutcome
 
     async def turn_runner(*, turn_index, prompt, request):
         if seen is not None:
@@ -157,8 +157,8 @@ def repository(evaluation_repository: EvaluationRepository) -> EvaluationReposit
 def test_create_run_freezes_target_and_timeout(
     repository: EvaluationRepository, tmp_path: Path
 ) -> None:
-    from nanobot.evaluation.services import EvaluationService
     from tests.evaluation.conftest import make_run_payload, make_suite_payload
+    from threadkeep.evaluation.services import EvaluationService
 
     service = EvaluationService(
         repository=repository, data_dir=tmp_path,
@@ -189,8 +189,8 @@ def test_create_run_freezes_target_and_timeout(
 def test_create_run_without_target_keeps_snapshot_shape(
     repository: EvaluationRepository, tmp_path: Path
 ) -> None:
-    from nanobot.evaluation.services import EvaluationService
     from tests.evaluation.conftest import make_run_payload, make_suite_payload
+    from threadkeep.evaluation.services import EvaluationService
 
     service = EvaluationService(repository=repository, data_dir=tmp_path)
     suite = repository.create_suite(make_suite_payload())
@@ -213,13 +213,13 @@ def test_create_run_without_target_keeps_snapshot_shape(
 def test_process_direct_accepts_extra_metadata() -> None:
     import inspect
 
-    from nanobot.agent.loop import AgentLoop
+    from threadkeep.agent.loop import AgentLoop
 
     assert "extra_metadata" in inspect.signature(AgentLoop.process_direct).parameters
 
 
 def test_run_metadata_reaches_process_direct_kwargs() -> None:
-    from nanobot.sdk.runtime import build_process_direct_kwargs
+    from threadkeep.sdk.runtime import build_process_direct_kwargs
 
     kwargs = build_process_direct_kwargs(
         session_key="s", channel="cli", chat_id="c", sender_id="u",
@@ -229,7 +229,7 @@ def test_run_metadata_reaches_process_direct_kwargs() -> None:
 
 
 def test_live_mode_allows_sandbox_tools() -> None:
-    from nanobot.evaluation.schemas import ExecutionConfig
+    from threadkeep.evaluation.schemas import ExecutionConfig
 
     body = ExecutionConfig.model_validate({
         "tool_mode": "live",
@@ -243,7 +243,7 @@ def test_live_mode_refuses_native_shell_tools() -> None:
     """live 模式同样拿不到原生 shell：越权工具在入库前就被拒绝。"""
     from pydantic import ValidationError
 
-    from nanobot.evaluation.schemas import ExecutionConfig
+    from threadkeep.evaluation.schemas import ExecutionConfig
 
     for name in ("exec", "exec_session", "apply_patch"):
         with pytest.raises(ValidationError) as excinfo:
@@ -255,7 +255,7 @@ def test_live_mode_refuses_native_shell_tools() -> None:
 
 
 def test_agent_boot_carries_frozen_target(repository: EvaluationRepository, tmp_path: Path) -> None:
-    from nanobot.evaluation.schemas import AgentWorkerBoot
+    from threadkeep.evaluation.schemas import AgentWorkerBoot
 
     boot = AgentWorkerBoot.model_validate({
         "type": "boot", "protocol_version": 1,
@@ -270,7 +270,7 @@ def test_agent_boot_carries_frozen_target(repository: EvaluationRepository, tmp_
 
 
 def test_materialize_target_files_writes_profile_and_skills(tmp_path: Path) -> None:
-    from nanobot.evaluation.runtime_factory import (
+    from threadkeep.evaluation.runtime_factory import (
         _materialize_target_files,
         attempt_paths,
     )
@@ -322,8 +322,8 @@ def _seed_workspace(tmp_path: Path) -> Path:
 def test_agent_target_freezes_profile_and_skill_files(
     repository: EvaluationRepository, tmp_path: Path
 ) -> None:
-    from nanobot.evaluation.services import EvaluationService
     from tests.evaluation.conftest import make_run_payload, make_suite_payload
+    from threadkeep.evaluation.services import EvaluationService
 
     service = EvaluationService(
         repository=repository, data_dir=tmp_path, workspace=_seed_workspace(tmp_path),
@@ -346,8 +346,8 @@ def test_agent_target_freezes_profile_and_skill_files(
 def test_skill_target_freezes_files_and_missing_skill_fails(
     repository: EvaluationRepository, tmp_path: Path
 ) -> None:
-    from nanobot.evaluation.services import EvaluationService, ServiceError
     from tests.evaluation.conftest import make_run_payload, make_suite_payload
+    from threadkeep.evaluation.services import EvaluationService, ServiceError
 
     service = EvaluationService(
         repository=repository, data_dir=tmp_path, workspace=_seed_workspace(tmp_path),
@@ -382,9 +382,9 @@ def test_agent_target_freezes_builtin_skill_files(
     """选了 builtin 技能的 Agent 档案也能入队：冻结来源必须与 SkillsLoader 同源。"""
     import json as jsonlib
 
-    from nanobot.agent import skills as skills_mod
-    from nanobot.evaluation.services import EvaluationService
     from tests.evaluation.conftest import make_run_payload, make_suite_payload
+    from threadkeep.agent import skills as skills_mod
+    from threadkeep.evaluation.services import EvaluationService
 
     builtin_root = tmp_path / "builtin-skills"
     pack = builtin_root / "pack"
@@ -422,8 +422,8 @@ def test_agent_target_freezes_builtin_skill_files(
 async def test_team_target_runs_through_injected_runner(
     repository: EvaluationRepository, tmp_path: Path
 ) -> None:
-    from nanobot.evaluation.services import EvaluationService
     from tests.evaluation.conftest import make_run_payload, make_suite_payload
+    from threadkeep.evaluation.services import EvaluationService
 
     calls: list[tuple[int, str]] = []
 
@@ -455,8 +455,8 @@ async def test_team_target_partial_run_is_submitted_as_succeeded(
     repository: EvaluationRepository, tmp_path: Path
 ) -> None:
     """团队 ``partial`` 是终结状态：执行按成功提交，停止原因如实保留。"""
-    from nanobot.evaluation.services import EvaluationService
     from tests.evaluation.conftest import make_run_payload, make_suite_payload
+    from threadkeep.evaluation.services import EvaluationService
 
     service = EvaluationService(
         repository=repository, data_dir=tmp_path,
@@ -484,8 +484,8 @@ async def test_team_target_non_terminal_status_fails_instead_of_conflicting(
     repository: EvaluationRepository, tmp_path: Path
 ) -> None:
     """runner 返回仍 running 时按执行失败收口，不能把非法状态交给 finish_attempt。"""
-    from nanobot.evaluation.services import EvaluationService
     from tests.evaluation.conftest import make_run_payload, make_suite_payload
+    from threadkeep.evaluation.services import EvaluationService
 
     service = EvaluationService(
         repository=repository, data_dir=tmp_path,
@@ -512,8 +512,8 @@ async def test_team_target_non_terminal_status_fails_instead_of_conflicting(
 async def test_team_target_without_runner_fails_setup(
     repository: EvaluationRepository, tmp_path: Path
 ) -> None:
-    from nanobot.evaluation.services import EvaluationService
     from tests.evaluation.conftest import make_run_payload, make_suite_payload
+    from threadkeep.evaluation.services import EvaluationService
 
     service = EvaluationService(
         repository=repository, data_dir=tmp_path,
@@ -545,8 +545,8 @@ async def test_shared_host_team_runner_is_not_used_as_fallback(
     """
     from typing import Any
 
-    from nanobot.evaluation.services import EvaluationService
     from tests.evaluation.conftest import make_run_payload, make_suite_payload
+    from threadkeep.evaluation.services import EvaluationService
 
     called: list[dict[str, Any]] = []
 

@@ -14,19 +14,18 @@ HTTP 层要验的是「投影形状」，不是检索质量（那是 runner 与 
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 from typing import Any
 
 import pytest
 from aiohttp.test_utils import TestClient, TestServer
 
-from nanobot.evaluation.knowledge.metrics import METRIC_IDS, aggregate_metrics, case_score
-from nanobot.evaluation.knowledge.routes import (
+from threadkeep.evaluation.knowledge.metrics import METRIC_IDS, aggregate_metrics, case_score
+from threadkeep.evaluation.knowledge.routes import (
     KNOWLEDGE_API_PREFIX,
     knowledge_route_defs,
 )
-from nanobot.evaluation.server import API_PREFIX, _routes
+from threadkeep.evaluation.server import API_PREFIX, _routes
 
 PREFIX = "/api/eval/v1"
 PASSPHRASE = "correct-horse-battery-staple"
@@ -118,7 +117,7 @@ def test_knowledge_handlers_are_real_implementations() -> None:
         assert callable(handler), route.path
         assert getattr(handler, "__name__", "") != "_placeholder", route.path
         assert getattr(handler, "__module__", "") == (
-            "nanobot.evaluation.knowledge.routes"
+            "threadkeep.evaluation.knowledge.routes"
         ), route.path
 
 
@@ -136,12 +135,12 @@ def _build_app(
     *,
     allowed_origins: frozenset[str] = frozenset(),
 ) -> Any:
-    from nanobot.evaluation.auth import AuthConfig
-    from nanobot.evaluation.database import EvaluationDatabase
-    from nanobot.evaluation.repository import EvaluationRepository
-    from nanobot.evaluation.scheduler import SchedulerConfig
-    from nanobot.evaluation.server import create_app
-    from nanobot.evaluation.services import EvaluationService
+    from threadkeep.evaluation.auth import AuthConfig
+    from threadkeep.evaluation.database import EvaluationDatabase
+    from threadkeep.evaluation.repository import EvaluationRepository
+    from threadkeep.evaluation.scheduler import SchedulerConfig
+    from threadkeep.evaluation.server import create_app
+    from threadkeep.evaluation.services import EvaluationService
 
     root = tmp_path / "evaluation"
     root.mkdir(parents=True, exist_ok=True)
@@ -556,7 +555,7 @@ def test_service_context_accepts_optional_config() -> None:
     """``config`` 可选且默认 None：既有调用方行为不变。"""
     import inspect
 
-    from nanobot.evaluation.server import ServiceContext
+    from threadkeep.evaluation.server import ServiceContext
 
     signature = inspect.signature(ServiceContext.__init__)
     assert "config" in signature.parameters
@@ -567,7 +566,7 @@ def test_create_app_and_create_eval_app_accept_optional_config() -> None:
     """两个装配入口都要能透传 config，且默认 None。"""
     import inspect
 
-    from nanobot.evaluation.server import create_app, create_eval_app
+    from threadkeep.evaluation.server import create_app, create_eval_app
 
     for factory in (create_app, create_eval_app):
         parameter = inspect.signature(factory).parameters["config"]
@@ -576,7 +575,7 @@ def test_create_app_and_create_eval_app_accept_optional_config() -> None:
 
 def test_create_eval_app_threads_config_into_service_context(tmp_path: Any) -> None:
     """``create_eval_app(config=...)`` 之后 config 挂在 ServiceContext 上。"""
-    from nanobot.evaluation.server import create_eval_app
+    from threadkeep.evaluation.server import create_eval_app
 
     sentinel = object()
     app = create_eval_app(
@@ -590,7 +589,7 @@ def test_create_eval_app_threads_config_into_service_context(tmp_path: Any) -> N
 
 def test_create_eval_app_defaults_config_to_none(tmp_path: Any) -> None:
     """默认不传 config 时为 None——既有调用方不受影响。"""
-    from nanobot.evaluation.server import create_eval_app
+    from threadkeep.evaluation.server import create_eval_app
 
     app = create_eval_app(
         data_dir=tmp_path / "evaluation",
@@ -605,8 +604,8 @@ def test_create_eval_app_defaults_config_to_none(tmp_path: Any) -> None:
 
 def test_knowledge_error_codes_are_registered() -> None:
     """知识专项的错误码必须在白名单里——否则 404/409 会退化成 500。"""
-    from nanobot.evaluation.errors import ERROR_STATUS, code_from_exception, status_for
-    from nanobot.evaluation.knowledge.repository import KnowledgeEvalError
+    from threadkeep.evaluation.errors import ERROR_STATUS, code_from_exception, status_for
+    from threadkeep.evaluation.knowledge.repository import KnowledgeEvalError
 
     expected = {
         "KNOWLEDGE_DATASET_NOT_FOUND": 404,

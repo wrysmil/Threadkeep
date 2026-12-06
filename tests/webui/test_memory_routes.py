@@ -16,16 +16,16 @@ from typing import Any
 
 import pytest
 
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.models import Episode, EpisodeOutcome, EpisodeSource
-from nanobot.memory.repository import add_episode
-from nanobot.webui import memory_api
-from nanobot.webui.memory_routes import (
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.models import Episode, EpisodeOutcome, EpisodeSource
+from threadkeep.memory.repository import add_episode
+from threadkeep.webui import memory_api
+from threadkeep.webui.memory_routes import (
     MemorySettingsHandler,
     MemorySettingsOperations,
 )
-from nanobot.webui.memory_services import MemoryServices
-from nanobot.webui.settings_contracts import SettingsRequest, SettingsRouteResult
+from threadkeep.webui.memory_services import MemoryServices
+from threadkeep.webui.settings_contracts import SettingsRequest, SettingsRouteResult
 
 
 @pytest.fixture

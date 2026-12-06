@@ -1,15 +1,13 @@
 """Tests for memory dataclass models."""
 
-import pytest
 
-from nanobot.memory.models import (
+from threadkeep.memory.models import (
+    Episode,
     EpisodeOutcome,
-    EpisodeSource,
     Memory,
     MemoryPriority,
     MemoryType,
     ScratchpadEntry,
-    Episode,
 )
 
 

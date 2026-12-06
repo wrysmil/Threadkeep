@@ -15,7 +15,7 @@ from typing import Any
 
 import pytest
 
-from nanobot.evaluation.evidence import (
+from threadkeep.evaluation.evidence import (
     ARTIFACT_NOT_REGISTERED,
     AttemptEvidence,
     EvidenceArtifact,
@@ -24,8 +24,8 @@ from nanobot.evaluation.evidence import (
     build_attempt_evidence,
     tool_calls_from_events,
 )
-from nanobot.evaluation.schemas import ExecutionStatus, TraceEvent
-from nanobot.evaluation.validation import PATH_OUTSIDE_ROOT
+from threadkeep.evaluation.schemas import ExecutionStatus, TraceEvent
+from threadkeep.evaluation.validation import PATH_OUTSIDE_ROOT
 
 
 def make_event(

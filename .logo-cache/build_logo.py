@@ -15,10 +15,10 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-SOURCE = Path("/Users/mima0000/Documents/学习-001/do-project/zhixu/.logo-cache/zhixu-source.png")
-WEBUI_BRAND = Path("/Users/mima0000/Documents/学习-001/do-project/zhixu/webui/public/brand")
-DIST_BRAND = Path("/Users/mima0000/Documents/学习-001/do-project/zhixu/nanobot/web/dist/brand")
-DESKTOP_ICON = Path("/Users/mima0000/Documents/学习-001/do-project/zhixu/desktop/assets/icon.png")
+SOURCE = Path("/Users/mima0000/Documents/学习-001/do-project/threadkeep/.logo-cache/threadkeep-source.png")
+WEBUI_BRAND = Path("/Users/mima0000/Documents/学习-001/do-project/threadkeep/webui/public/brand")
+DIST_BRAND = Path("/Users/mima0000/Documents/学习-001/do-project/threadkeep/threadkeep/web/dist/brand")
+DESKTOP_ICON = Path("/Users/mima0000/Documents/学习-001/do-project/threadkeep/desktop/assets/icon.png")
 
 TARGET_DIRS = [WEBUI_BRAND, DIST_BRAND]
 
@@ -127,8 +127,8 @@ def main() -> None:
 
     for d in TARGET_DIRS:
         d.mkdir(parents=True, exist_ok=True)
-        main_png.save(d / "zhixu-logo.png", format="PNG", optimize=True)
-    print(f"  wrote zhixu-logo.png (1254x1254)")
+        main_png.save(d / "threadkeep-logo.png", format="PNG", optimize=True)
+    print(f"  wrote threadkeep-logo.png (1254x1254)")
 
     for d in TARGET_DIRS:
         d.mkdir(parents=True, exist_ok=True)

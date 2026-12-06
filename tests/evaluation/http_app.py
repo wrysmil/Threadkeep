@@ -13,12 +13,12 @@ from typing import Any
 from aiohttp import web
 from aiohttp.test_utils import TestClient
 
-from nanobot.evaluation.auth import AuthConfig
-from nanobot.evaluation.repository import EvaluationRepository
-from nanobot.evaluation.scheduler import SchedulerConfig
-from nanobot.evaluation.schemas import RunCreate
-from nanobot.evaluation.server import API_PREFIX, create_app
-from nanobot.evaluation.services import EvaluationService, Profile
+from threadkeep.evaluation.auth import AuthConfig
+from threadkeep.evaluation.repository import EvaluationRepository
+from threadkeep.evaluation.scheduler import SchedulerConfig
+from threadkeep.evaluation.schemas import RunCreate
+from threadkeep.evaluation.server import API_PREFIX, create_app
+from threadkeep.evaluation.services import EvaluationService, Profile
 
 from .conftest import make_case_payload, make_run_payload, make_suite_payload
 

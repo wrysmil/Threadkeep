@@ -13,7 +13,7 @@ from __future__ import annotations
 import uuid
 from typing import Any
 
-from nanobot.evaluation.judge_materials import (
+from threadkeep.evaluation.judge_materials import (
     ARTIFACT_BODY_BYTES,
     TOTAL_BUDGET_BYTES,
     build_materials,
@@ -114,7 +114,7 @@ def test_separator_injection_does_not_change_structure() -> None:
 
 
 def test_references_list_includes_trace_and_final() -> None:
-    from nanobot.evaluation.schemas import TraceEvent
+    from threadkeep.evaluation.schemas import TraceEvent
 
     attempt_id = uuid.uuid4()
     evidence = FakeAttemptEvidence(

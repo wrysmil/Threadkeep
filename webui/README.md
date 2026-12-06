@@ -1,6 +1,6 @@
-# nanobot WebUI Source
+# threadkeep WebUI Source
 
-This directory contains the React/TypeScript source for the nanobot WebUI. If
+This directory contains the React/TypeScript source for the threadkeep WebUI. If
 you installed `nanobot-ai` from PyPI and only want to use the bundled browser UI,
 read the user guide in [`docs/webui.md`](../docs/webui.md). You do not need
 Node.js, Bun, Vite, or anything in this directory unless you are changing the
@@ -25,12 +25,12 @@ reads session metadata from the embedded REST surface on the same port.
 
 ```text
 webui/                 source tree (this directory)
-nanobot/web/dist/      build output served by the gateway
+threadkeep/web/dist/      build output served by the gateway
 ```
 
 ## Develop the WebUI (Vite HMR)
 
-### 1. Install nanobot from source
+### 1. Install threadkeep from source
 
 From the repository root:
 
@@ -45,7 +45,7 @@ python -m pip install -e .
 From the repository root:
 
 ```bash
-nanobot webui --dev
+threadkeep webui --dev
 ```
 
 The command safely prepares the local WebSocket channel, starts both the gateway and Vite,
@@ -61,7 +61,7 @@ The two-terminal workflow remains available when you want to manage each process
 
 ### 1. Enable the WebSocket channel
 
-In `~/.nanobot/config.json`, merge:
+In `~/.threadkeep/config.json`, merge:
 
 ```json
 { "channels": { "websocket": { "enabled": true } } }
@@ -72,7 +72,7 @@ In `~/.nanobot/config.json`, merge:
 In one terminal:
 
 ```bash
-nanobot gateway
+threadkeep gateway
 ```
 
 ### 3. Start the WebUI dev server
@@ -92,7 +92,7 @@ By default the dev server proxies `/api`, `/webui`, `/auth`, and WebSocket traff
 If your gateway listens on a non-default port, point the dev server at it:
 
 ```bash
-NANOBOT_API_URL=http://127.0.0.1:9000 bun run dev
+THREADKEEP_API_URL=http://127.0.0.1:9000 bun run dev
 ```
 
 ## Build for packaged runtime
@@ -103,7 +103,7 @@ If you want to preview the production bundle locally without rebuilding the whee
 
 ```bash
 cd webui
-bun run build          # writes to ../nanobot/web/dist
+bun run build          # writes to ../threadkeep/web/dist
 ```
 
 The gateway picks up the new bundle on the next restart.

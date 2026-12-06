@@ -22,24 +22,24 @@ import pytest
 from websockets.datastructures import Headers
 from websockets.http11 import Response
 
-from nanobot.webui import settings_routes, writing_routes
-from nanobot.webui.gateway_services import build_gateway_services, build_writing_operations
-from nanobot.webui.http_utils import http_json_response
-from nanobot.webui.settings_contracts import SettingsRequest
-from nanobot.webui.settings_routes import (
+from threadkeep.webui import settings_routes, writing_routes
+from threadkeep.webui.gateway_services import build_gateway_services, build_writing_operations
+from threadkeep.webui.http_utils import http_json_response
+from threadkeep.webui.settings_contracts import SettingsRequest
+from threadkeep.webui.settings_routes import (
     _SETTINGS_MUTATION_PATHS,
     _SYSTEM_ROUTES,
     _WRITING_MUTATION_PATHS,
     WebUISettingsRouter,
     _null_writing_operations,
 )
-from nanobot.webui.settings_services import WebUISettingsServices
-from nanobot.webui.writing_routes import (
+from threadkeep.webui.settings_services import WebUISettingsServices
+from threadkeep.webui.writing_routes import (
     WRITING_ACTION_NAMES,
     WritingSettingsHandler,
     WritingSettingsOperations,
 )
-from nanobot.webui.ws_http import _WEBUI_MUTATION_PATHS, GatewayHTTPHandler
+from threadkeep.webui.ws_http import _WEBUI_MUTATION_PATHS, GatewayHTTPHandler
 
 # 契约 §4/§5：读走 HTTP GET，写走 WS mutation，路径与 action 逐字固定。
 EXPECTED_READ_ROUTES = {
@@ -262,9 +262,9 @@ def _get(path: str) -> SimpleNamespace:
 
 def _mutation_request(path: str, payload: dict[str, Any]) -> SimpleNamespace:
     request = _get(path)
-    request._nanobot_webui_mutation_request = True
-    request._nanobot_webui_mutation_payload = payload
-    request._nanobot_trusted_proxy_authenticated = True
+    request._threadkeep_webui_mutation_request = True
+    request._threadkeep_webui_mutation_payload = payload
+    request._threadkeep_trusted_proxy_authenticated = True
     return request
 
 
@@ -413,9 +413,9 @@ def test_collab_actions_are_registered_in_all_three_tables(tmp_path: Path) -> No
     协作域自己的逐条断言在 ``test_writing_collab_wiring.py``；这里只做「没被
     新增文件绕开既有三表」的回归锁。
     """
-    from nanobot.webui import writing_collab_routes
-    from nanobot.webui.gateway_services import build_writing_collab_operations
-    from nanobot.webui.settings_routes import _WRITING_COLLAB_MUTATION_PATHS
+    from threadkeep.webui import writing_collab_routes
+    from threadkeep.webui.gateway_services import build_writing_collab_operations
+    from threadkeep.webui.settings_routes import _WRITING_COLLAB_MUTATION_PATHS
 
     read_routes = {
         "/api/writing/collab": "writing.collab.get",
@@ -456,7 +456,7 @@ def test_collab_actions_are_registered_in_all_three_tables(tmp_path: Path) -> No
 @pytest.mark.asyncio
 async def test_router_serves_collab_reads_and_blocks_collab_writes(tmp_path: Path) -> None:
     """协作读走认证 HTTP GET；协作写 HTTP 直连 405（契约 §3）。"""
-    from nanobot.webui.gateway_services import build_writing_collab_operations
+    from threadkeep.webui.gateway_services import build_writing_collab_operations
 
     router = WebUISettingsRouter(
         settings=WebUISettingsServices.create(tmp_path / "config.json"),
@@ -487,8 +487,8 @@ def test_gateway_seeds_builtin_writing_team(tmp_path: Path, monkeypatch) -> None
     """网关装配即播种内置创作团队；再次播种幂等，不会生成第二个同名团队。"""
     from unittest.mock import MagicMock
 
-    from nanobot.channels.websocket.runtime import WebSocketConfig
-    from nanobot.webui.gateway_services import seed_writing_team
+    from threadkeep.channels.websocket.runtime import WebSocketConfig
+    from threadkeep.webui.gateway_services import seed_writing_team
 
     monkeypatch.setenv("HOME", str(tmp_path))
     services = build_gateway_services(

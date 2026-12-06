@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "@zhixu/tui",
+      "name": "@threadkeep/tui",
       "dependencies": {
         "@opentui/core": "0.5.10",
       },

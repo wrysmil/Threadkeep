@@ -14,7 +14,7 @@ from typing import Any
 
 import pytest
 
-from nanobot.evaluation.reports import (
+from threadkeep.evaluation.reports import (
     aggregate_run,
     baseline_key,
     export_run_csv,
@@ -520,7 +520,7 @@ def test_summary_html_escapes_special_characters() -> None:
 
 
 def test_normalize_nested_attempt_metrics() -> None:
-    from nanobot.evaluation import reports
+    from threadkeep.evaluation import reports
 
     row = {
         "id": "attempt-1",

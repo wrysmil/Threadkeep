@@ -27,32 +27,32 @@ from typing import Any
 import pytest
 from aiohttp.test_utils import TestClient, TestServer
 
-from nanobot.evaluation.auth import AuthConfig
-from nanobot.evaluation.controlled_provider import ControlledProvider, ScriptStep
-from nanobot.evaluation.database import EvaluationDatabase
-from nanobot.evaluation.memory.comparisons import compare_memory_experiments
-from nanobot.evaluation.memory.experiments import (
+from threadkeep.evaluation.auth import AuthConfig
+from threadkeep.evaluation.controlled_provider import ControlledProvider, ScriptStep
+from threadkeep.evaluation.database import EvaluationDatabase
+from threadkeep.evaluation.memory.comparisons import compare_memory_experiments
+from threadkeep.evaluation.memory.experiments import (
     MemoryBudgetExceeded,
     MemoryExperimentCoordinator,
     plan_batches,
 )
-from nanobot.evaluation.memory.grading import default_grading_policy, grade_memory_trial
-from nanobot.evaluation.memory.models import (
+from threadkeep.evaluation.memory.grading import default_grading_policy, grade_memory_trial
+from threadkeep.evaluation.memory.models import (
     MemoryCapabilities,
     MemoryCapability,
     MemoryExecutionInput,
     MemoryFact,
     MemoryScenario,
 )
-from nanobot.evaluation.memory.report import render_memory_comparison_report
-from nanobot.evaluation.memory.runner import execution_fields, run_memory_scenario
-from nanobot.evaluation.memory.worker_bridge import ZhixuWorkerObserver
-from nanobot.evaluation.memory.zhixu_adapter import ZhixuMemoryAdapter
-from nanobot.evaluation.repository import EvaluationRepository
-from nanobot.evaluation.scheduler import SchedulerConfig
-from nanobot.evaluation.server import API_PREFIX, create_app
-from nanobot.evaluation.services import EvaluationService, Profile
-from nanobot.providers.base import GenerationSettings
+from threadkeep.evaluation.memory.report import render_memory_comparison_report
+from threadkeep.evaluation.memory.runner import execution_fields, run_memory_scenario
+from threadkeep.evaluation.memory.threadkeep_adapter import ThreadkeepMemoryAdapter
+from threadkeep.evaluation.memory.worker_bridge import ThreadkeepWorkerObserver
+from threadkeep.evaluation.repository import EvaluationRepository
+from threadkeep.evaluation.scheduler import SchedulerConfig
+from threadkeep.evaluation.server import API_PREFIX, create_app
+from threadkeep.evaluation.services import EvaluationService, Profile
+from threadkeep.providers.base import GenerationSettings
 
 from .http_app import PASSPHRASE, csrf_headers, login
 from .memory_fixtures import make_memory_candidate, make_memory_dataset_payload
@@ -708,7 +708,7 @@ async def test_core_120_by_3_batches_and_group_budget(tmp_path: Path) -> None:
 # ====================================================================== 四种故障
 
 
-class _AnswerParserObserver(ZhixuWorkerObserver):
+class _AnswerParserObserver(ThreadkeepWorkerObserver):
     """固定词表回答解析器（真实解析器的替身）。
 
     真实后端会把回答解析成原子事实；这里用「回答里出现哪个已知值」的确定性
@@ -728,7 +728,7 @@ class _AnswerParserObserver(ZhixuWorkerObserver):
 class _FaultAdapter:
     """在状态机接缝注入受控故障；其余调用原样转发给真实 adapter。"""
 
-    def __init__(self, inner: ZhixuMemoryAdapter, fault: str) -> None:
+    def __init__(self, inner: ThreadkeepMemoryAdapter, fault: str) -> None:
         self.inner = inner
         self.fault = fault
 
@@ -779,7 +779,7 @@ async def _run_fault_trial(root: Path, fault: str, *, track: str) -> Any:
         model=provider.model,
         generation=GenerationSettings(),
     )
-    adapter = ZhixuMemoryAdapter(
+    adapter = ThreadkeepMemoryAdapter(
         trial_root=root / "trials" / f"{track}-{fault}",
         scope=scenario.scope,
         runtime=runtime,

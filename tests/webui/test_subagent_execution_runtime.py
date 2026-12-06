@@ -6,18 +6,18 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from nanobot.agent.hook import AgentHook, AgentHookContext
-from nanobot.agent.runner import AgentRunResult
-from nanobot.agent.subagent import SubagentExecutionResult, SubagentManager
-from nanobot.agent.tools.context import RequestContext, request_context
-from nanobot.agent.tools.execution import execute_tool_calls
-from nanobot.agent.tools.registry import ToolRegistry
-from nanobot.agent.tools.spawn import SpawnTool
-from nanobot.agents.runtime import AgentProfileRuntime
-from nanobot.bus.queue import MessageBus
-from nanobot.providers.base import GenerationSettings, LLMProvider, LLMResponse, ToolCallRequest
-from nanobot.subagent_executions import ExecutionRepository
-from nanobot.utils.llm_runtime import LLMRuntime
+from threadkeep.agent.hook import AgentHook, AgentHookContext
+from threadkeep.agent.runner import AgentRunResult
+from threadkeep.agent.subagent import SubagentExecutionResult, SubagentManager
+from threadkeep.agent.tools.context import RequestContext, request_context
+from threadkeep.agent.tools.execution import execute_tool_calls
+from threadkeep.agent.tools.registry import ToolRegistry
+from threadkeep.agent.tools.spawn import SpawnTool
+from threadkeep.agents.runtime import AgentProfileRuntime
+from threadkeep.bus.queue import MessageBus
+from threadkeep.providers.base import GenerationSettings, LLMProvider, LLMResponse, ToolCallRequest
+from threadkeep.subagent_executions import ExecutionRepository
+from threadkeep.utils.llm_runtime import LLMRuntime
 
 
 def runtime():

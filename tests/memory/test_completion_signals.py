@@ -19,9 +19,9 @@ from typing import Any
 
 import pytest
 
-from nanobot.agent.hook import AgentRunHookContext
-from nanobot.agent.hooks.memory_extraction import MemoryExtractionHook
-from nanobot.memory.signals import (
+from threadkeep.agent.hook import AgentRunHookContext
+from threadkeep.agent.hooks.memory_extraction import MemoryExtractionHook
+from threadkeep.memory.signals import (
     IDLE_EXTRACTION_OP_ID,
     STATUS_CANCELLED,
     STATUS_COMPLETED,

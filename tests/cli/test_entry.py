@@ -3,8 +3,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-from nanobot.cli import entry
-from nanobot.cli.entry import _agent_invocation_args, _native_tui_candidate
+from threadkeep.cli import entry
+from threadkeep.cli.entry import _agent_invocation_args, _native_tui_candidate
 
 
 def test_root_command_routes_to_agent_without_copying_agent_options() -> None:
@@ -32,15 +32,15 @@ def test_root_shell_completion_keeps_root_subcommands() -> None:
     env = os.environ.copy()
     env.update(
         {
-            "_NANOBOT_COMPLETE": "complete_bash",
-            "COMP_WORDS": "nanobot ",
+            "_THREADKEEP_COMPLETE": "complete_bash",
+            "COMP_WORDS": "threadkeep ",
             "COMP_CWORD": "1",
         }
     )
     script = (
         "import sys; "
-        "from nanobot.cli.entry import main; "
-        "sys.argv = ['nanobot']; "
+        "from threadkeep.cli.entry import main; "
+        "sys.argv = ['threadkeep']; "
         "main()"
     )
 
@@ -60,7 +60,7 @@ def test_root_shell_completion_keeps_root_subcommands() -> None:
 
 def test_root_alias_dispatches_the_shared_agent_command(monkeypatch) -> None:
     calls: dict[str, object] = {}
-    monkeypatch.setattr(entry.sys, "argv", ["nanobot", "-m", "hello"])
+    monkeypatch.setattr(entry.sys, "argv", ["threadkeep", "-m", "hello"])
     monkeypatch.setattr(
         entry,
         "set_cli_process_identity",
@@ -78,7 +78,7 @@ def test_root_alias_dispatches_the_shared_agent_command(monkeypatch) -> None:
     assert calls == {
         "identity": ["agent", "-m", "hello"],
         "args": ["-m", "hello"],
-        "prog_name": "nanobot",
+        "prog_name": "threadkeep",
     }
 
 

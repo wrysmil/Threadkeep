@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from nanobot.agents.models import (
+from threadkeep.agents.models import (
     NAME_MAX_LENGTH,
     PROMPT_MAX_LENGTH,
     AgentCategory,

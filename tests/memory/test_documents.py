@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from nanobot.memory import documents as repo
-from nanobot.memory.database import MemoryDatabase
+from threadkeep.memory import documents as repo
+from threadkeep.memory.database import MemoryDatabase
 
 
 @pytest.fixture

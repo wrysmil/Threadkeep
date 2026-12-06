@@ -19,7 +19,7 @@ import {
 } from "@opentui/core"
 
 import {
-  ZhixuClient,
+  ThreadkeepClient,
   connectionEndpoint,
   fetchAvailableSkills,
   fetchGatewayHealth,
@@ -184,7 +184,7 @@ const LIGHT: Palette = {
   cool: "#0F766E",
 }
 
-const COMPOSER_PLACEHOLDER = "Ask nanobot anything"
+const COMPOSER_PLACEHOLDER = "Ask threadkeep anything"
 const ACTIVE_COMPOSER_PLACEHOLDER = "Enter send now · Tab send next"
 const COMPACT_ACTIVE_COMPOSER_PLACEHOLDER = "Enter now · Tab next"
 const IMAGE_PLACEHOLDER_STYLE = "image.placeholder"
@@ -397,9 +397,9 @@ function connectionStatusText(
   if (status === "unavailable") {
     return info?.health === "degraded"
       ? "Still getting ready…"
-      : "Zhixu is taking longer to respond…"
+      : "Threadkeep is taking longer to respond…"
   }
-  if (status === "error") return "Zhixu unavailable · restart nanobot"
+  if (status === "error") return "Threadkeep unavailable · restart threadkeep"
   return "Session ended"
 }
 
@@ -444,7 +444,7 @@ export function retryStatusLine(status: RenderedRetryStatus, nowMs = Date.now())
 
 export function sessionExitMessage(chatId: string): string {
   const sessionId = `websocket:${chatId}`
-  return `Resume with: nanobot agent --session ${sessionId}\n`
+  return `Resume with: threadkeep agent --session ${sessionId}\n`
 }
 
 async function copyWithSystemClipboard(text: string): Promise<void> {
@@ -466,7 +466,7 @@ async function copyWithSystemClipboard(text: string): Promise<void> {
   throw new Error("no clipboard provider available")
 }
 
-export class ZhixuTui {
+export class ThreadkeepTui {
   private readonly renderer: CliRenderer
   private readonly transcript: Transcript
   private readonly commandMenu: CommandMenu
@@ -614,7 +614,7 @@ export class ZhixuTui {
         onDismiss: () => void this.updateRecovery("dismiss"),
       },
     )
-    this.client = client || new ZhixuClient({
+    this.client = client || new ThreadkeepClient({
       ...(options.bootstrapUrl
         ? {
             resolveConnection: () => fetchGatewayConnection(
@@ -649,7 +649,7 @@ export class ZhixuTui {
     // only colors occupied cells and turns long output into dark strips.
     this.renderer.setBackgroundColor(RGBA.defaultBackground())
     this.shell = new BoxRenderable(renderer, {
-      id: "nanobot-tui-footer",
+      id: "threadkeep-tui-footer",
       width: "100%",
       height: "100%",
       paddingLeft: 1,
@@ -681,7 +681,7 @@ export class ZhixuTui {
       },
     })
     this.title = new BoxRenderable(renderer, {
-      id: "nanobot-tui-title",
+      id: "threadkeep-tui-title",
       width: "100%",
       height: 1,
       flexShrink: 0,
@@ -726,7 +726,7 @@ export class ZhixuTui {
     this.title.add(this.runtimeControls.contextText)
     const composerSurface = this.composerSurface()
     this.composerFrame = new BoxRenderable(renderer, {
-      id: "nanobot-tui-composer-frame",
+      id: "threadkeep-tui-composer-frame",
       width: "100%",
       minHeight: 1,
       flexShrink: 0,
@@ -737,7 +737,7 @@ export class ZhixuTui {
       backgroundColor: composerSurface,
     })
     this.composer = new TextareaRenderable(renderer, {
-      id: "nanobot-tui-composer",
+      id: "threadkeep-tui-composer",
       width: "100%",
       minHeight: 1,
       maxHeight: 8,
@@ -780,7 +780,7 @@ export class ZhixuTui {
       },
     })
     this.status = new TextRenderable(renderer, {
-      id: "nanobot-tui-status",
+      id: "threadkeep-tui-status",
       content: "Getting ready…",
       fg: this.palette.muted,
       height: 1,
@@ -791,7 +791,7 @@ export class ZhixuTui {
       selectable: false,
     })
     this.meta = new TextRenderable(renderer, {
-      id: "nanobot-tui-meta",
+      id: "threadkeep-tui-meta",
       content: "",
       fg: this.palette.faint,
       height: 1,
@@ -801,7 +801,7 @@ export class ZhixuTui {
     })
 
     const statusRow = new BoxRenderable(renderer, {
-      id: "nanobot-tui-status-row",
+      id: "threadkeep-tui-status-row",
       width: "100%",
       height: 1,
       flexShrink: 0,
@@ -839,7 +839,7 @@ export class ZhixuTui {
     this.transcript.header(options)
   }
 
-  static async create(options: AppOptions): Promise<ZhixuTui> {
+  static async create(options: AppOptions): Promise<ThreadkeepTui> {
     configureOpenTuiEnvironment()
     const host = createTuiHost()
     const renderer = await createCliRenderer({
@@ -850,7 +850,7 @@ export class ZhixuTui {
       externalOutputMode: "passthrough",
       consoleMode: "disabled",
     })
-    return ZhixuTui.mount(renderer, options, undefined, undefined, host)
+    return ThreadkeepTui.mount(renderer, options, undefined, undefined, host)
   }
 
   static mount(
@@ -860,8 +860,8 @@ export class ZhixuTui {
     treeSitterClient?: TreeSitterClient,
     host?: TuiHost,
     clipboardImageReader?: ClipboardImageReader,
-  ): ZhixuTui {
-    return new ZhixuTui(
+  ): ThreadkeepTui {
+    return new ThreadkeepTui(
       renderer,
       options,
       client,

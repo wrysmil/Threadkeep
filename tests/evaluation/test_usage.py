@@ -12,14 +12,14 @@ from typing import cast
 
 import pytest
 
-from nanobot.evaluation.schemas import UsageAggregate
-from nanobot.evaluation.usage import (
+from threadkeep.evaluation.schemas import UsageAggregate
+from threadkeep.evaluation.usage import (
     UsageLedger,
     install_usage_observer,
     make_usage_observer,
 )
-from nanobot.llm_usage.models import LLMCallRecord
-from nanobot.providers.base import LLMUsage
+from threadkeep.llm_usage.models import LLMCallRecord
+from threadkeep.providers.base import LLMUsage
 
 
 def call_record(

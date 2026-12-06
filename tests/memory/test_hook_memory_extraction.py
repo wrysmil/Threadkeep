@@ -18,8 +18,8 @@ from typing import Any
 
 import pytest
 
-from nanobot.agent.hook import AgentRunHookContext, AgentTurnHookContext
-from nanobot.agent.hooks.memory_extraction import (
+from threadkeep.agent.hook import AgentRunHookContext, AgentTurnHookContext
+from threadkeep.agent.hooks.memory_extraction import (
     _PENDING_IDLE_TIMERS,
     MemoryExtractionHook,
     create_memory_extraction_hook_factory,

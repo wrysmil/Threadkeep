@@ -14,10 +14,10 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from nanobot.config.loader import load_config
-from nanobot.config.paths import get_teams_dir
-from nanobot.config.schema import Config
-from nanobot.teams.models import (
+from threadkeep.config.loader import load_config
+from threadkeep.config.paths import get_teams_dir
+from threadkeep.config.schema import Config
+from threadkeep.teams.models import (
     MAX_LAST_ACTION_CHARS,
     MAX_MEMBER_ROLE_CHARS,
     MAX_TASK_ACCEPTANCE_CHARS,
@@ -1099,7 +1099,7 @@ def test_teams_dir_creates_no_directory(tmp_path: Any) -> None:
 
 def test_teams_dir_falls_back_to_default_workspace(tmp_path: Any) -> None:
     path = get_teams_dir()
-    assert path.parent == tmp_path / ".nanobot" / "workspace"
+    assert path.parent == tmp_path / ".threadkeep" / "workspace"
     assert path.name == "teams"
     assert not path.exists()
 

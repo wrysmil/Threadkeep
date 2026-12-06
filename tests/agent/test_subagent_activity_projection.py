@@ -5,8 +5,8 @@ from typing import Any
 
 import pytest
 
-from nanobot.agent.subagent import _ExecutionObservation, _SubagentHook
-from nanobot.subagent_executions import ExecutionRepository
+from threadkeep.agent.subagent import _ExecutionObservation, _SubagentHook
+from threadkeep.subagent_executions import ExecutionRepository
 
 
 def _observation(tmp_path: Path) -> tuple[ExecutionRepository, str, _ExecutionObservation]:

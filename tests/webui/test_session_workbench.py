@@ -11,14 +11,14 @@ import pytest
 from websockets.datastructures import Headers
 from websockets.http11 import Request
 
-from nanobot.agent.tools.context import RequestContext, ToolContext, request_context
-from nanobot.agent.tools.loader import ToolLoader
-from nanobot.config.schema import ToolsConfig
-from nanobot.session.manager import SessionManager
+from threadkeep.agent.tools.context import RequestContext, ToolContext, request_context
+from threadkeep.agent.tools.loader import ToolLoader
+from threadkeep.config.schema import ToolsConfig
+from threadkeep.session.manager import SessionManager
 
 
 def plan_tool(manager):
-    from nanobot.agent.tools.update_plan import UpdatePlanTool
+    from threadkeep.agent.tools.update_plan import UpdatePlanTool
 
     return UpdatePlanTool(manager)
 
@@ -88,7 +88,7 @@ async def test_plan_read_after_reload_does_not_write_or_clear(tmp_path, monkeypa
 
 
 def test_workbench_projects_current_session_memory_and_capabilities(tmp_path):
-    from nanobot.webui.session_workbench import session_workbench_payload
+    from threadkeep.webui.session_workbench import session_workbench_payload
 
     manager = SessionManager(tmp_path)
     session = manager.get_or_create("websocket:a")
@@ -127,7 +127,7 @@ def test_workbench_projects_current_session_memory_and_capabilities(tmp_path):
 
 
 def test_workbench_projects_knowledge_retrieval_and_sources(tmp_path):
-    from nanobot.webui.session_workbench import session_workbench_payload
+    from threadkeep.webui.session_workbench import session_workbench_payload
 
     session = SessionManager(tmp_path).get_or_create("websocket:a")
     search_result = (
@@ -169,7 +169,7 @@ def test_workbench_projects_knowledge_retrieval_and_sources(tmp_path):
 
 
 def test_workbench_knowledge_deduplicates_and_counts_failures(tmp_path):
-    from nanobot.webui.session_workbench import session_workbench_payload
+    from threadkeep.webui.session_workbench import session_workbench_payload
 
     session = SessionManager(tmp_path).get_or_create("websocket:a")
     hit = ('<knowledge_results reason=""><result rank="1" score="0.9" chunk="chunk://c1"'
@@ -194,7 +194,7 @@ def test_workbench_knowledge_deduplicates_and_counts_failures(tmp_path):
 
 
 def test_workbench_unavailable_memory_is_explicit_and_bounded(tmp_path):
-    from nanobot.webui.session_workbench import session_workbench_payload
+    from threadkeep.webui.session_workbench import session_workbench_payload
 
     session = SessionManager(tmp_path).get_or_create("websocket:a")
     session.metadata["goal_state"] = {"objective": "目标", "status": "completed"}
@@ -211,11 +211,11 @@ def test_workbench_unavailable_memory_is_explicit_and_bounded(tmp_path):
 def test_workbench_memory_items_carry_workspace(tmp_path, workspace_id):
     from functools import partial
 
-    from nanobot.memory.models import Episode, Memory, ScratchpadEntry
-    from nanobot.memory.repository import add_episode, add_memory, upsert_scratchpad
-    from nanobot.webui import memory_api
-    from nanobot.webui.memory_services import MemoryServices
-    from nanobot.webui.session_workbench import session_workbench_payload
+    from threadkeep.memory.models import Episode, Memory, ScratchpadEntry
+    from threadkeep.memory.repository import add_episode, add_memory, upsert_scratchpad
+    from threadkeep.webui import memory_api
+    from threadkeep.webui.memory_services import MemoryServices
+    from threadkeep.webui.session_workbench import session_workbench_payload
 
     services = MemoryServices.for_workspace("default", tmp_path)
     with services.database.connect() as conn:
@@ -250,11 +250,11 @@ def test_workbench_lists_memories_extracted_from_current_session(tmp_path):
     """
     from functools import partial
 
-    from nanobot.memory.models import Memory
-    from nanobot.memory.repository import add_memory
-    from nanobot.webui import memory_api
-    from nanobot.webui.memory_services import MemoryServices
-    from nanobot.webui.session_workbench import session_workbench_payload
+    from threadkeep.memory.models import Memory
+    from threadkeep.memory.repository import add_memory
+    from threadkeep.webui import memory_api
+    from threadkeep.webui.memory_services import MemoryServices
+    from threadkeep.webui.session_workbench import session_workbench_payload
 
     services = MemoryServices.for_workspace("default", tmp_path)
     with services.database.connect() as conn:
@@ -296,7 +296,7 @@ def test_workbench_lists_memories_extracted_from_current_session(tmp_path):
 
 
 def test_projection_bounds_historical_records_and_content(tmp_path):
-    from nanobot.webui.session_workbench import session_workbench_payload
+    from threadkeep.webui.session_workbench import session_workbench_payload
 
     session = SessionManager(tmp_path).get_or_create("websocket:a")
     session.metadata["workbench_plan"] = {"steps": [
@@ -315,8 +315,8 @@ def test_projection_bounds_historical_records_and_content(tmp_path):
 
 
 def test_mcp_calls_use_real_sanitized_server_prefix(tmp_path):
-    from nanobot.agent.tools.mcp import _sanitize_mcp_tool_name
-    from nanobot.webui.session_workbench import session_workbench_payload
+    from threadkeep.agent.tools.mcp import _sanitize_mcp_tool_name
+    from threadkeep.webui.session_workbench import session_workbench_payload
 
     session = SessionManager(tmp_path).get_or_create("websocket:a")
     name = "file.server 中文"
@@ -330,7 +330,7 @@ def test_mcp_calls_use_real_sanitized_server_prefix(tmp_path):
 
 @pytest.mark.asyncio
 async def test_workbench_get_auth_namespace_missing_and_real_persisted_plan(tmp_path):
-    from nanobot.webui.ws_http import GatewayHTTPHandler
+    from threadkeep.webui.ws_http import GatewayHTTPHandler
 
     manager = SessionManager(tmp_path)
     session = manager.get_or_create("websocket:a")

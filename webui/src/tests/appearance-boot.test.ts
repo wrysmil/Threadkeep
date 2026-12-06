@@ -80,7 +80,7 @@ describe("appearance before React startup", () => {
     localStorage.setItem("nanobot-webui.theme", "dark");
     boot();
     expect(document.documentElement.classList.contains("dark")).toBe(true);
-    expect(localStorage.getItem("zhixu-webui.theme")).toBe("dark");
+    expect(localStorage.getItem("threadkeep-webui.theme")).toBe("dark");
     expect(localStorage.getItem("nanobot-webui.theme")).toBeNull();
     expect(document.documentElement.style.getPropertyValue("--background")).toBe("220 49% 8%");
   });

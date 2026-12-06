@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 
-from nanobot.memory.retrieval.engine import RetrievalEngine, _time_browse_window
+from threadkeep.memory.retrieval.engine import RetrievalEngine, _time_browse_window
 
 
 def _memory(memory_id: str, content: str, **kw) -> SimpleNamespace:

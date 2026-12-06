@@ -3,7 +3,7 @@ from contextlib import contextmanager
 
 import pytest
 
-from nanobot.knowledge.database import KnowledgeDatabase, KnowledgeSchemaTooNewError
+from threadkeep.knowledge.database import KnowledgeDatabase, KnowledgeSchemaTooNewError
 
 
 @pytest.fixture

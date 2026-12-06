@@ -6,8 +6,8 @@ from typing import Any
 
 import pytest
 
-from nanobot.memory.retrieval.candidate import MemoryHit, RetrievalCandidate
-from nanobot.memory.retrieval.formatter import RetrievalFormatter
+from threadkeep.memory.retrieval.candidate import MemoryHit, RetrievalCandidate
+from threadkeep.memory.retrieval.formatter import RetrievalFormatter
 
 
 def _memory(content: str, type_value: str = "fact") -> Any:
@@ -224,7 +224,7 @@ def test_format_does_not_throw_on_raw_without_type():
 
 def test_format_uses_real_memory_type_value():
     """集成：与 MemoryType 枚举兼容。"""
-    from nanobot.memory.models import Memory, MemoryType
+    from threadkeep.memory.models import Memory, MemoryType
 
     m = Memory(
         id="m-1", content="content",

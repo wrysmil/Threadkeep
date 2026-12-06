@@ -11,17 +11,13 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any
 
-import pytest
 from typer.testing import CliRunner
 
-from nanobot.cli.commands import app
-from nanobot.evaluation.database import EvaluationDatabase
-from nanobot.evaluation.repository import EvaluationRepository
-from nanobot.evaluation.schemas import CaseWrite
-
 from tests.evaluation.conftest import make_case_payload, make_suite_payload
+from threadkeep.cli.commands import app
+from threadkeep.evaluation.database import EvaluationDatabase
+from threadkeep.evaluation.repository import EvaluationRepository
 
 runner = CliRunner()
 

@@ -5,12 +5,12 @@ from pathlib import Path
 
 import pytest
 
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.repository import get_memory
-from nanobot.webui import memory_api
-from nanobot.webui.memory_routes import MemorySettingsHandler, MemorySettingsOperations
-from nanobot.webui.memory_services import MemoryServices
-from nanobot.webui.settings_contracts import SettingsRequest, WebUISettingsError
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.repository import get_memory
+from threadkeep.webui import memory_api
+from threadkeep.webui.memory_routes import MemorySettingsHandler, MemorySettingsOperations
+from threadkeep.webui.memory_services import MemoryServices
+from threadkeep.webui.settings_contracts import SettingsRequest, WebUISettingsError
 
 
 @pytest.fixture
@@ -112,8 +112,8 @@ def test_handler_routes_space_actions(services: MemoryServices) -> None:
 
 
 def _seed_overflow(services: MemoryServices, count: int = 21) -> None:
-    from nanobot.memory.models import Memory, MemoryType
-    from nanobot.memory.repository import add_memory
+    from threadkeep.memory.models import Memory, MemoryType
+    from threadkeep.memory.repository import add_memory
 
     types = (MemoryType.RULE, MemoryType.FACT, MemoryType.PREFERENCE)
     with services.database.connect() as conn:

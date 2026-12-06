@@ -16,15 +16,15 @@ from pathlib import Path
 
 import pytest
 
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.models import Memory, MemoryPriority, MemoryType
-from nanobot.memory.repository import (
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.models import Memory, MemoryPriority, MemoryType
+from threadkeep.memory.repository import (
     ensure_default_space,
     get_memory,
     is_evidence_suppressed,
     list_memories,
 )
-from nanobot.memory.writer import MemoryChange, apply_memory_changes
+from threadkeep.memory.writer import MemoryChange, apply_memory_changes
 
 
 @pytest.fixture

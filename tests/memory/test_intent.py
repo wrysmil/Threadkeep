@@ -4,7 +4,7 @@ import timeit
 
 import pytest
 
-from nanobot.memory.intent import IntentType, classify_intent
+from threadkeep.memory.intent import IntentType, classify_intent
 
 
 class TestClassifyIntent:

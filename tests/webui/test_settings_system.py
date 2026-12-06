@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import pytest
 
-from nanobot.config.schema import Config
-from nanobot.webui.settings_system import (
+from threadkeep.config.schema import Config
+from threadkeep.webui.settings_system import (
     coerce_channel_value,
     system_settings_payload,
     update_agent_system_settings,

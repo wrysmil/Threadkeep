@@ -18,7 +18,7 @@ from typing import Any
 
 import pytest
 
-from nanobot.evaluation.knowledge.repository import (
+from threadkeep.evaluation.knowledge.repository import (
     KnowledgeEvalError,
     KnowledgeEvalRepository,
 )

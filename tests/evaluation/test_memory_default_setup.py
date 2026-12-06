@@ -7,15 +7,15 @@ from typing import Any
 
 from aiohttp.test_utils import TestClient, TestServer
 
-from nanobot.evaluation.database import EvaluationDatabase
-from nanobot.evaluation.memory.models import MemoryCapabilities, MemoryScope
-from nanobot.evaluation.memory.zhixu_adapter import ZhixuMemoryAdapter
-from nanobot.evaluation.repository import EvaluationRepository
-from nanobot.evaluation.runtime_factory import attempt_paths, build_attempt_config
-from nanobot.evaluation.scheduler import Scheduler
-from nanobot.evaluation.schemas import CaseWrite
-from nanobot.evaluation.server import API_PREFIX, create_eval_app
-from nanobot.evaluation.services import EvaluationService, Profile
+from threadkeep.evaluation.database import EvaluationDatabase
+from threadkeep.evaluation.memory.models import MemoryCapabilities, MemoryScope
+from threadkeep.evaluation.memory.threadkeep_adapter import ThreadkeepMemoryAdapter
+from threadkeep.evaluation.repository import EvaluationRepository
+from threadkeep.evaluation.runtime_factory import attempt_paths, build_attempt_config
+from threadkeep.evaluation.scheduler import Scheduler
+from threadkeep.evaluation.schemas import CaseWrite
+from threadkeep.evaluation.server import API_PREFIX, create_eval_app
+from threadkeep.evaluation.services import EvaluationService, Profile
 
 from .http_app import PASSPHRASE, csrf_headers, default_profiles, login
 
@@ -31,7 +31,7 @@ def _service(root: Path, **kwargs: Any) -> EvaluationService:
 
 async def test_default_capabilities_match_actual_worker_adapter(tmp_path: Path) -> None:
     service = _service(tmp_path / "service")
-    adapter = ZhixuMemoryAdapter(
+    adapter = ThreadkeepMemoryAdapter(
         trial_root=tmp_path / "trial",
         scope=MemoryScope(subject_id="test-user", workspace_id="test-workspace"),
         runtime=object(),
@@ -89,7 +89,7 @@ async def test_default_app_can_queue_builtin_smoke_experiment(
                 "dataset_revision_id": revision,
                 "split": "development", "track": "end_to_end",
                 "candidates": [{
-                    "id": "current", "name": "当前模型", "mode": "zhixu",
+                    "id": "current", "name": "当前模型", "mode": "threadkeep",
                     "agent_profile_id": selected.id, "memory_settings": {},
                 }],
                 "repetitions": 1, "model_mode": "real",
@@ -111,7 +111,7 @@ async def test_default_app_can_queue_builtin_smoke_experiment(
         run = context.repository.get_run(experiment["child_runs"][0]["run_id"])
         assert len(run["attempts"]) == 20
         assert run["snapshot"]["agent_profile"]["id"] == selected.id
-        assert run["snapshot"]["memory_experiment"]["candidate"]["mode"] == "zhixu"
+        assert run["snapshot"]["memory_experiment"]["candidate"]["mode"] == "threadkeep"
         attempt = run["attempts"][0]
         paths = attempt_paths(
             attempt_id=attempt["id"], runtime_root=str(tmp_path / "runtime"),

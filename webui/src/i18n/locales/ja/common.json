@@ -7,7 +7,7 @@
     "light": "Light",
     "dark": "Dark",
     "theme": "Theme",
-    "zhixu": "Zhixu",
+    "threadkeep": "Threadkeep",
     "graphite": "Graphite",
     "ocean": "Ocean",
     "sand": "Warm sand",
@@ -338,26 +338,26 @@
     }
   },
   "app": {
-    "brand": "知序",
+    "brand": "Threadkeep",
     "loading": {
-      "connecting": "知序 に接続中…",
-      "boot": "知序 を読み込み中…"
+      "connecting": "Threadkeep に接続中…",
+      "boot": "Threadkeep を読み込み中…"
     },
     "error": {
-      "title": "知序 に接続できませんでした",
-      "gatewayHint": "gateway（`nanobot gateway`）が起動しており、このページが同じマシン上で開かれていることを確認してください。"
+      "title": "Threadkeep に接続できませんでした",
+      "gatewayHint": "gateway（`threadkeep gateway`）が起動しており、このページが同じマシン上で開かれていることを確認してください。"
     },
     "auth": {
       "label": "パスワード",
       "local": "ローカルワークスペース",
-      "title": "知序に接続",
-      "subtitle": "この知序インスタンスはお使いのマシンで動作しています。続行するには WebUI のパスワードを入力してください。",
+      "title": "Threadkeepに接続",
+      "subtitle": "このThreadkeepインスタンスはお使いのマシンで動作しています。続行するには WebUI のパスワードを入力してください。",
       "showPassword": "パスワードを表示",
       "hidePassword": "パスワードを隠す",
       "submit": "接続",
       "required": "パスワードを入力してください。",
       "invalid": "パスワードが正しくありません。もう一度お試しください。",
-      "hint": "パスワード: ~/.nanobot/config.json → channels.websocket.tokenIssueSecret"
+      "hint": "パスワード: ~/.threadkeep/config.json → channels.websocket.tokenIssueSecret"
     },
     "account": {
       "section": "アカウント",
@@ -366,8 +366,8 @@
     },
     "system": {
       "section": "システム",
-      "restartHint": "実行時の変更を適用するには 知序 を再起動します。",
-      "restart": "知序 を再起動",
+      "restartHint": "実行時の変更を適用するには Threadkeep を再起動します。",
+      "restart": "Threadkeep を再起動",
       "restarting": "再起動中...",
       "restartEngine": "エンジンを再起動",
       "restartingEngine": "エンジンを再起動中..."
@@ -376,11 +376,11 @@
       "completed": "{{seconds}} 秒で再起動が完了しました。"
     },
     "documentTitle": {
-      "base": "知序",
-      "chat": "{{title}} · 知序"
+      "base": "Threadkeep",
+      "chat": "{{title}} · Threadkeep"
     },
     "meta": {
-      "description": "知序 Web UI — 知序 ワークスペースと会話します。"
+      "description": "Threadkeep Web UI — Threadkeep ワークスペースと会話します。"
     },
     "pairing": {
       "title": "チャットユーザーをペアリング",
@@ -966,7 +966,7 @@
           "maxTotalCost": "Cost budget (optional)",
           "maxTrials": "Total trial budget",
           "mode.noPersistentMemory": "No persistent memory reference",
-          "mode.zhixu": "Zhixu memory",
+          "mode.threadkeep": "Threadkeep memory",
           "modeHint": "The no-persistent-memory reference is only valid for end-to-end runs; it never ranks extraction algorithms.",
           "modelMode": "Model mode",
           "modelMode.real": "Real model",
@@ -1184,7 +1184,7 @@
       "language": "言語",
       "provider": "プロバイダー",
       "model": "モデル",
-      "restart": "知序 を再起動",
+      "restart": "Threadkeep を再起動",
       "configPath": "設定パス",
       "activePreset": "アクティブなプリセット",
       "gateway": "ゲートウェイ",
@@ -1260,7 +1260,7 @@
       "selectedModelValue": "選択したモデルによって設定されます。",
       "brandLogos": "設定で第三者プロバイダーと CLI のロゴを表示します。",
       "browserNotifications": "このページがバックグラウンドにある場合のみ通知します。既定ではオフです。",
-      "cliAppsCatalog": "知序 がローカルで実行できるアプリ CLI アダプターだけをインストールします。ネイティブアプリは変更しません。",
+      "cliAppsCatalog": "Threadkeep がローカルで実行できるアプリ CLI アダプターだけをインストールします。ネイティブアプリは変更しません。",
       "cliAppsFilter": "アプリ、カテゴリ、機能で検索します。",
       "logs": "ネイティブエンジンのログフォルダーを開きます。",
       "diagnostics": "サポート用の小さなランタイムレポートを書き出します。",
@@ -1310,11 +1310,11 @@
       "loadError": "設定を読み込めませんでした",
       "unsaved": "未保存の変更があります。",
       "upToDate": "最新です。",
-      "savedRestart": "保存しました。反映するには 知序 を再起動してください。",
+      "savedRestart": "保存しました。反映するには Threadkeep を再起動してください。",
       "restartAfterSaving": "変更を保存してから、準備ができたら再起動してください。",
       "savedRestartApply": "保存しました。準備ができたら再起動してください。",
       "imageProviderRestart": "画像プロバイダーの変更を保存しました。準備ができたら再起動してください。",
-      "hostRestartAfterSaving": "保存すると 知序 がエンジンを再起動します。",
+      "hostRestartAfterSaving": "保存すると Threadkeep がエンジンを再起動します。",
       "hostRestartPending": "保存しました。準備ができたらエンジンを再起動します。",
       "hostApiUnavailable": "ホスト操作はネイティブアプリ内でのみ利用できます。",
       "logsOpened": "ログフォルダーを開きました。",
@@ -1338,7 +1338,7 @@
       "exporting": "書き出しています..."
     },
     "byok": {
-      "description": "自分のプロバイダーキーを使います。知序 は現在の設定から値を読み込み、設定済みのプロバイダーだけをモデルプリセットで使用できます。",
+      "description": "自分のプロバイダーキーを使います。Threadkeep は現在の設定から値を読み込み、設定済みのプロバイダーだけをモデルプリセットで使用できます。",
       "configured": "設定済み",
       "notConfigured": "未設定",
       "configuredSection": "設定済み",
@@ -1586,7 +1586,7 @@
       "saveCustom": "MCP を保存",
       "configImport": "mcp.json をインポート",
       "importConfig": "インポート",
-      "restartRequired": "更新された MCP ツールに接続するには 知序 を再起動してください。",
+      "restartRequired": "更新された MCP ツールに接続するには Threadkeep を再起動してください。",
       "toolsFound": "{{count}} 個のツール",
       "loading": "MCP プリセットを読み込み中...",
       "empty": "この条件に一致する MCP プリセットはありません。",
@@ -1614,14 +1614,14 @@
       "preparingSignIn": "安全なサインインを準備しています…",
       "openSignInToContinue": "サインインページを開いて続行してください。",
       "finishSignInInBrowser": "ブラウザウィンドウでサインインを完了してください。",
-      "manualCallbackRequired": "サインインを完了し、コールバック URL を 知序 に貼り付けてください。",
+      "manualCallbackRequired": "サインインを完了し、コールバック URL を Threadkeep に貼り付けてください。",
       "manualCallbackHelp": "アクセスを承認すると localhost ページは開きません。アドレスバーから完全な URL をコピーして、ここに貼り付けてください。",
       "finishingConnection": "接続を完了しています…",
       "activatingTools": "ツールを有効にしています…",
       "connected": "接続しました。",
       "connectionFailed": "接続に失敗しました。",
       "connectionCancelled": "接続をキャンセルしました。",
-      "reloadFailed": "サインインしましたが、知序 はツールに接続できませんでした。知序 を再起動してください。",
+      "reloadFailed": "サインインしましたが、Threadkeep はツールに接続できませんでした。Threadkeep を再起動してください。",
       "oauthFailed": "接続できません。もう一度サインインしてください。",
       "statusMissingDependency": "依存関係が必要",
       "statusComingSoon": "近日公開",
@@ -1694,15 +1694,15 @@
     },
     "observability": {
       "title": "可観測性",
-      "configured": "知序 がトレース認証情報を利用できます。",
-      "environment": "LANGFUSE_SECRET_KEY と LANGFUSE_PUBLIC_KEY を設定して 知序 を再起動してください。",
+      "configured": "Threadkeep がトレース認証情報を利用できます。",
+      "environment": "LANGFUSE_SECRET_KEY と LANGFUSE_PUBLIC_KEY を設定して Threadkeep を再起動してください。",
       "enable": "トレースサポートを有効化"
     },
     "legal": {
       "thirdPartyBrands": "製品名、ロゴ、ブランドはそれぞれの所有者に帰属します。使用は識別のみを目的とし、承認を意味するものではありません。"
     },
     "apps": {
-      "description": "知序 にツールを追加し、チャットで @ を付けて使用できます。",
+      "description": "Threadkeep にツールを追加し、チャットで @ を付けて使用できます。",
       "cliLabel": "アプリ",
       "mcpLabel": "MCP",
       "channelLabel": "チャンネル",
@@ -1725,21 +1725,21 @@
       "browseApps": "アプリを見る",
       "browseIntegrations": "MCP ツールを見る",
       "emptyIntegrationsHint": "下からカスタム MCP サーバーを追加できます。",
-      "restartRequired": "更新したアプリと MCP ツールを反映するには 知序 を再起動してください。"
+      "restartRequired": "更新したアプリと MCP ツールを反映するには Threadkeep を再起動してください。"
     },
     "channels": {
-      "description": "知序 をチャットアプリに接続します。サポートのインストールは統合パッケージを追加するだけで、多くのチャンネルでは引き続きトークンやワークスペース設定が必要です。",
+      "description": "Threadkeep をチャットアプリに接続します。サポートのインストールは統合パッケージを追加するだけで、多くのチャンネルでは引き続きトークンやワークスペース設定が必要です。",
       "caption": "{{enabled}} 件有効 · 全 {{total}} チャンネル",
       "searchPlaceholder": "チャンネルを検索",
       "backToChannels": "すべてのチャンネル",
       "catalog": "チャンネル",
       "loading": "チャンネルを読み込み中...",
       "empty": "一致するチャンネルはありません。",
-      "restartRequired": "更新したチャンネルサポートを反映するには 知序 を再起動してください。",
+      "restartRequired": "更新したチャンネルサポートを反映するには Threadkeep を再起動してください。",
       "requires": "必要: {{requirements}}",
       "setUp": "設定",
       "setupGuide": "設定ガイド",
-      "setupSummary": "有効化は 知序 側のサポートをオンにするだけです。プラットフォームの認証情報を追加してから 知序 を再起動してください。",
+      "setupSummary": "有効化は Threadkeep 側のサポートをオンにするだけです。プラットフォームの認証情報を追加してから Threadkeep を再起動してください。",
       "configKeys": "設定キー",
       "enable": "チャンネルを有効化",
       "disable": "チャンネルを無効化",
@@ -1794,7 +1794,7 @@
         "unsupported": "手動設定"
       }
     },
-    "zhixuFeatures": {
+    "threadkeepFeatures": {
       "enabled": "有効",
       "enable": "有効化",
       "disable": "無効化",
@@ -1802,7 +1802,7 @@
       "missingDependency": "サポート不足",
       "installSupport": "サポートをインストール",
       "installConfirmTitle": "{{name}} のサポートをインストールしますか？",
-      "installConfirmDescription": "知序 が {{name}} に必要なものを追加し、その後有効化します。続けますか？",
+      "installConfirmDescription": "Threadkeep が {{name}} に必要なものを追加し、その後有効化します。続けますか？",
       "installConfirmAction": "インストールして有効化",
       "websocketRequired": "WebUI に必須",
       "channelDisabled": "チャンネルは無効",
@@ -1946,7 +1946,7 @@
       "signedInAs": "{{account}} としてサインイン済み",
       "signInHelp": "このデバイスからサインインします。API キーは設定に保存されません。",
       "remoteSignInHelp": "「サインイン」を選択して自分のコンピューターで xAI を開き、サインイン後に表示される認証コードを貼り付けてください。",
-      "codexRemoteSignInHelp": "このブラウザーでサインインし、localhost の完全なコールバック URL を 知序 に貼り付けてください。",
+      "codexRemoteSignInHelp": "このブラウザーでサインインし、localhost の完全なコールバック URL を Threadkeep に貼り付けてください。",
       "signInRequired": "サインインが必要です",
       "signInBeforeSaving": "プリセットを保存する前に、このプロバイダーへサインインしてください。",
       "signedIn": "サインイン済み",
@@ -1954,9 +1954,9 @@
       "proxyLabel": "ネットワークプロキシ",
       "proxySaveBeforeSignIn": "サインイン前にプロキシの変更を保存してください。",
       "saveProxy": "プロキシを保存",
-      "localCodeHelp": "ブラウザーでサインインを完了してください。通常は 知序 が自動で完了します。完了しない場合は、認証コードを下に貼り付けてください。",
+      "localCodeHelp": "ブラウザーでサインインを完了してください。通常は Threadkeep が自動で完了します。完了しない場合は、認証コードを下に貼り付けてください。",
       "remoteCodeHelp": "「サインイン」を選択して自分のコンピューターで xAI を開いてください。サインイン後、xAI に表示された認証コードを下に貼り付けてください。",
-      "localCallbackHelp": "ブラウザーでサインインを完了してください。通常は 知序 が自動で完了します。完了しない場合は、アドレスバーから localhost の完全なコールバック URL をコピーして下に貼り付けてください。",
+      "localCallbackHelp": "ブラウザーでサインインを完了してください。通常は Threadkeep が自動で完了します。完了しない場合は、アドレスバーから localhost の完全なコールバック URL をコピーして下に貼り付けてください。",
       "remoteCallbackHelp": "このブラウザーで ChatGPT を開いてサインインを完了してください。localhost ページを開けない場合は、アドレスバーの完全な URL をコピーして下に貼り付けてください。",
       "authorizationCode": "認証コード",
       "callbackUrl": "完全なコールバック URL",
@@ -1999,7 +1999,7 @@
       "deleteConfirmAction": "スキルを削除",
       "instructionsTitle": "スキルの説明",
       "setupRequired": "セットアップが必要",
-      "setupDescription": "知序 を実行しているマシンに不足している依存関係をインストールしてから、再確認してください。",
+      "setupDescription": "Threadkeep を実行しているマシンに不足している依存関係をインストールしてから、再確認してください。",
       "copySetupCommand": "セットアップコマンドをコピー",
       "checkAgain": "再確認",
       "marketplaceSearchFailed": "スキルマーケットを検索できませんでした。",
@@ -2502,7 +2502,7 @@
         "dismissError": "エラーを閉じる",
         "editorAria": "アイデンティティファイルの内容",
         "soulWarning": "SOUL は Agent の核となる価値観と人格を定義し、全文がシステムプロンプトに注入されます。変更は即座に反映され、主要な原則を削ると誠実性の校正や安全境界が失われます。",
-        "agentWarning": "AGENT はタスク実行の流れ・ツール利用ルール・禁止行為を定義します。誤った変更はタスク実行の破綻や安全制限の回避につながります。知序は保存後に自動で再コンパイルします。",
+        "agentWarning": "AGENT はタスク実行の流れ・ツール利用ルール・禁止行為を定義します。誤った変更はタスク実行の破綻や安全制限の回避につながります。Threadkeepは保存後に自動で再コンパイルします。",
         "userWarning": "このファイルは学習機能が自動管理します。lifecycle の更新で全体が書き換えられるため、ここでの編集は上書きされる可能性があります。",
         "memoryWarning": "このファイルは記憶機能が毎日更新します。手動編集は次の更新で上書きされることがあります。恒久的なルールは add_memory を使ってください。",
         "policiesMdWarning": "このファイルの内容はシステムプロンプトの「## Policies」セクションとして追記されます（追記のみ。組み込みセクションを上書きはしません）。出厂テンプレートと一字一句同じ場合は未カスタマイズとみなされ注入されません。自分で制約を書いてはじめて効きます。",
@@ -3187,7 +3187,7 @@
       "imageQuickActions": {
         "icon": {
           "title": "アプリアイコンを作る",
-          "prompt": "知序 のクリーンな 1:1 アプリアイコンを生成してください。親しみやすいロボット、シンプルなベクター風、柔らかい青と白の配色、文字なし。"
+          "prompt": "Threadkeep のクリーンな 1:1 アプリアイコンを生成してください。親しみやすいロボット、シンプルなベクター風、柔らかい青と白の配色、文字なし。"
         },
         "sticker": {
           "title": "ステッカーを作る",
@@ -3428,7 +3428,7 @@
             "description": "このチャットで実行中のエージェントのターンをキャンセルします。"
           },
           "restart": {
-            "title": "知序 を再起動",
+            "title": "Threadkeep を再起動",
             "description": "bot プロセスをその場で再起動します。"
           },
           "status": {
@@ -3509,7 +3509,7 @@
         "agentGroup": "エージェント",
         "cliGroup": "CLI アプリ",
         "mcpGroup": "MCP サービス",
-        "sessionGroup": "知序 の会話",
+        "sessionGroup": "Threadkeep の会話",
         "agentBadge": "エージェント",
         "defaultAgentBadge": "デフォルトエージェント",
         "cliBadge": "CLI",
@@ -3519,7 +3519,7 @@
         "mcpDescription": "@{{name}} を MCP サーバーとして使用",
         "cliTitle": "CLI アプリ: {{name}}",
         "mcpTitle": "MCP サーバー: {{name}}",
-        "sessionBadge": "知序 の会話",
+        "sessionBadge": "Threadkeep の会話",
         "sessionDescription": "@{{name}} を過去のチャットとして参照"
       },
       "workspace": {
@@ -3558,7 +3558,7 @@
       "railAria": "ユーザープロンプトのナビゲーション"
     },
     "welcome": {
-      "eyebrow": "Zhixu · Your memory companion",
+      "eyebrow": "Threadkeep · Your memory companion",
       "title": "Remember everything about you",
       "description": "Your preferences, experiences and what matters to you — so every conversation starts with understanding.",
       "startersLabel": "Start with something about you",
@@ -3732,7 +3732,7 @@
     "close": "ファイルプレビューを閉じる",
     "loading": "プレビューを読み込み中...",
     "failed": "このファイルをプレビューできませんでした。",
-    "routeMissing": "ファイルプレビューには最新の gateway が必要です。知序 gateway を再起動してから再試行してください。",
+    "routeMissing": "ファイルプレビューには最新の gateway が必要です。Threadkeep gateway を再起動してから再試行してください。",
     "resize": "ファイルプレビューの幅を変更",
     "pickFile": "ファイルを選ぶとここに表示されます。",
     "truncated": "ファイルが大きいため、プレビューは途中まで表示されています。",
@@ -3864,7 +3864,7 @@
       "usePath": "パスを使用",
       "absolutePathRequired": "このマシン上の絶対フォルダーパスを入力してください。"
     },
-    "brand": "知序",
+    "brand": "Threadkeep",
     "nav": {
       "assistant": "アシスタント",
       "creative": "クリエイティブ",

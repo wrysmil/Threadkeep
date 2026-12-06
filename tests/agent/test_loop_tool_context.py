@@ -5,20 +5,20 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from nanobot.agent.context import TranscriptInput
-from nanobot.agent.loop import AgentLoop
-from nanobot.agent.tools.context import (
+from threadkeep.agent.context import TranscriptInput
+from threadkeep.agent.loop import AgentLoop
+from threadkeep.agent.tools.context import (
     RequestContext,
     bind_request_context,
     current_request_context,
     reset_request_context,
 )
-from nanobot.agent.tools.registry import ToolRegistry
-from nanobot.bus.events import InboundMessage
-from nanobot.bus.queue import MessageBus
-from nanobot.config.schema import Config
-from nanobot.providers.base import LLMResponse, ToolCallRequest
-from nanobot.session.turn_continuation import INTERNAL_CONTINUATION_META
+from threadkeep.agent.tools.registry import ToolRegistry
+from threadkeep.bus.events import InboundMessage
+from threadkeep.bus.queue import MessageBus
+from threadkeep.config.schema import Config
+from threadkeep.providers.base import LLMResponse, ToolCallRequest
+from threadkeep.session.turn_continuation import INTERNAL_CONTINUATION_META
 
 
 class _ContextRecordingTool:

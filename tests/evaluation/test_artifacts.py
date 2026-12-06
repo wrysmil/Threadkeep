@@ -10,16 +10,16 @@ from pathlib import Path
 
 import pytest
 
-from nanobot.evaluation import artifacts as artifact_module
-from nanobot.evaluation.artifacts import (
+from threadkeep.evaluation import artifacts as artifact_module
+from threadkeep.evaluation.artifacts import (
     ArtifactError,
     attachment_headers,
     media_type_for,
     resolve_artifact,
 )
-from nanobot.evaluation.errors import ERROR_STATUS, status_for
-from nanobot.evaluation.repository import EvaluationRepository
-from nanobot.evaluation.schemas import RunCreate
+from threadkeep.evaluation.errors import ERROR_STATUS, status_for
+from threadkeep.evaluation.repository import EvaluationRepository
+from threadkeep.evaluation.schemas import RunCreate
 
 from .conftest import make_case_payload, make_run_payload, make_suite_payload
 

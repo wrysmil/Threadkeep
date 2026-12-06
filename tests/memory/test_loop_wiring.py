@@ -8,7 +8,7 @@
 - ``AgentLoop`` opt-in：注册 hook 工厂 / 删除观察者 / Quick Facts 回调，且删除
   会话确实派发一个携带删除前转录的后台提取任务（source="deletion"）。
 
-extractor 在 opt-in 删除路径用假实例替换（``nanobot.memory.extractor.MemoryExtractor``），
+extractor 在 opt-in 删除路径用假实例替换（``threadkeep.memory.extractor.MemoryExtractor``），
 避免测试真的调 LLM；其余装配路径使用真实 ``MemoryDatabase``（``tmp_path``）。
 """
 
@@ -22,14 +22,14 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from nanobot.agent.hook import AgentTurnHookContext
-from nanobot.agent.hooks.memory_extraction import MemoryExtractionHook
-from nanobot.agent.loop import AgentLoop
-from nanobot.bus.queue import MessageBus
-from nanobot.memory.scratchpad_writer import ScratchpadWriter
-from nanobot.providers.base import LLMProvider
-from nanobot.session.manager import Session, SessionManager
-from nanobot.webui.memory_services import MemoryServices
+from threadkeep.agent.hook import AgentTurnHookContext
+from threadkeep.agent.hooks.memory_extraction import MemoryExtractionHook
+from threadkeep.agent.loop import AgentLoop
+from threadkeep.bus.queue import MessageBus
+from threadkeep.memory.scratchpad_writer import ScratchpadWriter
+from threadkeep.providers.base import LLMProvider
+from threadkeep.session.manager import Session, SessionManager
+from threadkeep.webui.memory_services import MemoryServices
 
 # ---------------------------------------------------------------------------
 # 测试替身与构造辅助
@@ -222,7 +222,7 @@ def test_memory_extraction_enabled_wires_all_three_points(tmp_path: Path) -> Non
     assert len(loop._hook_factories) == 1
     assert loop.sessions._delete_session_observer is not None
     assert loop.auto_compact._quick_facts_hook is not None
-    # API 装配（nanobot api）用同一 provider 与作用域构造 SessionEndFlushConsumer。
+    # API 装配（threadkeep api）用同一 provider 与作用域构造 SessionEndFlushConsumer。
     assert loop.memory_extractor_provider is not None
     assert loop.memory_extraction_workspace_id == "default"
 
@@ -236,7 +236,7 @@ async def test_deletion_dispatches_background_extraction(
 ) -> None:
     """删除会话产生后台提取任务，任务携带删除前的转录且 source="deletion"。"""
     _RecordingExtractor.calls = []
-    monkeypatch.setattr("nanobot.memory.extractor.MemoryExtractor", _RecordingExtractor)
+    monkeypatch.setattr("threadkeep.memory.extractor.MemoryExtractor", _RecordingExtractor)
 
     services = MemoryServices.for_workspace("default", tmp_path)
     loop = _make_loop(
@@ -297,7 +297,7 @@ def _make_wired_loop(
     _UserIdCapturingExtractor.built = []
     _UserIdCapturingExtractor.calls = []
     monkeypatch.setattr(
-        "nanobot.memory.extractor.MemoryExtractor",
+        "threadkeep.memory.extractor.MemoryExtractor",
         _UserIdCapturingExtractor,
     )
     services = MemoryServices.for_workspace("default", tmp_path)
@@ -368,7 +368,7 @@ async def test_deletion_extraction_failure_is_contained(
         async def extract_session(self, session: Session, *, source: str = "session_end") -> Any:
             raise RuntimeError("LLM down")
 
-    monkeypatch.setattr("nanobot.memory.extractor.MemoryExtractor", _FailingExtractor)
+    monkeypatch.setattr("threadkeep.memory.extractor.MemoryExtractor", _FailingExtractor)
 
     services = MemoryServices.for_workspace("default", tmp_path)
     loop = _make_loop(

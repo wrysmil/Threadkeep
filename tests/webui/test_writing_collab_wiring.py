@@ -26,41 +26,41 @@ from urllib.parse import parse_qs, urlsplit
 import pytest
 from websockets.datastructures import Headers
 
-from nanobot.bus.events import OutboundMessage
-from nanobot.bus.outbound_events import (
+from threadkeep.bus.events import OutboundMessage
+from threadkeep.bus.outbound_events import (
     WritingArtifactEvent,
     WritingCollabEvent,
     WritingHandoffEvent,
 )
-from nanobot.webui.settings_contracts import WebUISettingsError
-from nanobot.webui import (
+from threadkeep.webui import (
     gateway_services,
     outbound_projection,
     settings_routes,
     writing_collab_routes,
 )
-from nanobot.webui.gateway_services import (
+from threadkeep.webui.gateway_services import (
     build_gateway_services,
     build_writing_collab_operations,
     build_writing_operations,
 )
-from nanobot.webui.http_utils import http_json_response
-from nanobot.webui.outbound_projection import WebUIOutboundProjector
-from nanobot.webui.settings_routes import (
+from threadkeep.webui.http_utils import http_json_response
+from threadkeep.webui.outbound_projection import WebUIOutboundProjector
+from threadkeep.webui.settings_contracts import WebUISettingsError
+from threadkeep.webui.settings_routes import (
     _SETTINGS_MUTATION_PATHS,
     _SYSTEM_ROUTES,
     _WRITING_COLLAB_MUTATION_PATHS,
     WebUISettingsRouter,
     _null_writing_collab_operations,
 )
-from nanobot.webui.settings_services import WebUISettingsServices
-from nanobot.webui.writing_collab_routes import (
+from threadkeep.webui.settings_services import WebUISettingsServices
+from threadkeep.webui.writing_collab_routes import (
     WRITING_COLLAB_ACTION_NAMES,
     WRITING_COLLAB_READ_ACTION_NAMES,
     WritingCollabSettingsHandler,
     WritingCollabSettingsOperations,
 )
-from nanobot.webui.ws_http import _WEBUI_MUTATION_PATHS, GatewayHTTPHandler
+from threadkeep.webui.ws_http import _WEBUI_MUTATION_PATHS, GatewayHTTPHandler
 
 # 契约 §3：读走认证 HTTP GET，写走已认证 WS mutation，九个动作名逐字固定。
 ARTICLE_DIGEST = "digest-1"
@@ -393,15 +393,15 @@ def _get(path: str) -> SimpleNamespace:
 
 def _mutation_request(path: str, payload: dict[str, Any]) -> SimpleNamespace:
     request = _get(path)
-    request._nanobot_webui_mutation_request = True
-    request._nanobot_webui_mutation_payload = payload
-    request._nanobot_trusted_proxy_authenticated = True
+    request._threadkeep_webui_mutation_request = True
+    request._threadkeep_webui_mutation_payload = payload
+    request._threadkeep_trusted_proxy_authenticated = True
     return request
 
 
 def _article(tmp_path: Path) -> dict[str, Any]:
-    from nanobot.webui import writing_api
-    from nanobot.webui.writing_services import WritingServices
+    from threadkeep.webui import writing_api
+    from threadkeep.webui.writing_services import WritingServices
 
     services = WritingServices.for_workspace("default", tmp_path)
     return dict(writing_api.create_article(
@@ -621,7 +621,7 @@ def test_runtime_has_a_single_writing_event_writer() -> None:
     """契约 §5：``runtime.py`` 只增一个 ``send_writing_event``。"""
     import inspect
 
-    from nanobot.channels.websocket.runtime import WebSocketChannel
+    from threadkeep.channels.websocket.runtime import WebSocketChannel
 
     source = inspect.getsource(WebSocketChannel)
     assert source.count("async def send_writing_event(") == 1
@@ -633,7 +633,7 @@ def test_runtime_has_a_single_writing_event_writer() -> None:
 @pytest.mark.asyncio
 async def test_runtime_writing_event_fan_out_frame(monkeypatch: pytest.MonkeyPatch) -> None:
     """帧形状逐字锁定：``{"event": <name>, "chat_id": <chat>, ...body}``。"""
-    from nanobot.channels.websocket.runtime import WebSocketChannel
+    from threadkeep.channels.websocket.runtime import WebSocketChannel
 
     channel = WebSocketChannel.__new__(WebSocketChannel)
     channel._subs = {"chat-1": {object()}}  # type: ignore[dict-item]
@@ -661,7 +661,7 @@ async def test_runtime_writing_event_fan_out_frame(monkeypatch: pytest.MonkeyPat
 async def test_runtime_writing_event_without_subscribers_is_a_noop(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from nanobot.channels.websocket.runtime import WebSocketChannel
+    from threadkeep.channels.websocket.runtime import WebSocketChannel
 
     channel = WebSocketChannel.__new__(WebSocketChannel)
     channel._subs = {}
@@ -692,8 +692,8 @@ def test_collab_runner_assembly_binds_ports_and_event_sink(tmp_path: Path) -> No
 
     没有这一步，控制动作在生产恒回 503（两份尾盘审查独立确认过的验收阻断项）。
     """
-    from nanobot.writing.collab.envelope import EnvelopeArtifactSink
-    from nanobot.writing.collab.team_port import TeamWritingPort
+    from threadkeep.writing.collab.envelope import EnvelopeArtifactSink
+    from threadkeep.writing.collab.team_port import TeamWritingPort
 
     scheduler = _FakeScheduler()
     turns = SimpleNamespace(scheduler=scheduler, runtime_provider=None)

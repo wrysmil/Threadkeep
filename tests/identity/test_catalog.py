@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from nanobot.identity.catalog import (
+from threadkeep.identity.catalog import (
     CHAR_LIMIT,
     CORE_FILES,
     IDENTITY_DIR_NAME,
@@ -14,7 +14,7 @@ from nanobot.identity.catalog import (
 
 def test_char_limit_matches_memory_lifecycle_constant():
     """Frontend charMax and backend truncation constant must be the same number."""
-    from nanobot.memory.lifecycle import MEMORY_MD_MAX_CHARS
+    from threadkeep.memory.lifecycle import MEMORY_MD_MAX_CHARS
 
     assert CHAR_LIMIT == MEMORY_MD_MAX_CHARS
 
@@ -55,7 +55,7 @@ def test_discover_personas_missing_dir_is_empty(tmp_path: Path):
 
 
 def test_personas_carry_no_badge(tmp_path: Path):
-    from nanobot.identity.catalog import build_persona_specs
+    from threadkeep.identity.catalog import build_persona_specs
 
     personas = tmp_path / IDENTITY_DIR_NAME / PERSONAS_SUBDIR
     personas.mkdir(parents=True)
@@ -67,7 +67,7 @@ def test_personas_carry_no_badge(tmp_path: Path):
 
 
 def test_tech_expert_template_title_is_not_soul():
-    from nanobot.utils.helpers import load_bundled_template
+    from threadkeep.utils.helpers import load_bundled_template
 
     content = load_bundled_template("personas/tech_expert.md")
     assert content is not None

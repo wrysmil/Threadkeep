@@ -21,13 +21,13 @@ from typing import Any
 
 import pytest
 
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.extractor import MemoryExtractor
-from nanobot.memory.repository import (
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.extractor import MemoryExtractor
+from threadkeep.memory.repository import (
     get_extraction_state,
     upsert_extraction_state,
 )
-from nanobot.session.manager import Session
+from threadkeep.session.manager import Session
 
 # ---------------------------------------------------------------------------
 # Fakes（鸭子类型）
@@ -338,7 +338,7 @@ class TestNoOpAndFailureIsolation:
                 extracted_at="2026-09-15T09:00:00+00:00",
             )
 
-        from nanobot.memory import extractor as ext_module
+        from threadkeep.memory import extractor as ext_module
 
         original_set = ext_module.set_extraction_seq
 

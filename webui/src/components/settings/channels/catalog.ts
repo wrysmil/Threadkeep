@@ -77,8 +77,9 @@ type ChannelConfigOption = {
   label: string;
 };
 
-const NANOBOT_DOCS_URL = "https://nanobot.wiki/docs/latest";
-const CHAT_APPS_DOCS_URL = `${NANOBOT_DOCS_URL}/getting-started/chat-apps`;
+// 指向 upstream HKUDS/nanobot 的文档站（nanobot.wiki 为上游站域名，保留原名）
+const THREADKEEP_DOCS_URL = "https://nanobot.wiki/docs/latest";
+const CHAT_APPS_DOCS_URL = `${THREADKEEP_DOCS_URL}/getting-started/chat-apps`;
 
 export function chatAppGuideUrl(sectionId: string): string {
   return `${CHAT_APPS_DOCS_URL}#${sectionId}`;

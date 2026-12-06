@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from nanobot.memory.database import MemoryDatabase
+from threadkeep.memory.database import MemoryDatabase
 
 
 @pytest.fixture
@@ -23,7 +23,7 @@ class TestDatabasePath:
 
     def test_db_file_is_created_after_connect(self, workspace: Path):
         db = MemoryDatabase(workspace)
-        with db.connect() as conn:
+        with db.connect():
             pass
         assert db.db_path.is_file()
 

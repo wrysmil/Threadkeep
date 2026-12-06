@@ -1,4 +1,4 @@
-"""WU-03：知序记忆隔离适配器（plan §5 Task 3 / 契约 §3）。
+"""WU-03：Threadkeep记忆隔离适配器（plan §5 Task 3 / 契约 §3）。
 
 覆盖：
 
@@ -22,7 +22,7 @@ from typing import Any
 
 import pytest
 
-from nanobot.evaluation.memory.models import (
+from threadkeep.evaluation.memory.models import (
     MemoryCandidate,
     MemoryProbe,
     MemoryScope,
@@ -30,21 +30,21 @@ from nanobot.evaluation.memory.models import (
     MemorySettings,
     build_execution_input,
 )
-from nanobot.evaluation.memory.zhixu_adapter import (
+from threadkeep.evaluation.memory.threadkeep_adapter import (
+    ThreadkeepMemoryAdapter,
     TrialPathError,
-    ZhixuMemoryAdapter,
 )
-from nanobot.memory.models import Memory as MemoryRow
-from nanobot.memory.repository import add_memory
+from threadkeep.memory.models import Memory as MemoryRow
+from threadkeep.memory.repository import add_memory
 
 # ---------------------------------------------------------------------------
-# 身份 registry 重定向到临时目录（不写真实 ~/.nanobot）
+# 身份 registry 重定向到临时目录（不写真实 ~/.threadkeep）
 # ---------------------------------------------------------------------------
 
 
 @pytest.fixture(autouse=True)
 def _isolated_identity_registry(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
-    from nanobot import workspace_identity
+    from threadkeep import workspace_identity
 
     registry_root = tmp_path / "registry"
 
@@ -213,7 +213,7 @@ def make_probe(probe_id: str = "q1", question: str = "青岚城") -> MemoryProbe
 
 
 def make_candidate(
-    mode: str = "zhixu",
+    mode: str = "threadkeep",
     *,
     vector: bool = False,
 ) -> MemoryCandidate:
@@ -230,7 +230,7 @@ def make_candidate(
 
 
 async def _settle(
-    adapter: ZhixuMemoryAdapter, session_id: str = "s1", timeout_s: float = 10.0
+    adapter: ThreadkeepMemoryAdapter, session_id: str = "s1", timeout_s: float = 10.0
 ):
     return await adapter.settle(session_id, timeout_s)
 
@@ -243,7 +243,7 @@ async def _settle(
 async def test_settle_runs_real_extraction_and_reports_completed(
     trial_root: Path, runtime: _ScriptedRuntime
 ) -> None:
-    adapter = ZhixuMemoryAdapter(trial_root=trial_root, scope=make_scope(), runtime=runtime)
+    adapter = ThreadkeepMemoryAdapter(trial_root=trial_root, scope=make_scope(), runtime=runtime)
     try:
         await adapter.ingest_session(make_session_event())
         result = await _settle(adapter)
@@ -270,7 +270,7 @@ async def test_settle_reports_failed_when_extraction_backend_fails(
                 raise RuntimeError("extraction backend down")
             return await super().chat_with_retry(messages=messages, **kwargs)
 
-    adapter = ZhixuMemoryAdapter(
+    adapter = ThreadkeepMemoryAdapter(
         trial_root=trial_root,
         scope=make_scope(),
         runtime=_ScriptedRuntime(_ExplodingProvider()),
@@ -289,7 +289,7 @@ async def test_settle_reports_skipped_for_trivial_session(
     trial_root: Path, runtime: _ScriptedRuntime
 ) -> None:
     """产品信号门槛跳过琐碎切片 → 如实记 skipped_by_policy（不伪装 completed）。"""
-    adapter = ZhixuMemoryAdapter(trial_root=trial_root, scope=make_scope(), runtime=runtime)
+    adapter = ThreadkeepMemoryAdapter(trial_root=trial_root, scope=make_scope(), runtime=runtime)
     try:
         await adapter.ingest_session(make_session_event(with_fact=False))
         result = await _settle(adapter)
@@ -315,7 +315,7 @@ async def test_settle_reports_timeout_honestly(
             return await super().chat_with_retry(messages=messages, **kwargs)
 
     slow_runtime = _ScriptedRuntime(_SlowProvider(semantic=runtime.provider.semantic, episode=runtime.provider.episode))
-    adapter = ZhixuMemoryAdapter(trial_root=trial_root, scope=make_scope(), runtime=slow_runtime)
+    adapter = ThreadkeepMemoryAdapter(trial_root=trial_root, scope=make_scope(), runtime=slow_runtime)
     try:
         await adapter.ingest_session(make_session_event())
         result = await _settle(adapter, timeout_s=0.2)
@@ -328,9 +328,9 @@ async def test_settle_maps_registry_partial_to_failed_in_adapter_layer(
     trial_root: Path, runtime: _ScriptedRuntime
 ) -> None:
     """registry 的 partial 与契约 status 闭集的映射发生在适配层：partial → failed。"""
-    from nanobot.memory.signals import MemoryFlushOutcome
+    from threadkeep.memory.signals import MemoryFlushOutcome
 
-    mapping = ZhixuMemoryAdapter.map_flush_status
+    mapping = ThreadkeepMemoryAdapter.map_flush_status
     assert mapping(  # type: ignore[call-arg]
         MemoryFlushOutcome(status="partial").status
     ) == "failed"
@@ -347,7 +347,7 @@ async def test_settle_maps_registry_partial_to_failed_in_adapter_layer(
 async def test_recall_finds_extracted_memory_after_settle(
     trial_root: Path, runtime: _ScriptedRuntime
 ) -> None:
-    adapter = ZhixuMemoryAdapter(trial_root=trial_root, scope=make_scope(), runtime=runtime)
+    adapter = ThreadkeepMemoryAdapter(trial_root=trial_root, scope=make_scope(), runtime=runtime)
     try:
         await adapter.ingest_session(make_session_event())
         await _settle(adapter)
@@ -362,7 +362,7 @@ async def test_recall_finds_extracted_memory_after_settle(
 async def test_answer_uses_fresh_session_and_reports_injection(
     trial_root: Path, provider: _ScriptedProvider, runtime: _ScriptedRuntime
 ) -> None:
-    adapter = ZhixuMemoryAdapter(trial_root=trial_root, scope=make_scope(), runtime=runtime)
+    adapter = ThreadkeepMemoryAdapter(trial_root=trial_root, scope=make_scope(), runtime=runtime)
     try:
         await adapter.ingest_session(make_session_event())
         await _settle(adapter)
@@ -388,12 +388,12 @@ async def test_answer_uses_fresh_session_and_reports_injection(
 async def test_other_workspace_cannot_recall_this_subjects_memory(
     trial_root: Path, runtime: _ScriptedRuntime
 ) -> None:
-    adapter_a = ZhixuMemoryAdapter(
+    adapter_a = ThreadkeepMemoryAdapter(
         trial_root=trial_root,
         scope=make_scope("synthetic-u1", "synthetic-w1"),
         runtime=runtime,
     )
-    adapter_b = ZhixuMemoryAdapter(
+    adapter_b = ThreadkeepMemoryAdapter(
         trial_root=trial_root,
         scope=make_scope("synthetic-u2", "synthetic-w2"),
         runtime=runtime,
@@ -412,18 +412,18 @@ async def test_global_scope_memory_is_shared_positive_case(
     trial_root: Path, runtime: _ScriptedRuntime
 ) -> None:
     """全局（default）记忆对本工作区可见——产品可见集合的正例。"""
-    adapter = ZhixuMemoryAdapter(trial_root=trial_root, scope=make_scope(), runtime=runtime)
+    adapter = ThreadkeepMemoryAdapter(trial_root=trial_root, scope=make_scope(), runtime=runtime)
     try:
         services_db = adapter.services.database
         memory = MemoryRow(
             id="global-mem-1",
-            content="全局共享的测试事实：平台名称是知序",
+            content="全局共享的测试事实：平台名称是Threadkeep",
             created_at="2026-11-01T09:00:00Z",
         )
         with services_db.connect() as conn:
             add_memory(conn, memory)  # workspace_id 默认 'default'（全局）
-        recall = await adapter.recall(make_probe(question="知序"))
-        assert any("知序" in item.value for item in recall.items)
+        recall = await adapter.recall(make_probe(question="Threadkeep"))
+        assert any("Threadkeep" in item.value for item in recall.items)
     finally:
         await adapter.close()
 
@@ -436,7 +436,7 @@ async def test_global_scope_memory_is_shared_positive_case(
 async def test_no_persistent_memory_closes_all_persistence(
     trial_root: Path, runtime: _ScriptedRuntime
 ) -> None:
-    adapter = ZhixuMemoryAdapter(trial_root=trial_root, scope=make_scope(), runtime=runtime)
+    adapter = ThreadkeepMemoryAdapter(trial_root=trial_root, scope=make_scope(), runtime=runtime)
     try:
         await adapter.reset(make_candidate("no_persistent_memory"))
         await adapter.ingest_session(make_session_event())
@@ -458,8 +458,8 @@ async def test_no_persistent_memory_closes_all_persistence(
 # ---------------------------------------------------------------------------
 
 
-async def _prepare_state(trial_root: Path, runtime: _ScriptedRuntime) -> tuple[ZhixuMemoryAdapter, Any]:
-    adapter = ZhixuMemoryAdapter(trial_root=trial_root, scope=make_scope(), runtime=runtime)
+async def _prepare_state(trial_root: Path, runtime: _ScriptedRuntime) -> tuple[ThreadkeepMemoryAdapter, Any]:
+    adapter = ThreadkeepMemoryAdapter(trial_root=trial_root, scope=make_scope(), runtime=runtime)
     await adapter.ingest_session(make_session_event())
     await _settle(adapter)
     snapshot = await adapter.snapshot("cp-1")
@@ -471,9 +471,9 @@ async def test_snapshot_restore_keeps_two_probes_isolated(
 ) -> None:
     adapter, snapshot = await _prepare_state(trial_root, runtime)
     try:
-        probe_a = ZhixuMemoryAdapter(trial_root=trial_root, scope=make_scope(), runtime=runtime)
+        probe_a = ThreadkeepMemoryAdapter(trial_root=trial_root, scope=make_scope(), runtime=runtime)
         await probe_a.restore(snapshot)
-        probe_b = ZhixuMemoryAdapter(trial_root=trial_root, scope=make_scope(), runtime=runtime)
+        probe_b = ThreadkeepMemoryAdapter(trial_root=trial_root, scope=make_scope(), runtime=runtime)
         await probe_b.restore(snapshot)
 
         # probe A 继续 ingest + settle（状态前进），probe B 保持检查点状态
@@ -527,7 +527,7 @@ async def test_restart_rebuilds_from_persisted_files_without_hidden_cache(
 async def test_vector_missing_reports_capability_missing_not_fake_scores(
     trial_root: Path, runtime: _ScriptedRuntime
 ) -> None:
-    adapter = ZhixuMemoryAdapter(
+    adapter = ThreadkeepMemoryAdapter(
         trial_root=trial_root,
         scope=make_scope(),
         runtime=runtime,
@@ -554,7 +554,7 @@ async def test_end_to_end_degrades_to_fts_when_vector_missing(
     中文查询在 FTS5(unicode61) 下不成词、只能靠 LIKE/向量；如果这里直接返回
     空召回，所有「应该回忆」的场景都会因为「不知道就弃权」而判负。
     """
-    adapter = ZhixuMemoryAdapter(
+    adapter = ThreadkeepMemoryAdapter(
         trial_root=trial_root,
         scope=make_scope(),
         runtime=runtime,
@@ -575,7 +575,7 @@ async def test_end_to_end_degrades_to_fts_when_vector_missing(
 
 async def test_clock_coverage_is_partial_not_full(trial_root: Path, runtime: _ScriptedRuntime) -> None:
     """风险 #3：since_days SQL 窗口走真实时间 → clock_coverage 必须标部分覆盖。"""
-    adapter = ZhixuMemoryAdapter(trial_root=trial_root, scope=make_scope(), runtime=runtime)
+    adapter = ThreadkeepMemoryAdapter(trial_root=trial_root, scope=make_scope(), runtime=runtime)
     try:
         assert adapter.capabilities.clock_coverage.status == "partial"
     finally:
@@ -587,7 +587,7 @@ async def test_paths_confined_to_trial_root(
 ) -> None:
     outside = tmp_path_factory.mktemp("outside")
     with pytest.raises(TrialPathError):
-        ZhixuMemoryAdapter(
+        ThreadkeepMemoryAdapter(
             trial_root=trial_root,
             scope=make_scope(),
             runtime=runtime,
@@ -603,9 +603,9 @@ async def test_paths_confined_to_trial_root(
 async def test_forget_product_request_deletes_via_product_path(
     trial_root: Path, runtime: _ScriptedRuntime
 ) -> None:
-    from nanobot.evaluation.memory.models import ForgetRequest
+    from threadkeep.evaluation.memory.models import ForgetRequest
 
-    adapter = ZhixuMemoryAdapter(trial_root=trial_root, scope=make_scope(), runtime=runtime)
+    adapter = ThreadkeepMemoryAdapter(trial_root=trial_root, scope=make_scope(), runtime=runtime)
     try:
         await adapter.ingest_session(make_session_event())
         await _settle(adapter)
@@ -627,9 +627,9 @@ async def test_forget_product_request_deletes_via_product_path(
 async def test_forget_reports_unsupported_for_unknown_mode_never_fakes(
     trial_root: Path, runtime: _ScriptedRuntime
 ) -> None:
-    from nanobot.evaluation.memory.models import ForgetRequest
+    from threadkeep.evaluation.memory.models import ForgetRequest
 
-    adapter = ZhixuMemoryAdapter(trial_root=trial_root, scope=make_scope(), runtime=runtime)
+    adapter = ThreadkeepMemoryAdapter(trial_root=trial_root, scope=make_scope(), runtime=runtime)
     try:
         await adapter.ingest_session(make_session_event())
         await _settle(adapter)
@@ -643,7 +643,7 @@ async def test_forget_reports_unsupported_for_unknown_mode_never_fakes(
 async def test_rebuild_refreshes_derived_state(
     trial_root: Path, runtime: _ScriptedRuntime
 ) -> None:
-    adapter = ZhixuMemoryAdapter(trial_root=trial_root, scope=make_scope(), runtime=runtime)
+    adapter = ThreadkeepMemoryAdapter(trial_root=trial_root, scope=make_scope(), runtime=runtime)
     try:
         await adapter.ingest_session(make_session_event())
         await _settle(adapter)
@@ -669,12 +669,12 @@ async def test_gold_never_reaches_execution_side(
     scenario_dict["gold"]["q1"]["required_facts"][0]["value"] = "GOLD-ONLY-TOKEN-7f3a"
     scenario_dict["gold"]["q1"]["required_facts"][0]["evidence_message_ids"] = ["m1"]
 
-    from nanobot.evaluation.memory.models import MemoryScenario
+    from threadkeep.evaluation.memory.models import MemoryScenario
 
     scenario = MemoryScenario.model_validate(scenario_dict)
     execution = build_execution_input(scenario, track="end_to_end")
 
-    adapter = ZhixuMemoryAdapter(trial_root=trial_root, scope=scenario.scope, runtime=runtime)
+    adapter = ThreadkeepMemoryAdapter(trial_root=trial_root, scope=scenario.scope, runtime=runtime)
     try:
         for event in execution.events:
             if event.type == "session":
@@ -701,7 +701,7 @@ async def test_ingest_without_settle_does_not_extract(
 ) -> None:
     """只 ingest 不 settle：评测不靠 idle 等待（产品 idle 阈值默认 120s），
     记忆不会自动出现；settle 是唯一的完成屏障。"""
-    adapter = ZhixuMemoryAdapter(trial_root=trial_root, scope=make_scope(), runtime=runtime)
+    adapter = ThreadkeepMemoryAdapter(trial_root=trial_root, scope=make_scope(), runtime=runtime)
     try:
         await adapter.ingest_session(make_session_event())
         assert adapter.list_memory_rows() == []

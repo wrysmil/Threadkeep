@@ -15,7 +15,7 @@ import type { AgentProfile } from "@/lib/agents/types";
 const AGENTS: AgentProfile[] = [
   {
     id: "commander",
-    name: "知序指挥官",
+    name: "Threadkeep指挥官",
     description: "接住用户请求",
     type: "system",
     customized: false,
@@ -1028,7 +1028,7 @@ describe("MessageBubble", () => {
       id: "a-file-path",
       role: "assistant",
       content:
-        "改动在 `webui/src/components/MarkdownTextRenderer.tsx` 和 `/Users/renxubin/.nanobot/workspace/minecraft-fps/index.html`。",
+        "改动在 `webui/src/components/MarkdownTextRenderer.tsx` 和 `/Users/renxubin/.threadkeep/workspace/minecraft-fps/index.html`。",
       createdAt: Date.now(),
     };
 
@@ -1048,7 +1048,7 @@ describe("MessageBubble", () => {
       expect(references[1]).not.toHaveAttribute("title");
       expect(references[1]).toHaveAttribute(
         "aria-label",
-        "/Users/renxubin/.nanobot/workspace/minecraft-fps/index.html",
+        "/Users/renxubin/.threadkeep/workspace/minecraft-fps/index.html",
       );
 
       vi.useFakeTimers();
@@ -1058,7 +1058,7 @@ describe("MessageBubble", () => {
       });
       const tooltip = screen.getByRole("tooltip");
       expect(tooltip).toHaveTextContent(
-        "/Users/renxubin/.nanobot/workspace/minecraft-fps/index.html",
+        "/Users/renxubin/.threadkeep/workspace/minecraft-fps/index.html",
       );
     } finally {
       vi.useRealTimers();

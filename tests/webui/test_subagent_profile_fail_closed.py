@@ -12,11 +12,11 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from nanobot.agent.subagent import SubagentManager
-from nanobot.agents.runtime import AgentProfileRuntime
-from nanobot.bus.queue import MessageBus
-from nanobot.providers.base import GenerationSettings, LLMProvider
-from nanobot.utils.llm_runtime import LLMRuntime
+from threadkeep.agent.subagent import SubagentManager
+from threadkeep.agents.runtime import AgentProfileRuntime
+from threadkeep.bus.queue import MessageBus
+from threadkeep.providers.base import GenerationSettings, LLMProvider
+from threadkeep.utils.llm_runtime import LLMRuntime
 
 DANGEROUS = ("exec", "write_file", "edit_file", "apply_patch", "run_cli_app")
 
@@ -117,7 +117,7 @@ def test_manager_without_profile_runtime_still_accepts_omitted(tmp_path: Path) -
 
 def test_rejection_is_logged(tmp_path: Path) -> None:
     """零日志会让运维看不见「档案没生效」——这是本次 HIGH 的加剧因素。"""
-    from nanobot.agent.subagent import logger as subagent_logger
+    from threadkeep.agent.subagent import logger as subagent_logger
 
     sink: list[str] = []
     handler_id = subagent_logger.add(lambda m: sink.append(m), level="WARNING")
@@ -130,7 +130,7 @@ def test_rejection_is_logged(tmp_path: Path) -> None:
 
 def test_omitting_agent_is_not_logged_as_error(tmp_path: Path) -> None:
     """没传 agent 是正常路径，不该刷 WARNING。"""
-    from nanobot.agent.subagent import logger as subagent_logger
+    from threadkeep.agent.subagent import logger as subagent_logger
 
     sink: list[str] = []
     handler_id = subagent_logger.add(lambda m: sink.append(m), level="WARNING")
@@ -151,7 +151,7 @@ def test_hidden_profile_is_not_offered_to_llm(tmp_path: Path) -> None:
     仍输出「Available profiles: ..., ops-runner」，LLM 可以直接 spawn 它。
     「隐藏」这个用户可见的管控动作对 LLM 完全无效。
     """
-    from nanobot.agents.store import AgentStore
+    from threadkeep.agents.store import AgentStore
 
     AgentStore(tmp_path).set_visibility("ops-runner", True)
     available = _manager(tmp_path)._available_agent_ids()
@@ -160,8 +160,8 @@ def test_hidden_profile_is_not_offered_to_llm(tmp_path: Path) -> None:
 
 
 def test_hidden_profile_is_excluded_from_spawn_description(tmp_path: Path) -> None:
-    from nanobot.agent.tools.spawn import SpawnTool
-    from nanobot.agents.store import AgentStore
+    from threadkeep.agent.tools.spawn import SpawnTool
+    from threadkeep.agents.store import AgentStore
 
     AgentStore(tmp_path).set_visibility("ops-runner", True)
     tool = SpawnTool(_manager(tmp_path))  # type: ignore[arg-type]
@@ -175,7 +175,7 @@ def test_hidden_profile_still_resolves_by_explicit_id(tmp_path: Path) -> None:
     若连显式 id 也拒，那会让「临时藏起来」变成「永久停用」，反而超出
     hidden 这个字段的语义（catalog.py:24-25 明说它是视图偏好）。
     """
-    from nanobot.agents.store import AgentStore
+    from threadkeep.agents.store import AgentStore
 
     AgentStore(tmp_path).set_visibility("ops-runner", True)
     manager = _manager(tmp_path)

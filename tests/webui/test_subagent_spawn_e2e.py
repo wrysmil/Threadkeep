@@ -18,14 +18,14 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from nanobot.agent.subagent import SubagentManager
-from nanobot.agents.models import AgentProfile, AgentSelection
-from nanobot.agents.runtime import AgentProfileRuntime
-from nanobot.agents.store import AgentStore
-from nanobot.bus.queue import MessageBus
-from nanobot.nanobot import RunResult
-from nanobot.providers.base import GenerationSettings
-from nanobot.utils.llm_runtime import LLMRuntime
+from threadkeep.agent.subagent import SubagentManager
+from threadkeep.agents.models import AgentProfile, AgentSelection
+from threadkeep.agents.runtime import AgentProfileRuntime
+from threadkeep.agents.store import AgentStore
+from threadkeep.bus.queue import MessageBus
+from threadkeep.providers.base import GenerationSettings
+from threadkeep.threadkeep import RunResult
+from threadkeep.utils.llm_runtime import LLMRuntime
 
 DANGEROUS = {"exec", "write_file", "edit_file", "apply_patch", "run_cli_app"}
 

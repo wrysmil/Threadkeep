@@ -18,17 +18,15 @@ from types import SimpleNamespace
 from typing import Any
 from unittest.mock import MagicMock
 
-import pytest
-
-from nanobot.agent.context import TranscriptInput
-from nanobot.agent.loop import AgentLoop
-from nanobot.agent.runner import AgentRunResult
-from nanobot.bus.events import InboundMessage
-from nanobot.bus.queue import MessageBus
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.scratchpad_writer import ScratchpadWriter
-from nanobot.providers.base import LLMProvider
-from nanobot.webui.memory_services import MemoryServices
+from threadkeep.agent.context import TranscriptInput
+from threadkeep.agent.loop import AgentLoop
+from threadkeep.agent.runner import AgentRunResult
+from threadkeep.bus.events import InboundMessage
+from threadkeep.bus.queue import MessageBus
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.scratchpad_writer import ScratchpadWriter
+from threadkeep.providers.base import LLMProvider
+from threadkeep.webui.memory_services import MemoryServices
 
 _SESSION_KEY = "cli:direct"
 

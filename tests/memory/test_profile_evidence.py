@@ -6,12 +6,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.extractor import MemoryExtractor
-from nanobot.memory.models import Memory
-from nanobot.memory.profile_extractor import ProfileExtractor
-from nanobot.memory.repository import add_memory, list_memories
-from nanobot.session.manager import Session
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.extractor import MemoryExtractor
+from threadkeep.memory.models import Memory
+from threadkeep.memory.profile_extractor import ProfileExtractor
+from threadkeep.memory.repository import add_memory, list_memories
+from threadkeep.session.manager import Session
 
 
 def _runtime(items, experiences=()):

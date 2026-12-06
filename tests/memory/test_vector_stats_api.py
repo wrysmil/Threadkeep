@@ -1,12 +1,12 @@
 """stats 扩字段与 reindex/sync 动作（V7/V9 + spec §5.4）。"""
 from __future__ import annotations
 
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.models import Memory, MemoryType
-from nanobot.memory.repository import add_memory
-from nanobot.memory.vector.indexer import set_active_indexer
-from nanobot.webui.memory_api import reindex_vector, stats_payload, sync_vector
-from nanobot.webui.memory_services import MemoryServices
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.models import Memory, MemoryType
+from threadkeep.memory.repository import add_memory
+from threadkeep.memory.vector.indexer import set_active_indexer
+from threadkeep.webui.memory_api import reindex_vector, stats_payload, sync_vector
+from threadkeep.webui.memory_services import MemoryServices
 
 
 def teardown_function():
@@ -107,7 +107,7 @@ def test_reindex_rebuilds_from_sqlite(tmp_path):
         def count(self):
             return store.count()
 
-    from nanobot.memory.vector.indexer import MemoryIndexer
+    from threadkeep.memory.vector.indexer import MemoryIndexer
 
     indexer = MemoryIndexer(store, services.database)
     result = reindex_vector(services, indexer=indexer, vector_runtime=_Runtime())
@@ -120,7 +120,7 @@ def test_sync_drops_stale(tmp_path):
     services = _services(tmp_path)
     store = _FakeStore()
     store.data["ghost"] = "幽灵"
-    from nanobot.memory.vector.indexer import MemoryIndexer
+    from threadkeep.memory.vector.indexer import MemoryIndexer
 
     indexer = MemoryIndexer(store, services.database)
     result = sync_vector(services, indexer=indexer)

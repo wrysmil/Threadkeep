@@ -1,5 +1,5 @@
 import { isModelCommandResponseText, isModelCommandText } from "@/lib/format";
-import { isSystemCommandTurnId } from "@/lib/zhixu-client";
+import { isSystemCommandTurnId } from "@/lib/threadkeep-client";
 import { scrubSubagentUiMessages } from "@/lib/subagent-channel-display";
 import type { UIMessage } from "@/lib/types";
 

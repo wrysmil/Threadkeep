@@ -12,19 +12,19 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from nanobot.agent.loop import AgentLoop
-from nanobot.agent.runner import AgentRunResult
-from nanobot.agent.tools.context import RequestContext, request_context
-from nanobot.agent.tools.spawn import SpawnTool
-from nanobot.bus.queue import MessageBus
-from nanobot.providers.base import GenerationSettings, LLMProvider
-from nanobot.subagent_executions import ExecutionRepository
-from nanobot.utils.llm_runtime import LLMRuntime
-from nanobot.webui.outbound_wire import (
+from threadkeep.agent.loop import AgentLoop
+from threadkeep.agent.runner import AgentRunResult
+from threadkeep.agent.tools.context import RequestContext, request_context
+from threadkeep.agent.tools.spawn import SpawnTool
+from threadkeep.bus.queue import MessageBus
+from threadkeep.providers.base import GenerationSettings, LLMProvider
+from threadkeep.subagent_executions import ExecutionRepository
+from threadkeep.utils.llm_runtime import LLMRuntime
+from threadkeep.webui.outbound_wire import (
     SubagentExecutionWireEvent,
     encode_subagent_execution_event,
 )
-from nanobot.webui.subagent_execution_routes import build_subagent_execution_operations
+from threadkeep.webui.subagent_execution_routes import build_subagent_execution_operations
 
 
 def _provider() -> MagicMock:

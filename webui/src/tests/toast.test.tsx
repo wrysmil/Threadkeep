@@ -83,6 +83,6 @@ describe("global toaster", () => {
   });
 
   it("keeps a stable event name for cross-module publishers", () => {
-    expect(TOAST_EVENT).toBe("zhixu:toast");
+    expect(TOAST_EVENT).toBe("threadkeep:toast");
   });
 });

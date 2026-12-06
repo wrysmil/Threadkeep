@@ -2,8 +2,8 @@
 
 from pathlib import Path
 
-from nanobot.identity.compiler import compiled_status, runtime_dir
-from nanobot.utils.helpers import sync_workspace_templates
+from threadkeep.identity.compiler import compiled_status, runtime_dir
+from threadkeep.utils.helpers import sync_workspace_templates
 
 
 def test_sync_seeds_and_compiles_on_fresh_workspace(tmp_path: Path):

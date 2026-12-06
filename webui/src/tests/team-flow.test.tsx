@@ -1,7 +1,7 @@
 // 团队整链路（plan Task 11 / 契约 §5/§6/§7）。
 //
 // 这一份只测**通路**：网关发出的帧 → `parseTeamFrame` → seq reducer → `useTeamProgress`
-// → `TeamProgressPanel` 的 DOM。fixture 的字段名照抄 `nanobot/webui/outbound_wire.py`
+// → `TeamProgressPanel` 的 DOM。fixture 的字段名照抄 `threadkeep/webui/outbound_wire.py`
 // 的 `encode_team_event` / `encode_team_snapshot`，所以帧一旦改形状，这里先红。
 //
 // 四条必须成立的口径：
@@ -13,7 +13,7 @@ import { act, render, renderHook, screen, waitFor } from "@testing-library/react
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { TeamProgressPanel } from "@/components/thread/TeamProgressPanel";
-import { useZhixuStream } from "@/hooks/useZhixuStream";
+import { useThreadkeepStream } from "@/hooks/useThreadkeepStream";
 import { useTeamProgress, type TeamFrameClient } from "@/hooks/useTeamProgress";
 import * as teamsApi from "@/lib/teams/api";
 import type { TeamRunSnapshot, TeamTaskSnapshot } from "@/lib/teams/types";
@@ -459,7 +459,7 @@ describe("看不懂的帧是空气", () => {
     const seen: UIMessage[] = [];
 
     function Harness() {
-      const stream = useZhixuStream(CHAT_ID);
+      const stream = useThreadkeepStream(CHAT_ID);
       const team = useTeamProgress(client, { chatId: CHAT_ID, token: "t", transport: null });
       seen.length = 0;
       seen.push(...stream.messages);

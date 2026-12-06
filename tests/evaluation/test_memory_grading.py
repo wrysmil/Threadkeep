@@ -18,7 +18,7 @@ from typing import Any
 
 import pytest
 
-from nanobot.evaluation.memory.grading import (
+from threadkeep.evaluation.memory.grading import (
     FACT_MATCHING_VERSION,
     DeterministicFactResolver,
     EquivalenceDecision,
@@ -32,12 +32,12 @@ from nanobot.evaluation.memory.grading import (
     grade_memory_trial,
     normalize_text,
 )
-from nanobot.evaluation.memory.judge_materials import (
+from threadkeep.evaluation.memory.judge_materials import (
     MEMORY_JUDGE_GUARD_PHRASES,
     build_ab_materials,
     build_memory_probe_materials,
 )
-from nanobot.evaluation.memory.models import (
+from threadkeep.evaluation.memory.models import (
     MemoryCoverage,
     MemoryFact,
     MemoryGold,

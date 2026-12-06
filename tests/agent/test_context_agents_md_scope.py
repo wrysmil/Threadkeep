@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from nanobot.agent.context import ContextBuilder
-from nanobot.utils.helpers import load_bundled_template
+from threadkeep.agent.context import ContextBuilder
+from threadkeep.utils.helpers import load_bundled_template
 
 GLOBAL_MARKER = "GLOBAL-AGENTS-RULE-MARKER"
 PROJECT_MARKER = "PROJECT-AGENTS-RULE-MARKER"

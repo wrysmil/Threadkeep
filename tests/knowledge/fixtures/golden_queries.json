@@ -102,7 +102,7 @@
   {
     "query": "如何创建全局知识库",
     "expect_any": ["全局", "global"],
-    "content": "创建全局知识库使用 nanobot knowledge create 产品手册 --global，全局库对所有工作区可见。"
+    "content": "创建全局知识库使用 threadkeep knowledge create 产品手册 --global，全局库对所有工作区可见。"
   },
   {
     "query": "检索模式有哪些",
@@ -117,6 +117,6 @@
   {
     "query": "如何修复 FTS 索引",
     "expect_any": ["FTS", "repair"],
-    "content": "FTS 索引漂移时执行 nanobot knowledge repair --fts 重建并优化索引，再用 stats 核对块数量是否一致。"
+    "content": "FTS 索引漂移时执行 threadkeep knowledge repair --fts 重建并优化索引，再用 stats 核对块数量是否一致。"
   }
 ]

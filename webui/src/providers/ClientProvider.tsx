@@ -7,11 +7,11 @@ import {
   type ReactNode,
 } from "react";
 
-import type { ZhixuClient } from "@/lib/zhixu-client";
+import type { ThreadkeepClient } from "@/lib/threadkeep-client";
 import type { WebUIIngressLimits } from "@/lib/types";
 
 interface ClientContextValue {
-  client: ZhixuClient;
+  client: ThreadkeepClient;
   token: string;
   getToken: () => string;
   modelName: string | null;
@@ -27,7 +27,7 @@ export function ClientProvider({
   ingressLimits = null,
   children,
 }: {
-  client: ZhixuClient;
+  client: ThreadkeepClient;
   token: string;
   modelName?: string | null;
   ingressLimits?: WebUIIngressLimits | null;

@@ -16,15 +16,15 @@ from typing import Any, cast
 
 import pytest
 
-from nanobot.agent.hook import AgentRunHookContext, AgentTurnHookContext
-from nanobot.agent.hooks.memory_extraction import (
+from tests.memory.test_hook_memory_extraction import _FakeExtractor, _FakeScratchpadWriter
+from threadkeep.agent.hook import AgentRunHookContext, AgentTurnHookContext
+from threadkeep.agent.hooks.memory_extraction import (
     _PENDING_IDLE_TIMERS,
     MemoryExtractionHook,
 )
-from nanobot.agent.loop import AgentLoop
-from nanobot.memory.provenance import memory_workspace_id
-from nanobot.security.workspace_access import WorkspaceScopeResolver
-from tests.memory.test_hook_memory_extraction import _FakeExtractor, _FakeScratchpadWriter
+from threadkeep.agent.loop import AgentLoop
+from threadkeep.memory.provenance import memory_workspace_id
+from threadkeep.security.workspace_access import WorkspaceScopeResolver
 
 
 @pytest.fixture(autouse=True)

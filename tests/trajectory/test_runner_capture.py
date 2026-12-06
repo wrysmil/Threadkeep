@@ -6,20 +6,20 @@ from typing import Any
 
 import pytest
 
-from nanobot.agent.runner import AgentRunner, AgentRunSpec
-from nanobot.agent.tools.base import Tool
-from nanobot.agent.tools.registry import ToolRegistry
-from nanobot.config.schema import AgentDefaults
-from nanobot.providers.base import (
+from threadkeep.agent.runner import AgentRunner, AgentRunSpec
+from threadkeep.agent.tools.base import Tool
+from threadkeep.agent.tools.registry import ToolRegistry
+from threadkeep.config.schema import AgentDefaults
+from threadkeep.providers.base import (
     GenerationSettings,
     LLMProvider,
     LLMResponse,
     LLMUsage,
     ToolCallRequest,
 )
-from nanobot.trajectory.context import bind_trace_recorder, reset_trace_recorder
-from nanobot.trajectory.service import TrajectoryService, TrajectorySettings
-from nanobot.utils.llm_runtime import LLMRuntime
+from threadkeep.trajectory.context import bind_trace_recorder, reset_trace_recorder
+from threadkeep.trajectory.service import TrajectoryService, TrajectorySettings
+from threadkeep.utils.llm_runtime import LLMRuntime
 
 _MAX_TOOL_RESULT_CHARS = AgentDefaults().max_tool_result_chars
 

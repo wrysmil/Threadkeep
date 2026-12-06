@@ -4,11 +4,11 @@ from pathlib import Path
 
 import pytest
 
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.models import Memory, MemorySpace, MemoryType
-from nanobot.memory.repository import add_memory, add_memory_space, ensure_default_space
-from nanobot.webui import memory_api
-from nanobot.webui.memory_services import MemoryServices
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.models import Memory, MemorySpace, MemoryType
+from threadkeep.memory.repository import add_memory, add_memory_space, ensure_default_space
+from threadkeep.webui import memory_api
+from threadkeep.webui.memory_services import MemoryServices
 
 
 @pytest.fixture
@@ -107,9 +107,9 @@ def test_revert_unknown_run_is_404(services: MemoryServices) -> None:
 
 
 def _routes():
-    import nanobot.agent  # noqa: F401  先完整加载 agent，绕开既有循环导入
-    from nanobot.webui.settings_routes import _MEMORY_MUTATION_PATHS, _SYSTEM_ROUTES
-    from nanobot.webui.ws_http import _WEBUI_MUTATION_PATHS
+    import threadkeep.agent  # noqa: F401  先完整加载 agent，绕开既有循环导入
+    from threadkeep.webui.settings_routes import _MEMORY_MUTATION_PATHS, _SYSTEM_ROUTES
+    from threadkeep.webui.ws_http import _WEBUI_MUTATION_PATHS
 
     return _MEMORY_MUTATION_PATHS, _SYSTEM_ROUTES, _WEBUI_MUTATION_PATHS
 

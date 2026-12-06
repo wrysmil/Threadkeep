@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from nanobot.agent import skill_evolution as evo
-from nanobot.memory.database import MemoryDatabase
+from threadkeep.agent import skill_evolution as evo
+from threadkeep.memory.database import MemoryDatabase
 
 
 @pytest.fixture

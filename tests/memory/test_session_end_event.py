@@ -1,7 +1,7 @@
 """会话结束事件数据结构单测。"""
 from datetime import datetime
 
-from nanobot.memory.session_end_event import SessionEndEvent, SessionEndReason
+from threadkeep.memory.session_end_event import SessionEndEvent, SessionEndReason
 
 
 def test_session_end_event_basic_construction():

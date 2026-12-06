@@ -1,6 +1,6 @@
 """T09 服务层：执行流水线、判分编排与读出装配。
 
-这些用例跑的是**真实 Worker 子进程**（``python -m nanobot.evaluation.worker``），
+这些用例跑的是**真实 Worker 子进程**（``python -m threadkeep.evaluation.worker``），
 受控 provider 按 fixture 返回，不触网。验证的是三件事：
 
 1. 流水线顺序：执行 → 规则 → 按需 Judge → 合并 verdict，且只有一次提交。
@@ -18,16 +18,16 @@ from typing import Any
 
 import pytest
 
-from nanobot.evaluation.repository import EvaluationRepository
-from nanobot.evaluation.scheduler import Scheduler, SchedulerConfig
-from nanobot.evaluation.schemas import (
+from threadkeep.evaluation.repository import EvaluationRepository
+from threadkeep.evaluation.scheduler import Scheduler, SchedulerConfig
+from threadkeep.evaluation.schemas import (
     AttemptRead,
     GoldSamplePage,
     RunRead,
     RunSummary,
     TracePage,
 )
-from nanobot.evaluation.services import EvaluationService, Profile
+from threadkeep.evaluation.services import EvaluationService, Profile
 
 from .conftest import (
     make_case_payload,
@@ -109,7 +109,7 @@ def _seed_run(
 
 
 def _run_request(case_ids: list[str], suite_id: str, *, judge: bool) -> Any:
-    from nanobot.evaluation.schemas import RunCreate
+    from threadkeep.evaluation.schemas import RunCreate
 
     return RunCreate.model_validate(
         make_run_payload(
@@ -169,7 +169,7 @@ async def test_required_rubric_without_judge_profile_is_rejected(
 
     RunCreate 只看得到 id，看不到用例正文，所以这条判定只能在服务层做。
     """
-    from nanobot.evaluation.services import ServiceError
+    from threadkeep.evaluation.services import ServiceError
 
     suite = repository.create_suite(make_suite_payload())
     payload = make_case_payload(suite_id=suite["id"], rubric=make_rubric_payload())
@@ -406,7 +406,7 @@ def test_create_run_snapshot_strips_profile_bundle(
     repository: EvaluationRepository, tmp_path: Path
 ) -> None:
     """快照只存 {id, provider, model}：凭据 bundle 绝不落入 runs.snapshot_json。"""
-    from nanobot.evaluation.schemas import RunCreate
+    from threadkeep.evaluation.schemas import RunCreate
 
     service = EvaluationService(
         repository=repository, data_dir=tmp_path, profiles=(_secret_profile(),)
@@ -432,7 +432,7 @@ def test_agent_boot_rebuilds_bundle_from_profile(
     repository: EvaluationRepository, tmp_path: Path
 ) -> None:
     """boot 阶段从启动时装入的内存 profile 重建 bundle，执行链路与旧快照等价。"""
-    from nanobot.evaluation.schemas import CaseWrite, RunCreate
+    from threadkeep.evaluation.schemas import CaseWrite, RunCreate
 
     service = EvaluationService(
         repository=repository, data_dir=tmp_path, profiles=(_secret_profile(),)
@@ -462,7 +462,7 @@ def test_summary_report_uses_the_latest_run_verdict(
     repository: EvaluationRepository, tmp_path: Path
 ) -> None:
     """历史失败不能覆盖最新结论：重跑通过后报告必须显示 passed。"""
-    from nanobot.evaluation.schemas import RunCreate
+    from threadkeep.evaluation.schemas import RunCreate
 
     service = EvaluationService(repository=repository, data_dir=tmp_path)
     suite = repository.create_suite(make_suite_payload())
@@ -500,7 +500,7 @@ def test_summary_report_uses_the_latest_run_verdict(
 def test_summary_report_does_not_merge_distinct_cases_with_same_name(
     repository: EvaluationRepository, tmp_path: Path
 ) -> None:
-    from nanobot.evaluation.schemas import RunCreate
+    from threadkeep.evaluation.schemas import RunCreate
 
     service = EvaluationService(repository=repository, data_dir=tmp_path)
     suite = repository.create_suite(make_suite_payload())

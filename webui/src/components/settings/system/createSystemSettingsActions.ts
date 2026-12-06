@@ -12,9 +12,9 @@ import type { SystemSettingsState } from "@/components/settings/system/useSystem
 import {
   cancelMcpOAuth,
   completeMcpOAuth,
-  disableZhixuFeature,
-  enableZhixuFeature,
-  fetchZhixuFeatures,
+  disableThreadkeepFeature,
+  enableThreadkeepFeature,
+  fetchThreadkeepFeatures,
   fetchSettings,
   fetchMcpOAuthStatus,
   fetchMcpPresets,
@@ -31,12 +31,12 @@ import {
 } from "@/lib/api";
 import { notifyCliAppsChanged } from "@/lib/cli-app-events";
 import { notifyMcpPresetsChanged } from "@/lib/mcp-preset-events";
-import type { ZhixuClient } from "@/lib/zhixu-client";
+import type { ThreadkeepClient } from "@/lib/threadkeep-client";
 import type {
   AutomationUpdatePayload,
   McpOAuthFlowPayload,
   McpPresetsPayload,
-  ZhixuFeatureInfo,
+  ThreadkeepFeatureInfo,
   SessionAutomationJob,
 } from "@/lib/types";
 
@@ -67,8 +67,8 @@ function isExpectedMcpOAuthPendingReloadFailure(
 
 interface SystemSettingsActionsOptions {
   state: SystemSettingsState;
-  featureCatalog: ZhixuFeatureInfo[];
-  client: ZhixuClient;
+  featureCatalog: ThreadkeepFeatureInfo[];
+  client: ThreadkeepClient;
   token: string;
   getToken: () => string;
   t: TFunction;
@@ -98,7 +98,7 @@ export function createSystemSettingsActions({
     mcpOAuthFlowRef,
     mcpOAuthNavigatedUrlRef,
     mcpOAuthPopupRef,
-    zhixuFeatures,
+    threadkeepFeatures,
     setApiService,
     setApiServiceAction,
     setApiServiceError,
@@ -124,10 +124,10 @@ export function createSystemSettingsActions({
     setMcpOAuthPopupBlocked,
     setMcpPresetAction,
     setMcpPresets,
-    setZhixuFeatureAction,
-    setZhixuFeatureConfirm,
-    setZhixuFeatures,
-    setZhixuFeaturesError,
+    setThreadkeepFeatureAction,
+    setThreadkeepFeatureConfirm,
+    setThreadkeepFeatures,
+    setThreadkeepFeaturesError,
   } = state;
 
   const installCapabilities = async (names: string[]): Promise<boolean> => {
@@ -135,23 +135,23 @@ export function createSystemSettingsActions({
       (name) => !featureCatalog.find((feature) => feature.name === name)?.installed,
     );
     if (!missing.length) return true;
-    setZhixuFeatureAction(`enable:${names.join("+")}`);
-    setZhixuFeaturesError(null);
+    setThreadkeepFeatureAction(`enable:${names.join("+")}`);
+    setThreadkeepFeaturesError(null);
     try {
-      let latest = zhixuFeatures;
+      let latest = threadkeepFeatures;
       for (const name of missing) {
-        latest = await enableZhixuFeature(client, name);
+        latest = await enableThreadkeepFeature(client, name);
         if (latest.requires_restart) {
           setPendingRestartSections((prev) => ({ ...prev, runtime: true }));
         }
       }
-      if (latest) setZhixuFeatures(latest);
+      if (latest) setThreadkeepFeatures(latest);
       return true;
     } catch (err) {
-      setZhixuFeaturesError((err as Error).message);
+      setThreadkeepFeaturesError((err as Error).message);
       return false;
     } finally {
-      setZhixuFeatureAction(null);
+      setThreadkeepFeatureAction(null);
     }
   };
 
@@ -167,8 +167,8 @@ export function createSystemSettingsActions({
         ? await startApiService(client, values!)
         : await stopApiService(client);
       setApiService(payload);
-      const refreshed = await fetchZhixuFeatures(token);
-      setZhixuFeatures(refreshed);
+      const refreshed = await fetchThreadkeepFeatures(token);
+      setThreadkeepFeatures(refreshed);
       const nextSettings = await fetchSettings(token);
       applyPayload(nextSettings);
     } catch (err) {
@@ -201,33 +201,33 @@ export function createSystemSettingsActions({
     }
   };
 
-  const handleZhixuFeatureAction = async (
+  const handleThreadkeepFeatureAction = async (
     action: "enable" | "disable",
     name: string,
     confirmed = false,
   ) => {
     const feature = featureCatalog.find((item) => item.name === name);
     if (action === "enable" && !confirmed && feature && !feature.installed && feature.install_supported) {
-      setZhixuFeaturesError(null);
-      setZhixuFeatureConfirm(feature);
+      setThreadkeepFeaturesError(null);
+      setThreadkeepFeatureConfirm(feature);
       return;
     }
     const key = `${action}:${name}`;
-    setZhixuFeatureAction(key);
-    setZhixuFeatureConfirm(null);
-    setZhixuFeaturesError(null);
+    setThreadkeepFeatureAction(key);
+    setThreadkeepFeatureConfirm(null);
+    setThreadkeepFeaturesError(null);
     try {
       const payload = action === "enable"
-        ? await enableZhixuFeature(client, name)
-        : await disableZhixuFeature(client, name);
-      setZhixuFeatures(payload);
+        ? await enableThreadkeepFeature(client, name)
+        : await disableThreadkeepFeature(client, name);
+      setThreadkeepFeatures(payload);
       if (payload.requires_restart) {
         setPendingRestartSections((prev) => ({ ...prev, runtime: true }));
       }
     } catch (err) {
-      setZhixuFeaturesError((err as Error).message);
+      setThreadkeepFeaturesError((err as Error).message);
     } finally {
-      setZhixuFeatureAction(null);
+      setThreadkeepFeatureAction(null);
     }
   };
 
@@ -288,7 +288,7 @@ export function createSystemSettingsActions({
     try {
       popup = window.open(
         authorizationUrl ?? "about:blank",
-        "nanobot-mcp-oauth",
+        "threadkeep-mcp-oauth",
         "popup,width=560,height=720,resizable=yes,scrollbars=yes",
       );
       if (popup) {
@@ -371,7 +371,7 @@ export function createSystemSettingsActions({
       setMcpError(
         flow.hot_reload.message
         || t("settings.mcp.reloadFailed", {
-          defaultValue: "Signed in, but nanobot could not connect the tools. Try restarting nanobot.",
+          defaultValue: "Signed in, but threadkeep could not connect the tools. Try restarting threadkeep.",
         }),
       );
       return;
@@ -649,7 +649,7 @@ export function createSystemSettingsActions({
     handleMcpOAuthOpen,
     handleMcpPresetAction,
     handleMcpToolsChange,
-    handleZhixuFeatureAction,
+    handleThreadkeepFeatureAction,
     handleSaveCustomMcp,
     installCapabilities,
   };

@@ -1,7 +1,7 @@
 import pytest
 
-from nanobot.knowledge.database import KnowledgeDatabase
-from nanobot.knowledge.repository import KnowledgeRepository
+from threadkeep.knowledge.database import KnowledgeDatabase
+from threadkeep.knowledge.repository import KnowledgeRepository
 
 
 @pytest.fixture

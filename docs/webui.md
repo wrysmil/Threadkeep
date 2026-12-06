@@ -1,8 +1,8 @@
-# Zhixu WebUI: Browser Workbench for Self-Hosted AI Agents
+# Threadkeep WebUI: Browser Workbench for Self-Hosted AI Agents
 
-<!-- Meta description: Run Zhixu from a browser WebUI with persistent and temporary chats, visible tool activity, workspace controls, Apps, skill discovery, settings, and Automations. -->
+<!-- Meta description: Run Threadkeep from a browser WebUI with persistent and temporary chats, visible tool activity, workspace controls, Apps, skill discovery, settings, and Automations. -->
 
-The WebUI is Zhixu's browser workbench for persistent topics, grouped
+The WebUI is Threadkeep's browser workbench for persistent topics, grouped
 conversation panes, temporary chats, visible agent activity, workspace controls,
 Apps, skill discovery, settings, and Automations in one place. It shares the
 gateway and saved sessions with the native terminal client.
@@ -19,10 +19,10 @@ the `webui/` source directory when you are changing the frontend itself.
 Use the launcher:
 
 ```bash
-nanobot webui
+threadkeep webui
 ```
 
-`nanobot webui` creates the config/workspace when needed, enables the local
+`threadkeep webui` creates the config/workspace when needed, enables the local
 WebSocket channel after confirmation, generates a WebUI bootstrap secret when
 one is missing, starts or joins the same on-demand gateway used by the native
 TUI, and opens the browser. With a fresh config,
@@ -35,16 +35,16 @@ terminal without replaying older logs.
 After model setup, explicitly promote the shared gateway when you do not want to keep a client open:
 
 ```bash
-nanobot gateway --background
+threadkeep gateway --background
 ```
 
-`nanobot webui --background` is retained only to print migration guidance. This keeps one
+`threadkeep webui --background` is retained only to print migration guidance. This keeps one
 unambiguous owner for persistent process lifecycle.
 
 Each foreground WebUI or TUI launcher releases only its own client. The last
-interactive launcher stops an on-demand gateway. `nanobot gateway --background` makes the
-gateway persistent; manage it with `nanobot gateway status`, `nanobot gateway
-logs`, `nanobot gateway restart`, and `nanobot gateway stop`.
+interactive launcher stops an on-demand gateway. `threadkeep gateway --background` makes the
+gateway persistent; manage it with `threadkeep gateway status`, `threadkeep gateway
+logs`, `threadkeep gateway restart`, and `threadkeep gateway stop`.
 
 Manual config still works. Same-machine localhost WebUI access can run without
 a browser password. Set `tokenIssueSecret` when you intentionally expose the
@@ -147,13 +147,13 @@ a bar for input tokens, output tokens, generation time, and the KV cache hit
 rate when reported. Provider usage may be estimated or unavailable; these
 figures are not a billing statement.
 
-When Zhixu compacts context, the timeline shows its progress and outcome.
+When Threadkeep compacts context, the timeline shows its progress and outcome.
 The compacted summary keeps earlier work available while recent messages remain
 in context. See [Memory](./memory.md) for compaction and Dream consolidation.
 
 ## Temporary Chats
 
-Use a temporary chat for a conversation that should not be added to Zhixu's
+Use a temporary chat for a conversation that should not be added to Threadkeep's
 topic history or long-term memory:
 
 1. Select **New topic**.
@@ -252,7 +252,7 @@ default **Ready** view shows only capabilities that can be used immediately:
 - **Agent Plugins** are local packages that can bundle skills, MCP servers, or
   both. A package under `<workspace>/plugins/` is installed but remains inactive
   until you enable it in Apps.
-- **CLI Apps** are local command-line adapters that Zhixu runs on your
+- **CLI Apps** are local command-line adapters that Threadkeep runs on your
   machine. Their installer manages the executable and exposes its adapter
   through the same plugin activation model. Installing an adapter does not
   modify the native desktop or web app it connects to.
@@ -264,24 +264,24 @@ default **Ready** view shows only capabilities that can be used immediately:
   localhost WebUIs return automatically; a remote plain-HTTP WebUI shows one
   field for pasting the complete localhost callback URL.
 
-Apps intentionally does not list Zhixu runtime support packages such as
+Apps intentionally does not list Threadkeep runtime support packages such as
 `api` or `bedrock`. Those packages enable providers, servers, or channels; they
 are not tools that can be attached to a turn with `@`. Manage them from
 **System**, **Models**, or **Web**. PDF and common Office document readers are
-included in Zhixu and activate automatically when a file is attached. The
-equivalent CLI for optional integrations remains `nanobot plugins`. See
+included in Threadkeep and activate automatically when a file is attached. The
+equivalent CLI for optional integrations remains `threadkeep plugins`. See
 [`cli-reference.md`](./cli-reference.md#optional-features).
-That command manages Zhixu runtime extras, not Agent Plugin packages.
+That command manages Threadkeep runtime extras, not Agent Plugin packages.
 
 Some MCP presets connect to hosted keyless endpoints. For example, the Firecrawl
 preset uses Firecrawl's hosted MCP endpoint for search, scrape, crawl, and
-extraction tools without requiring an API key. This does not replace Zhixu's
+extraction tools without requiring an API key. This does not replace Threadkeep's
 built-in web search provider; mention the Firecrawl MCP preset with `@` when a
 turn needs Firecrawl's richer web data tools.
 
 The Parallel Search preset connects to the free, anonymous Parallel Search MCP
 endpoint and exposes `web_search` and `web_fetch` without requiring an API key.
-It is an optional integration and does not replace Zhixu's built-in web search
+It is an optional integration and does not replace Threadkeep's built-in web search
 provider; mention `@parallel-search` when a turn should use it.
 
 After a CLI App or MCP server is available, mention it from the composer with
@@ -308,7 +308,7 @@ your agent.
 ## Automations
 
 Automations are agent turns that run later in a linked topic. Create them from
-the topic or channel where they are supposed to run so Zhixu keeps the
+the topic or channel where they are supposed to run so Threadkeep keeps the
 correct target context. When an automation runs, it normally delivers the
 result back to that topic.
 
@@ -320,7 +320,7 @@ There are two user-facing automation types:
 - Scheduled automations, created by the agent's cron tool, run at a time,
   interval, or cron expression.
 - Local triggers, created with `/trigger <name>`, run when you call a local
-  command such as `nanobot trigger trg_8K4P2Q9X "Review PR #4502"`.
+  command such as `threadkeep trigger trg_8K4P2Q9X "Review PR #4502"`.
 
 For recurring background checks that should stay quiet unless there is something
 useful to report, use the protected heartbeat job by editing `HEARTBEAT.md`
@@ -341,11 +341,11 @@ Search accepts plain text and field filters such as `name:backup`,
 `status:paused`.
 
 An automation without a linked topic cannot be enabled or run from the WebUI,
-because Zhixu would not know where to deliver the scheduled turn. Recreate it
+because Threadkeep would not know where to deliver the scheduled turn. Recreate it
 from the target topic or channel so the automation has complete context.
 
 Local triggers do not have a WebUI "Run now" action because each run needs a
-message. Use the copied `nanobot trigger ...` command and replace `"message"`
+message. Use the copied `threadkeep trigger ...` command and replace `"message"`
 with the content that should be delivered.
 
 ## Settings
@@ -392,7 +392,7 @@ WebSocket channel and open `https://<your-host>:8765`, or terminate HTTPS at a
 reverse proxy and use that proxy's HTTPS URL.
 
 Remote WebUI clients with a valid token can view and use Apps and installed
-skills. Actions that install missing Zhixu support packages or third-party
+skills. Actions that install missing Threadkeep support packages or third-party
 marketplace skills are blocked by default. To let trusted remote administrators
 perform those installations through the WebUI, opt in explicitly:
 
@@ -405,7 +405,7 @@ perform those installations through the WebUI, opt in explicitly:
 ```
 
 Use this only for a private deployment where every authenticated WebUI user is
-trusted to change Zhixu's Python environment and install workspace skill
+trusted to change Threadkeep's Python environment and install workspace skill
 instructions or scripts. If you publish the WebUI through Nginx, Caddy,
 Cloudflare Tunnel, or a similar service, treat it as remote access and leave
 package and skill installs disabled unless that is intentional.
@@ -420,9 +420,9 @@ private, trusted network.
 
 If the page does not open, check these in order:
 
-1. `nanobot agent -m "Hello!"` works in the same Python environment.
-2. `~/.nanobot/config.json` does not explicitly set `channels.websocket.enabled` to `false`.
-3. `nanobot gateway` is still running.
+1. `threadkeep agent -m "Hello!"` works in the same Python environment.
+2. `~/.threadkeep/config.json` does not explicitly set `channels.websocket.enabled` to `false`.
+3. `threadkeep gateway` is still running.
 4. You are opening port `8765`, not the gateway health port.
 5. LAN access uses `host: "0.0.0.0"` and a token or token issue secret.
 

@@ -4,14 +4,14 @@ from typing import Any
 
 import pytest
 
-from nanobot.knowledge.embedding import NoneEmbedder
-from nanobot.knowledge.fusion import SearchHit
-from nanobot.knowledge.graph.models import GraphEvidencePayload, GraphExpansion
-from nanobot.knowledge.graph.repo import GraphRepository
-from nanobot.knowledge.graph.route import GraphRoute
-from nanobot.knowledge.rerank import RankResult, RerankSettings
-from nanobot.knowledge.retriever import Retriever, RetrieverSettings
-from nanobot.knowledge.service import KnowledgeService
+from threadkeep.knowledge.embedding import NoneEmbedder
+from threadkeep.knowledge.fusion import SearchHit
+from threadkeep.knowledge.graph.models import GraphEvidencePayload, GraphExpansion
+from threadkeep.knowledge.graph.repo import GraphRepository
+from threadkeep.knowledge.graph.route import GraphRoute
+from threadkeep.knowledge.rerank import RankResult, RerankSettings
+from threadkeep.knowledge.retriever import Retriever, RetrieverSettings
+from threadkeep.knowledge.service import KnowledgeService
 
 from .graph_fakes import FakeGraphStore
 

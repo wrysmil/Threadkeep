@@ -8,11 +8,14 @@ const path = require("path");
 const http = require("http");
 const { normalizeBrowserWindowUrl } = require("./browser-policy.cjs");
 
-const APP_NAME = "知序";
+const APP_NAME = "Threadkeep";
 const IS_DEV_SHELL = process.env.MIRA_DESKTOP_DEV === "1";
 const SMOKE = process.env.MIRA_SMOKE === "1";
 const WEBUI_DEV_URL = process.env.MIRA_WEBUI_URL || "http://localhost:5173";
-const NANOBOT_HOME = process.env.NANOBOT_HOME || path.join(os.homedir(), ".nanobot");
+const THREADKEEP_HOME =
+  process.env.THREADKEEP_HOME ||
+  process.env.NANOBOT_HOME ||  // 兼容旧环境变量
+  path.join(os.homedir(), ".threadkeep");
 const GATEWAY_WAIT_MS = Number(process.env.MIRA_GATEWAY_TIMEOUT_MS || 45000);
 
 let gatewayProc = null;
@@ -22,7 +25,7 @@ let bootToken = 0;
 
 function loadChannelConfig() {
   try {
-    const cfg = JSON.parse(fs.readFileSync(path.join(NANOBOT_HOME, "config.json"), "utf8"));
+    const cfg = JSON.parse(fs.readFileSync(path.join(THREADKEEP_HOME, "config.json"), "utf8"));
     const ws = (cfg.channels && cfg.channels.websocket) || {};
     return {
       port: Number(ws.port) || 8765,
@@ -55,8 +58,8 @@ function splitCmdLine(line) {
 function repoVenvGatewayCmd(repoRoot) {
   const exe =
     process.platform === "win32"
-      ? path.join(repoRoot, ".venv", "Scripts", "nanobot.exe")
-      : path.join(repoRoot, ".venv", "bin", "nanobot");
+      ? path.join(repoRoot, ".venv", "Scripts", "threadkeep.exe")
+      : path.join(repoRoot, ".venv", "bin", "threadkeep");
   return fs.existsSync(exe) ? { cmd: exe, args: ["gateway"] } : null;
 }
 
@@ -64,18 +67,18 @@ function defaultGatewayCmd(repoRoot) {
   const venv = repoVenvGatewayCmd(repoRoot);
   if (venv) return venv;
   try {
-    execFileSync(process.platform === "win32" ? "where" : "which", ["nanobot"], { stdio: "ignore" });
-    return { cmd: "nanobot", args: ["gateway"] };
+    execFileSync(process.platform === "win32" ? "where" : "which", ["threadkeep"], { stdio: "ignore" });
+    return { cmd: "threadkeep", args: ["gateway"] };
   } catch {
     return {
       cmd: process.platform === "win32" ? "python" : "python3",
-      args: ["-m", "nanobot", "gateway"],
+      args: ["-m", "threadkeep", "gateway"],
     };
   }
 }
 
 function spawnGateway() {
-  const repoRoot = app.isPackaged ? NANOBOT_HOME : path.join(__dirname, "..");
+  const repoRoot = app.isPackaged ? THREADKEEP_HOME : path.join(__dirname, "..");
   const spec = process.env.MIRA_GATEWAY_CMD
     ? splitCmdLine(process.env.MIRA_GATEWAY_CMD)
     : defaultGatewayCmd(repoRoot);
@@ -161,7 +164,7 @@ async function boot() {
   if (token !== bootToken || !mainWindow || mainWindow.isDestroyed()) return;
   if (!healthy) {
     showBoot(
-      "gateway 未能就绪。可先运行 `nanobot gateway`，或设置 MIRA_GATEWAY_CMD 指定启动命令。",
+      "gateway 未能就绪。可先运行 `threadkeep gateway`，或设置 MIRA_GATEWAY_CMD 指定启动命令。",
       { retry: true },
     );
     return;
@@ -185,7 +188,7 @@ function openBrowserWindow(rawUrl) {
     height: 760,
     minWidth: 640,
     minHeight: 420,
-    title: "知序浏览器",
+    title: "Threadkeep浏览器",
     autoHideMenuBar: true,
     backgroundColor: "#ffffff",
     webPreferences: {

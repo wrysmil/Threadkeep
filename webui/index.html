@@ -9,7 +9,7 @@
     <meta name="color-scheme" content="light dark" />
     <meta
       name="description"
-      content="Zhixu · Your memory companion"
+      content="Threadkeep · Your memory companion"
       data-i18n-meta="description"
     />
     <meta
@@ -21,9 +21,9 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="知序" />
-    <link rel="icon" type="image/png" href="/brand/zhixu_logo.png?v=3" />
-    <link rel="apple-touch-icon" href="/brand/zhixu_apple_touch.png?v=3" />
+    <meta name="apple-mobile-web-app-title" content="Threadkeep" />
+    <link rel="icon" type="image/png" href="/brand/threadkeep_logo.png?v=3" />
+    <link rel="apple-touch-icon" href="/brand/threadkeep_apple_touch.png?v=3" />
     <link rel="manifest" href="/manifest.json" />
     <style>
       html,
@@ -99,24 +99,33 @@
     </style>
     <script>
       (function () {
-        // One-shot migration from the legacy `nanobot-*` localStorage keys so
-        // an upgrade does not silently reset the user's theme / locale.
-        // Read new key first; fall back to the old key and copy it forward.
+        // One-shot migration from legacy localStorage keys so an upgrade does
+        // not silently reset the user's theme / locale. Handles two prior
+        // generations: `nanobot-*` (upstream) and `zhixu-*` (previous brand).
+        // Rewrites any key starting with a legacy prefix to the threadkeep
+        // prefix, copying the value forward and dropping the old key.
         try {
           if (new URLSearchParams(window.location.search).get("preview") === "1") return;
-          for (var pair of [
-            ["zhixu-webui.theme", "nanobot-webui.theme"],
-            ["zhixu.locale", "nanobot.locale"],
-          ]) {
-            var next = localStorage.getItem(pair[0]);
-            if (next === null) {
-              var legacy = localStorage.getItem(pair[1]);
-              if (legacy !== null) {
-                localStorage.setItem(pair[0], legacy);
-                localStorage.removeItem(pair[1]);
+          // 旧前缀 → 新前缀：保留 . 分隔符（nanobot-webui.theme → threadkeep-webui.theme）
+          var prefixMap = [
+            ["nanobot-webui.", "threadkeep-webui."],
+            ["zhixu-webui.", "threadkeep-webui."],
+            ["nanobot.", "threadkeep."],
+            ["zhixu.", "threadkeep."],
+          ];
+          for (var i = 0; i < localStorage.length; i++) {
+            var key = localStorage.key(i);
+            if (!key) continue;
+            for (var j = 0; j < prefixMap.length; j++) {
+              var lp = prefixMap[j][0];
+              if (key.indexOf(lp) === 0) {
+                var newKey = prefixMap[j][1] + key.slice(lp.length);
+                if (localStorage.getItem(newKey) === null) {
+                  localStorage.setItem(newKey, localStorage.getItem(key));
+                }
+                localStorage.removeItem(key);
+                break;
               }
-            } else if (localStorage.getItem(pair[1]) !== null) {
-              localStorage.removeItem(pair[1]);
             }
           }
         } catch {}
@@ -129,14 +138,16 @@
           var source = null, legacy = null;
           if (!preview) {
             try {
-              var raw = localStorage.getItem("zhixu-webui.appearance");
+              var raw = localStorage.getItem("threadkeep-webui.appearance");
               if (raw !== null) {
                 try { source = JSON.parse(raw); } catch {}
-              } else legacy = localStorage.getItem("zhixu-webui.theme");
+              } else legacy = localStorage.getItem("threadkeep-webui.theme");
             } catch {}
           }
           function object(value) { return value && typeof value === "object" && !Array.isArray(value) ? value : {}; }
-          function preset(value) { return ["zhixu", "graphite", "ocean", "sand", "prism"].indexOf(value) !== -1; }
+          function preset(value) { return ["threadkeep", "graphite", "ocean", "sand", "prism"].indexOf(value) !== -1; }
+          // 品牌改名前的持久化值 zhixu 归一为 threadkeep（v2 兼容）
+          function normalizePreset(value) { return value === "zhixu" ? "threadkeep" : value; }
           function hex(value) {
             if (typeof value !== "string") return null;
             value = value.trim().replace(/^#/, "");
@@ -161,9 +172,10 @@
           var storedVersion = value.schemaVersion;
           var validVersion = storedVersion === 1 || storedVersion === 2;
           var normalizedCustom = validVersion && preset(custom.basePreset) ? { basePreset: custom.basePreset, light: overrides(custom.light), dark: overrides(custom.dark) } : null;
-          // v1 -> v2：旧默认档位（zhixu）迁移到白底科技感（prism）。
-          var storedPresetId = validVersion && preset(value.presetId) ? value.presetId : validVersion && value.presetId === "custom" && normalizedCustom ? "custom" : "prism";
-          var migratedPresetId = storedVersion === 1 && storedPresetId === "zhixu" && !normalizedCustom ? "prism" : storedPresetId;
+          // v1 -> v2：旧默认档位（threadkeep）迁移到白底科技感（prism）。
+          var normPresetId = normalizePreset(value.presetId);
+          var storedPresetId = validVersion && preset(normPresetId) ? normPresetId : validVersion && value.presetId === "custom" && normalizedCustom ? "custom" : "prism";
+          var migratedPresetId = storedVersion === 1 && storedPresetId === "threadkeep" && !normalizedCustom ? "prism" : storedPresetId;
           var preferences = {
             schemaVersion: 2,
             mode: validVersion && (value.mode === "light" || value.mode === "dark" || value.mode === "system") ? value.mode : legacy === "light" || legacy === "dark" ? legacy : "light",
@@ -220,60 +232,60 @@
         } catch {}
       })();
     </script>
-    <title>知序</title>
+    <title>Threadkeep</title>
   </head>
   <body class="bg-background text-foreground antialiased">
     <div id="root">
       <div class="boot-splash">
         <div class="boot-splash-inner">
           <span class="boot-dot" aria-hidden="true"></span>
-          <span data-boot-copy>Loading 知序…</span>
+          <span data-boot-copy>Loading Threadkeep…</span>
         </div>
       </div>
     </div>
     <script>
       (function () {
-        var localeKey = "zhixu.locale";
+        var localeKey = "threadkeep.locale";
         var copy = {
           en: {
-            boot: "Loading 知序…",
-            description: "Zhixu · Your memory companion"
+            boot: "Loading Threadkeep…",
+            description: "Threadkeep · Your memory companion"
           },
           "zh-CN": {
-            boot: "正在加载 知序…",
-            description: "知序 · 你的记忆伙伴"
+            boot: "正在加载 Threadkeep…",
+            description: "Threadkeep · 你的记忆伙伴"
           },
           "zh-TW": {
-            boot: "正在載入 知序…",
-            description: "知序 · 你的記憶夥伴"
+            boot: "正在載入 Threadkeep…",
+            description: "Threadkeep · 你的記憶夥伴"
           },
           fr: {
-            boot: "Chargement de 知序…",
-            description: "Interface web 知序 — discutez avec votre espace de travail 知序."
+            boot: "Chargement de Threadkeep…",
+            description: "Interface web Threadkeep — discutez avec votre espace de travail Threadkeep."
           },
           ja: {
-            boot: "知序 を読み込み中…",
-            description: "知序 Web UI — 知序 ワークスペースと会話します。"
+            boot: "Threadkeep を読み込み中…",
+            description: "Threadkeep Web UI — Threadkeep ワークスペースと会話します。"
           },
           ko: {
-            boot: "知序 불러오는 중…",
-            description: "知序 웹 UI — 知序 작업공간과 대화하세요."
+            boot: "Threadkeep 불러오는 중…",
+            description: "Threadkeep 웹 UI — Threadkeep 작업공간과 대화하세요."
           },
           es: {
-            boot: "Cargando 知序…",
-            description: "Interfaz web de 知序: conversa con tu espacio de trabajo de 知序."
+            boot: "Cargando Threadkeep…",
+            description: "Interfaz web de Threadkeep: conversa con tu espacio de trabajo de Threadkeep."
           },
           "pt-BR": {
-            boot: "Carregando 知序…",
-            description: "Interface web do 知序 — converse com o seu espaço de trabalho do 知序."
+            boot: "Carregando Threadkeep…",
+            description: "Interface web do Threadkeep — converse com o seu espaço de trabalho do Threadkeep."
           },
           vi: {
-            boot: "Đang tải 知序…",
-            description: "Giao diện web 知序 — trò chuyện với không gian làm việc 知序 của bạn."
+            boot: "Đang tải Threadkeep…",
+            description: "Giao diện web Threadkeep — trò chuyện với không gian làm việc Threadkeep của bạn."
           },
           id: {
-            boot: "Memuat 知序…",
-            description: "UI web 知序 — ngobrol dengan ruang kerja 知序 Anda."
+            boot: "Memuat Threadkeep…",
+            description: "UI web Threadkeep — ngobrol dengan ruang kerja Threadkeep Anda."
           }
         };
 

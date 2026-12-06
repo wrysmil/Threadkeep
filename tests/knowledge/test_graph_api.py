@@ -4,13 +4,13 @@ from types import SimpleNamespace
 
 import pytest
 
-from nanobot.knowledge.graph.extractor import ExtractionResult
-from nanobot.knowledge.graph.repo import GraphRepository
-from nanobot.knowledge.graph.service import GraphService
-from nanobot.knowledge.service import KnowledgeService
-from nanobot.webui import knowledge_routes as routes
-from nanobot.webui.knowledge_api import KnowledgeApi, KnowledgeApiError
-from nanobot.webui.knowledge_services import KnowledgeServices
+from threadkeep.knowledge.graph.extractor import ExtractionResult
+from threadkeep.knowledge.graph.repo import GraphRepository
+from threadkeep.knowledge.graph.service import GraphService
+from threadkeep.knowledge.service import KnowledgeService
+from threadkeep.webui import knowledge_routes as routes
+from threadkeep.webui.knowledge_api import KnowledgeApi, KnowledgeApiError
+from threadkeep.webui.knowledge_services import KnowledgeServices
 
 from .graph_fakes import FakeGraphStore
 
@@ -134,7 +134,7 @@ def test_graph_entity_out_of_scope_returns_404(tmp_path):
     api, service, kb, _graph = _build(tmp_path)
     entity = _add_entity(service, kb)
     # 换一个看不到该工作区的服务容器
-    from nanobot.webui.knowledge_services import KnowledgeServices as Services
+    from threadkeep.webui.knowledge_services import KnowledgeServices as Services
 
     api = KnowledgeApi(
         Services(service=service, config=SimpleNamespace(enabled=True),

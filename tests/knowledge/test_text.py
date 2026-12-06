@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from nanobot.knowledge.text import build_passage, clean_text, passage_char_limit
+from threadkeep.knowledge.text import build_passage, clean_text, passage_char_limit
 
 # ---------- 清洗 ----------
 

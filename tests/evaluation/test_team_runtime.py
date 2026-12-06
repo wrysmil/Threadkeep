@@ -16,7 +16,7 @@ from typing import Any
 
 import pytest
 
-from nanobot.evaluation.team_runtime import (
+from threadkeep.evaluation.team_runtime import (
     IsolatedTeamRuntime,
     TeamRunRequest,
     TeamRuntimeError,

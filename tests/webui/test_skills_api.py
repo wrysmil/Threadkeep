@@ -3,9 +3,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from nanobot.config.loader import load_config, save_config
-from nanobot.config.schema import Config
-from nanobot.webui.skills_api import (
+from threadkeep.config.loader import load_config, save_config
+from threadkeep.config.schema import Config
+from threadkeep.webui.skills_api import (
     SkillManagementError,
     delete_webui_skill,
     set_webui_skill_enabled,
@@ -55,7 +55,7 @@ def test_skill_detail_exposes_copyable_install_commands(tmp_path: Path) -> None:
         tmp_path,
         "custom-skill",
         metadata=(
-            'metadata: {"nanobot":{"requires":{"bins":["demo"]},'
+            'metadata: {"threadkeep":{"requires":{"bins":["demo"]},'
             '"install":[{"id":"brew","kind":"brew","formula":"acme/demo",'
             '"label":"Install demo"}]}}\n'
         ),
@@ -81,9 +81,9 @@ def test_set_webui_skill_enabled_persists_and_updates_runtime(
     _write_skill(tmp_path, "custom-skill")
     config = _config()
     saved: list[object] = []
-    monkeypatch.setattr("nanobot.webui.skills_api.load_config", lambda _path=None: config)
+    monkeypatch.setattr("threadkeep.webui.skills_api.load_config", lambda _path=None: config)
     monkeypatch.setattr(
-        "nanobot.webui.skills_api.save_config",
+        "threadkeep.webui.skills_api.save_config",
         lambda value, _path=None: saved.append(value),
     )
     disabled: set[str] = set()
@@ -115,7 +115,7 @@ def test_skill_state_uses_explicit_gateway_config(
     gateway_path = tmp_path / "gateway.json"
     save_config(Config(), default_path)
     save_config(Config(), gateway_path)
-    monkeypatch.setattr("nanobot.config.loader._current_config_path", default_path)
+    monkeypatch.setattr("threadkeep.config.loader._current_config_path", default_path)
 
     set_webui_skill_enabled(
         workspace,
@@ -136,9 +136,9 @@ def test_delete_webui_skill_only_deletes_workspace_skills(
     directory = _write_skill(tmp_path, "custom-skill")
     config = _config("custom-skill")
     saved: list[object] = []
-    monkeypatch.setattr("nanobot.webui.skills_api.load_config", lambda _path=None: config)
+    monkeypatch.setattr("threadkeep.webui.skills_api.load_config", lambda _path=None: config)
     monkeypatch.setattr(
-        "nanobot.webui.skills_api.save_config",
+        "threadkeep.webui.skills_api.save_config",
         lambda value, _path=None: saved.append(value),
     )
     disabled = {"custom-skill"}
@@ -190,12 +190,12 @@ def test_delete_webui_skill_restores_directory_when_config_save_fails(
 ) -> None:
     directory = _write_skill(tmp_path, "custom-skill")
     config = _config("custom-skill")
-    monkeypatch.setattr("nanobot.webui.skills_api.load_config", lambda _path=None: config)
+    monkeypatch.setattr("threadkeep.webui.skills_api.load_config", lambda _path=None: config)
 
     def fail_save(_config: object, _path: Path | None = None) -> None:
         raise OSError("disk full")
 
-    monkeypatch.setattr("nanobot.webui.skills_api.save_config", fail_save)
+    monkeypatch.setattr("threadkeep.webui.skills_api.save_config", fail_save)
     disabled = {"custom-skill"}
 
     with pytest.raises(OSError, match="disk full"):
@@ -223,14 +223,14 @@ def test_builtin_skill_protection_code_is_carried_to_the_error_body(
     ``_disable_config`` 式钉法：守卫必须在读 config 之前就拒绝，否则错误体会变成
     config 相关的 5xx，码也就无从谈起。
     """
-    from nanobot.agents.store import protected_write_message
-    from nanobot.writing.builtin import (
+    from threadkeep.agents.store import protected_write_message
+    from threadkeep.writing.builtin import (
         BUILTIN_RESOURCE_PROTECTED,
         WRITING_BUILTIN_ASSETS,
     )
 
     monkeypatch.setattr(
-        "nanobot.webui.skills_api.load_config",
+        "threadkeep.webui.skills_api.load_config",
         lambda _path=None: pytest.fail("builtin protection must reject before loading config"),
     )
     logical_id = next(

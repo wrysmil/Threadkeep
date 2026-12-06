@@ -19,8 +19,8 @@ describe("tool trace identity", () => {
   });
 
   it("keeps genuinely different calls separate", () => {
-    const first = 'web_search({"query":"nanobot"})';
-    const second = 'web_search({"query":"nanobot cloud"})';
+    const first = 'web_search({"query":"threadkeep"})';
+    const second = 'web_search({"query":"threadkeep cloud"})';
 
     expect(mergeUniqueToolTraceLines([first], [second])).toEqual({
       traces: [first, second],
@@ -32,13 +32,13 @@ describe("tool trace identity", () => {
     expect(mergeToolProgressTraceLines(
       ["web_search()"],
       [{ phase: "start", call_id: "ws-1", name: "web_search", arguments: {} }],
-      ['web_search({"query":"nanobot news"})'],
+      ['web_search({"query":"threadkeep news"})'],
       [{
         phase: "end",
         call_id: "ws-1",
         name: "web_search",
-        arguments: { query: "nanobot news" },
+        arguments: { query: "threadkeep news" },
       }],
-    )).toEqual(['web_search({"query":"nanobot news"})']);
+    )).toEqual(['web_search({"query":"threadkeep news"})']);
   });
 });

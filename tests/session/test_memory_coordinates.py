@@ -14,8 +14,8 @@ from typing import Any
 
 import pytest
 
-from nanobot.session.manager import MemoryCoordinateError, SessionManager
-from nanobot.session.summary import SUMMARY_CONTINUATION_TEXT
+from threadkeep.session.manager import MemoryCoordinateError, SessionManager
+from threadkeep.session.summary import SUMMARY_CONTINUATION_TEXT
 
 
 @pytest.fixture()

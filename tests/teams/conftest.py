@@ -13,7 +13,7 @@
 
 所有装置都是内存替身：``FakeProfileProvider`` 只返回上面 fixture 里的档案快照，
 不接任何真实 provider、不发真实网络请求。autouse 装置把 HOME/USERPROFILE 指向
-``tmp_path``，路径推导测试因此不可能碰到用户真实的 ``~/.nanobot/workspace``。
+``tmp_path``，路径推导测试因此不可能碰到用户真实的 ``~/.threadkeep/workspace``。
 """
 
 from __future__ import annotations
@@ -27,8 +27,8 @@ from typing import Any
 
 import pytest
 
-from nanobot.teams.database import TeamDatabase
-from nanobot.teams.models import (
+from threadkeep.teams.database import TeamDatabase
+from threadkeep.teams.models import (
     AgentProfileSnapshot,
     TeamBinding,
     TeamDefinition,
@@ -36,7 +36,7 @@ from nanobot.teams.models import (
     TeamRevisionSnapshot,
     TeamTaskSnapshot,
 )
-from nanobot.teams.repository import TeamRepository
+from threadkeep.teams.repository import TeamRepository
 
 FIXTURE_DIR = Path(__file__).resolve().parents[1] / "fixtures" / "teams"
 
@@ -46,7 +46,7 @@ def load_fixture(name: str) -> Any:
 
 
 @pytest.fixture(autouse=True)
-def _isolate_nanobot_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+def _isolate_threadkeep_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("USERPROFILE", str(tmp_path))
     yield

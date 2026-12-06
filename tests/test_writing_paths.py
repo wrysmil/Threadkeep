@@ -11,8 +11,8 @@ from pathlib import Path
 
 import pytest
 
-from nanobot.config.paths import get_writing_dir
-from nanobot.writing.database import WritingDatabase
+from threadkeep.config.paths import get_writing_dir
+from threadkeep.writing.database import WritingDatabase
 
 
 def test_writing_dir_is_workspace_scoped(tmp_path: Path) -> None:
@@ -38,7 +38,7 @@ def test_default_workspace_writing_dir(monkeypatch: pytest.MonkeyPatch,
     monkeypatch.setenv("USERPROFILE", str(tmp_path))
     path = get_writing_dir()
     assert path.name == "writing"
-    assert path.parent == tmp_path / ".nanobot" / "workspace"
+    assert path.parent == tmp_path / ".threadkeep" / "workspace"
     assert not path.exists()
 
 
@@ -53,7 +53,7 @@ def test_database_db_path_is_derived_from_get_writing_dir(
 ) -> None:
     """默认路径只有一个出口：``get_writing_dir``，而不是再拼一遍 ``writing/state.db``。"""
     monkeypatch.setattr(
-        "nanobot.writing.database.get_writing_dir",
+        "threadkeep.writing.database.get_writing_dir",
         lambda workspace=None: Path(workspace) / "derected" / "writing",
     )
     assert WritingDatabase(tmp_path).db_path == tmp_path / "derected" / "writing" / "state.db"

@@ -13,14 +13,14 @@ from pathlib import Path
 
 import pytest
 
-from nanobot.memory import (
+from threadkeep.memory import (
     Memory,
     MemoryDatabase,
     MemoryType,
     add_memory,
 )
-from nanobot.memory.lifecycle import MemoryLifecycle
-from nanobot.webui.memory_services import MemoryServices
+from threadkeep.memory.lifecycle import MemoryLifecycle
+from threadkeep.webui.memory_services import MemoryServices
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -64,7 +64,7 @@ def memory_dir(tmp_path: Path) -> Path:
 @pytest.fixture
 def memory_store(tmp_path: Path):
     """创建 MemoryStore 实例用于 Dream 工具测试。"""
-    from nanobot.agent.memory import MemoryStore
+    from threadkeep.agent.memory import MemoryStore
 
     workspace = tmp_path / "workspace"
     workspace.mkdir(parents=True)
@@ -187,7 +187,7 @@ def test_draft_file_attribute_is_gone(memory_store):
 
 def test_legacy_draft_is_archived(memory_store):
     """启动时把遗留的 MEMORY.md.draft 归档到 memory/legacy/，不删除。"""
-    from nanobot.agent.memory import MemoryStore
+    from threadkeep.agent.memory import MemoryStore
 
     draft = memory_store.memory_dir / "MEMORY.md.draft"
     draft.write_text("候选：用户偏好简洁回复", encoding="utf-8")
@@ -222,7 +222,7 @@ def test_get_memory_md_content_returns_memory_md(
         "# Core Memory\n\n## Facts\n- test fact", encoding="utf-8"
     )
 
-    from nanobot.webui.memory_api import get_memory_md_content
+    from threadkeep.webui.memory_api import get_memory_md_content
 
     result = get_memory_md_content(services)
 

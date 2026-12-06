@@ -8,7 +8,7 @@ import {
   serializeAppearance, type AppearanceController, type AppearancePreferences, type Theme,
 } from "@/lib/appearance";
 
-const LEGACY_THEME_KEY = "zhixu-webui.theme";
+const LEGACY_THEME_KEY = "threadkeep-webui.theme";
 const ThemeContext = createContext<Theme>("light");
 const AppearanceContext = createContext<AppearanceController | null>(null);
 
@@ -28,7 +28,7 @@ function readInitial(persist: boolean): { preferences: AppearancePreferences; wr
           writable: !(value && typeof value === "object" && "schemaVersion" in value && typeof value.schemaVersion === "number" && value.schemaVersion > 2) };
       } catch { return initial; }
     }
-    const legacy = localStorage.getItem(LEGACY_THEME_KEY) ?? localStorage.getItem("nanobot-webui.theme");
+    const legacy = localStorage.getItem(LEGACY_THEME_KEY) ?? localStorage.getItem("threadkeep-webui.theme");
     if (legacy === "light" || legacy === "dark") initial.preferences.mode = legacy;
     return initial;
   } catch { return { ...initial, error: true }; }
@@ -135,7 +135,7 @@ export function useTheme(options: { persist?: boolean } = {}): AppearanceControl
     if (!hex || !["accent", "background", "foreground"].includes(field)) return;
     update((previous) => {
       const custom = previous.presetId === "custom" && previous.custom ? previous.custom : {
-        basePreset: previous.presetId === "custom" ? "zhixu" as const : previous.presetId, light: {}, dark: {},
+        basePreset: previous.presetId === "custom" ? "threadkeep" as const : previous.presetId, light: {}, dark: {},
       };
       const mode = previous.mode === "system" ? systemTheme() : previous.mode;
       return { ...previous, presetId: "custom", custom: { ...custom, [mode]: { ...custom[mode], [field]: hex } } };

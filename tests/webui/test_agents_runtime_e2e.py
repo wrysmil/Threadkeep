@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from nanobot.agents.models import AgentProfile, AgentSelection
-from nanobot.agents.runtime import AgentProfileRuntime
-from nanobot.agents.store import AgentStore
-from nanobot.webui import agents_api
+from threadkeep.agents.models import AgentProfile, AgentSelection
+from threadkeep.agents.runtime import AgentProfileRuntime
+from threadkeep.agents.store import AgentStore
+from threadkeep.webui import agents_api
 
 
 def test_saved_profile_is_visible_to_runtime_without_restart(tmp_path: Path) -> None:
@@ -60,17 +60,17 @@ def test_agent_loop_wires_profile_runtime(tmp_path: Path) -> None:
     """
     from unittest.mock import MagicMock, patch
 
-    from nanobot.agent.loop import AgentLoop
-    from nanobot.bus.queue import MessageBus
-    from nanobot.providers.base import GenerationSettings
+    from threadkeep.agent.loop import AgentLoop
+    from threadkeep.bus.queue import MessageBus
+    from threadkeep.providers.base import GenerationSettings
 
     provider = MagicMock()
     provider.get_default_model.return_value = "test-model"
     provider.generation = GenerationSettings()
 
-    with patch("nanobot.agent.loop.ContextBuilder"), \
-         patch("nanobot.agent.loop.SessionManager"), \
-         patch("nanobot.agent.loop.SubagentManager") as mock_mgr:
+    with patch("threadkeep.agent.loop.ContextBuilder"), \
+         patch("threadkeep.agent.loop.SessionManager"), \
+         patch("threadkeep.agent.loop.SubagentManager") as mock_mgr:
         mock_mgr.return_value.cancel_by_session = MagicMock(return_value=0)
         AgentLoop(bus=MessageBus(), provider=provider, workspace=tmp_path)
 

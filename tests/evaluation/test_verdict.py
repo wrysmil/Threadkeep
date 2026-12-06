@@ -12,8 +12,8 @@ from typing import Any
 
 import pytest
 
-from nanobot.evaluation.graders.verdict import derive_verdict, judge_state_of
-from nanobot.evaluation.schemas import JudgeResult
+from threadkeep.evaluation.graders.verdict import derive_verdict, judge_state_of
+from threadkeep.evaluation.schemas import JudgeResult
 
 EXECUTION_STATUSES = [
     "queued",

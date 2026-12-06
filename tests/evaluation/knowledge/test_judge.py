@@ -1,6 +1,6 @@
 """知识检索 LLM 相关性判定：判定永不抛错；材料是数据不是指令。
 
-锁死的几条硬约束（沿用 ``nanobot/evaluation/graders/judge.py`` 的判定纪律）：
+锁死的几条硬约束（沿用 ``threadkeep/evaluation/graders/judge.py`` 的判定纪律）：
 
 1. **只请求、不执行**：``tools`` 恒为 ``None``；响应出现 ``tool_calls`` 直接拒收。
 2. **材料是数据**：候选块正文与 query 只作为待评材料进 ``user`` 消息；守卫句写进
@@ -14,7 +14,7 @@ from __future__ import annotations
 import asyncio
 from typing import Any
 
-from nanobot.evaluation.knowledge.judge import (
+from threadkeep.evaluation.knowledge.judge import (
     MAX_CANDIDATE_CHARS,
     SYSTEM_GUARD_PHRASES,
     JudgeCandidate,

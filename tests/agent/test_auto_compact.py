@@ -7,14 +7,14 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from nanobot.agent.loop import AgentLoop
-from nanobot.agent.tools.registry import ToolRegistry
-from nanobot.bus.events import InboundMessage
-from nanobot.bus.queue import MessageBus
-from nanobot.command import CommandContext
-from nanobot.config.schema import AgentDefaults, Config
-from nanobot.events import NO_EVENTS
-from nanobot.providers.base import LLMResponse
+from threadkeep.agent.loop import AgentLoop
+from threadkeep.agent.tools.registry import ToolRegistry
+from threadkeep.bus.events import InboundMessage
+from threadkeep.bus.queue import MessageBus
+from threadkeep.command import CommandContext
+from threadkeep.config.schema import AgentDefaults, Config
+from threadkeep.events import NO_EVENTS
+from threadkeep.providers.base import LLMResponse
 
 
 def _make_loop(
@@ -189,7 +189,7 @@ class TestIdleScanThrottling:
         # SubagentExecutionRepository.prune 就会读一次时钟），迭代器长度与实际调用
         # 次数耦合，换个平台或新增一个读时钟的模块就会 StopIteration。
         clock = {"now": 1_000.0}
-        monkeypatch.setattr("nanobot.agent.loop.time.monotonic", lambda: clock["now"])
+        monkeypatch.setattr("threadkeep.agent.loop.time.monotonic", lambda: clock["now"])
         config = Config.model_validate({
             "agents": {
                 "defaults": {
@@ -224,7 +224,7 @@ class TestIdleScanThrottling:
 
     def test_zero_idle_scan_interval_checks_every_tick(self, tmp_path, monkeypatch):
         """An explicit zero should leave each idle tick eligible to scan."""
-        monkeypatch.setattr("nanobot.agent.loop.time.monotonic", lambda: 1_000.0)
+        monkeypatch.setattr("threadkeep.agent.loop.time.monotonic", lambda: 1_000.0)
         loop = _make_loop(tmp_path)
         loop.auto_compact.check_expired = MagicMock()
 

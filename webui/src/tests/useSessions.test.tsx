@@ -51,7 +51,7 @@ function wrap(
     const token = typeof tokenSource === "string" ? tokenSource : tokenSource.current;
     return (
       <ClientProvider
-        client={client as unknown as import("@/lib/zhixu-client").ZhixuClient}
+        client={client as unknown as import("@/lib/threadkeep-client").ThreadkeepClient}
         token={token}
       >
         {children}

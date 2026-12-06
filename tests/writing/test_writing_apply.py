@@ -9,14 +9,14 @@ from typing import Any
 
 import pytest
 
-from nanobot.writing.apply import WritingActor, apply_change, undo_change
-from nanobot.writing.database import WritingDatabase
-from nanobot.writing.repository import (
+from threadkeep.writing.apply import WritingActor, apply_change, undo_change
+from threadkeep.writing.database import WritingDatabase
+from threadkeep.writing.repository import (
     ArticleConflict,
     ArticleRepository,
     ArticleRequestReplay,
 )
-from nanobot.writing.tools import (
+from threadkeep.writing.tools import (
     WritingToolRuntime,
     build_writing_tools,
 )

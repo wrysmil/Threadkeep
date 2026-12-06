@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from loguru import logger
 
-from nanobot.memory.models import ScratchpadEntry
-from nanobot.memory.scratchpad_writer import (
+from threadkeep.memory.models import ScratchpadEntry
+from threadkeep.memory.scratchpad_writer import (
     MAX_ACTIVE_PROJECTS,
     MAX_RENDERED_ITEM_CHARS,
     render_working_memory_markdown,

@@ -10,9 +10,9 @@ import os
 import time
 from pathlib import Path
 
-from nanobot.identity.bootstrap import load_identity_template
-from nanobot.identity.catalog import COMPILED_SCHEMA_VERSION, IDENTITY_DIR_NAME
-from nanobot.identity.compiler import (
+from threadkeep.identity.bootstrap import load_identity_template
+from threadkeep.identity.catalog import COMPILED_SCHEMA_VERSION, IDENTITY_DIR_NAME
+from threadkeep.identity.compiler import (
     COMPILE_TARGETS,
     COMPILED_AT_FILENAME,
     COMPILER_VERSION_FILENAME,
@@ -334,7 +334,7 @@ def test_agent_compiled_output_stays_within_budget():
 def test_agent_compiled_output_states_memory_md_is_a_derived_view():
     """MEMORY.md 是记忆库的派生视图，不能变成「把进度写进 MEMORY.md」的指令。
 
-    Ralph 循环天然会诱发「每轮把进度写进 MEMORY.md」这类说法，而知序的
+    Ralph 循环天然会诱发「每轮把进度写进 MEMORY.md」这类说法，而Threadkeep的
     MEMORY.md 由记忆系统重新生成——照做只会写完即被覆盖。
     """
     template = load_identity_template("AGENT.md")

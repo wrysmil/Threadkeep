@@ -8,8 +8,8 @@ from typing import Any
 
 import pytest
 
-from nanobot.security.workspace_access import default_workspace_scope
-from nanobot.webui.pty_terminal import _TERMINAL_EXPIRED_NOTICE, PtyTerminalBridge
+from threadkeep.security.workspace_access import default_workspace_scope
+from threadkeep.webui.pty_terminal import _TERMINAL_EXPIRED_NOTICE, PtyTerminalBridge
 
 pytestmark = pytest.mark.skipif(
     sys.platform == "win32", reason="PTY bridge is POSIX-only in this batch"
@@ -91,7 +91,7 @@ async def test_pty_unknown_shell_rejected(scope):
 
 
 async def test_pty_restricted_scope_refuses_pty(scope, tmp_path):
-    from nanobot.security.workspace_access import default_workspace_scope
+    from threadkeep.security.workspace_access import default_workspace_scope
 
     restricted = default_workspace_scope(tmp_path, restrict_to_workspace=True)
     bridge = PtyTerminalBridge()
@@ -141,7 +141,7 @@ async def test_pty_kill_idempotent_within_grace(scope):
 
 
 async def test_pty_idle_expiry(tmp_path):
-    from nanobot.security.workspace_access import default_workspace_scope
+    from threadkeep.security.workspace_access import default_workspace_scope
 
     scope = default_workspace_scope(tmp_path, restrict_to_workspace=False)
     bridge = PtyTerminalBridge(idle_timeout_s=0.3, sweep_interval_s=0.1)
@@ -165,7 +165,7 @@ async def test_pty_idle_expiry(tmp_path):
 
 
 async def test_pty_limit_reached(scope):
-    from nanobot.webui.pty_terminal import PtyTerminalBridge as Bridge
+    from threadkeep.webui.pty_terminal import PtyTerminalBridge as Bridge
 
     bridge = Bridge(max_terminals=2)
     try:
@@ -188,9 +188,9 @@ async def test_pty_limit_reached(scope):
 
 
 async def test_supervisor_routes_restricted_to_pipe(tmp_path):
-    from nanobot.agent.tools.exec_session import ExecSessionManager
-    from nanobot.security.workspace_access import default_workspace_scope
-    from nanobot.webui.pty_terminal import create_terminal_bridge
+    from threadkeep.agent.tools.exec_session import ExecSessionManager
+    from threadkeep.security.workspace_access import default_workspace_scope
+    from threadkeep.webui.pty_terminal import create_terminal_bridge
 
     restricted = default_workspace_scope(tmp_path, restrict_to_workspace=True)
     manager = ExecSessionManager(max_sessions=8, idle_timeout=1800)
@@ -207,8 +207,8 @@ async def test_supervisor_routes_restricted_to_pipe(tmp_path):
 
 
 async def test_supervisor_prefers_pty_for_full_access(scope):
-    from nanobot.agent.tools.exec_session import ExecSessionManager
-    from nanobot.webui.pty_terminal import create_terminal_bridge
+    from threadkeep.agent.tools.exec_session import ExecSessionManager
+    from threadkeep.webui.pty_terminal import create_terminal_bridge
 
     manager = ExecSessionManager(max_sessions=8, idle_timeout=1800)
     bridge = create_terminal_bridge(manager)
@@ -224,9 +224,9 @@ async def test_supervisor_prefers_pty_for_full_access(scope):
 
 
 async def test_supervisor_shared_limit_of_eight(scope, tmp_path):
-    from nanobot.agent.tools.exec_session import ExecSessionManager
-    from nanobot.security.workspace_access import default_workspace_scope
-    from nanobot.webui.pty_terminal import create_terminal_bridge
+    from threadkeep.agent.tools.exec_session import ExecSessionManager
+    from threadkeep.security.workspace_access import default_workspace_scope
+    from threadkeep.webui.pty_terminal import create_terminal_bridge
 
     restricted = default_workspace_scope(tmp_path, restrict_to_workspace=True)
     manager = ExecSessionManager(max_sessions=8, idle_timeout=1800)
@@ -252,8 +252,8 @@ async def test_supervisor_shared_limit_of_eight(scope, tmp_path):
 
 async def test_supervisor_takeover_passthrough(scope):
     """同 id 再次 start：不新建、不计数，重绑 publisher 并透传 already_running。"""
-    from nanobot.agent.tools.exec_session import ExecSessionManager
-    from nanobot.webui.pty_terminal import create_terminal_bridge
+    from threadkeep.agent.tools.exec_session import ExecSessionManager
+    from threadkeep.webui.pty_terminal import create_terminal_bridge
 
     manager = ExecSessionManager(max_sessions=8, idle_timeout=1800)
     bridge = create_terminal_bridge(manager, max_terminals=2)
@@ -290,9 +290,9 @@ async def test_supervisor_takeover_passthrough(scope):
 
 
 async def test_supervisor_list_visible_merges_both_bridges(scope, tmp_path):
-    from nanobot.agent.tools.exec_session import ExecSessionManager
-    from nanobot.security.workspace_access import default_workspace_scope
-    from nanobot.webui.pty_terminal import create_terminal_bridge
+    from threadkeep.agent.tools.exec_session import ExecSessionManager
+    from threadkeep.security.workspace_access import default_workspace_scope
+    from threadkeep.webui.pty_terminal import create_terminal_bridge
 
     restricted = default_workspace_scope(tmp_path, restrict_to_workspace=True)
     manager = ExecSessionManager(max_sessions=8, idle_timeout=1800)

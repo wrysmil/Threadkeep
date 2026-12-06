@@ -16,11 +16,11 @@ from typing import Any
 
 import pytest
 
-from nanobot.agent.tools.base import ToolResult
-from nanobot.agent.tools.loader import ToolLoader
-from nanobot.agent.tools.team import TeamDispatchTool
-from nanobot.teams.models import TeamTaskInput, TeamTaskResult, TeamValidationError
-from nanobot.teams.repository import DispatchKeyConflict
+from threadkeep.agent.tools.base import ToolResult
+from threadkeep.agent.tools.loader import ToolLoader
+from threadkeep.agent.tools.team import TeamDispatchTool
+from threadkeep.teams.models import TeamTaskInput, TeamTaskResult, TeamValidationError
+from threadkeep.teams.repository import DispatchKeyConflict
 
 
 def is_error(result: object) -> bool:

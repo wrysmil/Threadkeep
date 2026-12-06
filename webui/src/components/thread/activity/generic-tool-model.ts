@@ -529,7 +529,7 @@ function humanizeToolName(name: string): string {
 
 function isCollectedSourcePath(value: string): boolean {
   const normalized = value.replace(/\\/g, "/");
-  return normalized.includes("/.nanobot/tool-results/") || normalized.includes("/nanobot/tool-results/");
+  return normalized.includes("/.threadkeep/tool-results/") || normalized.includes("/threadkeep/tool-results/");
 }
 
 function truncateMiddle(value: string, maxLength: number): string {

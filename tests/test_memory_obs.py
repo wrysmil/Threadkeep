@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from nanobot.memory import obs
-from nanobot.memory.obs import MemoryLogSettings
-from nanobot.memory.retrieval import trace
+from threadkeep.memory import obs
+from threadkeep.memory.obs import MemoryLogSettings
+from threadkeep.memory.retrieval import trace
 
 
 @pytest.fixture(autouse=True)
@@ -36,7 +36,7 @@ def _events(tmp_path: Path) -> list[dict[str, object]]:
 
 
 def test_config_accepts_camel_and_snake_case() -> None:
-    from nanobot.config.schema import AgentDefaults
+    from threadkeep.config.schema import AgentDefaults
 
     camel = AgentDefaults.model_validate(
         {

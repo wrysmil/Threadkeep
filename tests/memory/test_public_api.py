@@ -1,16 +1,27 @@
 """Tests for public API exports."""
 
-import pytest
 
 
 class TestPublicApi:
     def test_public_api_exports(self):
-        from nanobot.memory import (
-            MemoryDatabase, Memory, Episode, ScratchpadEntry,
-            MemoryType, MemoryPriority, EpisodeOutcome,
-            add_memory, get_memory, list_memories, search_memories, delete_memory,
-            add_episode, get_episode, list_episodes_by_session,
-            upsert_scratchpad, get_scratchpad,
+        from threadkeep.memory import (
+            Episode,
+            EpisodeOutcome,
+            Memory,
+            MemoryDatabase,
+            MemoryPriority,
+            MemoryType,
+            ScratchpadEntry,
+            add_episode,
+            add_memory,
+            delete_memory,
+            get_episode,
+            get_memory,
+            get_scratchpad,
+            list_episodes_by_session,
+            list_memories,
+            search_memories,
+            upsert_scratchpad,
         )
         assert MemoryDatabase is not None
         assert Memory is not None
@@ -31,7 +42,7 @@ class TestPublicApi:
         assert get_scratchpad is not None
 
     def test_all_exported_from_memory(self):
-        from nanobot.memory import __all__
+        from threadkeep.memory import __all__
         expected = [
             "MemoryDatabase",
             "Memory", "Episode", "ScratchpadEntry",
@@ -39,5 +50,6 @@ class TestPublicApi:
             "add_memory", "get_memory", "list_memories", "search_memories", "delete_memory",
             "add_episode", "get_episode", "list_episodes_by_session",
             "upsert_scratchpad", "get_scratchpad",
+            "ProfileExtractor", "SessionEndEvent", "SessionEndReason",
         ]
         assert set(__all__) == set(expected)

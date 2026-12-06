@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import cast
 
-from nanobot.agents.catalog import (
+from threadkeep.agents.catalog import (
     DEFAULT_MAIN_AGENT_ID,
     DEFAULT_TOOL_CATEGORY,
     FACTORY_AGENT_CATEGORIES,
@@ -15,7 +15,7 @@ from nanobot.agents.catalog import (
     is_customized,
     is_valid_agent_id,
 )
-from nanobot.agents.models import AgentProfile, AgentSelection
+from threadkeep.agents.models import AgentProfile, AgentSelection
 
 
 def test_six_factory_categories_match_frontend() -> None:
@@ -124,8 +124,8 @@ def _real_tool_names() -> set[str]:
     所以取 ``discover()`` 拿到的类，用 ``object.__new__`` 绕开 ``__init__``
     只读 ``name``——这些 name 都是字面量，不依赖实例状态。
     """
-    from nanobot.agent.tools.base import Tool
-    from nanobot.agent.tools.loader import ToolLoader
+    from threadkeep.agent.tools.base import Tool
+    from threadkeep.agent.tools.loader import ToolLoader
 
     return {cast("Tool", object.__new__(cls)).name for cls in ToolLoader().discover()}
 

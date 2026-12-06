@@ -61,7 +61,7 @@ export function createBlankAgent(): AgentProfile {
   };
 }
 
-/** 名称 → 合法档案 id。与后端 nanobot/agents/catalog.py 的 ID_PATTERN 对齐。 */
+/** 名称 → 合法档案 id。与后端 threadkeep/agents/catalog.py 的 ID_PATTERN 对齐。 */
 export function slugifyAgentId(value: string): string {
   const slug = value
     .trim()

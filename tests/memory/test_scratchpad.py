@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.models import ScratchpadEntry
-from nanobot.memory.repository import get_scratchpad, upsert_scratchpad
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.models import ScratchpadEntry
+from threadkeep.memory.repository import get_scratchpad, upsert_scratchpad
 
 
 @pytest.fixture

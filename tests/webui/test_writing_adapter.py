@@ -16,10 +16,10 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
-from nanobot.teams.database import TeamDatabase
-from nanobot.teams.models import (
-    AgentProfileSnapshot,
+from threadkeep.teams.database import TeamDatabase
+from threadkeep.teams.models import (
     MAX_TASK_INSTRUCTION_CHARS,
+    AgentProfileSnapshot,
     TeamBinding,
     TeamDefinition,
     TeamLimits,
@@ -28,13 +28,13 @@ from nanobot.teams.models import (
     TeamRevisionSnapshot,
     TeamTaskInput,
 )
-from nanobot.teams.repository import TeamRepository
-from nanobot.teams.scheduler import (
+from threadkeep.teams.repository import TeamRepository
+from threadkeep.teams.scheduler import (
     UPSTREAM_CONTEXT_BUDGET,
     SnapshotMemberCatalog,
     TeamScheduler,
 )
-from nanobot.webui.session_identity import WEBUI_SESSION_STORAGE_PREFIX
+from threadkeep.webui.session_identity import WEBUI_SESSION_STORAGE_PREFIX
 
 _NOW = "2026-10-17T00:00:00Z"
 _LONG_DRAFT = "长" * 20_000

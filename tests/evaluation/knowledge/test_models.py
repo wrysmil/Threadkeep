@@ -13,7 +13,7 @@ from __future__ import annotations
 import pytest
 from pydantic import ValidationError
 
-from nanobot.evaluation.knowledge.models import (
+from threadkeep.evaluation.knowledge.models import (
     ALLOWED_RETRIEVAL_FIELDS,
     KnowledgeEvalBudgets,
     KnowledgeEvalCase,
@@ -342,7 +342,7 @@ def test_scored_is_true_for_fully_scored_case() -> None:
 
 def test_case_score_and_metrics_model_agree_on_scored() -> None:
     """metrics 计算与模型派生必须一致——这是 Task 7 runner 的前提。"""
-    from nanobot.evaluation.knowledge.metrics import case_score
+    from threadkeep.evaluation.knowledge.metrics import case_score
 
     scored = case_score(
         case_id="c1",

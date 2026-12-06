@@ -71,7 +71,7 @@ describe("appearance controller", () => {
   });
 
   it("migrates explicit legacy mode and saves full preferences", async () => {
-    localStorage.setItem("zhixu-webui.theme", "dark");
+    localStorage.setItem("threadkeep-webui.theme", "dark");
     const { result } = renderHook(() => useTheme());
     expect(result.current.preferences.mode).toBe("dark");
     act(() => result.current.setColor("accent", "abc"));

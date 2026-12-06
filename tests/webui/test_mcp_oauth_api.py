@@ -4,8 +4,8 @@ import asyncio
 
 import pytest
 
-from nanobot.config.schema import MCPServerConfig
-from nanobot.webui.mcp_oauth_api import (
+from threadkeep.config.schema import MCPServerConfig
+from threadkeep.webui.mcp_oauth_api import (
     McpOAuthError,
     McpOAuthManager,
     prepare_mcp_oauth_redirect_uri,
@@ -39,7 +39,7 @@ async def test_browser_flow_retries_current_server_and_ignores_unrelated_reload_
     reload_calls = 0
 
     monkeypatch.setattr(
-        "nanobot.webui.mcp_oauth_api.validate_url_target",
+        "threadkeep.webui.mcp_oauth_api.validate_url_target",
         lambda _url: (True, ""),
     )
 
@@ -69,7 +69,7 @@ async def test_browser_flow_retries_current_server_and_ignores_unrelated_reload_
             "message": "MCP config reloaded, but some servers did not connect: notion",
         }
 
-    monkeypatch.setattr("nanobot.webui.mcp_oauth_api.connect_mcp_servers", connect)
+    monkeypatch.setattr("threadkeep.webui.mcp_oauth_api.connect_mcp_servers", connect)
 
     started = await manager.start(
         "xmind",
@@ -116,7 +116,7 @@ async def test_remote_http_flow_accepts_a_pasted_loopback_callback(
     received: dict[str, object] = {}
 
     monkeypatch.setattr(
-        "nanobot.webui.mcp_oauth_api.validate_url_target",
+        "threadkeep.webui.mcp_oauth_api.validate_url_target",
         lambda _url: (True, ""),
     )
 
@@ -129,7 +129,7 @@ async def test_remote_http_flow_accepts_a_pasted_loopback_callback(
         received["callback"] = await handlers.callback_handler()
         return {"linear": connection}
 
-    monkeypatch.setattr("nanobot.webui.mcp_oauth_api.connect_mcp_servers", connect)
+    monkeypatch.setattr("threadkeep.webui.mcp_oauth_api.connect_mcp_servers", connect)
 
     started = await manager.start(
         "linear",
@@ -188,7 +188,7 @@ async def test_browser_flow_surfaces_provider_denial_without_callback_descriptio
 ) -> None:
     manager = McpOAuthManager()
     monkeypatch.setattr(
-        "nanobot.webui.mcp_oauth_api.validate_url_target",
+        "threadkeep.webui.mcp_oauth_api.validate_url_target",
         lambda _url: (True, ""),
     )
 
@@ -198,7 +198,7 @@ async def test_browser_flow_surfaces_provider_denial_without_callback_descriptio
         await handlers.callback_handler()
         return {}
 
-    monkeypatch.setattr("nanobot.webui.mcp_oauth_api.connect_mcp_servers", connect)
+    monkeypatch.setattr("threadkeep.webui.mcp_oauth_api.connect_mcp_servers", connect)
     started = await manager.start(
         "notion",
         _config(),
@@ -234,7 +234,7 @@ async def test_browser_flow_blocks_unsafe_authorization_url(
 ) -> None:
     manager = McpOAuthManager()
     monkeypatch.setattr(
-        "nanobot.webui.mcp_oauth_api.validate_url_target",
+        "threadkeep.webui.mcp_oauth_api.validate_url_target",
         lambda _url: (url_is_safe, "private address"),
     )
 
@@ -242,7 +242,7 @@ async def test_browser_flow_blocks_unsafe_authorization_url(
         await oauth_handlers["linear"].redirect_handler(authorization_url)
         return {}
 
-    monkeypatch.setattr("nanobot.webui.mcp_oauth_api.connect_mcp_servers", connect)
+    monkeypatch.setattr("threadkeep.webui.mcp_oauth_api.connect_mcp_servers", connect)
 
     result = await manager.start(
         "linear",

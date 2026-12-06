@@ -7,17 +7,17 @@ from typing import Any
 
 import pytest
 
-from nanobot.writing.collab.apply import (
+from threadkeep.writing.collab.apply import (
     _record_response,
     apply_batch,
     apply_suggestion,
     undo,
 )
-from nanobot.writing.collab.database import ensure_collab_schema
-from nanobot.writing.collab.repository import RequestReplayConflict
-from nanobot.writing.database import WritingDatabase
-from nanobot.writing.models import ArticleLimitError, new_id, utc_now_iso
-from nanobot.writing.repository import ArticleConflict, ArticleRepository
+from threadkeep.writing.collab.database import ensure_collab_schema
+from threadkeep.writing.collab.repository import RequestReplayConflict
+from threadkeep.writing.database import WritingDatabase
+from threadkeep.writing.models import ArticleLimitError, new_id, utc_now_iso
+from threadkeep.writing.repository import ArticleConflict, ArticleRepository
 
 BODY = "第一段。\n第二段。"
 FIRST_SPAN = (0, 4)

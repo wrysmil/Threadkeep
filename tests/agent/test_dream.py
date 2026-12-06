@@ -2,10 +2,10 @@
 
 import pytest
 
-from nanobot.agent.memory import MemoryStore
-from nanobot.config.schema import ModelPresetConfig
-from nanobot.providers.base import LLMResponse
-from nanobot.security.workspace_access import (
+from threadkeep.agent.memory import MemoryStore
+from threadkeep.config.schema import ModelPresetConfig
+from threadkeep.providers.base import LLMResponse
+from threadkeep.security.workspace_access import (
     bind_workspace_scope,
     default_workspace_scope,
     reset_workspace_scope,
@@ -277,8 +277,8 @@ class TestDreamTools:
     async def test_dream_writes_memory_through_the_tool(self, store):
         """Dream 的记忆产出走 add_memory，落库而不是落文件。"""
 
-        from nanobot.memory.database import MemoryDatabase
-        from nanobot.memory.repository import list_memories
+        from threadkeep.memory.database import MemoryDatabase
+        from threadkeep.memory.repository import list_memories
 
         db = MemoryDatabase(store.workspace)
         db.init_schema()
@@ -294,7 +294,7 @@ class TestDreamTools:
             rows = list_memories(conn, workspace_id="default")
         # fixture 预置的 MEMORY.md 会被 P0 的迁移逻辑收成一条 core-note，
         # 断言时把它排除掉——这里只关心 Dream 自己写的那条。
-        from nanobot.memory.context import is_core_note_record
+        from threadkeep.memory.context import is_core_note_record
 
         written = [r for r in rows if not is_core_note_record(r.id)]
         assert [r.content for r in written] == ["项目用 pnpm 管包"]
@@ -302,7 +302,7 @@ class TestDreamTools:
         # Dream 没有文件写权限，但它写进库的内容会被 lifecycle 投影回 MEMORY.md
         # ——这正是「AI 只决定记什么，系统决定文件长什么样」的闭环。
         assert "pnpm" in store.memory_file.read_text(encoding="utf-8")
-        assert "<!-- zhixu:core-view:begin" in store.memory_file.read_text(encoding="utf-8")
+        assert "<!-- threadkeep:core-view:begin" in store.memory_file.read_text(encoding="utf-8")
 
     @pytest.mark.asyncio
     async def test_dream_can_write_workspace_skills(self, store):
@@ -436,9 +436,9 @@ class TestEphemeralDirect:
         """Factory fixture that builds a minimal AgentLoop with mocked deps."""
         from unittest.mock import AsyncMock, MagicMock, patch
 
-        from nanobot.agent.loop import AgentLoop
-        from nanobot.agent.memory import MemoryStore
-        from nanobot.bus.queue import MessageBus
+        from threadkeep.agent.loop import AgentLoop
+        from threadkeep.agent.memory import MemoryStore
+        from threadkeep.bus.queue import MessageBus
 
         store = MemoryStore(tmp_path)
         store.write_soul("# Soul")
@@ -454,9 +454,9 @@ class TestEphemeralDirect:
         )
 
         with (
-            patch("nanobot.agent.loop.SessionManager"),
-            patch("nanobot.agent.loop.SubagentManager") as mock_sub,
-            patch("nanobot.agent.loop.Consolidator"),
+            patch("threadkeep.agent.loop.SessionManager"),
+            patch("threadkeep.agent.loop.SubagentManager") as mock_sub,
+            patch("threadkeep.agent.loop.Consolidator"),
         ):
             mock_sub.return_value.cancel_by_session = AsyncMock(return_value=0)
             loop = AgentLoop(
@@ -563,7 +563,7 @@ class TestEphemeralDirect:
         """A soft tool error is model input, not a second run-level failure state."""
         from unittest.mock import AsyncMock
 
-        from nanobot.providers.base import ToolCallRequest
+        from threadkeep.providers.base import ToolCallRequest
 
         loop, store = _make_loop
         loop.provider.chat_with_retry = AsyncMock(side_effect=[
@@ -602,8 +602,8 @@ class TestEphemeralDirect:
         """Dream must only see the batch selected by build_dream_prompt."""
         from unittest.mock import MagicMock
 
-        from nanobot.agent.loop import AgentLoop
-        from nanobot.bus.queue import MessageBus
+        from threadkeep.agent.loop import AgentLoop
+        from threadkeep.bus.queue import MessageBus
 
         store = MemoryStore(tmp_path)
         for i in range(60):
@@ -652,11 +652,11 @@ class TestEphemeralDirect:
         """Dream 看到的是 SQLite 核心视图 + 身份文件；MEMORY.md 只是导出。"""
         from unittest.mock import MagicMock
 
-        from nanobot.agent.loop import AgentLoop
-        from nanobot.bus.queue import MessageBus
-        from nanobot.memory.database import MemoryDatabase
-        from nanobot.memory.models import Memory, MemoryType
-        from nanobot.memory.repository import add_memory
+        from threadkeep.agent.loop import AgentLoop
+        from threadkeep.bus.queue import MessageBus
+        from threadkeep.memory.database import MemoryDatabase
+        from threadkeep.memory.models import Memory, MemoryType
+        from threadkeep.memory.repository import add_memory
 
         markers = {
             "SOUL.md": "DREAM_SOUL_MARKER",
@@ -732,10 +732,10 @@ class TestEphemeralHooks:
         """Build an AgentLoop with a spy hook to verify hook firing behavior."""
         from unittest.mock import AsyncMock, MagicMock, patch
 
-        from nanobot.agent.hook import AgentHook
-        from nanobot.agent.loop import AgentLoop
-        from nanobot.bus.queue import MessageBus
-        from nanobot.providers.base import LLMResponse
+        from threadkeep.agent.hook import AgentHook
+        from threadkeep.agent.loop import AgentLoop
+        from threadkeep.bus.queue import MessageBus
+        from threadkeep.providers.base import LLMResponse
 
         bus = MessageBus()
         provider = MagicMock()
@@ -754,9 +754,9 @@ class TestEphemeralHooks:
         spy.after_iteration = AsyncMock()
 
         with (
-            patch("nanobot.agent.loop.SessionManager"),
-            patch("nanobot.agent.loop.SubagentManager") as mock_sub,
-            patch("nanobot.agent.loop.Consolidator"),
+            patch("threadkeep.agent.loop.SessionManager"),
+            patch("threadkeep.agent.loop.SubagentManager") as mock_sub,
+            patch("threadkeep.agent.loop.Consolidator"),
         ):
             mock_sub.return_value.cancel_by_session = AsyncMock(return_value=0)
             loop = AgentLoop(
@@ -933,7 +933,7 @@ class TestDreamTemplateP3:
 
     @pytest.fixture
     def template(self) -> str:
-        from nanobot.utils.helpers import load_bundled_template
+        from threadkeep.utils.helpers import load_bundled_template
 
         content = load_bundled_template("agent/dream.md")
         assert content

@@ -21,9 +21,9 @@ from typing import Any
 
 import pytest
 
-import nanobot.evaluation
-from nanobot.evaluation.memory.models import MemoryScenario
-from nanobot.evaluation.sample_cases import (
+import threadkeep.evaluation
+from threadkeep.evaluation.memory.models import MemoryScenario
+from threadkeep.evaluation.sample_cases import (
     ADAPTED_SAMPLE_IDS,
     MEMORY_SAMPLE_IDS,
     import_memory_sample,
@@ -31,7 +31,7 @@ from nanobot.evaluation.sample_cases import (
     memory_sample_source,
 )
 
-SAMPLES_DIR = Path(nanobot.evaluation.__file__).parent / "samples"
+SAMPLES_DIR = Path(threadkeep.evaluation.__file__).parent / "samples"
 
 #: spec §5 的十类（英文标识 → 中文类名）。
 CATEGORIES: dict[str, str] = {
@@ -86,7 +86,7 @@ def history_text(row: dict[str, Any]) -> str:
 
 
 def test_core_covers_ten_categories() -> None:
-    path = Path("nanobot/evaluation/samples/memory-core-v1.jsonl")
+    path = Path("threadkeep/evaluation/samples/memory-core-v1.jsonl")
     rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
     counts = Counter(row["tags"][0] for row in rows)
     assert len(rows) == 120

@@ -1,7 +1,7 @@
 # 记忆功能手工测试说明
 
 > 用途：给测试人员在 WebUI 里手动发消息，验证「系统记住用户说的内容」这个功能好不好使。
-> 数据存在本机 `~/.nanobot/workspace/memory/state.db`
+> 数据存在本机 `~/.threadkeep/workspace/memory/state.db`
 
 ---
 
@@ -18,7 +18,7 @@
 每次测之前可以清空旧数据，方便看结果：
 
 ```bash
-sqlite3 ~/.nanobot/workspace/memory/state.db \
+sqlite3 ~/.threadkeep/workspace/memory/state.db \
   "delete from memories; delete from episodes; delete from scratchpad;"
 ```
 
@@ -242,15 +242,15 @@ WebUI 页面看不到的话，用这几条命令直接看数据库（要装 sqli
 
 ```bash
 # 看语义记忆
-sqlite3 ~/.nanobot/workspace/memory/state.db \
+sqlite3 ~/.threadkeep/workspace/memory/state.db \
   "select type, substr(content,1,50) from memories order by created_at desc limit 20;"
 
 # 看情节（任务记录）
-sqlite3 ~/.nanobot/workspace/memory/state.db \
+sqlite3 ~/.threadkeep/workspace/memory/state.db \
   "select summary from episodes order by ended_at desc limit 10;"
 
 # 看工作记忆（当前焦点）
-sqlite3 ~/.nanobot/workspace/memory/state.db \
+sqlite3 ~/.threadkeep/workspace/memory/state.db \
   "select current_focus from scratchpad;"
 ```
 

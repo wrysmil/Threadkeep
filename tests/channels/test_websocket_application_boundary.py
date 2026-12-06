@@ -5,22 +5,22 @@ from __future__ import annotations
 import ast
 from pathlib import Path
 
-from nanobot.channels.websocket import runtime
+from threadkeep.channels.websocket import runtime
 
 _REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
-_RUNTIME_PATH = _REPOSITORY_ROOT / "nanobot" / "channels" / "websocket" / "runtime.py"
-_SESSION_IDENTITY_PATH = _REPOSITORY_ROOT / "nanobot" / "webui" / "session_identity.py"
+_RUNTIME_PATH = _REPOSITORY_ROOT / "threadkeep" / "channels" / "websocket" / "runtime.py"
+_SESSION_IDENTITY_PATH = _REPOSITORY_ROOT / "threadkeep" / "webui" / "session_identity.py"
 _FORBIDDEN_RUNTIME_IMPORTS = (
-    "nanobot.bus.outbound_events",
-    "nanobot.command",
-    "nanobot.runtime_context",
-    "nanobot.security.workspace_access",
-    "nanobot.session.goal_state",
-    "nanobot.webui.cli_apps_api",
-    "nanobot.webui.forking",
-    "nanobot.webui.mcp_presets_api",
-    "nanobot.webui.sidebar_state",
-    "nanobot.webui.transcription_ws",
+    "threadkeep.bus.outbound_events",
+    "threadkeep.command",
+    "threadkeep.runtime_context",
+    "threadkeep.security.workspace_access",
+    "threadkeep.session.goal_state",
+    "threadkeep.webui.cli_apps_api",
+    "threadkeep.webui.forking",
+    "threadkeep.webui.mcp_presets_api",
+    "threadkeep.webui.sidebar_state",
+    "threadkeep.webui.transcription_ws",
 )
 
 
@@ -80,7 +80,7 @@ def test_business_entrypoints_are_thin_transport_delegations() -> None:
 
 def test_persisted_webui_session_prefix_has_one_production_owner() -> None:
     owners = []
-    for path in (_REPOSITORY_ROOT / "nanobot").rglob("*.py"):
+    for path in (_REPOSITORY_ROOT / "threadkeep").rglob("*.py"):
         if "tests" in path.parts or path == _SESSION_IDENTITY_PATH:
             continue
         if "websocket:" in path.read_text(encoding="utf-8"):

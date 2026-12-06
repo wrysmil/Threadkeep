@@ -1,5 +1,5 @@
-from nanobot.agent.loop import AgentLoop
-from nanobot.bus.events import InboundMessage
+from threadkeep.agent.loop import AgentLoop
+from threadkeep.bus.events import InboundMessage
 
 
 def test_assemble_outbound_carries_trace_id() -> None:

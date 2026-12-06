@@ -13,19 +13,19 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from nanobot.agent.loop import AgentLoop
-from nanobot.agent.subagent import SubagentManager, SubagentStatus
-from nanobot.agent.tools.search import FindFilesTool, GrepTool
-from nanobot.agent.tools.web import WebSearchTool
-from nanobot.bus.queue import MessageBus
-from nanobot.config.schema import WebSearchConfig
-from nanobot.providers.base import GenerationSettings
-from nanobot.security.workspace_access import (
+from threadkeep.agent.loop import AgentLoop
+from threadkeep.agent.subagent import SubagentManager, SubagentStatus
+from threadkeep.agent.tools.search import FindFilesTool, GrepTool
+from threadkeep.agent.tools.web import WebSearchTool
+from threadkeep.bus.queue import MessageBus
+from threadkeep.config.schema import WebSearchConfig
+from threadkeep.providers.base import GenerationSettings
+from threadkeep.security.workspace_access import (
     bind_workspace_scope,
     default_workspace_scope,
     reset_workspace_scope,
 )
-from nanobot.utils.llm_runtime import LLMRuntime
+from threadkeep.utils.llm_runtime import LLMRuntime
 
 
 @pytest.mark.asyncio
@@ -40,7 +40,7 @@ async def test_web_search_tool_refreshes_dynamic_config_loader(monkeypatch) -> N
 
     monkeypatch.setattr(WebSearchTool, "_search_duckduckgo", fake_duckduckgo)
 
-    assert await tool.execute("nanobot") == "duckduckgo:nanobot:3"
+    assert await tool.execute("threadkeep") == "duckduckgo:threadkeep:3"
 
 
 @pytest.mark.asyncio
@@ -400,7 +400,7 @@ async def test_grep_searches_xlsx_beyond_attachment_preview_limit(
 ) -> None:
     from openpyxl import Workbook
 
-    from nanobot.utils import document as document_utils
+    from threadkeep.utils import document as document_utils
 
     workbook_path = tmp_path / "long.xlsx"
     workbook = Workbook()

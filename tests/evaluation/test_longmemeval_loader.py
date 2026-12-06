@@ -20,7 +20,7 @@ from typing import Any
 
 import pytest
 
-from nanobot.evaluation.memory.longmemeval import (
+from threadkeep.evaluation.memory.longmemeval import (
     LONGMEMEVAL_JUDGE_PROTOCOL,
     LONGMEMEVAL_LOADER_VERSION,
     LongMemEvalDataset,
@@ -28,7 +28,7 @@ from nanobot.evaluation.memory.longmemeval import (
     load_longmemeval,
     select_stratified_subset,
 )
-from nanobot.evaluation.memory.models import MemoryScenario, build_execution_input
+from threadkeep.evaluation.memory.models import MemoryScenario, build_execution_input
 
 # ------------------------------------------------------------------ 夹具
 

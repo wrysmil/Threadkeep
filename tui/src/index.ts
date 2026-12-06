@@ -1,39 +1,39 @@
-import { ZhixuTui, sessionExitMessage, type AppOptions } from "./app"
+import { ThreadkeepTui, sessionExitMessage, type AppOptions } from "./app"
 
-// Keep in sync with _TUI_DETACH_EXIT_CODE in nanobot/cli/tui_launcher.py.
+// Keep in sync with _TUI_DETACH_EXIT_CODE in threadkeep/cli/tui_launcher.py.
 const TUI_DETACH_EXIT_CODE = 90
 
 function themePreference(): AppOptions["theme"] {
-  const value = process.env.NANOBOT_TUI_THEME?.trim() || "auto"
+  const value = process.env.THREADKEEP_TUI_THEME?.trim() || "auto"
   if (value === "auto" || value === "dark" || value === "light") return value
-  throw new Error("NANOBOT_TUI_THEME must be auto, dark, or light")
+  throw new Error("THREADKEEP_TUI_THEME must be auto, dark, or light")
 }
 
-const workspace = process.env.NANOBOT_TUI_WORKSPACE?.trim() || ""
-const bootstrapUrl = process.env.NANOBOT_TUI_BOOTSTRAP_URL?.trim() || ""
-const wsUrl = process.env.NANOBOT_TUI_WS_URL?.trim() || ""
-const healthUrl = process.env.NANOBOT_TUI_HEALTH_URL?.trim() || ""
-const gatewayStopCommand = process.env.NANOBOT_TUI_GATEWAY_STOP_COMMAND?.trim()
-  || "nanobot gateway stop"
+const workspace = process.env.THREADKEEP_TUI_WORKSPACE?.trim() || ""
+const bootstrapUrl = process.env.THREADKEEP_TUI_BOOTSTRAP_URL?.trim() || ""
+const wsUrl = process.env.THREADKEEP_TUI_WS_URL?.trim() || ""
+const healthUrl = process.env.THREADKEEP_TUI_HEALTH_URL?.trim() || ""
+const gatewayStopCommand = process.env.THREADKEEP_TUI_GATEWAY_STOP_COMMAND?.trim()
+  || "threadkeep gateway stop"
 if (!bootstrapUrl && !wsUrl) {
-  throw new Error("NANOBOT_TUI_BOOTSTRAP_URL or NANOBOT_TUI_WS_URL is required")
+  throw new Error("THREADKEEP_TUI_BOOTSTRAP_URL or THREADKEEP_TUI_WS_URL is required")
 }
 const options: AppOptions = {
   ...(bootstrapUrl
     ? {
         bootstrapUrl,
-        bootstrapSecret: process.env.NANOBOT_TUI_BOOTSTRAP_SECRET?.trim() || "",
+        bootstrapSecret: process.env.THREADKEEP_TUI_BOOTSTRAP_SECRET?.trim() || "",
         healthUrl: healthUrl || undefined,
       }
     : { wsUrl }),
-  apiUrl: process.env.NANOBOT_TUI_API_URL?.trim() || "",
-  apiToken: process.env.NANOBOT_TUI_API_TOKEN?.trim() || "",
-  chatId: process.env.NANOBOT_TUI_CHAT_ID?.trim() || undefined,
-  model: process.env.NANOBOT_TUI_MODEL?.trim() || "unknown model",
-  modelPreset: process.env.NANOBOT_TUI_MODEL_PRESET?.trim() || "default",
+  apiUrl: process.env.THREADKEEP_TUI_API_URL?.trim() || "",
+  apiToken: process.env.THREADKEEP_TUI_API_TOKEN?.trim() || "",
+  chatId: process.env.THREADKEEP_TUI_CHAT_ID?.trim() || undefined,
+  model: process.env.THREADKEEP_TUI_MODEL?.trim() || "unknown model",
+  modelPreset: process.env.THREADKEEP_TUI_MODEL_PRESET?.trim() || "default",
   workspace,
-  version: process.env.NANOBOT_TUI_VERSION?.trim() || "dev",
-  access: process.env.NANOBOT_TUI_ACCESS?.trim() || "workspace access",
+  version: process.env.THREADKEEP_TUI_VERSION?.trim() || "dev",
+  access: process.env.THREADKEEP_TUI_ACCESS?.trim() || "workspace access",
   theme: themePreference(),
   onDetach: (chatId) => {
     process.exitCode = TUI_DETACH_EXIT_CODE
@@ -46,7 +46,7 @@ const options: AppOptions = {
   },
 }
 
-let app: ZhixuTui | undefined
+let app: ThreadkeepTui | undefined
 let shuttingDown = false
 
 const shutdown = (code = 0) => {
@@ -69,6 +69,6 @@ process.once("unhandledRejection", (error) => {
   process.stderr.write(`${error instanceof Error ? error.stack || error.message : String(error)}\n`)
 })
 
-app = await ZhixuTui.create(options)
+app = await ThreadkeepTui.create(options)
 if (shuttingDown) app.stop()
 else await app.start()

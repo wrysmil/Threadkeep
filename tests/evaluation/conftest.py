@@ -225,7 +225,7 @@ def evaluation_database(tmp_path: Any):
 
     延迟导入，保证 T01 阶段（database 模块尚未实现）不阻塞本文件收集。
     """
-    from nanobot.evaluation.database import EvaluationDatabase
+    from threadkeep.evaluation.database import EvaluationDatabase
 
     database = EvaluationDatabase(tmp_path / "evaluation.db")
     database.init_schema()
@@ -234,6 +234,6 @@ def evaluation_database(tmp_path: Any):
 
 @pytest.fixture
 def evaluation_repository(evaluation_database):
-    from nanobot.evaluation.repository import EvaluationRepository
+    from threadkeep.evaluation.repository import EvaluationRepository
 
     return EvaluationRepository(evaluation_database)

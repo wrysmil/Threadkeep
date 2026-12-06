@@ -4,10 +4,10 @@ from pathlib import Path
 
 import pytest
 
-from nanobot.memory import reviews as repo
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.lifecycle import MemoryLifecycle
-from nanobot.webui.memory_services import MemoryServices
+from threadkeep.memory import reviews as repo
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.lifecycle import MemoryLifecycle
+from threadkeep.webui.memory_services import MemoryServices
 
 
 @pytest.fixture
@@ -91,7 +91,7 @@ def test_accept_document_suggestion_creates_document(services: MemoryServices) -
     assert result["document_id"].startswith("doc-")
     with services.database.connect() as conn:
         document = repo._apply_document  # noqa: F841 - 只为确认可导入
-        from nanobot.memory.documents import get_document
+        from threadkeep.memory.documents import get_document
 
         stored = get_document(conn, result["document_id"])
     assert stored is not None
@@ -110,7 +110,7 @@ def test_accept_space_suggestion_uses_default_space(services: MemoryServices) ->
 
 
 def test_accept_document_suggestion_keeps_existing_body(services: MemoryServices) -> None:
-    from nanobot.memory.documents import create_document, get_document
+    from threadkeep.memory.documents import create_document, get_document
 
     content = "长期规则：提交前跑一遍测试"
     with services.database.connect() as conn:
@@ -149,7 +149,7 @@ def test_accept_suggestion_rejects_other_workspace(services: MemoryServices) -> 
 def test_accept_document_suggestion_rejects_cross_workspace_target(
     services: MemoryServices,
 ) -> None:
-    from nanobot.memory.documents import create_document
+    from threadkeep.memory.documents import create_document
 
     with services.database.connect() as conn:
         document = create_document(conn, workspace_id="default", title="跨区档案")

@@ -4,12 +4,12 @@ import os
 
 import pytest
 
-from nanobot.knowledge.graph.models import (
+from threadkeep.knowledge.graph.models import (
     GraphEntity,
     GraphHealth,
     GraphRelation,
 )
-from nanobot.knowledge.graph.neo4j_store import Neo4jGraphStore
+from threadkeep.knowledge.graph.neo4j_store import Neo4jGraphStore
 
 from .graph_fakes import FakeGraphStore
 

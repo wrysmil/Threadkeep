@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.models import Episode, Memory, MemorySpace, MemoryType
-from nanobot.memory.repository import (
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.models import Episode, Memory, MemorySpace, MemoryType
+from threadkeep.memory.repository import (
     add_episode,
     add_memory,
     add_memory_space,
@@ -15,14 +15,14 @@ from nanobot.memory.repository import (
     list_memories,
     update_memory,
 )
-from nanobot.memory.space_merge import (
+from threadkeep.memory.space_merge import (
     ACTION_CREATED,
     ACTION_DEDUPED,
     list_merge_runs,
     merge_spaces,
     revert_merge,
 )
-from nanobot.webui.memory_services import MemoryServices
+from threadkeep.webui.memory_services import MemoryServices
 
 
 @pytest.fixture

@@ -115,7 +115,7 @@ describe("MemoryExperimentForm", () => {
       repetitions: 1,
       model_mode: "real",
       baseline_experiment_id: null,
-      candidates: [{ agent_profile_id: "model:fast", mode: "zhixu", memory_settings: {} }],
+      candidates: [{ agent_profile_id: "model:fast", mode: "threadkeep", memory_settings: {} }],
     });
   });
 
@@ -244,7 +244,7 @@ describe("MemoryExperimentForm", () => {
     expect(draft.candidates[0]).toEqual({
       id: "candidate-1",
       name: "候选 1",
-      mode: "zhixu",
+      mode: "threadkeep",
       agent_profile_id: "model:fast",
       extractor_profile_id: null,
       memory_settings: {},

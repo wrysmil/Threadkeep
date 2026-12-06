@@ -1,12 +1,12 @@
 import asyncio
 from unittest.mock import AsyncMock, MagicMock
 
-from nanobot.bus.events import OutboundMessage
-from nanobot.bus.queue import MessageBus
-from nanobot.channels import manager as manager_module
-from nanobot.channels.base import BaseChannel
-from nanobot.channels.manager import ChannelManager
-from nanobot.config.schema import Config
+from threadkeep.bus.events import OutboundMessage
+from threadkeep.bus.queue import MessageBus
+from threadkeep.channels import manager as manager_module
+from threadkeep.channels.base import BaseChannel
+from threadkeep.channels.manager import ChannelManager
+from threadkeep.config.schema import Config
 
 
 def make_manager():

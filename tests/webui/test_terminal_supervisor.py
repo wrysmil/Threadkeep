@@ -4,9 +4,9 @@ from typing import Any
 
 import pytest
 
-from nanobot.agent.tools.exec_session import ExecSessionManager
-from nanobot.security.workspace_access import default_workspace_scope
-from nanobot.webui.pty_terminal import TerminalSupervisor, create_terminal_bridge
+from threadkeep.agent.tools.exec_session import ExecSessionManager
+from threadkeep.security.workspace_access import default_workspace_scope
+from threadkeep.webui.pty_terminal import TerminalSupervisor, create_terminal_bridge
 
 
 class FakePipeBridge:
@@ -82,7 +82,7 @@ async def test_windows_cmd_starts_executes_and_replays_output(tmp_path) -> None:
         assert result["pty"] is False
         assert supervisor.has_live("term-real-cmd")
         assert await supervisor.write(
-            terminal_id="term-real-cmd", data="echo ZHIXU_CMD_READY\n"
+            terminal_id="term-real-cmd", data="echo THREADKEEP_CMD_READY\n"
         ) is None
 
         async def wait_for_command() -> None:
@@ -92,14 +92,14 @@ async def test_windows_cmd_starts_executes_and_replays_output(tmp_path) -> None:
                     for event in events
                     if event["event"] == "terminal_output"
                 )
-                if "ZHIXU_CMD_READY" in output.replace("\r", "").split("\n"):
+                if "THREADKEEP_CMD_READY" in output.replace("\r", "").split("\n"):
                     return
                 await asyncio.sleep(0.02)
 
         await asyncio.wait_for(wait_for_command(), timeout=5)
         assert (await start())["status"] == "already_running"
         assert any(
-            event["event"] == "terminal_snapshot" and "ZHIXU_CMD_READY" in event["data"]
+            event["event"] == "terminal_snapshot" and "THREADKEEP_CMD_READY" in event["data"]
             for event in events
         )
         assert await supervisor.kill(terminal_id="term-real-cmd") is None

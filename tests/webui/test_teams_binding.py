@@ -18,15 +18,15 @@ from typing import Any
 
 import pytest
 
-from nanobot.teams.binding import (
+from threadkeep.teams.binding import (
     SESSION_TEAM_BINDING_KEY,
     TeamBindingExpired,
     TeamBindingStore,
     persist_message_binding,
 )
-from nanobot.teams.models import TeamBinding
-from nanobot.teams.repository import TeamNotFound
-from nanobot.teams.service import TeamArchived, TeamDisabled
+from threadkeep.teams.models import TeamBinding
+from threadkeep.teams.repository import TeamNotFound
+from threadkeep.teams.service import TeamArchived, TeamDisabled
 
 
 class _Service:
@@ -279,8 +279,8 @@ def test_fork_inherits_the_team_but_not_any_run(tmp_path: Any) -> None:
     runId 从来不在 session.metadata 里（它在团队自己的 SQLite），所以这条主要钉住
     「会话复制是深拷贝元数据」这一前提：将来若有人给 fork 加白名单，绑定不能被漏掉。
     """
-    from nanobot.session.manager import SessionManager
-    from nanobot.webui.session_identity import webui_session_key
+    from threadkeep.session.manager import SessionManager
+    from threadkeep.webui.session_identity import webui_session_key
 
     manager = SessionManager(tmp_path)
     source_key = webui_session_key("chat-source")

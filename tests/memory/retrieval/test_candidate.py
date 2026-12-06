@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from nanobot.memory.retrieval.candidate import (
+from threadkeep.memory.retrieval.candidate import (
     MemoryHit,
     RetrievalCandidate,
     hit_from_episode,

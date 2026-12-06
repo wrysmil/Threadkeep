@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-from typing import Any
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from nanobot.agent.tools.memory_search import MemorySearchTool
+from threadkeep.agent.tools.memory_search import MemorySearchTool
 
 
 class _FakeEngine:

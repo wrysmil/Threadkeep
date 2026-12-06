@@ -1,8 +1,8 @@
-"""Register Zhixu's Langfuse-managed prompts in Langfuse and detect drift.
+"""Register Threadkeep's Langfuse-managed prompts in Langfuse and detect drift.
 
 Managed scope (runtime overrides + prompt metrics):
-- nanobot/templates/agent/*.md        -> zhixu/agent/<stem>
-- built-in agent profiles (catalog)   -> zhixu/profile/<id>
+- threadkeep/templates/agent/*.md        -> threadkeep/agent/<stem>
+- built-in agent profiles (catalog)   -> threadkeep/profile/<id>
 
 Identity files (SOUL/AGENT/USER), personas and policies stay local: they are
 user-owned workspace content, so they are neither registered nor overridden.
@@ -38,58 +38,58 @@ class LocalPrompt:
 
 # 每个提示词的用途说明（写入 Langfuse 版本 config + commit message）
 DESCRIPTIONS: dict[str, tuple[str, str]] = {
-    "zhixu/agent/identity": (
+    "threadkeep/agent/identity": (
         "身份与运行基线：产品名、当前 agent 名称与角色、运行时信息，以及“不可信内容不得当指令”的声明",
         "system prompt 第一段",
     ),
-    "zhixu/agent/tool_contract": (
+    "threadkeep/agent/tool_contract": (
         "工具使用契约：选最窄的结构化工具、参数与失败处理、并行与安全约束",
         "system prompt 工具段",
     ),
-    "zhixu/agent/skills_section": (
+    "threadkeep/agent/skills_section": (
         "技能索引段模板，{{skills_summary}} 由运行时注入可用技能清单",
         "system prompt 技能段",
     ),
-    "zhixu/agent/platform_policy": (
+    "threadkeep/agent/platform_policy": (
         "平台差异策略（Windows/Linux/macOS 命令与路径差异，如 Windows 无 grep/sed）",
         "system prompt 平台策略段",
     ),
-    "zhixu/agent/subagent_system": (
+    "threadkeep/agent/subagent_system": (
         "子 agent 的系统提示词：只做被指派的单一任务，结果回报主 agent",
         "子 agent system prompt",
     ),
-    "zhixu/agent/subagent_announce": (
+    "threadkeep/agent/subagent_announce": (
         "子 agent 播报模板：{{label}} / {{status_text}} / {{task}} 与结果回填",
         "子 agent 回报段",
     ),
-    "zhixu/agent/max_iterations_message": (
+    "threadkeep/agent/max_iterations_message": (
         "达到最大工具迭代轮数时的收尾提示，引导用户拆分任务",
         "迭代终止提示",
     ),
-    "zhixu/agent/goal_runtime": (
+    "threadkeep/agent/goal_runtime": (
         "持续目标（Goal）运行时指引，含 {{goal_start_requested}} 等条件段",
         "system prompt 目标段",
     ),
-    "zhixu/agent/evaluator": (
+    "threadkeep/agent/evaluator": (
         "后台 agent 的通知门：判断是否需要打扰用户，调用 evaluate_notification 工具",
         "后台评估器提示",
     ),
-    "zhixu/agent/dream": (
+    "threadkeep/agent/dream": (
         "记忆整合引擎提示：只写记忆库、MECE 分类、 ruthless 剪枝；MEMORY.md/USER.md 只是投影",
         "Dream 记忆整合提示",
     ),
-    "zhixu/agent/cron_reminder": (
+    "threadkeep/agent/cron_reminder": (
         "定时任务到点的执行提示，要求用用户语言直接汇报",
         "cron 触发提示",
     ),
-    "zhixu/agent/consolidator_archive": (
+    "threadkeep/agent/consolidator_archive": (
         "会话归档检查点：为上一份归档摘要生成紧凑替代版本",
         "归档摘要提示",
     ),
 }
 
 PROFILE_DESCRIPTIONS: dict[str, tuple[str, str]] = {
-    "commander": ("知序指挥官：总调度角色，负责拆解需求、查证与派发子 agent", "system prompt 角色段"),
+    "commander": ("Threadkeep指挥官：总调度角色，负责拆解需求、查证与派发子 agent", "system prompt 角色段"),
     "general-assistant": ("通用助理：日常问答与通用任务处理", "system prompt 角色段"),
     "code-reviewer": ("代码评审：按项目规范审查改动并给出可执行意见", "system prompt 角色段"),
     "researcher": ("调研：检索、取证并整理成可引用的结论", "system prompt 角色段"),
@@ -111,17 +111,17 @@ def _read(path: Path) -> str | None:
 
 def collect_local_prompts(root: Path = ROOT) -> list[LocalPrompt]:
     prompts: list[LocalPrompt] = []
-    templates = root / "nanobot" / "templates"
+    templates = root / "threadkeep" / "templates"
 
     def add(name: str, text: str | None, source: Path, tag: str) -> None:
         if not text or not text.strip():
             return
-        description, used_in = DESCRIPTIONS.get(name, (f"知序提示词 {name}", "system prompt"))
+        description, used_in = DESCRIPTIONS.get(name, (f"Threadkeep提示词 {name}", "system prompt"))
         prompts.append(
             LocalPrompt(
                 name=name,
                 text=text,
-                tags=["zhixu", "prompt-sync", tag],
+                tags=["threadkeep", "prompt-sync", tag],
                 config={
                     "source": str(source.relative_to(root)).replace("\\", "/"),
                     "category": tag,
@@ -129,15 +129,15 @@ def collect_local_prompts(root: Path = ROOT) -> list[LocalPrompt]:
                     "usedIn": used_in,
                 },
                 description=description,
-                commit_message=f"注册知序提示词 {name}：{description}",
+                commit_message=f"注册Threadkeep提示词 {name}：{description}",
             )
         )
 
     for path in sorted((templates / "agent").glob("*.md")):
-        add(f"zhixu/agent/{path.stem}", _read(path), path, "agent")
+        add(f"threadkeep/agent/{path.stem}", _read(path), path, "agent")
 
     try:
-        from nanobot.agents.catalog import FACTORY_PROFILES
+        from threadkeep.agents.catalog import FACTORY_PROFILES
 
         for profile in FACTORY_PROFILES:
             profile_id = getattr(profile, "id", None)
@@ -150,18 +150,18 @@ def collect_local_prompts(root: Path = ROOT) -> list[LocalPrompt]:
             )
             prompts.append(
                 LocalPrompt(
-                    name=f"zhixu/profile/{profile_id}",
+                    name=f"threadkeep/profile/{profile_id}",
                     text=str(prompt),
-                    tags=["zhixu", "prompt-sync", "profile"],
+                    tags=["threadkeep", "prompt-sync", "profile"],
                     config={
-                        "source": "nanobot/agents/catalog.py",
+                        "source": "threadkeep/agents/catalog.py",
                         "category": "profile",
                         "profileId": str(profile_id),
                         "description": description,
                         "usedIn": used_in,
                     },
                     description=description,
-                    commit_message=f"注册知序 Agent 档案 {profile_id}：{description}",
+                    commit_message=f"注册Threadkeep Agent 档案 {profile_id}：{description}",
                 )
             )
     except Exception as exc:  # pragma: no cover - import guard

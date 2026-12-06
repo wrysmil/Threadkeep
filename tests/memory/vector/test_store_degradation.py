@@ -1,10 +1,8 @@
 """VectorStore 运行期降级：依赖缺失 / 推理异常（D1/D4）。"""
 from __future__ import annotations
 
-import pytest
-
-from nanobot.memory.vector.settings import VectorSettings
-from nanobot.memory.vector.store import VectorStore
+from threadkeep.memory.vector.settings import VectorSettings
+from threadkeep.memory.vector.store import VectorStore
 
 
 def _settings(**kw) -> VectorSettings:

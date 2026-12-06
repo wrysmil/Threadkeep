@@ -147,7 +147,7 @@ const tracePage = {
       seq: 2,
       event_id: "e2",
       type: "tool.started",
-      payload: { tool: "web_search", summary: "query=zhixu" },
+      payload: { tool: "web_search", summary: "query=threadkeep" },
     },
   ],
   next_after_seq: 2,

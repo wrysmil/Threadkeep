@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { resolveModelRequestFailureCopy } from "@/lib/model-request-failure";
 import { cn } from "@/lib/utils";
-import type { StreamError } from "@/lib/zhixu-client";
+import type { StreamError } from "@/lib/threadkeep-client";
 
 interface StreamErrorNoticeProps {
   error: StreamError;

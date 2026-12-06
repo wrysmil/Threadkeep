@@ -6,15 +6,14 @@ from uuid import UUID
 
 import pytest
 
-from nanobot.evaluation.schemas import TraceEvent
-
+from threadkeep.evaluation.schemas import TraceEvent
 
 ATTEMPT_ID = "00000000-0000-4000-8000-000000000001"
 RUN_ID = "00000000-0000-4000-8000-000000000010"
 
 
 def _subject() -> object:
-    from nanobot.evaluation import observability
+    from threadkeep.evaluation import observability
 
     return observability
 

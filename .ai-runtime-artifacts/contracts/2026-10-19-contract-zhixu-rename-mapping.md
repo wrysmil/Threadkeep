@@ -15,6 +15,11 @@ approved: false
 
 # 契约：nanobot → zhixu 标识符映射表（三期共享唯一真相源）
 
+> **⚠️ 已作废（2026-12-06）**：品牌最终定为 **Threadkeep**，本表目标 `zhixu` 不再适用。
+> 现行唯一真相源：`.ai-runtime-artifacts/contracts/2026-12-06-contract-threadkeep-rename-mapping.md`。
+> 本文件仅作历史存档，勿据以改代码。
+
+
 ## 0. 这份契约解决什么
 
 改名横跨三期，存在**跨期一致性风险**：Phase 1 改了提示词里的名字，Phase 3 又要改同一个文件里的环境变量名，两边对「新名字怎么拼」的理解一旦不一致，就会出现 `ZHIXU_TUI_BIN` vs `Zhixu_TUI_BIN` 这类漂移。

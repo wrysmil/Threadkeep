@@ -29,9 +29,9 @@ describe("appearance model", () => {
     expect(resolveAppearance(DEFAULT_APPEARANCE, "dark")["--primary"]).toBe("217 91% 76%");
     expect(THEME_PRESETS).toHaveLength(5);
     // 白底是默认档位，但旧档位必须仍然可选且保持原样。
-    const zhixu = normalizeAppearance({ ...DEFAULT_APPEARANCE, presetId: "zhixu" });
-    expect(resolveAppearance(zhixu, "light")["--background"]).toBe("0 0% 98.039%");
-    expect(resolveAppearance(zhixu, "dark")["--background"]).toBe("240 5.882% 10%");
+    const threadkeep = normalizeAppearance({ ...DEFAULT_APPEARANCE, presetId: "threadkeep" });
+    expect(resolveAppearance(threadkeep, "light")["--background"]).toBe("0 0% 98.039%");
+    expect(resolveAppearance(threadkeep, "dark")["--background"]).toBe("240 5.882% 10%");
     for (const preset of THEME_PRESETS) {
       for (const theme of ["light", "dark"] as const) {
         for (const color of Object.values(preset[theme])) expect(normalizeHex(color)).toBe(color);
@@ -44,7 +44,7 @@ describe("appearance model", () => {
       ...DEFAULT_APPEARANCE,
       presetId: "custom",
       custom: {
-        basePreset: "zhixu",
+        basePreset: "threadkeep",
         light: { accent: "#FFFFFF", background: "#FFFFFF", foreground: "#202B3C" },
         dark: {},
       },

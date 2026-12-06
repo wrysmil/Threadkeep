@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from nanobot.knowledge.chunker import (
+from threadkeep.knowledge.chunker import (
     ChunkDraft,
     KnowledgeChunkError,
     _close_gaps,
@@ -10,7 +10,7 @@ from nanobot.knowledge.chunker import (
     chunk_lines,
     validate_chunks,
 )
-from nanobot.knowledge.extractor import Line
+from threadkeep.knowledge.extractor import Line
 
 
 def lines(*texts, page=None):
@@ -490,7 +490,7 @@ def test_separator_mode_fixture_splits_on_custom_separator():
 
 def test_scanned_pdf_reports_actionable_empty_text_error():
     """没有文字层的 PDF（扫描件）要给出可执行提示，而不是裸的 no chunks produced。"""
-    from nanobot.knowledge.ingestor import extract_drafts
+    from threadkeep.knowledge.ingestor import extract_drafts
 
     with pytest.raises(KnowledgeChunkError) as excinfo:
         extract_drafts(

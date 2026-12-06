@@ -23,24 +23,24 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from nanobot.agent.context import ContextBuilder
-from nanobot.agent.loop import AgentLoop
-from nanobot.agent.model_runtime import ModelRuntimeResolver
-from nanobot.agent.tools.base import Tool
-from nanobot.agent.tools.registry import ToolRegistry
-from nanobot.bus.queue import MessageBus
-from nanobot.config.schema import ModelPresetConfig
-from nanobot.providers.base import LLMResponse, ProviderConversationState, ToolCallRequest
-from nanobot.session.manager import Session
-from nanobot.teams.leader import (
+from threadkeep.agent.context import ContextBuilder
+from threadkeep.agent.loop import AgentLoop
+from threadkeep.agent.model_runtime import ModelRuntimeResolver
+from threadkeep.agent.tools.base import Tool
+from threadkeep.agent.tools.registry import ToolRegistry
+from threadkeep.bus.queue import MessageBus
+from threadkeep.config.schema import ModelPresetConfig
+from threadkeep.providers.base import LLMResponse, ProviderConversationState, ToolCallRequest
+from threadkeep.session.manager import Session
+from threadkeep.teams.leader import (
     LeaderTurnContext,
     ModelPresetUnavailable,
     build_leader_registry,
     render_role_prompt,
     resolve_leader_runtime,
 )
-from nanobot.teams.turn import build_team_turns
-from nanobot.utils.llm_runtime import LLMRuntime
+from threadkeep.teams.turn import build_team_turns
+from threadkeep.utils.llm_runtime import LLMRuntime
 
 
 class _RecordingProvider:
@@ -323,7 +323,7 @@ def test_resolve_leader_runtime_rejects_missing_preset_without_fallback() -> Non
 def _write_skill(root: Path, name: str, *, always: bool, body: str) -> None:
     skill_dir = root / name
     skill_dir.mkdir(parents=True)
-    meta = json.dumps({"nanobot": {"always": True}}, separators=(",", ":")) if always else ""
+    meta = json.dumps({"threadkeep": {"always": True}}, separators=(",", ":")) if always else ""
     lines = ["---"]
     if meta:
         lines.append(f"metadata: {meta}")
@@ -535,7 +535,7 @@ async def test_leader_preset_runtime_reaches_tools_through_request_context(
 
     class _ProbeTool(_StubTool):
         async def execute(self, **_kwargs: Any) -> str:
-            from nanobot.agent.tools.context import current_request_context
+            from threadkeep.agent.tools.context import current_request_context
 
             request = current_request_context()
             assert request is not None
@@ -577,7 +577,7 @@ async def test_first_team_message_persists_the_binding_before_the_leader(
 
     消息只送一次绑定：第二条起真值在 ``session.metadata`` 里，重启重连都不再依赖暂存。
     """
-    from nanobot.bus.events import InboundMessage
+    from threadkeep.bus.events import InboundMessage
 
     provider = _RecordingProvider()
     loop = _make_loop(tmp_path, provider)
@@ -623,7 +623,7 @@ async def test_first_team_message_persists_the_binding_before_the_leader(
 @pytest.mark.asyncio
 async def test_a_bound_session_is_not_overridden_by_the_message(tmp_path: Path) -> None:
     """会话已经绑定过就以此为真：消息里的团队快照不能改写既有绑定（契约 §4）。"""
-    from nanobot.bus.events import InboundMessage
+    from threadkeep.bus.events import InboundMessage
 
     provider = _RecordingProvider()
     loop = _make_loop(tmp_path, provider)

@@ -1,6 +1,6 @@
 """KnowledgeService 单测：单例、路径解析、去重、队列、统计与修复。
 
-全部使用 tmp_path 与显式 DB 路径；不触碰 `~/.nanobot`，不发起网络请求。
+全部使用 tmp_path 与显式 DB 路径；不触碰 `~/.threadkeep`，不发起网络请求。
 """
 
 from __future__ import annotations
@@ -12,25 +12,25 @@ from pathlib import Path
 
 import pytest
 
-import nanobot.config.paths as config_paths
-import nanobot.knowledge.service as service_module
-from nanobot.config.schema import KnowledgeConfig, KnowledgeEmbeddingConfig
-from nanobot.knowledge.database import KnowledgeDatabase
-from nanobot.knowledge.embedding import NoneEmbedder
-from nanobot.knowledge.extractor import KnowledgeExtractionError, KnowledgeUnsupportedType
-from nanobot.knowledge.files import is_within
-from nanobot.knowledge.ingestor import Ingestor
-from nanobot.knowledge.repository import KnowledgeRepository
-from nanobot.knowledge.retriever import Retriever, RetrieverSettings
-from nanobot.knowledge.service import (
+import threadkeep.config.paths as config_paths
+import threadkeep.knowledge.service as service_module
+from threadkeep.config.schema import KnowledgeConfig, KnowledgeEmbeddingConfig
+from threadkeep.knowledge.database import KnowledgeDatabase
+from threadkeep.knowledge.embedding import NoneEmbedder
+from threadkeep.knowledge.extractor import KnowledgeExtractionError, KnowledgeUnsupportedType
+from threadkeep.knowledge.files import is_within
+from threadkeep.knowledge.ingestor import Ingestor
+from threadkeep.knowledge.repository import KnowledgeRepository
+from threadkeep.knowledge.retriever import Retriever, RetrieverSettings
+from threadkeep.knowledge.service import (
     KnowledgeService,
     KnowledgeServiceError,
     get_knowledge_service,
     get_knowledge_service_for_test,
     reset_knowledge_service,
 )
-from nanobot.knowledge.tokenizer import tokenize_query
-from nanobot.knowledge.vector import RepairAction, RepairReport
+from threadkeep.knowledge.tokenizer import tokenize_query
+from threadkeep.knowledge.vector import RepairAction, RepairReport
 
 TEXT = "回滚步骤：先停止服务，再切换到上一个版本，最后验证健康检查。"
 
@@ -156,7 +156,7 @@ def test_singleton_is_keyed_by_resolved_path(tmp_path):
 
 
 def test_default_paths_stay_under_knowledge_dir(monkeypatch, tmp_path):
-    knowledge_dir = tmp_path / "home" / ".nanobot" / "knowledge"
+    knowledge_dir = tmp_path / "home" / ".threadkeep" / "knowledge"
     monkeypatch.setattr(config_paths, "get_knowledge_dir", lambda: knowledge_dir)
     config = KnowledgeConfig(embedding=KnowledgeEmbeddingConfig(backend="none"))
 

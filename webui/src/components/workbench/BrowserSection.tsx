@@ -19,7 +19,7 @@ const EMBED_TIMEOUT_MS = 4000;
 
 type FrameStatus = "empty" | "loading" | "loaded" | "blocked";
 
-const BROWSER_STATE_PREFIX = "zhixu.dock.browser.";
+const BROWSER_STATE_PREFIX = "threadkeep.dock.browser.";
 const MAX_STORED_HISTORY = 50;
 
 interface StoredBrowserState {

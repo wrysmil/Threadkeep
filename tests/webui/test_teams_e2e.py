@@ -22,25 +22,25 @@ from typing import Any
 
 import pytest
 
-from nanobot.agent.subagent import SubagentExecutionResult
-from nanobot.agents.models import AgentSelection
-from nanobot.agents.runtime import ResolvedAgent
-from nanobot.bus.events import OutboundMessage
-from nanobot.teams.binding import SESSION_TEAM_BINDING_KEY, TeamBinding
-from nanobot.teams.database import TeamDatabase
-from nanobot.teams.events import TeamRunUpdateEvent, project_run_snapshot
-from nanobot.teams.models import (
+from threadkeep.agent.subagent import SubagentExecutionResult
+from threadkeep.agents.models import AgentSelection
+from threadkeep.agents.runtime import ResolvedAgent
+from threadkeep.bus.events import OutboundMessage
+from threadkeep.teams.binding import SESSION_TEAM_BINDING_KEY, TeamBinding
+from threadkeep.teams.database import TeamDatabase
+from threadkeep.teams.events import TeamRunUpdateEvent, project_run_snapshot
+from threadkeep.teams.models import (
     AgentProfileSnapshot,
     TeamDefinition,
     TeamRevisionMember,
     TeamRevisionSnapshot,
     TeamTaskInput,
 )
-from nanobot.teams.repository import TeamRepository
-from nanobot.teams.runs import CrossSessionForbidden, TeamRunController
-from nanobot.teams.service import ProfileRecord, TeamService
-from nanobot.teams.turn import TeamLeaderTurns, build_team_turns
-from nanobot.webui.outbound_projection import WebUIOutboundProjector
+from threadkeep.teams.repository import TeamRepository
+from threadkeep.teams.runs import CrossSessionForbidden, TeamRunController
+from threadkeep.teams.service import ProfileRecord, TeamService
+from threadkeep.teams.turn import TeamLeaderTurns, build_team_turns
+from threadkeep.webui.outbound_projection import WebUIOutboundProjector
 
 CHAT_ID = "chat-e2e"
 SESSION_KEY = "websocket:chat-e2e"

@@ -8,10 +8,10 @@ from typing import Any, cast
 import httpx
 import pytest
 
-from nanobot.config.schema import KnowledgeRerankConfig
-from nanobot.knowledge.embedding import NoneEmbedder
-from nanobot.knowledge.fusion import SearchHit
-from nanobot.knowledge.rerank import (
+from threadkeep.config.schema import KnowledgeRerankConfig
+from threadkeep.knowledge.embedding import NoneEmbedder
+from threadkeep.knowledge.fusion import SearchHit
+from threadkeep.knowledge.rerank import (
     OUTCOME_ALL_BELOW_THRESHOLD,
     OUTCOME_FALLBACK_TOP1,
     OUTCOME_MODEL_ERROR,
@@ -31,7 +31,7 @@ from nanobot.knowledge.rerank import (
     composite_score,
     logistic,
 )
-from nanobot.knowledge.retriever import Retriever
+from threadkeep.knowledge.retriever import Retriever
 
 
 def _hit(chunk_id: str, score: float, *, doc_id: str = "doc_1") -> SearchHit:

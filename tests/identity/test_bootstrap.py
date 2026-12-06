@@ -2,8 +2,8 @@
 
 from pathlib import Path
 
-from nanobot.identity.bootstrap import migrate_legacy_identity_files
-from nanobot.identity.catalog import IDENTITY_DIR_NAME
+from threadkeep.identity.bootstrap import migrate_legacy_identity_files
+from threadkeep.identity.catalog import IDENTITY_DIR_NAME
 
 
 def test_migrates_existing_soul_and_user(tmp_path: Path):

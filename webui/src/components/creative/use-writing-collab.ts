@@ -35,15 +35,15 @@ import { errorLabelKey } from "./collab-labels";
 export interface CollabFrameClient extends WebUIMutationTransport {
   onChat?(chatId: string, handler: (event: unknown) => void): () => void;
   /**
-   * 既有系统命令通道（`/model <preset>` 等）。集成层传入真实 `ZhixuClient`；
+   * 既有系统命令通道（`/model <preset>` 等）。集成层传入真实 `ThreadkeepClient`；
    * 能力保持可选，单测替身与预览 transport 不必实现它（面板会如实报「不支持」）。
-   * Source: webui/src/lib/zhixu-client.ts:1079（`sendSystemCommand`）。
+   * Source: webui/src/lib/threadkeep-client.ts:1079（`sendSystemCommand`）。
    */
   sendSystemCommand?(chatId: string, command: string, timeoutMs?: number): Promise<void>;
   /**
    * 既有会话更新订阅。`/model` 命令的 turn end 会广播 `session_updated(scope="metadata")`，
    * 模型 chip 靠它把「会话当前 preset」读回真值，而不是乐观改 UI。
-   * Source: nanobot/webui/outbound_projection.py:279-293（TurnEndEvent → scope metadata）。
+   * Source: threadkeep/webui/outbound_projection.py:279-293（TurnEndEvent → scope metadata）。
    */
   onSessionUpdate?(handler: (chatId: string, scope?: string) => void): () => void;
 }

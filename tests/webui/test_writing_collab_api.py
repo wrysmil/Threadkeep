@@ -5,7 +5,7 @@
 原文（含 ``suggestion target is invalid: <code>``、``suggestion targets overlap``、
 ``undo entry not found``），并证明**客户端提供的团队/角色/Skill 一律不被采信**。
 
-runner 在这里是注入的假件：WU-08 的 ``nanobot.writing.collab.runner`` 尚未落地，
+runner 在这里是注入的假件：WU-08 的 ``threadkeep.writing.collab.runner`` 尚未落地，
 payload 层只认 Protocol，测试替身足以锁定调用口径。
 """
 
@@ -18,9 +18,9 @@ from typing import Any
 
 import pytest
 
-from nanobot.webui import writing_api
-from nanobot.webui.settings_contracts import WebUISettingsError
-from nanobot.webui.writing_collab_api import (
+from threadkeep.webui import writing_api
+from threadkeep.webui.settings_contracts import WebUISettingsError
+from threadkeep.webui.writing_collab_api import (
     PROTECTED_PAYLOAD_FIELDS,
     WritingCollabServices,
     apply_suggestion,
@@ -33,17 +33,17 @@ from nanobot.webui.writing_collab_api import (
     start_collaboration,
     undo,
 )
-from nanobot.webui.writing_services import WritingServices
-from nanobot.writing.collab.models import ACTIVE_BATCH_STATUSES, Batch
-from nanobot.writing.collab.repository import (
+from threadkeep.webui.writing_services import WritingServices
+from threadkeep.writing.collab.models import ACTIVE_BATCH_STATUSES, Batch
+from threadkeep.writing.collab.repository import (
     ActiveBatchConflict,
     CollabRepository,
     CollabVersionConflict,
     HandoffNotFound,
     NoActiveBatch,
 )
-from nanobot.writing.database import WritingDatabase
-from nanobot.writing.models import new_id, utc_now_iso
+from threadkeep.writing.database import WritingDatabase
+from threadkeep.writing.models import new_id, utc_now_iso
 
 CHAT_ID = "chat-collab-1"
 SESSION_KEY = "websocket:chat-collab-1"
@@ -1036,7 +1036,7 @@ async def test_undo_blocked_by_newer_edits_is_409(services: WritingCollabService
 @pytest.mark.asyncio
 async def test_apply_overlapping_targets_is_409(services: WritingCollabServices) -> None:
     """契约 §4：批量补丁相互重叠 → 409 ``suggestion targets overlap``。"""
-    from nanobot.webui.writing_collab_api import apply_batch_suggestions
+    from threadkeep.webui.writing_collab_api import apply_batch_suggestions
 
     article = _article(services)
     created = await _start(services, article)
@@ -1067,16 +1067,16 @@ async def test_apply_overlapping_targets_is_409(services: WritingCollabServices)
 
 
 def test_translate_error_maps_repository_exceptions() -> None:
-    from nanobot.webui.writing_collab_api import translate_error
-    from nanobot.writing.collab.offsets import OffsetError
-    from nanobot.writing.collab.repository import (
+    from threadkeep.webui.writing_collab_api import translate_error
+    from threadkeep.writing.collab.offsets import OffsetError
+    from threadkeep.writing.collab.repository import (
         ActiveBatchConflict,
         CollaborationNotFound,
         CollabVersionConflict,
         NoActiveBatch,
         RequestReplayConflict,
     )
-    from nanobot.writing.models import ArticleLimitError
+    from threadkeep.writing.models import ArticleLimitError
 
     assert translate_error(CollaborationNotFound("c-1")) == (404, "collaboration not found")
     assert translate_error(ActiveBatchConflict("a-1")) == (

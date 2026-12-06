@@ -16,20 +16,20 @@ from typing import Any
 
 import pytest
 
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.models import (
-    Episode,
-    EpisodeSource,
-    Memory,
-    MemoryType,
-)
-from nanobot.session.manager import Session
 from tests.memory.test_extractor import (
     _FakeProvider,
     _make_extractor,
     _plain_session,
     _semantic_json,
 )
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.models import (
+    Episode,
+    EpisodeSource,
+    Memory,
+    MemoryType,
+)
+from threadkeep.session.manager import Session
 
 _SEMANTIC_ONE = _semantic_json(
     memories=[
@@ -68,7 +68,7 @@ class TestFallbackRemoved:
         db: MemoryDatabase,
         monkeypatch: pytest.MonkeyPatch,
     ):
-        import nanobot.memory.writer as writer_module
+        import threadkeep.memory.writer as writer_module
 
         provider = _FakeProvider(
             semantic=_SEMANTIC_ONE, episode=json.dumps({"summary": "s"})
@@ -97,7 +97,7 @@ class TestFallbackRemoved:
         db: MemoryDatabase,
         monkeypatch: pytest.MonkeyPatch,
     ):
-        import nanobot.memory.writer as writer_module
+        import threadkeep.memory.writer as writer_module
 
         provider = _FakeProvider(
             semantic=_SEMANTIC_ONE, episode=json.dumps({"summary": "s"})
@@ -193,7 +193,7 @@ class TestLegacyFallbackImport:
         assert list(db.fallback_dir.glob("*.json")) == []
 
         with db.connect() as conn:
-            from nanobot.memory.repository import get_episode, list_memories
+            from threadkeep.memory.repository import get_episode, list_memories
 
             mems = list_memories(conn, workspace_id="default")
             episode = get_episode(conn, "fb-episode-1")
@@ -237,7 +237,7 @@ class TestLegacyFallbackImport:
         remaining = sorted(path.name for path in db.fallback_dir.glob("*.json"))
         assert remaining == ["2026-09-13T00-00-01_memory_bbbbbbbb.json"]
 
-        from nanobot.memory.repository import list_memories
+        from threadkeep.memory.repository import list_memories
 
         with db.connect() as conn:
             mems = list_memories(conn, workspace_id="default")
@@ -269,7 +269,7 @@ class TestDatabaseInitImportsLegacy:
         db2 = MemoryDatabase(tmp_path)
 
         assert list(db2.fallback_dir.glob("*.json")) == []
-        from nanobot.memory.repository import list_memories
+        from threadkeep.memory.repository import list_memories
 
         with db2.connect() as conn:
             mems = list_memories(conn, workspace_id="default")

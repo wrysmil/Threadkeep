@@ -4,7 +4,7 @@
 
 /* Page-specific artwork and identity colours stay intact; interface surfaces
    use the active palette. */
-html[data-appearance-theme]:not([data-appearance-theme="zhixu"]) {
+html[data-appearance-theme]:not([data-appearance-theme="threadkeep"]) {
   --inline-token-highlight: hsl(var(--accent-foreground));
   --temporary-control-active: hsl(var(--accent-foreground));
 }
@@ -158,7 +158,7 @@ html .team-progress-track > span {
     --tech-grid: 214 32% 91%;
     --tech-glow: 221 83% 53%;
 
-    /* 知序 UI 视觉优化 v1.1（spec 2026-10-11）：共用布局 token */
+    /* Threadkeep UI 视觉优化 v1.1（spec 2026-10-11）：共用布局 token */
     --rail-w: 54px;
     --chat-col-w: 264px;
     --dock-w: 360px;
@@ -235,7 +235,7 @@ html .team-progress-track > span {
     --scrollbar-thumb: hsl(var(--muted-foreground) / 0.28);
     --scrollbar-thumb-hover: hsl(var(--muted-foreground) / 0.44);
 
-    /* 知序 UI 视觉优化 v1.1（spec 2026-10-11）：共用布局 token */
+    /* Threadkeep UI 视觉优化 v1.1（spec 2026-10-11）：共用布局 token */
     --rail-w: 54px;
     --chat-col-w: 264px;
     --dock-w: 360px;
@@ -1411,40 +1411,40 @@ html.native-host .workspace-navigation-rail::-webkit-scrollbar {
 
 /* Mode thumbnails depict the default light/dark palettes independently of the
    active mode. Other presets and custom colours keep their own preview. */
-html:is(:not([data-appearance-theme]), [data-appearance-theme="zhixu"]) .appearance-mode-light {
+html:is(:not([data-appearance-theme]), [data-appearance-theme="threadkeep"]) .appearance-mode-light {
   --preview-canvas: #FAFAFA;
   --preview-sidebar: #F4F4F5;
   --preview-line: #E4E4E7;
   --preview-accent: #27272A;
 }
 
-html:is(:not([data-appearance-theme]), [data-appearance-theme="zhixu"]) .appearance-mode-dark {
+html:is(:not([data-appearance-theme]), [data-appearance-theme="threadkeep"]) .appearance-mode-dark {
   --preview-canvas: #18181B;
   --preview-sidebar: #1C1C1F;
   --preview-line: #343438;
   --preview-accent: #E4E4E7;
 }
 
-html:is(:not([data-appearance-theme]), [data-appearance-theme="zhixu"]) :is(.appearance-mode-light, .appearance-mode-dark) {
+html:is(:not([data-appearance-theme]), [data-appearance-theme="threadkeep"]) :is(.appearance-mode-light, .appearance-mode-dark) {
   background: var(--preview-canvas);
   border-color: var(--preview-line);
 }
 
-html:is(:not([data-appearance-theme]), [data-appearance-theme="zhixu"]) :is(.appearance-mode-light, .appearance-mode-dark) .appearance-mini-sidebar {
+html:is(:not([data-appearance-theme]), [data-appearance-theme="threadkeep"]) :is(.appearance-mode-light, .appearance-mode-dark) .appearance-mini-sidebar {
   background: var(--preview-sidebar);
   border-color: var(--preview-line);
 }
 
-html:is(:not([data-appearance-theme]), [data-appearance-theme="zhixu"]) :is(.appearance-mode-light, .appearance-mode-dark) .appearance-mini-content i {
+html:is(:not([data-appearance-theme]), [data-appearance-theme="threadkeep"]) :is(.appearance-mode-light, .appearance-mode-dark) .appearance-mini-content i {
   background: var(--preview-line);
 }
 
-html:is(:not([data-appearance-theme]), [data-appearance-theme="zhixu"]) :is(.appearance-mode-light, .appearance-mode-dark) .appearance-mini-content :is(i:first-child, b) {
+html:is(:not([data-appearance-theme]), [data-appearance-theme="threadkeep"]) :is(.appearance-mode-light, .appearance-mode-dark) .appearance-mini-content :is(i:first-child, b) {
   background: var(--preview-accent);
 }
 
 /* The half-and-half system sample represents two modes, rather than decoration. */
-html:is(:not([data-appearance-theme]), [data-appearance-theme="zhixu"]) .appearance-mode-system {
+html:is(:not([data-appearance-theme]), [data-appearance-theme="threadkeep"]) .appearance-mode-system {
   background: linear-gradient(90deg, #FAFAFA 50%, #18181B 50%);
 }
 

@@ -1,6 +1,6 @@
 # Release Archive
 
-This page keeps release and daily update history outside the README so the project homepage can stay focused on what Zhixu is, what it can do, and how to start.
+This page keeps release and daily update history outside the README so the project homepage can stay focused on what Threadkeep is, what it can do, and how to start.
 
 For tagged releases, see [GitHub Releases](https://github.com/HKUDS/nanobot/releases).
 
@@ -15,13 +15,13 @@ For tagged releases, see [GitHub Releases](https://github.com/HKUDS/nanobot/rele
 - **2026-09-01** 📝 Terminal drafts typed after submission are preserved; Dream avoids duplicate profile context and gateway listener checks handle platform differences.
 - **2026-08-31** 💬 Rich Telegram streaming previews, cumulative memory summaries, and simpler terminal headers.
 - **2026-08-30** 📬 Email fetches headers before message bodies, DingTalk drains inbound work on shutdown, and reasoning streams close on cancellation.
-- **2026-08-29** 🖥️ The `nanobot` command opens the native terminal agent; OAuth model catalogs are discovered online, with Grok 4.6 subscription support.
+- **2026-08-29** 🖥️ The `threadkeep` command opens the native terminal agent; OAuth model catalogs are discovered online, with Grok 4.6 subscription support.
 - **2026-08-28** 🖥️ The full terminal UI remains available inside Herdr panes.
 - **2026-08-27** 📎 Clipboard image attachments in the native terminal, smoother paged history, and a model-picker shortcut to settings.
 - **2026-08-26** 🔌 MCP readiness retries before turns, stable Codex prompt-cache routing, and detection of rapid same-size file rewrites.
 - **2026-08-25** 🧰 Skill-reference completion in the terminal, document retrieval on demand, and waiting for shell sessions without repeated polling.
 - **2026-08-24** 🔄 Visible session activity and recovery controls in the terminal, preserved shell state after Ctrl+C, and ordered WebUI follow-ups.
-- **2026-08-23** 🖥️ Named nanobot processes, separate WebUI answer and reasoning sections, and refreshed maintainer and contributor credits.
+- **2026-08-23** 🖥️ Named threadkeep processes, separate WebUI answer and reasoning sections, and refreshed maintainer and contributor credits.
 - **2026-08-22** 💬 Unified WebUI turn activity, LaTeX rendered as Unicode in the terminal, and retirement of disabled Dream and heartbeat jobs.
 - **2026-08-21** 🧠 DeepSeek V4 vision, terminal `/detach` to keep work running, and retries before switching to a fallback provider.
 - **2026-08-20** 🖥️ New terminal chats use the launch workspace, exit prints a resume command, and standard SOCKS5 proxies are supported.
@@ -80,7 +80,7 @@ For tagged releases, see [GitHub Releases](https://github.com/HKUDS/nanobot/rele
 - **2026-06-25** 🎛️ Thinking controls, MiMo voice input, opt-in Telegram rich messages.
 - **2026-06-24** 🌙 Kimi Coding and OpenCode, steadier reasoning and Anthropic tool calls.
 - **2026-06-23** 🚀 Added v0.2.2 release news and aligned release announcement dates.
-- **2026-06-22** 🚀 Released **v0.2.2** — **The Durability Release** makes nanobot sturdier for daily agent work: segmented WebUI transcripts, first-class Python SDK runtime controls, automation management, richer search/STT providers, and stronger gateway/session/provider reliability. Please see [release notes](https://github.com/HKUDS/nanobot/releases/tag/v0.2.2) for details.
+- **2026-06-22** 🚀 Released **v0.2.2** — **The Durability Release** makes threadkeep sturdier for daily agent work: segmented WebUI transcripts, first-class Python SDK runtime controls, automation management, richer search/STT providers, and stronger gateway/session/provider reliability. Please see [release notes](https://github.com/HKUDS/nanobot/releases/tag/v0.2.2) for details.
 - **2026-06-21** 🧰 Python SDK runtime controls, optional Keenable key, cleaner run hooks.
 - **2026-06-20** 💬 Telegram rich messages, safer SDK concurrency, smoother Quick Start.
 - **2026-06-19** 🔎 Firecrawl app, OpenAI image edits, safer session deletion.
@@ -203,20 +203,20 @@ For tagged releases, see [GitHub Releases](https://github.com/HKUDS/nanobot/rele
 - **2026-02-21** 🎉 Released **v0.1.4.post1** — new providers, media support across channels, and major stability improvements. See [release notes](https://github.com/HKUDS/nanobot/releases/tag/v0.1.4.post1) for details.
 - **2026-02-20** 🐦 Feishu now receives multimodal files from users. More reliable memory under the hood.
 - **2026-02-19** ✨ Slack now sends files, Discord splits long messages, and subagents work in CLI mode.
-- **2026-02-18** ⚡️ nanobot now supports VolcEngine, MCP custom auth headers, and Anthropic prompt caching.
+- **2026-02-18** ⚡️ threadkeep now supports VolcEngine, MCP custom auth headers, and Anthropic prompt caching.
 - **2026-02-17** 🎉 Released **v0.1.4** — MCP support, progress streaming, new providers, and multiple channel improvements. Please see [release notes](https://github.com/HKUDS/nanobot/releases/tag/v0.1.4) for details.
-- **2026-02-16** 🦞 nanobot now integrates a [ClawHub](https://clawhub.ai) skill — search and install public agent skills.
-- **2026-02-15** 🔑 nanobot now supports OpenAI Codex provider with OAuth login support.
-- **2026-02-14** 🔌 nanobot now supports MCP! See [MCP section](./configuration.md#mcp-model-context-protocol) for details.
+- **2026-02-16** 🦞 threadkeep now integrates a [ClawHub](https://clawhub.ai) skill — search and install public agent skills.
+- **2026-02-15** 🔑 threadkeep now supports OpenAI Codex provider with OAuth login support.
+- **2026-02-14** 🔌 threadkeep now supports MCP! See [MCP section](./configuration.md#mcp-model-context-protocol) for details.
 - **2026-02-13** 🎉 Released **v0.1.3.post7** — includes security hardening and multiple improvements. **Please upgrade to the latest version to address security issues**. See [release notes](https://github.com/HKUDS/nanobot/releases/tag/v0.1.3.post7) for more details.
 - **2026-02-12** 🧠 Redesigned memory system — Less code, more reliable. Join the [discussion](https://github.com/HKUDS/nanobot/discussions/566) about it!
 - **2026-02-11** ✨ Enhanced CLI experience and added MiniMax support!
 - **2026-02-10** 🎉 Released **v0.1.3.post6** with improvements! Check the updates [notes](https://github.com/HKUDS/nanobot/releases/tag/v0.1.3.post6) and our [roadmap](https://github.com/HKUDS/nanobot/discussions/431).
-- **2026-02-09** 💬 Added Slack, Email, and QQ support — nanobot now supports multiple chat platforms!
+- **2026-02-09** 💬 Added Slack, Email, and QQ support — threadkeep now supports multiple chat platforms!
 - **2026-02-08** 🔧 Refactored Providers—adding a new LLM provider now takes just 2 simple steps! Check [here](./configuration.md#providers).
 - **2026-02-07** 🚀 Released **v0.1.3.post5** with Qwen support & several key improvements! Check [here](https://github.com/HKUDS/nanobot/releases/tag/v0.1.3.post5) for details.
 - **2026-02-06** ✨ Added Moonshot/Kimi provider, Discord integration, and enhanced security hardening!
 - **2026-02-05** ✨ Added Feishu channel, DeepSeek provider, and enhanced scheduled tasks support!
 - **2026-02-04** 🚀 Released **v0.1.3.post4** with multi-provider & Docker support! Check [here](https://github.com/HKUDS/nanobot/releases/tag/v0.1.3.post4) for details.
 - **2026-02-03** ⚡ Integrated vLLM for local LLM support and improved natural language task scheduling!
-- **2026-02-02** 🎉 nanobot officially launched! Welcome to try 🐈 nanobot!
+- **2026-02-02** 🎉 threadkeep officially launched! Welcome to try 🐈 threadkeep!

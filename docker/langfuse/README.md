@@ -1,7 +1,7 @@
-# 本地自托管 Langfuse（知序接入用）
+# 本地自托管 Langfuse（Threadkeep接入用）
 
-为知序提供本地 LLM 调用追踪（trace / generation / 成本 / 延迟）。服务端为 **Langfuse v4**（观测优先数据模型），
-知序侧仍用 `pyproject.toml` 中 `langfuse>=3.0.0,<4.0.0` 的 Python SDK 3.15，已实测在 v4 上正常写入。
+为Threadkeep提供本地 LLM 调用追踪（trace / generation / 成本 / 延迟）。服务端为 **Langfuse v4**（观测优先数据模型），
+Threadkeep侧仍用 `pyproject.toml` 中 `langfuse>=3.0.0,<4.0.0` 的 Python SDK 3.15，已实测在 v4 上正常写入。
 
 ## 组成与端口
 
@@ -47,7 +47,7 @@ v4 内置原生 MCP 服务端，AI 助手（Claude Code / Qoder / Cursor / Codex
 | 读 trace | `/api/public/traces` 已弃用（v4 返回空），改用 `/api/public/v2/observations`；trace 由根 observation 表示 |
 | 读 score | `/api/public/scores` 已弃用，改用 `/api/public/v3/scores`；写 score 仍走 `/api/public/scores` |
 | 写 dataset item | `/api/public/dataset-items` 仍可用 |
-| trace 输入输出 | v4 不再随接口返回；知序改为在进程内缓存每轮问答内容（`nanobot/observability/langfuse_tracing.py`） |
+| trace 输入输出 | v4 不再随接口返回；Threadkeep改为在进程内缓存每轮问答内容（`threadkeep/observability/langfuse_tracing.py`） |
 | 历史数据 | 升级后由后台迁移逐步回填，**新数据先可见**；旧实验 run 可能不可见（官方 FAQ） |
 | 磁盘 | 迁移期 ClickHouse 体积约为原来的 3 倍 |
 
@@ -55,7 +55,7 @@ v4 内置原生 MCP 服务端，AI 助手（Claude Code / Qoder / Cursor / Codex
 
 ## Prompt 管理（注册 + 只读对照）
 
-`scripts/langfuse_prompt_sync.py` 把知序的静态模板与人设登记到 Langfuse，并检测线上与本地的漂移：
+`scripts/langfuse_prompt_sync.py` 把Threadkeep的静态模板与人设登记到 Langfuse，并检测线上与本地的漂移：
 
 ```bash
 # 只读对照：逐条比较本地模板与线上 production 版本，有漂移时退出码为 1
@@ -67,10 +67,10 @@ LANGFUSE_PUBLIC_KEY=... LANGFUSE_SECRET_KEY=... LANGFUSE_BASE_URL=http://127.0.0
   .venv/Scripts/python.exe scripts/langfuse_prompt_sync.py --sync
 ```
 
-覆盖范围（只管理会影响每轮系统提示的框架提示词）：`nanobot/templates/agent/*.md` 与内置 Agent 档案（`zhixu/profile/<id>`），共 22 条，命名空间 `zhixu/agent/*` 与 `zhixu/profile/*`，标签 `production`。
+覆盖范围（只管理会影响每轮系统提示的框架提示词）：`threadkeep/templates/agent/*.md` 与内置 Agent 档案（`threadkeep/profile/<id>`），共 22 条，命名空间 `threadkeep/agent/*` 与 `threadkeep/profile/*`，标签 `production`。
 身份类内容（SOUL/AGENT/USER、persona、policies）属于用户自己的工作区文件，**不注册、不覆盖**，因此不会出现在运行时拉取与 Linked Generations 里。
 
-运行时拉取（第二阶段，已接入）：知序按 `production` 标签读取受管提示词并覆盖代码内模板，后台线程按 `LANGFUSE_PROMPTS_TTL_S`（默认 60s）刷新、不阻塞回合；Langfuse 不可达或提示词缺失时回落到本地文件。实际使用的模板版本与 Agent 档案版本会写进 turn trace 的 `prompts` 元数据，其中档案版本会链接到 generation（Prompts → Metrics / Linked Generations 可看版本分布）。开关与调参见 `docs/configuration.md` 的 `LANGFUSE_PROMPTS_*` 表。
+运行时拉取（第二阶段，已接入）：Threadkeep按 `production` 标签读取受管提示词并覆盖代码内模板，后台线程按 `LANGFUSE_PROMPTS_TTL_S`（默认 60s）刷新、不阻塞回合；Langfuse 不可达或提示词缺失时回落到本地文件。实际使用的模板版本与 Agent 档案版本会写进 turn trace 的 `prompts` 元数据，其中档案版本会链接到 generation（Prompts → Metrics / Linked Generations 可看版本分布）。开关与调参见 `docs/configuration.md` 的 `LANGFUSE_PROMPTS_*` 表。
 
 ## 启动 / 停止
 
@@ -88,17 +88,17 @@ docker compose down -v        # 停止并清空所有数据
 - Web UI：<http://127.0.0.1:3000>
 - 登录邮箱 / 密码：`.env` 的 `LANGFUSE_INIT_USER_EMAIL` / `LANGFUSE_INIT_USER_PASSWORD`
 - 项目 API key：`.env` 的 `LANGFUSE_INIT_PROJECT_PUBLIC_KEY` / `LANGFUSE_INIT_PROJECT_SECRET_KEY`
-- 若 key 丢失：登录 UI，Project Settings → API Keys 可重新生成，再同步更新 `.env` 与知序环境变量
+- 若 key 丢失：登录 UI，Project Settings → API Keys 可重新生成，再同步更新 `.env` 与Threadkeep环境变量
 
-## 接入知序
+## 接入Threadkeep
 
-知序只在**进程环境变量**里检测 Langfuse（见 `nanobot/providers/openai_compat_provider.py`），
+Threadkeep只在**进程环境变量**里检测 Langfuse（见 `threadkeep/providers/openai_compat_provider.py`），
 配置写在环境变量里而不是 `config.json`。桌面端启动网关时会继承当前用户环境变量。
 
-在仓库根执行（PowerShell），把 key 写入当前用户级环境变量后重启知序桌面端 / 网关：
+在仓库根执行（PowerShell），把 key 写入当前用户级环境变量后重启Threadkeep桌面端 / 网关：
 
 ```powershell
-$envFile = "D:\studyspace\project\Zhixu\docker\langfuse\.env"
+$envFile = "D:\studyspace\project\Threadkeep\docker\langfuse\.env"
 $vars = @{}
 Get-Content $envFile | ForEach-Object {
   if ($_ -match '^\s*([^#][^=]*)=(.*)$') { $vars[$matches[1].Trim()] = $matches[2].Trim() }
@@ -114,13 +114,13 @@ Get-Content $envFile | ForEach-Object {
 export LANGFUSE_PUBLIC_KEY="pk-lf-..."
 export LANGFUSE_SECRET_KEY="sk-lf-..."
 export LANGFUSE_BASE_URL="http://127.0.0.1:3000"
-.venv/Scripts/nanobot gateway
+.venv/Scripts/threadkeep gateway
 ```
 
 注意：
 
-- 运行知序的 Python 环境必须装有 `langfuse`（本仓库 `.venv` 已含 3.x；新环境执行
-  `nanobot plugins enable langfuse` 或 `uv sync --extra langfuse`）。
+- 运行Threadkeep的 Python 环境必须装有 `langfuse`（本仓库 `.venv` 已含 3.x；新环境执行
+  `threadkeep plugins enable langfuse` 或 `uv sync --extra langfuse`）。
 - 只覆盖走 OpenAI 兼容客户端的 provider；原生 SDK provider 不产生 OpenAI 包装 trace。
 - 设置页「系统 → Langfuse」显示已配置，需要网关进程能看到上面三个变量。
 
@@ -133,7 +133,7 @@ export LANGFUSE_BASE_URL="http://127.0.0.1:3000"
    curl -u "pk-lf-...:sk-lf-..." http://127.0.0.1:3000/api/public/projects
    ```
 
-3. 在知序里跑一次模型调用，Langfuse 的 Tracing 页面出现新 trace。
+3. 在Threadkeep里跑一次模型调用，Langfuse 的 Tracing 页面出现新 trace。
    自动化回归可参考 `.ai-runtime-artifacts/verifications/2026-11-20-langfuse-*-verification-lite.md` 中的脚本说明。
 
 ## 中文界面（可选，社区扩展）

@@ -21,7 +21,7 @@ import {
 import { AppearanceSettings, OverviewSettings } from "@/components/settings/overview/OverviewSettings";
 import { SettingsSidebar, standaloneSectionTitle } from "@/components/settings/SettingsSidebar";
 import {
-  ZhixuFeatureInstallDialog,
+  ThreadkeepFeatureInstallDialog,
   SettingsGroup,
   SettingsRow,
 } from "@/components/settings/shared/SettingsControls";
@@ -60,19 +60,19 @@ const STANDALONE_PAGE_COPY: Partial<
   apps: {
     zh: "管理 CLI 与 MCP 工具，让助手在对话中直接调用它们。",
     en: "Manage the CLI and MCP tools your assistant can call in a conversation.",
-    illustration: "/illustrations/zhixu-toolbox.webp",
+    illustration: "/illustrations/threadkeep-toolbox.webp",
     size: "default",
   },
   skills: {
     zh: "查看已安装技能，或从市场补充新的工作方法。",
     en: "Review installed skills, or add new ways of working from the marketplace.",
-    illustration: "/illustrations/zhixu-toolbox.webp",
+    illustration: "/illustrations/threadkeep-toolbox.webp",
     size: "compact",
   },
   automations: {
     zh: "让助手按计划自己跑起来：定时提醒、周期汇总与后台任务。",
     en: "Let the assistant run on a schedule: reminders, recurring digests and background jobs.",
-    illustration: "/illustrations/zhixu-schedule.webp",
+    illustration: "/illustrations/threadkeep-schedule.webp",
     size: "default",
   },
 };
@@ -153,7 +153,7 @@ export function SettingsPage({
     handleMcpPresetAction,
     handleMcpToolsChange,
     handleMigrateModelConfigurations,
-    handleZhixuFeatureAction,
+    handleThreadkeepFeatureAction,
     handleSaveCustomMcp,
     handleToggleProvider,
     handleWebSearchProviderChange,
@@ -187,11 +187,11 @@ export function SettingsPage({
     modelPresetEditingName,
     modelPresetNameError,
     modelPresetPendingDelete,
-    zhixuFeatureAction,
-    zhixuFeatureConfirm,
-    zhixuFeatures,
-    zhixuFeaturesError,
-    zhixuFeaturesLoading,
+    threadkeepFeatureAction,
+    threadkeepFeatureConfirm,
+    threadkeepFeatures,
+    threadkeepFeaturesError,
+    threadkeepFeaturesLoading,
     networkSafetyDirty,
     networkSafetyForm,
     networkSafetySaving,
@@ -238,9 +238,9 @@ export function SettingsPage({
     setModelPresetEditingName,
     setModelPresetNameError,
     setModelPresetPendingDelete,
-    setZhixuFeatureConfirm,
-    setZhixuFeatures,
-    setZhixuFeaturesError,
+    setThreadkeepFeatureConfirm,
+    setThreadkeepFeatures,
+    setThreadkeepFeaturesError,
     setNetworkSafetyForm,
     setProviderForms,
     setProviderOAuthDialogError,
@@ -321,9 +321,9 @@ export function SettingsPage({
             />
             <ProvidersSettings
               settings={settings}
-              zhixuFeatures={zhixuFeatures}
-              featureAction={zhixuFeatureAction}
-              capabilityError={zhixuFeaturesError}
+              threadkeepFeatures={threadkeepFeatures}
+              featureAction={threadkeepFeatureAction}
+              capabilityError={threadkeepFeaturesError}
               expandedProvider={expandedProvider}
               providerForms={providerForms}
               visibleProviderKeys={visibleProviderKeys}
@@ -415,27 +415,27 @@ export function SettingsPage({
             isRestarting={isRestarting || hostEngineApplying}
             requiresRestartPending={pendingRestartSections.browser}
             olostepFeature={featureCatalog.find((feature) => feature.name === "olostep")}
-            olostepInstalling={zhixuFeatureAction === "enable:olostep"}
-            capabilityError={zhixuFeaturesError}
+            olostepInstalling={threadkeepFeatureAction === "enable:olostep"}
+            capabilityError={threadkeepFeaturesError}
           />
         );
       case "channels":
         return (
           <ChannelsSettings
             token={token}
-            zhixuFeatures={zhixuFeatures}
-            loading={zhixuFeaturesLoading}
+            threadkeepFeatures={threadkeepFeatures}
+            loading={threadkeepFeaturesLoading}
             query={channelsQuery}
-            actionKey={zhixuFeatureAction}
+            actionKey={threadkeepFeatureAction}
             chatAppsDocsUrl={settings.docs?.chat_apps_url}
             showBrandLogos={localPrefs.brandLogos}
-            error={zhixuFeaturesError}
+            error={threadkeepFeaturesError}
             requiresRestartPending={pendingRestartSections.runtime}
             onQueryChange={setChannelsQuery}
-            onAction={handleZhixuFeatureAction}
-            onFeaturesUpdate={setZhixuFeatures}
+            onAction={handleThreadkeepFeatureAction}
+            onFeaturesUpdate={setThreadkeepFeatures}
             onDismissStatus={() => {
-              setZhixuFeaturesError(null);
+              setThreadkeepFeaturesError(null);
             }}
             onRestart={restartViaSettingsSurface}
             isRestarting={isRestarting || hostEngineApplying}
@@ -542,9 +542,9 @@ export function SettingsPage({
             apiServiceAction={apiServiceAction}
             apiServiceError={apiServiceError}
             langfuseFeature={featureCatalog.find((feature) => feature.name === "langfuse")}
-            capabilitiesLoading={zhixuFeaturesLoading}
-            capabilityAction={zhixuFeatureAction}
-            capabilityError={zhixuFeaturesError}
+            capabilitiesLoading={threadkeepFeaturesLoading}
+            capabilityAction={threadkeepFeatureAction}
+            capabilityError={threadkeepFeaturesError}
             onApiServiceAction={handleApiServiceAction}
             onInstallCapability={(name) => void installCapabilities([name])}
           />
@@ -620,13 +620,13 @@ export function SettingsPage({
         onClose={closeProviderOAuthFlow}
       />
 
-      <ZhixuFeatureInstallDialog
-        feature={zhixuFeatureConfirm}
-        installing={zhixuFeatureAction === `enable:${zhixuFeatureConfirm?.name ?? ""}`}
+      <ThreadkeepFeatureInstallDialog
+        feature={threadkeepFeatureConfirm}
+        installing={threadkeepFeatureAction === `enable:${threadkeepFeatureConfirm?.name ?? ""}`}
         onOpenChange={(open) => {
-          if (!open) setZhixuFeatureConfirm(null);
+          if (!open) setThreadkeepFeatureConfirm(null);
         }}
-        onConfirm={(feature) => handleZhixuFeatureAction("enable", feature.name, true)}
+        onConfirm={(feature) => handleThreadkeepFeatureAction("enable", feature.name, true)}
       />
 
       <AutomationDeleteDialog
