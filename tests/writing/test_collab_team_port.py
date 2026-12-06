@@ -22,17 +22,17 @@ from typing import Any
 
 import pytest
 
-from nanobot.agent.subagent import SubagentManager, current_frozen_skills, frozen_skills_context
-from nanobot.agents.catalog import FACTORY_PROFILES
-from nanobot.teams.database import TeamDatabase
-from nanobot.teams.models import TeamBinding, TeamDefinition, TeamLimits, TeamMember
-from nanobot.teams.repository import TeamRepository
-from nanobot.teams.service import ProfileRecord, TeamService
-from nanobot.teams.turn import build_team_turns
-from nanobot.webui.session_identity import WEBUI_SESSION_STORAGE_PREFIX
-from nanobot.writing.builtin import WRITING_TEAM_LOGICAL_ID, BuiltinAssetRegistry
-from nanobot.writing.collab.envelope import EnvelopeArtifactSink
-from nanobot.writing.collab.recipe import (
+from threadkeep.agent.subagent import SubagentManager, current_frozen_skills, frozen_skills_context
+from threadkeep.agents.catalog import FACTORY_PROFILES
+from threadkeep.teams.database import TeamDatabase
+from threadkeep.teams.models import TeamBinding, TeamDefinition, TeamLimits, TeamMember
+from threadkeep.teams.repository import TeamRepository
+from threadkeep.teams.service import ProfileRecord, TeamService
+from threadkeep.teams.turn import build_team_turns
+from threadkeep.webui.session_identity import WEBUI_SESSION_STORAGE_PREFIX
+from threadkeep.writing.builtin import WRITING_TEAM_LOGICAL_ID, BuiltinAssetRegistry
+from threadkeep.writing.collab.envelope import EnvelopeArtifactSink
+from threadkeep.writing.collab.recipe import (
     ARCHITECT_ROLE,
     AUTHOR_ROLE,
     EDITOR_ROLE,
@@ -40,16 +40,16 @@ from nanobot.writing.collab.recipe import (
     REVIEWER_ROLE,
     WRITING_SKILLS,
 )
-from nanobot.writing.collab.repository import CollabRepository
-from nanobot.writing.collab.runner import CollabRunner, StartCollabRequest
-from nanobot.writing.collab.team_port import (
+from threadkeep.writing.collab.repository import CollabRepository
+from threadkeep.writing.collab.runner import CollabRunner, StartCollabRequest
+from threadkeep.writing.collab.team_port import (
     COLLAB_LIMITS,
     TeamPortLimitError,
     TeamWritingPort,
 )
-from nanobot.writing.database import WritingDatabase
-from nanobot.writing.models import snapshot_digest
-from nanobot.writing.repository import ArticleRepository
+from threadkeep.writing.database import WritingDatabase
+from threadkeep.writing.models import snapshot_digest
+from threadkeep.writing.repository import ArticleRepository
 
 # 契约 §9 的固定限额（也是写入 TeamDefinition.limits 的那一份）。
 SECRET_SKILL_BODY = "技能正文-机密-不可落库"

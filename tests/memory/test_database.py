@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from nanobot.memory.database import _SCHEMA_VERSION, MemoryDatabase
+from threadkeep.memory.database import _SCHEMA_VERSION, MemoryDatabase
 
 
 @pytest.fixture

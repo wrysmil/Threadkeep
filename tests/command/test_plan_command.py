@@ -2,7 +2,7 @@
 
 from types import SimpleNamespace
 
-from nanobot.command.builtin import cmd_plan
+from threadkeep.command.builtin import cmd_plan
 
 
 def _ctx(args: str, *, session=object(), is_user_turn: bool = True):

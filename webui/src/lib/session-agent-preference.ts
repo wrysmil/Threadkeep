@@ -3,7 +3,7 @@
 // 选择本身是「这个会话由谁接管主回合」，属于服务端逐回合解析的语义（帧里的 agentId）；
 // 这里只负责让 WebUI 刷新后仍记得用户上次的选择，不做跨设备/跨渠道同步。
 
-export const SESSION_AGENT_STORAGE_KEY = "nanobot.webui.sessionAgent.v1";
+export const SESSION_AGENT_STORAGE_KEY = "threadkeep.webui.sessionAgent.v1";
 
 /** chatId → 档案 id；空串是「还没建出 chat 的新会话屏」草稿槽，也作为新会话的兜底。 */
 export type SessionAgentSelection = Record<string, string>;

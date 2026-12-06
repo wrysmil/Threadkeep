@@ -19,7 +19,7 @@ export interface LocalArticleDraft {
   cachedAt: string;
 }
 
-export const DRAFT_STORAGE_KEY = "zhixu.writing.draft.v1";
+export const DRAFT_STORAGE_KEY = "threadkeep.writing.draft.v1";
 
 type DraftStore = Record<string, Record<string, LocalArticleDraft>>;
 

@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from nanobot.agent import plugins as agent_plugins
-from nanobot.agent.plugins import (
+from threadkeep.agent import plugins as agent_plugins
+from threadkeep.agent.plugins import (
     AGENT_PLUGIN_MCP_SCHEMA,
     AGENT_PLUGIN_SCHEMA,
     agent_plugin_mcp_servers,
@@ -15,11 +15,11 @@ from nanobot.agent.plugins import (
     enabled_agent_plugin_skills,
     set_agent_plugin_enabled,
 )
-from nanobot.agent.skills import SkillsLoader
-from nanobot.agent.tools.context import ToolContext
-from nanobot.agent.tools.filesystem import ReadFileTool, WriteFileTool
-from nanobot.config.schema import ToolsConfig
-from nanobot.security.workspace_access import (
+from threadkeep.agent.skills import SkillsLoader
+from threadkeep.agent.tools.context import ToolContext
+from threadkeep.agent.tools.filesystem import ReadFileTool, WriteFileTool
+from threadkeep.config.schema import ToolsConfig
+from threadkeep.security.workspace_access import (
     bind_workspace_scope,
     reset_workspace_scope,
     validate_workspace_scope_payload,
@@ -129,7 +129,7 @@ def test_plugin_manifest_boundary(tmp_path: Path, manifest: object, valid: bool)
 
 
 def test_plugin_logo_is_validated_and_contained(tmp_path: Path) -> None:
-    extension = {"extensions": {"dev.nanobot": {"logo": "./assets/icon.png"}}}
+    extension = {"extensions": {"dev.threadkeep": {"logo": "./assets/icon.png"}}}
     plugin = _plugin(tmp_path, "demo", **extension)
     icon = plugin / "assets" / "icon.png"
     icon.parent.mkdir()

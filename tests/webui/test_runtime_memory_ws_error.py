@@ -6,10 +6,10 @@ import asyncio
 import json
 from uuid import uuid4
 
-from nanobot.bus.queue import MessageBus
-from nanobot.channels.websocket.runtime import WebSocketChannel, WebSocketConfig
-from nanobot.channels.websocket.tests.ws_test_client import WsTestClient, http_get
-from nanobot.webui.gateway_services import build_gateway_services
+from threadkeep.bus.queue import MessageBus
+from threadkeep.channels.websocket.runtime import WebSocketChannel, WebSocketConfig
+from threadkeep.channels.websocket.tests.ws_test_client import WsTestClient, http_get
+from threadkeep.webui.gateway_services import build_gateway_services
 
 
 async def _mutate(client, action, payload):
@@ -31,7 +31,7 @@ async def _mutate(client, action, payload):
 
 
 async def test_profile_capacity_error_keeps_status_code_and_message(tmp_path, monkeypatch):
-    monkeypatch.setattr("nanobot.config.paths.get_data_dir", lambda: tmp_path)
+    monkeypatch.setattr("threadkeep.config.paths.get_data_dir", lambda: tmp_path)
     workspace = tmp_path / "workspace"
     workspace.mkdir()
     bus = MessageBus()

@@ -13,7 +13,7 @@ from __future__ import annotations
 import uuid
 from typing import Any
 
-from nanobot.evaluation.assessment import (
+from threadkeep.evaluation.assessment import (
     COMPLETED,
     DISQUALIFIED,
     PARTIAL,
@@ -21,8 +21,8 @@ from nanobot.evaluation.assessment import (
     UNKNOWN,
     assess,
 )
-from nanobot.evaluation.graders.rules import evaluate_rules
-from nanobot.evaluation.schemas import CaseWrite, TraceEvent
+from threadkeep.evaluation.graders.rules import evaluate_rules
+from threadkeep.evaluation.schemas import CaseWrite, TraceEvent
 
 from .test_rules import FakeAttemptEvidence, FakeToolCallEvidence
 

@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from nanobot.memory.retrieval.channels.semantic import search_semantic
+from threadkeep.memory.retrieval.channels.semantic import search_semantic
 
 
 class _FakeStore:

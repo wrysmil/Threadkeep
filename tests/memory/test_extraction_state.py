@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from nanobot.memory.database import MemoryDatabase
+from threadkeep.memory.database import MemoryDatabase
 
 
 @pytest.fixture
@@ -26,13 +26,13 @@ def db(tmp_path: Path) -> MemoryDatabase:
 
 class TestExtractionStateCRUD:
     def test_get_returns_none_when_missing(self, db: MemoryDatabase):
-        from nanobot.memory.repository import get_extraction_state
+        from threadkeep.memory.repository import get_extraction_state
 
         with db.connect() as conn:
             assert get_extraction_state(conn, "nope") is None
 
     def test_upsert_then_get_roundtrip(self, db: MemoryDatabase):
-        from nanobot.memory.repository import (
+        from threadkeep.memory.repository import (
             get_extraction_state,
             upsert_extraction_state,
         )
@@ -55,7 +55,7 @@ class TestExtractionStateCRUD:
 
     def test_upsert_advances_cursor(self, db: MemoryDatabase):
         """第二次 upsert 必须把 last_count 推进,last_extracted_at 刷新。"""
-        from nanobot.memory.repository import (
+        from threadkeep.memory.repository import (
             get_extraction_state,
             upsert_extraction_state,
         )
@@ -81,7 +81,7 @@ class TestExtractionStateCRUD:
         assert row.last_extracted_at == "2026-09-15T10:05:00+00:00"
 
     def test_reset_removes_row(self, db: MemoryDatabase):
-        from nanobot.memory.repository import (
+        from threadkeep.memory.repository import (
             get_extraction_state,
             reset_extraction_state,
             upsert_extraction_state,
@@ -101,7 +101,7 @@ class TestExtractionStateCRUD:
 
     def test_reset_missing_key_is_noop(self, db: MemoryDatabase):
         """reset 一个不存在的 key 不应抛异常,且后续 get 仍返回 None。"""
-        from nanobot.memory.repository import (
+        from threadkeep.memory.repository import (
             get_extraction_state,
             reset_extraction_state,
         )
@@ -134,13 +134,13 @@ class TestGenerationScopedSeq:
     """``get_extraction_seq`` / ``set_extraction_seq``（按 generation 读写进度）。"""
 
     def test_missing_row_is_zero(self, db: MemoryDatabase):
-        from nanobot.memory.repository import get_extraction_seq
+        from threadkeep.memory.repository import get_extraction_seq
 
         with db.connect() as conn:
             assert get_extraction_seq(conn, "nope", "gen-1") == 0
 
     def test_roundtrip_and_generation_isolation(self, db: MemoryDatabase):
-        from nanobot.memory.repository import get_extraction_seq, set_extraction_seq
+        from threadkeep.memory.repository import get_extraction_seq, set_extraction_seq
 
         with db.connect() as conn:
             set_extraction_seq(
@@ -157,7 +157,7 @@ class TestGenerationScopedSeq:
             assert get_extraction_seq(conn, "s1", "gen-2") == 0
 
     def test_legacy_row_seeds_from_last_count(self, db: MemoryDatabase):
-        from nanobot.memory.repository import (
+        from threadkeep.memory.repository import (
             get_extraction_seq,
             upsert_extraction_state,
         )
@@ -174,7 +174,7 @@ class TestGenerationScopedSeq:
             assert get_extraction_seq(conn, "s-legacy", "gen-1") == 6
 
     def test_write_mirrors_legacy_columns(self, db: MemoryDatabase):
-        from nanobot.memory.repository import (
+        from threadkeep.memory.repository import (
             get_extraction_state,
             set_extraction_seq,
         )

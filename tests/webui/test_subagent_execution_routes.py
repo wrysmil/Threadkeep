@@ -8,14 +8,14 @@ from typing import Any
 import pytest
 from websockets.datastructures import Headers
 
-from nanobot.bus.queue import MessageBus
-from nanobot.config.loader import get_config_path
-from nanobot.subagent_executions import ExecutionRepository, WriterBusy
-from nanobot.webui.http_utils import http_json_response
-from nanobot.webui.settings_contracts import SettingsRequest
-from nanobot.webui.settings_routes import WebUISettingsRouter
-from nanobot.webui.settings_services import WebUISettingsServices
-from nanobot.webui.subagent_execution_routes import (
+from threadkeep.bus.queue import MessageBus
+from threadkeep.config.loader import get_config_path
+from threadkeep.subagent_executions import ExecutionRepository, WriterBusy
+from threadkeep.webui.http_utils import http_json_response
+from threadkeep.webui.settings_contracts import SettingsRequest
+from threadkeep.webui.settings_routes import WebUISettingsRouter
+from threadkeep.webui.settings_services import WebUISettingsServices
+from threadkeep.webui.subagent_execution_routes import (
     SUBAGENT_EXECUTION_ACTION_NAMES,
     SubagentExecutionSettingsHandler,
     SubagentExecutionSettingsOperations,
@@ -78,7 +78,7 @@ def test_action_names_and_dynamic_routes_are_frozen() -> None:
 def test_agent_loop_injects_workspace_execution_ledger_for_websocket(tmp_path) -> None:
     from types import SimpleNamespace
 
-    from nanobot.agent.loop import AgentLoop
+    from threadkeep.agent.loop import AgentLoop
 
     ledger = AgentLoop._build_execution_ledger(
         tmp_path,

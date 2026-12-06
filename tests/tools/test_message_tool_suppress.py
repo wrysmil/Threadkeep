@@ -6,13 +6,13 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from nanobot.agent.context import TranscriptInput
-from nanobot.agent.loop import AgentLoop
-from nanobot.agent.tools.message import MessageTool
-from nanobot.bus.events import InboundMessage, OutboundMessage
-from nanobot.bus.queue import MessageBus
-from nanobot.providers.base import LLMResponse, ToolCallRequest
-from nanobot.utils.progress_events import output_events
+from threadkeep.agent.context import TranscriptInput
+from threadkeep.agent.loop import AgentLoop
+from threadkeep.agent.tools.message import MessageTool
+from threadkeep.bus.events import InboundMessage, OutboundMessage
+from threadkeep.bus.queue import MessageBus
+from threadkeep.providers.base import LLMResponse, ToolCallRequest
+from threadkeep.utils.progress_events import output_events
 
 
 def _make_loop(tmp_path: Path) -> AgentLoop:

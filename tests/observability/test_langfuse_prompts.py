@@ -1,6 +1,6 @@
 import time
 
-from nanobot.observability import langfuse_prompts as lp
+from threadkeep.observability import langfuse_prompts as lp
 
 
 class FakePrompt:
@@ -24,9 +24,9 @@ def _reset() -> None:
 
 
 def test_remote_name_mapping() -> None:
-    assert lp.remote_name_for("agent/identity.md") == "zhixu/agent/identity"
-    assert lp.remote_name_for("agent/subagent_system.md") == "zhixu/agent/subagent_system"
-    assert lp.remote_name_for("profile/commander") == "zhixu/profile/commander"
+    assert lp.remote_name_for("agent/identity.md") == "threadkeep/agent/identity"
+    assert lp.remote_name_for("agent/subagent_system.md") == "threadkeep/agent/subagent_system"
+    assert lp.remote_name_for("profile/commander") == "threadkeep/profile/commander"
     assert lp.remote_name_for("agent/_snippets/untrusted_content.md") is None
     assert lp.remote_name_for("unknown/file.md") is None
     # Identity files, personas and policies are user-owned workspace content.
@@ -63,7 +63,7 @@ def test_get_prompt_serves_cache_without_network(monkeypatch) -> None:
 
     monkeypatch.setattr(lp, "_fetch", boom)
     with lp._cache_lock:
-        lp._cache["zhixu/agent/identity"] = (time.monotonic(), FakePrompt())
+        lp._cache["threadkeep/agent/identity"] = (time.monotonic(), FakePrompt())
 
     assert lp.prompt_text("agent/identity.md") == "remote template"
     assert lp.prompt_version("agent/identity.md") == 7
@@ -81,12 +81,12 @@ def test_refresh_respects_ttl(monkeypatch) -> None:
 
     monkeypatch.setattr(lp, "_fetch", fake_fetch)
     with lp._cache_lock:
-        lp._wanted.add("zhixu/agent/identity")
+        lp._wanted.add("threadkeep/agent/identity")
 
     lp._refresh_once()
     lp._refresh_once()
 
-    assert calls == ["zhixu/agent/identity"]
+    assert calls == ["threadkeep/agent/identity"]
     assert lp.prompt_version("agent/identity.md") == 7
 
 
@@ -98,19 +98,19 @@ def test_refresh_refetches_after_ttl_expiry(monkeypatch) -> None:
 
     monkeypatch.setattr(lp, "_fetch", lambda name: calls.append(name) or FakePrompt())
     with lp._cache_lock:
-        lp._wanted.add("zhixu/agent/identity")
+        lp._wanted.add("threadkeep/agent/identity")
 
     lp._refresh_once()
     lp._refresh_once()
 
-    assert calls == ["zhixu/agent/identity", "zhixu/agent/identity"]
+    assert calls == ["threadkeep/agent/identity", "threadkeep/agent/identity"]
 
 
 def test_prompt_snapshot_ignores_blank_prompt(monkeypatch) -> None:
     _enable(monkeypatch)
     _reset()
     with lp._cache_lock:
-        lp._cache["zhixu/agent/identity"] = (time.monotonic(), FakePrompt(text="  "))
+        lp._cache["threadkeep/agent/identity"] = (time.monotonic(), FakePrompt(text="  "))
 
     assert lp.prompt_snapshot("agent/identity.md") is None
 
@@ -120,8 +120,8 @@ def test_used_prompts_reset_per_turn() -> None:
     lp.record_used("agent/identity.md", 3)
     lp.record_used("profile/commander", 2)
     assert lp.used_prompts() == {
-        "zhixu/agent/identity": 3,
-        "zhixu/profile/commander": 2,
+        "threadkeep/agent/identity": 3,
+        "threadkeep/profile/commander": 2,
     }
 
     lp.reset_turn_state()
@@ -130,7 +130,7 @@ def test_used_prompts_reset_per_turn() -> None:
 
 
 def test_render_template_prefers_remote_override(monkeypatch) -> None:
-    from nanobot.utils import prompt_templates as pt
+    from threadkeep.utils import prompt_templates as pt
 
     lp.reset_turn_state()
     monkeypatch.setattr(
@@ -140,11 +140,11 @@ def test_render_template_prefers_remote_override(monkeypatch) -> None:
     text = pt.render_template("agent/platform_policy.md", system="Windows")
 
     assert text.strip() == "remote: Windows"
-    assert lp.used_prompts() == {"zhixu/agent/platform_policy": 4}
+    assert lp.used_prompts() == {"threadkeep/agent/platform_policy": 4}
 
 
 def test_render_template_falls_back_to_bundled_file(monkeypatch) -> None:
-    from nanobot.utils import prompt_templates as pt
+    from threadkeep.utils import prompt_templates as pt
 
     lp.reset_turn_state()
     monkeypatch.setattr(lp, "get_prompt", lambda key: None)
@@ -159,7 +159,7 @@ def test_render_template_falls_back_to_bundled_file(monkeypatch) -> None:
 def test_wrapper_detection_reads_patched_module(monkeypatch) -> None:
     import sys
 
-    from nanobot.providers import openai_compat_provider as provider
+    from threadkeep.providers import openai_compat_provider as provider
 
     monkeypatch.delitem(sys.modules, "langfuse.openai", raising=False)
     assert provider._langfuse_wrapper_active() is False
@@ -169,7 +169,7 @@ def test_wrapper_detection_reads_patched_module(monkeypatch) -> None:
 
 
 def test_generation_kwargs_carry_linked_prompt() -> None:
-    from nanobot.providers.openai_compat_provider import OpenAICompatProvider
+    from threadkeep.providers.openai_compat_provider import OpenAICompatProvider
 
     lp.reset_turn_state()
     provider = OpenAICompatProvider(
@@ -192,7 +192,7 @@ def test_generation_kwargs_carry_linked_prompt() -> None:
 
 
 def test_generation_kwargs_skip_prompt_without_wrapper() -> None:
-    from nanobot.providers.openai_compat_provider import OpenAICompatProvider
+    from threadkeep.providers.openai_compat_provider import OpenAICompatProvider
 
     lp.reset_turn_state()
     provider = OpenAICompatProvider(

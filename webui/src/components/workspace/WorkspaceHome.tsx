@@ -59,7 +59,7 @@ export function WorkspaceHome({
       <div className="mx-auto flex w-full max-w-[1040px] flex-1 flex-col gap-8 px-5 py-10 sm:px-8 lg:px-10">
         <header className="flex flex-col gap-2">
           <p className="text-[13px] font-medium text-primary">
-            {t("workspace.home.eyebrow", { defaultValue: "知序工作台" })}
+            {t("workspace.home.eyebrow", { defaultValue: "Threadkeep工作台" })}
           </p>
           <h1 className="text-[30px] font-semibold leading-tight text-foreground">
             {t("workspace.home.title", { defaultValue: "今天想完成什么？" })}

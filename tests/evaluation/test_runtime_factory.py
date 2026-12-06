@@ -19,21 +19,21 @@ from unittest.mock import MagicMock
 import pytest
 from pydantic import ValidationError
 
-from nanobot.agent.tools.base import ToolResult
-from nanobot.config import loader
-from nanobot.config.schema import Config
-from nanobot.evaluation.fixtures import (
+from threadkeep.agent.tools.base import ToolResult
+from threadkeep.config import loader
+from threadkeep.config.schema import Config
+from threadkeep.evaluation.fixtures import (
     CLOCK_TOKEN,
     ControlledClock,
     materialize_fixtures,
 )
-from nanobot.evaluation.runtime_factory import (
+from threadkeep.evaluation.runtime_factory import (
     ATTEMPT_SESSION_PREFIX,
     FORBIDDEN_TOOLS,
     compact_session_key,
     create_attempt,
 )
-from nanobot.evaluation.schemas import AgentWorkerBoot, CaseWrite, JudgeWorkerBoot
+from threadkeep.evaluation.schemas import AgentWorkerBoot, CaseWrite, JudgeWorkerBoot
 
 from .conftest import make_case_payload
 
@@ -41,7 +41,7 @@ API_KEY = "sk-attempt-secret-4242"
 
 
 def fake_provider() -> MagicMock:
-    from nanobot.providers.base import GenerationSettings
+    from threadkeep.providers.base import GenerationSettings
 
     provider = MagicMock()
     provider.get_default_model.return_value = "eval-model"
@@ -390,7 +390,7 @@ async def test_two_attempts_isolate_workspace_session_and_memory(tmp_path: Path)
 
 
 async def test_daily_user_data_directory_gets_no_evaluation_writes(tmp_path: Path) -> None:
-    home_dir = Path.home() / ".nanobot"
+    home_dir = Path.home() / ".threadkeep"
     before = snapshot_tree(home_dir)
 
     runtime = await make_runtime(tmp_path, "3f1a2b4c-5d6e-7f80-91a2-b3c4d5e6f70e")
@@ -402,7 +402,7 @@ async def test_daily_user_data_directory_gets_no_evaluation_writes(tmp_path: Pat
 
 
 def test_materialize_fixtures_rejects_paths_outside_workspace(tmp_path: Path) -> None:
-    from nanobot.evaluation.schemas import Fixture
+    from threadkeep.evaluation.schemas import Fixture
 
     escaping = Fixture.model_construct(
         path="../../escape.txt", content="x", encoding="utf-8"

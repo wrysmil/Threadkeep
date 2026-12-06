@@ -7,9 +7,9 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from nanobot.agent.loop import AgentLoop, TurnKind
-from nanobot.bus.queue import MessageBus
-from nanobot.trajectory import TrajectorySettings, configure_trajectory, trajectory_service
+from threadkeep.agent.loop import AgentLoop, TurnKind
+from threadkeep.bus.queue import MessageBus
+from threadkeep.trajectory import TrajectorySettings, configure_trajectory, trajectory_service
 
 
 @pytest.fixture

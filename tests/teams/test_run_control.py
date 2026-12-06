@@ -12,21 +12,21 @@ from typing import Any
 
 import pytest
 
-from nanobot.agent.subagent import SubagentExecutionResult
-from nanobot.agents.models import AgentSelection
-from nanobot.agents.runtime import ResolvedAgent
-from nanobot.teams.binding import TeamBinding
-from nanobot.teams.database import StorageUnavailable, TeamDatabase
-from nanobot.teams.models import (
+from threadkeep.agent.subagent import SubagentExecutionResult
+from threadkeep.agents.models import AgentSelection
+from threadkeep.agents.runtime import ResolvedAgent
+from threadkeep.teams.binding import TeamBinding
+from threadkeep.teams.database import StorageUnavailable, TeamDatabase
+from threadkeep.teams.models import (
     AgentProfileSnapshot,
     TeamDefinition,
     TeamTaskInput,
     TeamValidationError,
 )
-from nanobot.teams.repository import TeamRepository
-from nanobot.teams.runs import CrossSessionForbidden, TeamRunController
-from nanobot.teams.scheduler import TeamScheduler
-from nanobot.teams.service import ProfileRecord, TeamService
+from threadkeep.teams.repository import TeamRepository
+from threadkeep.teams.runs import CrossSessionForbidden, TeamRunController
+from threadkeep.teams.scheduler import TeamScheduler
+from threadkeep.teams.service import ProfileRecord, TeamService
 
 CHAT_ID = "chat-1"
 SESSION_KEY = "websocket:chat-1"

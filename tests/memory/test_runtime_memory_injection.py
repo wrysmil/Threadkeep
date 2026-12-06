@@ -2,8 +2,8 @@
 
 from pathlib import Path
 
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.runtime import (
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.runtime import (
     apply_runtime_mutation,
     render_runtime_memory_section,
 )
@@ -90,8 +90,8 @@ def test_section_hides_branch_scoped_rules_elsewhere(tmp_path):
 
 def test_section_annotates_importance_and_branch_scope(tmp_path):
     """注入必须带上重要度：否则关键规则和一般规则在模型眼里没有区别。"""
-    from nanobot.memory.models import RuntimeMemoryEntry, RuntimeMemoryImportance, RuntimeMemoryTarget
-    from nanobot.memory.repository import add_runtime_memory
+    from threadkeep.memory.models import RuntimeMemoryEntry, RuntimeMemoryImportance, RuntimeMemoryTarget
+    from threadkeep.memory.repository import add_runtime_memory
 
     db = _db(tmp_path)
     with db.connect() as conn:

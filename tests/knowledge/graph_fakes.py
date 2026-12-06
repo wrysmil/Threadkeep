@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-from nanobot.knowledge.graph.models import (
+from threadkeep.knowledge.graph.models import (
     GraphEntity,
     GraphExpansion,
     GraphHealth,

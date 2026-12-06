@@ -1,6 +1,6 @@
 # Architecture
 
-This page maps Zhixu's runtime behavior to source files. Use it when you are debugging internals, reviewing a PR, adding a provider/channel/tool, or trying to understand where a user-visible behavior comes from.
+This page maps Threadkeep's runtime behavior to source files. Use it when you are debugging internals, reviewing a PR, adding a provider/channel/tool, or trying to understand where a user-visible behavior comes from.
 
 For the product-level mental model, read [`concepts.md`](./concepts.md) first.
 
@@ -26,12 +26,12 @@ Main files:
 
 | Area | Files |
 |---|---|
-| Message events and queue | `nanobot/bus/events.py`, `nanobot/bus/queue.py` |
-| Turn orchestration | `nanobot/agent/loop.py` |
-| Provider/tool conversation loop | `nanobot/agent/runner.py` |
-| Context construction | `nanobot/agent/context.py` |
-| Session storage and compaction | `nanobot/session/manager.py` |
-| Long-term memory and Dream | `nanobot/agent/memory.py` |
+| Message events and queue | `threadkeep/bus/events.py`, `threadkeep/bus/queue.py` |
+| Turn orchestration | `threadkeep/agent/loop.py` |
+| Provider/tool conversation loop | `threadkeep/agent/runner.py` |
+| Context construction | `threadkeep/agent/context.py` |
+| Session storage and compaction | `threadkeep/session/manager.py` |
+| Long-term memory and Dream | `threadkeep/agent/memory.py` |
 
 ## Agent Loop vs Agent Runner
 
@@ -62,7 +62,7 @@ Keep this split in mind when debugging. If a problem is about channel routing, s
 
 ## Providers
 
-Provider metadata is centralized in `nanobot/providers/registry.py`. Configuration fields live in `nanobot/config/schema.py`.
+Provider metadata is centralized in `threadkeep/providers/registry.py`. Configuration fields live in `threadkeep/config/schema.py`.
 
 Provider selection uses:
 
@@ -72,7 +72,7 @@ Provider selection uses:
 - local provider fallback when `apiBase` is configured;
 - gateway fallback for providers that can route many model families.
 
-Provider implementations live in `nanobot/providers/`. Most hosted providers use the OpenAI-compatible implementation, while Anthropic, Azure OpenAI, AWS Bedrock, OpenAI Codex, and GitHub Copilot have specialized paths.
+Provider implementations live in `threadkeep/providers/`. Most hosted providers use the OpenAI-compatible implementation, while Anthropic, Azure OpenAI, AWS Bedrock, OpenAI Codex, and GitHub Copilot have specialized paths.
 
 Useful docs:
 
@@ -87,16 +87,16 @@ Main files:
 
 | Area | Files |
 |---|---|
-| Base channel contract | `nanobot/channels/base.py` |
-| Channel packages | `nanobot/channels/<channel>/` |
-| Discovery and lifecycle | `nanobot/channels/manager.py` |
-| WebSocket/WebUI channel | `nanobot/channels/websocket/` |
+| Base channel contract | `threadkeep/channels/base.py` |
+| Channel packages | `threadkeep/channels/<channel>/` |
+| Discovery and lifecycle | `threadkeep/channels/manager.py` |
+| WebSocket/WebUI channel | `threadkeep/channels/websocket/` |
 
-Channels are discovered by scanning self-contained packages under `nanobot/channels/`. Add a channel by contributing one package that follows [`channel-package-guide.md`](./channel-package-guide.md).
+Channels are discovered by scanning self-contained packages under `threadkeep/channels/`. Add a channel by contributing one package that follows [`channel-package-guide.md`](./channel-package-guide.md).
 
 ## WebUI and Gateway
 
-`nanobot gateway` starts:
+`threadkeep gateway` starts:
 
 - enabled chat channels;
 - the WebSocket channel when configured;
@@ -111,7 +111,7 @@ The packaged WebUI is served by the WebSocket channel, not the health endpoint:
 | Health endpoint | `http://127.0.0.1:18790/health` |
 | WebUI/WebSocket | `http://127.0.0.1:8765` |
 
-WebUI source lives in `webui/`. The production build is written to `nanobot/web/dist/` and bundled into the wheel.
+WebUI source lives in `webui/`. The production build is written to `threadkeep/web/dist/` and bundled into the wheel.
 
 Useful docs:
 
@@ -121,35 +121,35 @@ Useful docs:
 
 ## Tools
 
-Tools are discovered from `nanobot/agent/tools/` and plugin entry points.
+Tools are discovered from `threadkeep/agent/tools/` and plugin entry points.
 
 Important files:
 
 | Tool area | Files |
 |---|---|
-| Tool base and schema | `nanobot/agent/tools/base.py`, `nanobot/agent/tools/schema.py` |
-| Discovery | `nanobot/agent/tools/registry.py` |
-| Shell execution | `nanobot/agent/tools/shell.py` |
-| Filesystem tools | `nanobot/agent/tools/filesystem.py` |
-| Web search/fetch | `nanobot/agent/tools/web.py` |
-| MCP tools | `nanobot/agent/tools/mcp.py` |
-| Cron | `nanobot/agent/tools/cron.py`, `nanobot/cron/` |
-| Image generation | `nanobot/agent/tools/image_generation.py` |
-| Runtime self-inspection | `nanobot/agent/tools/self.py` |
+| Tool base and schema | `threadkeep/agent/tools/base.py`, `threadkeep/agent/tools/schema.py` |
+| Discovery | `threadkeep/agent/tools/registry.py` |
+| Shell execution | `threadkeep/agent/tools/shell.py` |
+| Filesystem tools | `threadkeep/agent/tools/filesystem.py` |
+| Web search/fetch | `threadkeep/agent/tools/web.py` |
+| MCP tools | `threadkeep/agent/tools/mcp.py` |
+| Cron | `threadkeep/agent/tools/cron.py`, `threadkeep/cron/` |
+| Image generation | `threadkeep/agent/tools/image_generation.py` |
+| Runtime self-inspection | `threadkeep/agent/tools/self.py` |
 
 Tool behavior is part of the model contract. Keep user-visible tool names, schemas, and error messages stable unless a change is intentional.
 
 ## Config and Paths
 
-The config schema lives in `nanobot/config/schema.py`. Loading and saving live in `nanobot/config/loader.py`. Runtime path helpers live in `nanobot/config/paths.py`.
+The config schema lives in `threadkeep/config/schema.py`. Loading and saving live in `threadkeep/config/loader.py`. Runtime path helpers live in `threadkeep/config/paths.py`.
 
 Defaults:
 
 | Path | Default |
 |---|---|
-| Config | `~/.nanobot/config.json` |
-| Workspace | `~/.nanobot/workspace/` |
-| Sessions | `<config-dir>/sessions/<workspace-id>/*.jsonl` (default: `~/.nanobot/sessions/...`) |
+| Config | `~/.threadkeep/config.json` |
+| Workspace | `~/.threadkeep/workspace/` |
+| Sessions | `<config-dir>/sessions/<workspace-id>/*.jsonl` (default: `~/.threadkeep/sessions/...`) |
 | Memory | `<workspace>/memory/` |
 | Cron store | `<workspace>/cron/jobs.json` |
 | WebUI/media/log runtime data | config directory subdirectories such as `webui/`, `media/`, and `logs/` |
@@ -183,9 +183,9 @@ Session history is the near-term conversation replay. Memory is the longer-term 
 | Session JSONL files | `<config-dir>/sessions/<workspace-id>/` |
 | Long-term memory | `<workspace>/memory/state.db` (source of truth; `memory/MEMORY.md` is a derived export) |
 | Consolidation source history | `<workspace>/memory/history.jsonl` |
-| Bootstrap identity files | `<workspace>/SOUL.md`, `<workspace>/USER.md`, templates under `nanobot/templates/` |
+| Bootstrap identity files | `<workspace>/SOUL.md`, `<workspace>/USER.md`, templates under `threadkeep/templates/` |
 
-Dream is implemented in `nanobot/agent/memory.py` and scheduled by the runtime when enabled.
+Dream is implemented in `threadkeep/agent/memory.py` and scheduled by the runtime when enabled.
 
 ## Security Boundaries
 
@@ -193,11 +193,11 @@ Security-sensitive code paths include:
 
 | Boundary | Files |
 |---|---|
-| Workspace scope | `nanobot/security/workspace_access.py`, `nanobot/security/workspace_policy.py` |
-| Shell sandboxing | `nanobot/agent/tools/shell.py` |
-| SSRF/network checks | `nanobot/security/network.py`, `nanobot/agent/tools/web.py` |
-| PTH guard and CLI startup security | `nanobot/security/` and CLI entrypoints |
-| Channel access control | channel config in `nanobot/channels/*.py` |
+| Workspace scope | `threadkeep/security/workspace_access.py`, `threadkeep/security/workspace_policy.py` |
+| Shell sandboxing | `threadkeep/agent/tools/shell.py` |
+| SSRF/network checks | `threadkeep/security/network.py`, `threadkeep/agent/tools/web.py` |
+| PTH guard and CLI startup security | `threadkeep/security/` and CLI entrypoints |
+| Channel access control | channel config in `threadkeep/channels/*.py` |
 
 When changing tools, channels, file access, WebUI workspace behavior, or network fetching, treat security as part of the functional behavior and update docs if the user-facing boundary changes.
 
@@ -210,7 +210,7 @@ When changing tools, channels, file access, WebUI workspace behavior, or network
 | Tool | Implement a tool under `agent/tools/` or expose a plugin entry point |
 | Agent Plugin | Add a v1 package under `<workspace>/plugins/` and enable it from Apps |
 | MCP | Add `tools.mcpServers` config or bundle the server in an Agent Plugin |
-| Skill | Add workspace skills under `<workspace>/skills/`, bundle them in an Agent Plugin, or add built-in skills under `nanobot/skills/` |
+| Skill | Add workspace skills under `<workspace>/skills/`, bundle them in an Agent Plugin, or add built-in skills under `threadkeep/skills/` |
 | CLI App | Add it to the CLI Apps catalog; the installer owns its executable lifecycle and writes a skills-only Agent Plugin |
 
 Prefer existing registry/discovery patterns over ad hoc wiring.
@@ -221,7 +221,7 @@ Common checks:
 
 ```bash
 pytest tests/test_openai_api.py::test_function -v
-ruff check nanobot/
+ruff check threadkeep/
 cd webui && bun run test
 cd webui && bun run build
 ```
@@ -230,8 +230,8 @@ Choose tests based on the changed surface:
 
 | Change | Minimum useful verification |
 |---|---|
-| Provider behavior | Provider unit tests or a mocked API path; `nanobot agent -m "Hello!"` with safe config when possible |
-| Channel behavior | Channel tests plus `nanobot gateway` startup path |
+| Provider behavior | Provider unit tests or a mocked API path; `threadkeep agent -m "Hello!"` with safe config when possible |
+| Channel behavior | Channel tests plus `threadkeep gateway` startup path |
 | WebUI behavior | WebUI tests/build and, for routing/settings/chat changes, browser-level verification through the gateway |
 | Tool behavior | Tool unit tests and an agent-run path when schema or model-facing behavior changes |
 | Docs | Link checks, command accuracy against CLI/schema, and `git diff --check` |

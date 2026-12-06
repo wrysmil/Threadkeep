@@ -100,7 +100,7 @@ harness-kit/.agents/skills/.skills_store_lock.json
 *.lock
 
 # Local runtime state (workspace id / scratch memory)
-.nanobot/
+.threadkeep/
 .workbuddy/
 **/memory/backups/
 

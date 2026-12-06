@@ -2,8 +2,8 @@ from pathlib import Path
 
 import pytest
 
-from nanobot.security.workspace_access import default_workspace_scope
-from nanobot.webui.workspace_files import (
+from threadkeep.security.workspace_access import default_workspace_scope
+from threadkeep.webui.workspace_files import (
     MAX_SEARCH_FILE_BYTES,
     MAX_SEARCH_QUERY_CHARS,
     WebUIFilePreviewError,
@@ -54,7 +54,7 @@ def test_listing_rejects_paths_outside_workspace(
 ) -> None:
     workspace = _make_workspace(tmp_path)
     monkeypatch.setattr(
-        "nanobot.webui.workspace_files.get_media_dir",
+        "threadkeep.webui.workspace_files.get_media_dir",
         lambda: tmp_path / "media",
     )
     scope = default_workspace_scope(workspace, restrict_to_workspace=True)

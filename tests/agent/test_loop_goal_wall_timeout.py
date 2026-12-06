@@ -5,11 +5,11 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from nanobot.agent.runner import AgentRunResult
-from nanobot.agent.subagent import SubagentManager, SubagentStatus
-from nanobot.bus.queue import MessageBus
-from nanobot.providers.base import GenerationSettings
-from nanobot.utils.llm_runtime import LLMRuntime
+from threadkeep.agent.runner import AgentRunResult
+from threadkeep.agent.subagent import SubagentManager, SubagentStatus
+from threadkeep.bus.queue import MessageBus
+from threadkeep.providers.base import GenerationSettings
+from threadkeep.utils.llm_runtime import LLMRuntime
 
 
 @pytest.mark.asyncio

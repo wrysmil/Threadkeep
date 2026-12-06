@@ -2,8 +2,8 @@
 
 from types import SimpleNamespace
 
-from nanobot.agent.tools.base import ToolResult
-from nanobot.utils.progress_events import build_tool_event_finish_payloads
+from threadkeep.agent.tools.base import ToolResult
+from threadkeep.utils.progress_events import build_tool_event_finish_payloads
 
 
 def _context(result: object, status: str = "ok") -> SimpleNamespace:

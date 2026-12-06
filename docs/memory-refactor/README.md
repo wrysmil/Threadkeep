@@ -1,6 +1,6 @@
 # 记忆系统改造计划（P0–P4）
 
-把 OpenAkita 的双轨记忆机制（SQLite 全量库 + md 投影）落到知序，同时收编上游遗留的 Dream。
+把 OpenAkita 的双轨记忆机制（SQLite 全量库 + md 投影）落到Threadkeep，同时收编上游遗留的 Dream。
 
 ## 为什么改
 

@@ -9,9 +9,9 @@ from pathlib import Path
 
 import pytest
 
-import nanobot.memory.field_backfill as field_backfill_module
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.field_backfill import (
+import threadkeep.memory.field_backfill as field_backfill_module
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.field_backfill import (
     BackfillCandidate,
     FieldBackfillError,
     FieldSuggestion,
@@ -20,7 +20,7 @@ from nanobot.memory.field_backfill import (
     build_backfill_preview,
     load_backfill_candidates,
 )
-from nanobot.memory.models import Memory
+from threadkeep.memory.models import Memory
 
 _AT = "2026-01-01T00:00:00+00:00"
 

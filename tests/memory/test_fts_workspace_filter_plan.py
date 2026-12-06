@@ -18,8 +18,8 @@ import sqlite3
 from pathlib import Path
 from typing import Any
 
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.repository import (
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.repository import (
     search_lexical_recall,
     search_memories,
     search_semantic_scored,
@@ -171,7 +171,7 @@ def test_shared_lexical_recall_reads_bm25_weights_from_constant(
 ) -> None:
     db = _seeded_db(tmp_path)
     monkeypatch.setattr(
-        "nanobot.memory.repository._LEXICAL_BM25_WEIGHTS",
+        "threadkeep.memory.repository._LEXICAL_BM25_WEIGHTS",
         (1.0, 5.0, 5.0, 0.0),
     )
     with db.connect() as conn:

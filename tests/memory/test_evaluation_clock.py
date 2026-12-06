@@ -22,15 +22,15 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from nanobot.memory.clock import MemoryClock
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.extractor import MemoryExtractor
-from nanobot.memory.lifecycle import MemoryLifecycle
-from nanobot.memory.models import Memory, MemoryPriority, MemoryType
-from nanobot.memory.repository import add_memory
-from nanobot.memory.retrieval.engine import RetrievalEngine
-from nanobot.memory.retrieval.store_adapter import MemoryStoreAdapter
-from nanobot.webui.memory_services import MemoryServices
+from threadkeep.memory.clock import MemoryClock
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.extractor import MemoryExtractor
+from threadkeep.memory.lifecycle import MemoryLifecycle
+from threadkeep.memory.models import Memory, MemoryPriority, MemoryType
+from threadkeep.memory.repository import add_memory
+from threadkeep.memory.retrieval.engine import RetrievalEngine
+from threadkeep.memory.retrieval.store_adapter import MemoryStoreAdapter
+from threadkeep.webui.memory_services import MemoryServices
 
 _FROZEN = datetime(2026, 11, 1, tzinfo=timezone.utc)
 

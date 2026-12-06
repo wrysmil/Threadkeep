@@ -7,7 +7,7 @@
     "light": "Light",
     "dark": "Dark",
     "theme": "Theme",
-    "zhixu": "Zhixu",
+    "threadkeep": "Threadkeep",
     "graphite": "Graphite",
     "ocean": "Ocean",
     "sand": "Warm sand",
@@ -338,26 +338,26 @@
     }
   },
   "app": {
-    "brand": "知序",
+    "brand": "Threadkeep",
     "loading": {
-      "connecting": "Đang kết nối tới 知序…",
-      "boot": "Đang tải 知序…"
+      "connecting": "Đang kết nối tới Threadkeep…",
+      "boot": "Đang tải Threadkeep…"
     },
     "error": {
-      "title": "Không thể kết nối tới 知序",
-      "gatewayHint": "Hãy chắc chắn gateway đang chạy (`nanobot gateway`) và trang này được mở trên cùng máy."
+      "title": "Không thể kết nối tới Threadkeep",
+      "gatewayHint": "Hãy chắc chắn gateway đang chạy (`threadkeep gateway`) và trang này được mở trên cùng máy."
     },
     "auth": {
       "label": "Mật khẩu",
       "local": "Không gian làm việc cục bộ",
-      "title": "Kết nối với 知序",
-      "subtitle": "Phiên bản 知序 này chạy trên máy của bạn. Nhập mật khẩu WebUI để tiếp tục.",
+      "title": "Kết nối với Threadkeep",
+      "subtitle": "Phiên bản Threadkeep này chạy trên máy của bạn. Nhập mật khẩu WebUI để tiếp tục.",
       "showPassword": "Hiện mật khẩu",
       "hidePassword": "Ẩn mật khẩu",
       "submit": "Kết nối",
       "required": "Nhập mật khẩu.",
       "invalid": "Mật khẩu không đúng. Hãy thử lại.",
-      "hint": "Mật khẩu: ~/.nanobot/config.json → channels.websocket.tokenIssueSecret"
+      "hint": "Mật khẩu: ~/.threadkeep/config.json → channels.websocket.tokenIssueSecret"
     },
     "account": {
       "section": "Tài khoản",
@@ -366,8 +366,8 @@
     },
     "system": {
       "section": "Hệ thống",
-      "restartHint": "Khởi động lại 知序 để áp dụng thay đổi thời gian chạy.",
-      "restart": "Khởi động lại 知序",
+      "restartHint": "Khởi động lại Threadkeep để áp dụng thay đổi thời gian chạy.",
+      "restart": "Khởi động lại Threadkeep",
       "restarting": "Đang khởi động lại...",
       "restartEngine": "Khởi động lại bộ máy",
       "restartingEngine": "Đang khởi động lại bộ máy..."
@@ -376,11 +376,11 @@
       "completed": "Khởi động lại hoàn tất sau {{seconds}} giây."
     },
     "documentTitle": {
-      "base": "知序",
-      "chat": "{{title}} · 知序"
+      "base": "Threadkeep",
+      "chat": "{{title}} · Threadkeep"
     },
     "meta": {
-      "description": "Giao diện web 知序 — trò chuyện với không gian làm việc 知序 của bạn."
+      "description": "Giao diện web Threadkeep — trò chuyện với không gian làm việc Threadkeep của bạn."
     },
     "pairing": {
       "title": "Liên kết người dùng chat",
@@ -966,7 +966,7 @@
           "maxTotalCost": "Cost budget (optional)",
           "maxTrials": "Total trial budget",
           "mode.noPersistentMemory": "No persistent memory reference",
-          "mode.zhixu": "Zhixu memory",
+          "mode.threadkeep": "Threadkeep memory",
           "modeHint": "The no-persistent-memory reference is only valid for end-to-end runs; it never ranks extraction algorithms.",
           "modelMode": "Model mode",
           "modelMode.real": "Real model",
@@ -1184,7 +1184,7 @@
       "language": "Ngôn ngữ",
       "provider": "Nhà cung cấp",
       "model": "Mô hình",
-      "restart": "Khởi động lại 知序",
+      "restart": "Khởi động lại Threadkeep",
       "configPath": "Đường dẫn cấu hình",
       "activePreset": "Cấu hình đặt trước đang dùng",
       "gateway": "Cổng",
@@ -1260,7 +1260,7 @@
       "selectedModelValue": "Được đặt bởi mô hình đã chọn.",
       "brandLogos": "Hiển thị logo nhà cung cấp bên thứ ba và CLI trong Cài đặt.",
       "browserNotifications": "Chỉ thông báo khi trang này ở nền. Mặc định tắt.",
-      "cliAppsCatalog": "Chỉ cài đặt các bộ chuyển đổi CLI ứng dụng mà 知序 có thể chạy cục bộ; ứng dụng gốc không bị thay đổi.",
+      "cliAppsCatalog": "Chỉ cài đặt các bộ chuyển đổi CLI ứng dụng mà Threadkeep có thể chạy cục bộ; ứng dụng gốc không bị thay đổi.",
       "cliAppsFilter": "Tìm theo ứng dụng, danh mục hoặc khả năng.",
       "logs": "Mở thư mục nhật ký của bộ máy gốc.",
       "diagnostics": "Xuất báo cáo thời gian chạy ngắn để hỗ trợ.",
@@ -1310,11 +1310,11 @@
       "loadError": "Không thể tải cài đặt",
       "unsaved": "Có thay đổi chưa lưu.",
       "upToDate": "Đã cập nhật.",
-      "savedRestart": "Đã lưu. Khởi động lại 知序 để áp dụng.",
+      "savedRestart": "Đã lưu. Khởi động lại Threadkeep để áp dụng.",
       "restartAfterSaving": "Lưu thay đổi, rồi khởi động lại khi sẵn sàng.",
       "savedRestartApply": "Đã lưu. Khởi động lại khi sẵn sàng.",
       "imageProviderRestart": "Đã lưu thay đổi nhà cung cấp ảnh. Khởi động lại khi sẵn sàng.",
-      "hostRestartAfterSaving": "Sau khi lưu, 知序 sẽ khởi động lại bộ máy.",
+      "hostRestartAfterSaving": "Sau khi lưu, Threadkeep sẽ khởi động lại bộ máy.",
       "hostRestartPending": "Đã lưu. Bộ máy sẽ khởi động lại khi sẵn sàng.",
       "hostApiUnavailable": "Các thao tác máy chủ chỉ khả dụng trong ứng dụng gốc.",
       "logsOpened": "Đã mở thư mục nhật ký.",
@@ -1338,7 +1338,7 @@
       "exporting": "Đang xuất..."
     },
     "byok": {
-      "description": "Dùng khóa nhà cung cấp của riêng bạn. 知序 đọc các giá trị này từ cấu hình hiện tại và chỉ nhà cung cấp đã cấu hình mới có thể dùng trong cấu hình mô hình đặt trước.",
+      "description": "Dùng khóa nhà cung cấp của riêng bạn. Threadkeep đọc các giá trị này từ cấu hình hiện tại và chỉ nhà cung cấp đã cấu hình mới có thể dùng trong cấu hình mô hình đặt trước.",
       "configured": "Đã cấu hình",
       "notConfigured": "Chưa cấu hình",
       "configuredSection": "Đã cấu hình",
@@ -1586,7 +1586,7 @@
       "saveCustom": "Lưu MCP",
       "configImport": "Nhập mcp.json",
       "importConfig": "Nhập",
-      "restartRequired": "Khởi động lại 知序 để kết nối các công cụ MCP đã cập nhật.",
+      "restartRequired": "Khởi động lại Threadkeep để kết nối các công cụ MCP đã cập nhật.",
       "toolsFound": "{{count}} công cụ",
       "loading": "Đang tải cấu hình đặt trước MCP...",
       "empty": "Không có cấu hình đặt trước MCP nào khớp bộ lọc này.",
@@ -1614,14 +1614,14 @@
       "preparingSignIn": "Đang chuẩn bị đăng nhập an toàn…",
       "openSignInToContinue": "Mở trang đăng nhập để tiếp tục.",
       "finishSignInInBrowser": "Hoàn tất đăng nhập trong cửa sổ trình duyệt.",
-      "manualCallbackRequired": "Hoàn tất đăng nhập, rồi dán URL callback vào 知序.",
+      "manualCallbackRequired": "Hoàn tất đăng nhập, rồi dán URL callback vào Threadkeep.",
       "manualCallbackHelp": "Sau khi phê duyệt quyền truy cập, trang localhost sẽ không tải được. Hãy sao chép URL đầy đủ từ thanh địa chỉ và dán vào đây.",
       "finishingConnection": "Đang hoàn tất kết nối…",
       "activatingTools": "Đang kích hoạt công cụ…",
       "connected": "Đã kết nối.",
       "connectionFailed": "Kết nối thất bại.",
       "connectionCancelled": "Đã hủy kết nối.",
-      "reloadFailed": "Đã đăng nhập nhưng 知序 không thể kết nối các công cụ. Hãy thử khởi động lại 知序.",
+      "reloadFailed": "Đã đăng nhập nhưng Threadkeep không thể kết nối các công cụ. Hãy thử khởi động lại Threadkeep.",
       "oauthFailed": "Không thể kết nối. Hãy thử đăng nhập lại.",
       "statusMissingDependency": "Cần phụ thuộc",
       "statusComingSoon": "Sắp ra mắt",
@@ -1694,15 +1694,15 @@
     },
     "observability": {
       "title": "Khả năng quan sát",
-      "configured": "Thông tin xác thực tracing đã sẵn sàng cho 知序.",
-      "environment": "Đặt LANGFUSE_SECRET_KEY và LANGFUSE_PUBLIC_KEY rồi khởi động lại 知序.",
+      "configured": "Thông tin xác thực tracing đã sẵn sàng cho Threadkeep.",
+      "environment": "Đặt LANGFUSE_SECRET_KEY và LANGFUSE_PUBLIC_KEY rồi khởi động lại Threadkeep.",
       "enable": "Bật hỗ trợ tracing"
     },
     "legal": {
       "thirdPartyBrands": "Tên sản phẩm, logo và thương hiệu thuộc về chủ sở hữu tương ứng. Việc sử dụng chỉ nhằm nhận diện và không ngụ ý được xác nhận."
     },
     "apps": {
-      "description": "Thêm công cụ vào 知序, sau đó dùng @ trong cuộc trò chuyện.",
+      "description": "Thêm công cụ vào Threadkeep, sau đó dùng @ trong cuộc trò chuyện.",
       "cliLabel": "Ứng dụng",
       "mcpLabel": "MCP",
       "channelLabel": "Kênh",
@@ -1725,21 +1725,21 @@
       "browseApps": "Xem ứng dụng",
       "browseIntegrations": "Xem công cụ MCP",
       "emptyIntegrationsHint": "Thêm máy chủ MCP tùy chỉnh ở bên dưới.",
-      "restartRequired": "Khởi động lại 知序 để áp dụng ứng dụng và công cụ MCP đã cập nhật."
+      "restartRequired": "Khởi động lại Threadkeep để áp dụng ứng dụng và công cụ MCP đã cập nhật."
     },
     "channels": {
-      "description": "Kết nối 知序 với các ứng dụng chat. Cài đặt hỗ trợ chỉ thêm gói tích hợp; hầu hết kênh vẫn cần token hoặc cấu hình không gian làm việc.",
+      "description": "Kết nối Threadkeep với các ứng dụng chat. Cài đặt hỗ trợ chỉ thêm gói tích hợp; hầu hết kênh vẫn cần token hoặc cấu hình không gian làm việc.",
       "caption": "{{enabled}} đã bật · {{total}} kênh",
       "searchPlaceholder": "Tìm kênh",
       "backToChannels": "Tất cả kênh",
       "catalog": "Kênh",
       "loading": "Đang tải kênh...",
       "empty": "Không có kênh nào phù hợp.",
-      "restartRequired": "Khởi động lại 知序 để áp dụng hỗ trợ kênh đã cập nhật.",
+      "restartRequired": "Khởi động lại Threadkeep để áp dụng hỗ trợ kênh đã cập nhật.",
       "requires": "Yêu cầu: {{requirements}}",
       "setUp": "Thiết lập",
       "setupGuide": "Hướng dẫn thiết lập",
-      "setupSummary": "Bật chỉ kích hoạt hỗ trợ của 知序. Thêm thông tin xác thực nền tảng rồi khởi động lại 知序.",
+      "setupSummary": "Bật chỉ kích hoạt hỗ trợ của Threadkeep. Thêm thông tin xác thực nền tảng rồi khởi động lại Threadkeep.",
       "configKeys": "Khóa cấu hình",
       "enable": "Bật kênh",
       "disable": "Tắt kênh",
@@ -1794,7 +1794,7 @@
         "unsupported": "Thiết lập thủ công"
       }
     },
-    "zhixuFeatures": {
+    "threadkeepFeatures": {
       "enabled": "Đã bật",
       "enable": "Bật",
       "disable": "Tắt",
@@ -1802,7 +1802,7 @@
       "missingDependency": "Thiếu gói hỗ trợ",
       "installSupport": "Cài gói hỗ trợ",
       "installConfirmTitle": "Cài hỗ trợ cho {{name}}?",
-      "installConfirmDescription": "知序 sẽ thêm những gì {{name}} cần, rồi bật tính năng này. Tiếp tục?",
+      "installConfirmDescription": "Threadkeep sẽ thêm những gì {{name}} cần, rồi bật tính năng này. Tiếp tục?",
       "installConfirmAction": "Cài và bật",
       "websocketRequired": "Bắt buộc cho WebUI",
       "channelDisabled": "Kênh đang tắt",
@@ -1946,7 +1946,7 @@
       "signedInAs": "Đã đăng nhập bằng {{account}}",
       "signInHelp": "Đăng nhập từ thiết bị này; khóa API không được lưu trong config.",
       "remoteSignInHelp": "Chọn Đăng nhập để mở xAI trên máy tính của bạn, sau đó dán mã ủy quyền được hiển thị sau khi đăng nhập.",
-      "codexRemoteSignInHelp": "Đăng nhập trong trình duyệt này, sau đó dán lại URL callback localhost đầy đủ vào 知序.",
+      "codexRemoteSignInHelp": "Đăng nhập trong trình duyệt này, sau đó dán lại URL callback localhost đầy đủ vào Threadkeep.",
       "signInRequired": "Cần đăng nhập",
       "signInBeforeSaving": "Hãy đăng nhập nhà cung cấp này trước khi lưu cấu hình đặt trước.",
       "signedIn": "Đã đăng nhập",
@@ -1954,9 +1954,9 @@
       "proxyLabel": "Proxy mạng",
       "proxySaveBeforeSignIn": "Hãy lưu thay đổi proxy trước khi đăng nhập.",
       "saveProxy": "Lưu proxy",
-      "localCodeHelp": "Hoàn tất đăng nhập trong trình duyệt. 知序 thường tự động hoàn tất; nếu không, hãy dán mã ủy quyền bên dưới.",
+      "localCodeHelp": "Hoàn tất đăng nhập trong trình duyệt. Threadkeep thường tự động hoàn tất; nếu không, hãy dán mã ủy quyền bên dưới.",
       "remoteCodeHelp": "Chọn Đăng nhập để mở xAI trên máy tính của bạn. Sau khi đăng nhập, hãy dán mã ủy quyền do xAI hiển thị bên dưới.",
-      "localCallbackHelp": "Hoàn tất đăng nhập trong trình duyệt. 知序 thường tự động hoàn tất; nếu không, hãy sao chép URL callback localhost đầy đủ từ thanh địa chỉ và dán vào bên dưới.",
+      "localCallbackHelp": "Hoàn tất đăng nhập trong trình duyệt. Threadkeep thường tự động hoàn tất; nếu không, hãy sao chép URL callback localhost đầy đủ từ thanh địa chỉ và dán vào bên dưới.",
       "remoteCallbackHelp": "Mở ChatGPT trong trình duyệt này và hoàn tất đăng nhập. Khi trang localhost không tải được, hãy sao chép URL đầy đủ từ thanh địa chỉ và dán vào bên dưới.",
       "authorizationCode": "Mã ủy quyền",
       "callbackUrl": "URL callback đầy đủ",
@@ -1999,7 +1999,7 @@
       "deleteConfirmAction": "Xóa kỹ năng",
       "instructionsTitle": "Hướng dẫn kỹ năng",
       "setupRequired": "Cần thiết lập",
-      "setupDescription": "Cài đặt phần phụ thuộc còn thiếu trên máy chạy 知序 rồi kiểm tra lại.",
+      "setupDescription": "Cài đặt phần phụ thuộc còn thiếu trên máy chạy Threadkeep rồi kiểm tra lại.",
       "copySetupCommand": "Sao chép lệnh thiết lập",
       "checkAgain": "Kiểm tra lại",
       "marketplaceSearchFailed": "Không thể tìm kiếm các chợ kỹ năng.",
@@ -2158,7 +2158,7 @@
       "mdModalDiffCurrent": "MEMORY.md hiện tại",
       "mdModalDiffCurrentPlaceholder": "（MEMORY.md không tồn tại hoặc trống）",
       "masterToggleTitle": "Trích xuất & tìm kiếm trí nhớ tự động",
-      "masterToggleDescription": "Khi bật, 知序 trích xuất sự thật từ hội thoại và lấy trí nhớ liên quan ở lượt sau. Hiệu lực ngay — không cần khởi động lại.",
+      "masterToggleDescription": "Khi bật, Threadkeep trích xuất sự thật từ hội thoại và lấy trí nhớ liên quan ở lượt sau. Hiệu lực ngay — không cần khởi động lại.",
       "masterToggleAria": "Bật/tắt trích xuất trí nhớ",
       "masterToggleOn": "Bật",
       "masterToggleOff": "Tắt",
@@ -2376,7 +2376,7 @@
         "dismissError": "Đóng lỗi",
         "editorAria": "Nội dung tệp danh tính",
         "soulWarning": "SOUL định nghĩa giá trị và tính cách cốt lõi của Agent, được chèn nguyên văn vào system prompt nên sửa là hiệu lực ngay. Xóa các nguyên tắc cốt lõi có thể làm mất sự trung thực và các rào chắn an toàn.",
-        "agentWarning": "AGENT định nghĩa luồng công việc, quy tắc dùng công cụ và hành vi bị cấm. Sửa sai có thể làm hỏng việc thực thi hoặc lách các giới hạn an toàn. Zhixu biên dịch lại ngay sau khi lưu.",
+        "agentWarning": "AGENT định nghĩa luồng công việc, quy tắc dùng công cụ và hành vi bị cấm. Sửa sai có thể làm hỏng việc thực thi hoặc lách các giới hạn an toàn. Threadkeep biên dịch lại ngay sau khi lưu.",
         "userWarning": "Tệp này do hệ thống học tự động duy trì. Mỗi lần lifecycle làm mới, toàn bộ tệp bị ghi lại nên chỉnh sửa của bạn có thể bị ghi đè.",
         "memoryWarning": "Hệ thống bộ nhớ làm mới tệp này hằng ngày. Chỉnh sửa thủ công có thể bị ghi đè — hãy dùng add_memory cho quy tắc lâu dài.",
         "policiesMdWarning": "Nội dung tệp này được thêm vào system prompt dưới dạng mục “## Policies” (chỉ thêm — không bao giờ ghi đè các mục dựng sẵn). Nội dung trùng khớp với mẫu xuất xưởng được coi là chưa tùy biến nên không được chèn; chỉ khi bạn tự viết ràng buộc của mình thì nó mới có hiệu lực.",
@@ -3066,7 +3066,7 @@
       "imageQuickActions": {
         "icon": {
           "title": "Thiết kế biểu tượng ứng dụng",
-          "prompt": "Tạo một biểu tượng ứng dụng 1:1 gọn gàng cho 知序: robot thân thiện, phong cách vector đơn giản, bảng màu xanh trắng dịu, không có chữ."
+          "prompt": "Tạo một biểu tượng ứng dụng 1:1 gọn gàng cho Threadkeep: robot thân thiện, phong cách vector đơn giản, bảng màu xanh trắng dịu, không có chữ."
         },
         "sticker": {
           "title": "Tạo nhãn dán",
@@ -3309,7 +3309,7 @@
             "description": "Hủy lượt của tác nhân đang chạy trong cuộc trò chuyện này."
           },
           "restart": {
-            "title": "Khởi động lại 知序",
+            "title": "Khởi động lại Threadkeep",
             "description": "Khởi động lại tiến trình bot tại chỗ."
           },
           "status": {
@@ -3390,7 +3390,7 @@
         "agentGroup": "Tác nhân",
         "cliGroup": "Ứng dụng CLI",
         "mcpGroup": "Dịch vụ MCP",
-        "sessionGroup": "Cuộc trò chuyện 知序",
+        "sessionGroup": "Cuộc trò chuyện Threadkeep",
         "agentBadge": "Tác nhân",
         "defaultAgentBadge": "Tác nhân mặc định",
         "cliBadge": "CLI",
@@ -3400,7 +3400,7 @@
         "mcpDescription": "Dùng @{{name}} như máy chủ MCP",
         "cliTitle": "Ứng dụng CLI: {{name}}",
         "mcpTitle": "Máy chủ MCP: {{name}}",
-        "sessionBadge": "Cuộc trò chuyện 知序",
+        "sessionBadge": "Cuộc trò chuyện Threadkeep",
         "sessionDescription": "Tham chiếu @{{name}} như cuộc trò chuyện trước"
       },
       "workspace": {
@@ -3439,7 +3439,7 @@
       "railAria": "Điều hướng lời nhắc của người dùng"
     },
     "welcome": {
-      "eyebrow": "Zhixu · Your memory companion",
+      "eyebrow": "Threadkeep · Your memory companion",
       "title": "Remember everything about you",
       "description": "Your preferences, experiences and what matters to you — so every conversation starts with understanding.",
       "startersLabel": "Start with something about you",
@@ -3587,7 +3587,7 @@
     "close": "Đóng xem trước tệp",
     "loading": "Đang tải bản xem trước...",
     "failed": "Không thể xem trước tệp này.",
-    "routeMissing": "Xem trước tệp cần gateway mới nhất. Hãy khởi động lại 知序 gateway rồi thử lại.",
+    "routeMissing": "Xem trước tệp cần gateway mới nhất. Hãy khởi động lại Threadkeep gateway rồi thử lại.",
     "resize": "Đổi kích thước bản xem trước tệp",
     "pickFile": "Chọn một tệp để xem trước ở đây.",
     "truncated": "Bản xem trước bị cắt vì tệp này lớn.",
@@ -3719,7 +3719,7 @@
       "usePath": "Dùng đường dẫn",
       "absolutePathRequired": "Nhập đường dẫn thư mục tuyệt đối trên máy này."
     },
-    "brand": "知序",
+    "brand": "Threadkeep",
     "nav": {
       "assistant": "Trợ lý",
       "creative": "Sáng tạo",

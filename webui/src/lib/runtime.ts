@@ -46,7 +46,7 @@ interface HostRuntimeInfo {
   engine_transport?: "unix_socket";
 }
 
-interface ZhixuHostApi {
+interface ThreadkeepHostApi {
   getRuntimeInfo?(): Promise<HostRuntimeInfo>;
   restartEngine?(): Promise<void>;
   pickFolder?(): Promise<string | null>;
@@ -70,7 +70,7 @@ type HostSocketEvent =
   | { code?: number; id: string; reason?: string; type: "close" };
 
 type HostSocketBridge = Required<Pick<
-  ZhixuHostApi,
+  ThreadkeepHostApi,
   "closeSocket" | "onSocketEvent" | "openSocket" | "sendSocket"
 >>;
 
@@ -80,25 +80,25 @@ const HOST_WS_CLOSING = 2;
 const HOST_WS_CLOSED = 3;
 const LOOPBACK_HOST_PORT_PARAM = "nativeHostPort";
 const LOOPBACK_HOST_TOKEN_PARAM = "nativeHostToken";
-const LOOPBACK_HOST_STORAGE_KEY = "zhixu-webui.native-host";
+const LOOPBACK_HOST_STORAGE_KEY = "threadkeep-webui.native-host";
 
 interface LoopbackHostConfig {
   port: number;
   token: string;
 }
 
-let loopbackHostApi: ZhixuHostApi | null = null;
+let loopbackHostApi: ThreadkeepHostApi | null = null;
 
 declare global {
   interface Window {
-    nanobotHost?: ZhixuHostApi;
+    threadkeepHost?: ThreadkeepHostApi;
     mira?: MiraShellApi;
   }
 }
 
-function getHostApi(): ZhixuHostApi | null {
+function getHostApi(): ThreadkeepHostApi | null {
   if (typeof window === "undefined") return null;
-  return window.nanobotHost ?? loopbackHostApi;
+  return window.threadkeepHost ?? loopbackHostApi;
 }
 
 /**
@@ -247,7 +247,7 @@ function validateLoopbackHostConfig(
   return { port, token };
 }
 
-function createLoopbackHostApi(config: LoopbackHostConfig): ZhixuHostApi {
+function createLoopbackHostApi(config: LoopbackHostConfig): ThreadkeepHostApi {
   return {
     async pickFolder(): Promise<string | null> {
       let response: Response;
@@ -260,7 +260,7 @@ function createLoopbackHostApi(config: LoopbackHostConfig): ZhixuHostApi {
           headers: { Authorization: `Bearer ${config.token}` },
         });
       } catch {
-        throw new Error("Native folder picker is unavailable. Reopen Zhixu and try again.");
+        throw new Error("Native folder picker is unavailable. Reopen Threadkeep and try again.");
       }
 
       const body = await response.json().catch(() => null) as {

@@ -1,11 +1,11 @@
 export type Theme = "light" | "dark";
 export type ThemeMode = Theme | "system";
-export type PresetId = "zhixu" | "graphite" | "ocean" | "sand" | "prism";
+export type PresetId = "threadkeep" | "graphite" | "ocean" | "sand" | "prism";
 export type ColorField = "accent" | "background" | "foreground";
 export type Palette = Record<ColorField, string>;
 export type FontChoice = { id: string; family: string };
 export interface AppearancePreferences {
-  /** 2 = 白底科技感默认档位（Prism）；1 为旧版默认（Zhixu）。 */
+  /** 2 = 白底科技感默认档位（Prism）；1 为旧版默认（Threadkeep）。 */
   schemaVersion: 2;
   mode: ThemeMode;
   presetId: PresetId | "custom";
@@ -25,15 +25,15 @@ export interface AppearanceController {
   resetAppearance(): void;
 }
 
-export const APPEARANCE_STORAGE_KEY = "zhixu-webui.appearance";
-export const APPEARANCE_APPLIED_EVENT = "zhixu-webui.appearance-applied";
+export const APPEARANCE_STORAGE_KEY = "threadkeep-webui.appearance";
+export const APPEARANCE_APPLIED_EVENT = "threadkeep-webui.appearance-applied";
 export const DEFAULT_APPEARANCE: AppearancePreferences = {
   schemaVersion: 2, mode: "light", presetId: "prism", custom: null,
   uiFont: { id: "system", family: "" }, codeFont: { id: "default", family: "" },
 };
 
 export const THEME_PRESETS: Array<{ id: PresetId; name: string; light: Palette; dark: Palette }> = [
-  { id: "zhixu", name: "Zhixu", light: { accent: "#27272A", background: "#FAFAFA", foreground: "#202124" }, dark: { accent: "#E4E4E7", background: "#18181B", foreground: "#E4E4E7" } },
+  { id: "threadkeep", name: "Threadkeep", light: { accent: "#27272A", background: "#FAFAFA", foreground: "#202124" }, dark: { accent: "#E4E4E7", background: "#18181B", foreground: "#E4E4E7" } },
   { id: "graphite", name: "Graphite", light: { accent: "#52525B", background: "#FFFFFF", foreground: "#242426" }, dark: { accent: "#B3B3BC", background: "#18181B", foreground: "#E4E4E7" } },
   { id: "ocean", name: "Ocean", light: { accent: "#0169CC", background: "#F4F8FC", foreground: "#152A3E" }, dark: { accent: "#76B8F5", background: "#101C29", foreground: "#E1EBF5" } },
   { id: "sand", name: "Sand", light: { accent: "#976337", background: "#FAF5EB", foreground: "#3A3026" }, dark: { accent: "#D7AD79", background: "#241F19", foreground: "#EDE3D6" } },
@@ -74,6 +74,10 @@ function record(value: unknown): Record<string, unknown> {
 function isPreset(value: unknown): value is PresetId {
   return THEME_PRESETS.some((preset) => preset.id === value);
 }
+// 品牌改名兼容：旧预设 id `zhixu` 归一为新 `threadkeep`。
+function normalizePresetId(value: unknown): unknown {
+  return value === "zhixu" ? "threadkeep" : value;
+}
 export function normalizeFontChoice(value: unknown, kind: "ui" | "code"): FontChoice {
   const source = record(value);
   const choices = kind === "ui" ? UI_FONTS : CODE_FONTS;
@@ -97,17 +101,17 @@ export function normalizeAppearance(value: unknown): AppearancePreferences {
     }
     return result;
   };
-  const normalizedCustom = isPreset(custom.basePreset) ? {
-    basePreset: custom.basePreset, light: normalizeOverrides(custom.light), dark: normalizeOverrides(custom.dark),
+  const normalizedCustom = isPreset(normalizePresetId(custom.basePreset)) ? {
+    basePreset: normalizePresetId(custom.basePreset) as PresetId, light: normalizeOverrides(custom.light), dark: normalizeOverrides(custom.dark),
   } : null;
-  // v1 → v2：旧默认档位（Zhixu，近黑强调色 + 米白底）迁移到白底科技感（Prism）。
+  // v1 → v2：旧默认档位（Threadkeep，近黑强调色 + 米白底）迁移到白底科技感（Prism）。
   // 只有「仍是旧默认且没有自定义覆盖」的偏好会被改写；显式选过的主题保留。
-  const storedPresetId = isPreset(source.presetId)
-    ? source.presetId
+  const storedPresetId = isPreset(normalizePresetId(source.presetId))
+    ? normalizePresetId(source.presetId) as PresetId
     : source.presetId === "custom" && normalizedCustom
       ? "custom"
       : "prism";
-  const migratedPresetId = version === 1 && storedPresetId === "zhixu" && !normalizedCustom
+  const migratedPresetId = version === 1 && storedPresetId === "threadkeep" && !normalizedCustom
     ? "prism"
     : storedPresetId;
   return {
@@ -175,7 +179,7 @@ function hsl(hex: string): string {
 }
 
 // Match the CSS fallback palette exactly, including preset preview colours.
-const ZHIXU_LIGHT = {
+const THREADKEEP_LIGHT = {
   "--background": "0 0% 98.039%",
   "--foreground": "225 5.882% 13.333%",
   "--card": "0 0% 100%",
@@ -203,7 +207,7 @@ const ZHIXU_LIGHT = {
   "--nav-active-ring": "201 96% 42%",
   "--inline-token-highlight": "#27272A", "--temporary-control-active": "#27272A",
 };
-const ZHIXU_DARK = {
+const THREADKEEP_DARK = {
   "--background": "240 5.882% 10%",
   "--foreground": "240 5.882% 90%",
   "--card": "240 4.478% 13.137%",
@@ -321,7 +325,7 @@ export function resolveAppearance(preferences: AppearancePreferences, theme: The
   const hasOverrides = preferences.presetId === "custom" && Object.keys(preferences.custom?.[theme] ?? {}).length > 0;
   const base = preferences.presetId === "custom" ? preferences.custom?.basePreset : preferences.presetId;
   if (!hasOverrides) {
-    if (base === "zhixu") Object.assign(tokens, theme === "dark" ? ZHIXU_DARK : ZHIXU_LIGHT);
+    if (base === "threadkeep") Object.assign(tokens, theme === "dark" ? THREADKEEP_DARK : THREADKEEP_LIGHT);
     else if (base === "prism") Object.assign(tokens, theme === "dark" ? PRISM_DARK : PRISM_LIGHT);
   }
   const aliases = {

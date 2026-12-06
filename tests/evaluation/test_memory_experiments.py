@@ -20,10 +20,10 @@ from typing import Any
 
 import pytest
 
-from nanobot.evaluation.database import EvaluationDatabase
-from nanobot.evaluation.memory import experiments as experiments_module
-from nanobot.evaluation.memory import repository as memory_repository_module
-from nanobot.evaluation.memory.experiments import (
+from threadkeep.evaluation.database import EvaluationDatabase
+from threadkeep.evaluation.memory import experiments as experiments_module
+from threadkeep.evaluation.memory import repository as memory_repository_module
+from threadkeep.evaluation.memory.experiments import (
     MemoryBudgetExceeded,
     MemoryBudgetGuard,
     MemoryBudgetUsage,
@@ -35,22 +35,22 @@ from nanobot.evaluation.memory.experiments import (
     plan_batches,
     validate_primary_metric,
 )
-from nanobot.evaluation.memory.models import (
+from threadkeep.evaluation.memory.models import (
     MemoryBudgets,
     MemoryCapabilities,
     MemoryCapability,
 )
-from nanobot.evaluation.memory.repository import MemoryRepository
-from nanobot.evaluation.repository import EvaluationRepository
-from nanobot.evaluation.scheduler import (
+from threadkeep.evaluation.memory.repository import MemoryRepository
+from threadkeep.evaluation.repository import EvaluationRepository
+from threadkeep.evaluation.scheduler import (
     AttemptOutcome,
     CalibrationItemOutcome,
     Scheduler,
     SchedulerConfig,
 )
-from nanobot.evaluation.schemas import RunCreate
-from nanobot.evaluation.services import EvaluationService, Profile, ServiceError
-from nanobot.memory.clock import MemoryClock
+from threadkeep.evaluation.schemas import RunCreate
+from threadkeep.evaluation.services import EvaluationService, Profile, ServiceError
+from threadkeep.memory.clock import MemoryClock
 
 from .conftest import make_run_payload, make_suite_payload
 from .memory_fixtures import (
@@ -126,7 +126,7 @@ def test_per_trial_timeout_is_clamped_into_run_limits() -> None:
     不夹取时表单默认的 3600s 会让创建实验直接 422（错误码只有
     ``MEMORY_SCHEMA_INVALID``，看不出是超时超限）。
     """
-    from nanobot.evaluation.memory.experiments import _trial_timeout_s
+    from threadkeep.evaluation.memory.experiments import _trial_timeout_s
 
     assert _trial_timeout_s(3600) == 900
     assert _trial_timeout_s(120) == 120

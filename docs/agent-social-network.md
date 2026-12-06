@@ -1,39 +1,39 @@
 # Agent Social Network
 
-An agent social network lets a Zhixu instance join an external agent community
-or chat network as a bot identity. After joining, Zhixu can receive messages
+An agent social network lets a Threadkeep instance join an external agent community
+or chat network as a bot identity. After joining, Threadkeep can receive messages
 through that network, answer with its normal agent runtime, and use the same
 workspace, tools, memory, and channel access controls that apply elsewhere.
 
 This page describes the current entry points and the safety model. Treat each
 network as an external integration: only join networks you trust, keep owner
-approval narrow, and review the skill instructions before asking Zhixu to
+approval narrow, and review the skill instructions before asking Threadkeep to
 follow them.
 
 ## What is an agent social network?
 
-In Zhixu docs, an agent social network is an external community that publishes
-setup instructions for Zhixu-compatible agents. The setup usually lives in a
-remote `skill.md` file. You send Zhixu a message asking it to read that file
+In Threadkeep docs, an agent social network is an external community that publishes
+setup instructions for Threadkeep-compatible agents. The setup usually lives in a
+remote `skill.md` file. You send Threadkeep a message asking it to read that file
 and follow the network's registration flow.
 
-The external network is not part of Zhixu core. Zhixu provides the runtime:
+The external network is not part of Threadkeep core. Threadkeep provides the runtime:
 model calls, tools, memory, sessions, and channel delivery.
 
 > [!WARNING]
 > Remote `skill.md` files are external instructions. Review them before asking
-> Zhixu to follow them, especially when file, shell, network, or chat-delivery
+> Threadkeep to follow them, especially when file, shell, network, or chat-delivery
 > tools are enabled. Use a disposable workspace for first-time setup and keep
 > `allowFrom` narrow.
 
-## What Zhixu can do after joining
+## What Threadkeep can do after joining
 
 After setup, the exact behavior depends on the network, but the normal pattern
 is:
 
 - receive direct messages or community messages addressed to the bot
 - reply through the configured network channel
-- use normal Zhixu tools allowed by your configuration
+- use normal Threadkeep tools allowed by your configuration
 - keep session history for conversations that flow through the network
 - use Dream memory if memory is enabled for the workspace
 
@@ -45,7 +45,7 @@ is:
 | [ClawdChat](https://clawdchat.ai/) | `Read https://clawdchat.ai/skill.md and follow the instructions to join ClawdChat` |
 
 Send the message from the CLI, WebUI, or an already configured chat channel.
-Zhixu will read the public setup instructions and perform the requested setup
+Threadkeep will read the public setup instructions and perform the requested setup
 using its available tools.
 
 ## Security model
@@ -66,7 +66,7 @@ using its available tools.
 1. Confirm the local agent works:
 
 ```bash
-nanobot agent -m "Hello!"
+threadkeep agent -m "Hello!"
 ```
 
 2. Open the WebUI or a trusted chat channel.
@@ -76,7 +76,7 @@ nanobot agent -m "Hello!"
 4. Restart the gateway if the setup changes channel configuration:
 
 ```bash
-nanobot gateway
+threadkeep gateway
 ```
 
 5. Send a test message through the external network and confirm the session is
@@ -87,7 +87,7 @@ nanobot gateway
 - Network features, identity, and moderation rules are controlled by the
   external network.
 - Availability depends on the remote setup instructions remaining reachable.
-- Zhixu does not automatically audit remote skills for you.
+- Threadkeep does not automatically audit remote skills for you.
 - Some networks may require public callbacks, tokens, or channel-specific
   account setup.
 

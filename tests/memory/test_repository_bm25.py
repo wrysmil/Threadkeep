@@ -3,9 +3,9 @@ from __future__ import annotations
 
 import pytest
 
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.models import Memory, MemoryType
-from nanobot.memory.repository import add_memory, search_lexical_recall, search_semantic_scored
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.models import Memory, MemoryType
+from threadkeep.memory.repository import add_memory, search_lexical_recall, search_semantic_scored
 
 _SEED = [
     ("m1", "user loves creating art and writing stories"),

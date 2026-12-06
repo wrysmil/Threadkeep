@@ -27,18 +27,18 @@ from typing import Any
 
 from aiohttp.test_utils import TestClient, TestServer
 
-from nanobot.evaluation.controlled_provider import ControlledProvider, ScriptStep
-from nanobot.evaluation.evidence import AttemptEvidence
-from nanobot.evaluation.graders.calibration import (
+from threadkeep.evaluation.controlled_provider import ControlledProvider, ScriptStep
+from threadkeep.evaluation.evidence import AttemptEvidence
+from threadkeep.evaluation.graders.calibration import (
     judge_fingerprint,
     lookup_calibration,
     rubric_payload,
 )
-from nanobot.evaluation.graders.judge import evaluate_judge
-from nanobot.evaluation.repository import EvaluationRepository
-from nanobot.evaluation.scheduler import Scheduler, SchedulerConfig
-from nanobot.evaluation.server import API_PREFIX
-from nanobot.evaluation.services import EvaluationService
+from threadkeep.evaluation.graders.judge import evaluate_judge
+from threadkeep.evaluation.repository import EvaluationRepository
+from threadkeep.evaluation.scheduler import Scheduler, SchedulerConfig
+from threadkeep.evaluation.server import API_PREFIX
+from threadkeep.evaluation.services import EvaluationService
 
 from .http_app import JUDGE_PROFILE_ID, build_app, csrf_headers, login
 from .test_end_to_end import TEST_LABEL_COMMENT, confirm_all, gold_samples

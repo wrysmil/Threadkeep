@@ -1,4 +1,4 @@
-"""Run a Zhixu agent over a Langfuse dataset and record a dataset run."""
+"""Run a Threadkeep agent over a Langfuse dataset and record a dataset run."""
 from __future__ import annotations
 
 import argparse
@@ -14,11 +14,11 @@ import httpx
 from langfuse import Langfuse
 from langfuse.experiment import Evaluation
 
-from nanobot.nanobot import Nanobot
+from threadkeep.threadkeep import Threadkeep
 
 
 def _provider() -> tuple[str, str, str]:
-    path = os.path.expanduser("~/.nanobot/config.json")
+    path = os.path.expanduser("~/.threadkeep/config.json")
     with open(path, encoding="utf-8") as fh:
         cfg = json.load(fh)
     provider = cfg["providers"]["custom-command-ai"]
@@ -45,7 +45,7 @@ def _parse_score(content: str) -> tuple[float, str]:
 
 async def task(*, item: Any, **_: Any) -> str:
     question = item.input if isinstance(item.input, str) else str(item.input)
-    async with Nanobot.from_config() as bot:
+    async with Threadkeep.from_config() as bot:
         result = await bot.run(
             question,
             session_key=f"langfuse-exp:{item.id}",
@@ -119,7 +119,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--dataset",
-        default=os.environ.get("LANGFUSE_DATASET", "zhixu-evals"),
+        default=os.environ.get("LANGFUSE_DATASET", "threadkeep-evals"),
     )
     parser.add_argument("--run-name", default=None)
     args = parser.parse_args()
@@ -127,7 +127,7 @@ def main() -> int:
     langfuse = Langfuse()
     dataset = langfuse.get_dataset(args.dataset)
     result = dataset.run_experiment(
-        name="zhixu-baseline",
+        name="threadkeep-baseline",
         run_name=args.run_name,
         task=task,
         evaluators=[exact_match, semantic_match],

@@ -4,14 +4,14 @@ import time
 
 import pytest
 
-from nanobot.providers.base import ProviderCallContext
-from nanobot.providers.openai_compat_provider import (
+from threadkeep.providers.base import ProviderCallContext
+from threadkeep.providers.openai_compat_provider import (
     _RESPONSES_FAILURE_THRESHOLD,
     _RESPONSES_PROBE_INTERVAL_S,
     OpenAICompatProvider,
 )
-from nanobot.providers.openai_responses.state import build_responses_state
-from nanobot.providers.registry import find_by_name
+from threadkeep.providers.openai_responses.state import build_responses_state
+from threadkeep.providers.registry import find_by_name
 
 
 @pytest.fixture()

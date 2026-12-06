@@ -2,15 +2,15 @@
 
 from __future__ import annotations
 
-from nanobot.cli.stream import StreamRenderer, ThinkingSpinner
-from nanobot.config.schema import AgentDefaults, Config
+from threadkeep.cli.stream import StreamRenderer, ThinkingSpinner
+from threadkeep.config.schema import AgentDefaults, Config
 
 
 def test_bot_name_and_icon_defaults_preserve_current_branding() -> None:
-    """Default values keep the '知序' name and show no leading icon."""
+    """Default values keep the 'Threadkeep' name and show no leading icon."""
     defaults = AgentDefaults()
 
-    assert defaults.bot_name == "知序"
+    assert defaults.bot_name == "Threadkeep"
     assert defaults.bot_icon == ""
 
 

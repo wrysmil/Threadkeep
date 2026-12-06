@@ -18,11 +18,11 @@ import json
 import sqlite3
 from pathlib import Path
 
-from nanobot.knowledge.database import KnowledgeDatabase
-from nanobot.knowledge.embedding import NoneEmbedder
-from nanobot.knowledge.repository import ChunkRecord, KnowledgeRepository
-from nanobot.knowledge.retriever import Retriever, RetrieverSettings
-from nanobot.knowledge.tokenizer import tokenize_index
+from threadkeep.knowledge.database import KnowledgeDatabase
+from threadkeep.knowledge.embedding import NoneEmbedder
+from threadkeep.knowledge.repository import ChunkRecord, KnowledgeRepository
+from threadkeep.knowledge.retriever import Retriever, RetrieverSettings
+from threadkeep.knowledge.tokenizer import tokenize_index
 
 FIXTURE = Path(__file__).parent / "fixtures" / "golden_queries.json"
 WORKSPACE = "golden-ws"

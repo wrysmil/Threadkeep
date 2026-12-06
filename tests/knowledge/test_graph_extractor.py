@@ -3,7 +3,7 @@ from __future__ import annotations
 import httpx
 import pytest
 
-from nanobot.knowledge.graph.extractor import (
+from threadkeep.knowledge.graph.extractor import (
     GraphExtractionError,
     OpenAICompatGraphExtractor,
     clean_model_text,
@@ -99,7 +99,7 @@ def test_entity_and_relation_caps():
 
 
 def test_length_finish_reason_retries_with_half_context(monkeypatch):
-    monkeypatch.setattr("nanobot.knowledge.graph.extractor.time.sleep", lambda _: None)
+    monkeypatch.setattr("threadkeep.knowledge.graph.extractor.time.sleep", lambda _: None)
     client = _Client(
         [
             _FakeResponse("{}", finish="length"),
@@ -127,7 +127,7 @@ def test_http_4xx_is_not_retried():
 
 
 def test_429_is_retried_once(monkeypatch):
-    monkeypatch.setattr("nanobot.knowledge.graph.extractor.time.sleep", lambda _: None)
+    monkeypatch.setattr("threadkeep.knowledge.graph.extractor.time.sleep", lambda _: None)
     client = _Client([
         _FakeResponse("{}", status=429),
         _FakeResponse('{"entities": []}'),
@@ -221,7 +221,7 @@ def test_thinking_defaults_to_disabled_and_can_be_auto():
 def test_build_graph_extractor_passes_prompts():
     from types import SimpleNamespace
 
-    from nanobot.knowledge.graph.extractor import build_graph_extractor
+    from threadkeep.knowledge.graph.extractor import build_graph_extractor
 
     extractor = build_graph_extractor(
         SimpleNamespace(enabled=True, model="m", base_url="http://x/v1"),

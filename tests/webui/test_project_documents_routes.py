@@ -2,10 +2,10 @@ from __future__ import annotations
 
 from typing import Any
 
-from nanobot.webui.memory_routes import MemorySettingsHandler, MemorySettingsOperations
-from nanobot.webui.settings_contracts import SettingsRequest
-from nanobot.webui.settings_routes import _SETTINGS_MUTATION_PATHS, _SYSTEM_ROUTES
-from nanobot.webui.ws_http import _WEBUI_MUTATION_PATHS
+from threadkeep.webui.memory_routes import MemorySettingsHandler, MemorySettingsOperations
+from threadkeep.webui.settings_contracts import SettingsRequest
+from threadkeep.webui.settings_routes import _SETTINGS_MUTATION_PATHS, _SYSTEM_ROUTES
+from threadkeep.webui.ws_http import _WEBUI_MUTATION_PATHS
 
 
 def _operation(**overrides: Any) -> MemorySettingsOperations:
@@ -100,7 +100,7 @@ def test_project_document_update_maps_source_paths_patch() -> None:
 
 def test_project_document_domain_error_keeps_machine_readable_code() -> None:
     def fail(**_kwargs: Any) -> dict[str, Any]:
-        from nanobot.webui.settings_contracts import WebUISettingsError
+        from threadkeep.webui.settings_contracts import WebUISettingsError
 
         error = WebUISettingsError("项目不存在", status=404)
         error.code = "PROJECT_REQUIRED"

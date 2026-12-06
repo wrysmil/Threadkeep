@@ -1,4 +1,4 @@
-# Self-hosted Langfuse v3 stack for Zhixu (matches the Python SDK pin in pyproject.toml: langfuse>=3,<4).
+# Self-hosted Langfuse v3 stack for Threadkeep (matches the Python SDK pin in pyproject.toml: langfuse>=3,<4).
 # Adapted from the official compose file at tag v3.227.1.
 # All ports are bound to 127.0.0.1; only the web UI (3000) is meant for human access.
 name: langfuse

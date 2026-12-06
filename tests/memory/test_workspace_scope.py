@@ -1,9 +1,9 @@
 """记忆隔离键与可见集合的推导规则（Task 1b）。
 
-隔离键来自**稳定工作区身份**（``nanobot.workspace_identity``），不再是 path
+隔离键来自**稳定工作区身份**（``threadkeep.workspace_identity``），不再是 path
 哈希：工作区改名/移动后键不变，复制目录会换新键。
 
-测试全程把身份注册表重定向到临时目录，避免写进真实的 ``~/.nanobot``。
+测试全程把身份注册表重定向到临时目录，避免写进真实的 ``~/.threadkeep``。
 """
 
 from __future__ import annotations
@@ -14,14 +14,14 @@ from pathlib import Path
 
 import pytest
 
-from nanobot import workspace_identity
-from nanobot.memory.provenance import (
+from threadkeep import workspace_identity
+from threadkeep.memory.provenance import (
     GLOBAL_MEMORY_WORKSPACE_ID,
     memory_visibility_ids,
     memory_workspace_id,
     session_memory_workspace_id,
 )
-from nanobot.workspace_identity import workspace_identity_id
+from threadkeep.workspace_identity import workspace_identity_id
 
 _ID_RE = re.compile(r"^[0-9a-f]{32}$")
 
@@ -60,7 +60,7 @@ def test_workspace_identity_marker_is_reused(tmp_path: Path) -> None:
 
     key = memory_workspace_id(str(project))
 
-    marker = project / ".nanobot" / "workspace-id"
+    marker = project / ".threadkeep" / "workspace-id"
     assert marker.is_file()
     assert marker.read_text(encoding="utf-8").strip() == key
     assert memory_workspace_id(str(project)) == key
@@ -105,7 +105,7 @@ def test_identity_failure_degrades_to_global(
     def _boom(_workspace: Path) -> str:
         raise RuntimeError("identity resolution failed")
 
-    monkeypatch.setattr("nanobot.memory.provenance.workspace_identity_id", _boom)
+    monkeypatch.setattr("threadkeep.memory.provenance.workspace_identity_id", _boom)
 
     assert memory_workspace_id(str(project)) == GLOBAL_MEMORY_WORKSPACE_ID
 

@@ -1,6 +1,6 @@
-"""`nanobot knowledge` 子命令测试（Task 18）。
+"""`threadkeep knowledge` 子命令测试（Task 18）。
 
-服务通过 `_service_factory` 注入假实现：不接触真实 `~/.nanobot`、不建库、不起 worker。
+服务通过 `_service_factory` 注入假实现：不接触真实 `~/.threadkeep`、不建库、不起 worker。
 """
 
 from __future__ import annotations
@@ -11,10 +11,10 @@ from types import SimpleNamespace
 
 from typer.testing import CliRunner
 
-from nanobot.cli import knowledge as cli
-from nanobot.knowledge.extractor import KnowledgeExtractionError
-from nanobot.knowledge.fusion import SearchHit, SearchResult
-from nanobot.knowledge.retriever import KnowledgeSearchError
+from threadkeep.cli import knowledge as cli
+from threadkeep.knowledge.extractor import KnowledgeExtractionError
+from threadkeep.knowledge.fusion import SearchHit, SearchResult
+from threadkeep.knowledge.retriever import KnowledgeSearchError
 
 runner = CliRunner()
 
@@ -177,7 +177,7 @@ def _run(monkeypatch, args, service=None):
 
 
 def test_knowledge_subapp_registered():
-    from nanobot.cli.commands import app
+    from threadkeep.cli.commands import app
 
     result = CliRunner().invoke(app, ["knowledge", "--help"])
     assert result.exit_code == 0, result.output
@@ -428,4 +428,4 @@ def test_no_home_writes(monkeypatch, tmp_path):
     monkeypatch.setenv("HOME", str(home))
     result, _ = _run(monkeypatch, ["create", "手册"])
     assert result.exit_code == 0, result.output
-    assert not (home / ".nanobot").exists()
+    assert not (home / ".threadkeep").exists()

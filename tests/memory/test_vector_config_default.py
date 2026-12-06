@@ -3,9 +3,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from nanobot.config.schema import AgentDefaults
-from nanobot.memory.vector.settings import VectorSettings
-from nanobot.memory.vector.store import VectorStore
+from threadkeep.config.schema import AgentDefaults
+from threadkeep.memory.vector.settings import VectorSettings
+from threadkeep.memory.vector.store import VectorStore
 
 
 def test_disabled_backend_creates_no_vector_artifacts(tmp_path):

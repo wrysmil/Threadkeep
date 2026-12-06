@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-from nanobot.knowledge.assemble import assemble_context
-from nanobot.knowledge.fusion import SearchHit
-from nanobot.knowledge.repository import StoredChunk
+from threadkeep.knowledge.assemble import assemble_context
+from threadkeep.knowledge.fusion import SearchHit
+from threadkeep.knowledge.repository import StoredChunk
 
 
 def _stored(

@@ -6,11 +6,11 @@ import asyncio
 from types import SimpleNamespace
 from typing import Any
 
-from nanobot.agent.tools.knowledge_graph import KnowledgeGraphTool
-from nanobot.knowledge.graph.models import GraphEntity, GraphHealth, GraphRelation
-from nanobot.knowledge.graph.service import GraphQueryResult
-from nanobot.knowledge.models import KnowledgeBase
-from nanobot.knowledge.repository import StoredChunk
+from threadkeep.agent.tools.knowledge_graph import KnowledgeGraphTool
+from threadkeep.knowledge.graph.models import GraphEntity, GraphHealth, GraphRelation
+from threadkeep.knowledge.graph.service import GraphQueryResult
+from threadkeep.knowledge.models import KnowledgeBase
+from threadkeep.knowledge.repository import StoredChunk
 
 
 def make_kb(kb_id: str = "kb_1", name: str = "产品手册") -> KnowledgeBase:

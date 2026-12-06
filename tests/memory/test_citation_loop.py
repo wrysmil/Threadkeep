@@ -23,12 +23,12 @@ from typing import Any
 
 import pytest
 
-from nanobot.memory import repository
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.extractor import LLMExtractionResult, MemoryExtractor
-from nanobot.memory.models import Memory, MemoryPriority, MemoryType
-from nanobot.memory.repository import add_memory, get_memory
-from nanobot.session.manager import Session
+from threadkeep.memory import repository
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.extractor import LLMExtractionResult, MemoryExtractor
+from threadkeep.memory.models import Memory, MemoryPriority, MemoryType
+from threadkeep.memory.repository import add_memory, get_memory
+from threadkeep.session.manager import Session
 
 # ---------------------------------------------------------------------------
 # Fakes（鸭子类型，与 test_extractor_incremental.py 同款）

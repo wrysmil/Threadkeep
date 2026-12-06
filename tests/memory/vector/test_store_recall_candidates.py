@@ -4,13 +4,13 @@ import math
 
 import pytest
 
-from nanobot.memory import repository
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.models import Memory, MemoryType
-from nanobot.memory.retrieval import trace
-from nanobot.memory.retrieval.store_adapter import MemoryStoreAdapter
-from nanobot.memory.vector.settings import VectorSettings
-from nanobot.memory.vector.store import VectorStore
+from threadkeep.memory import repository
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.models import Memory, MemoryType
+from threadkeep.memory.retrieval import trace
+from threadkeep.memory.retrieval.store_adapter import MemoryStoreAdapter
+from threadkeep.memory.vector.settings import VectorSettings
+from threadkeep.memory.vector.store import VectorStore
 
 
 @pytest.fixture

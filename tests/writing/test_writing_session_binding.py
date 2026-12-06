@@ -8,10 +8,10 @@ from typing import Any
 
 import pytest
 
-from nanobot.writing.database import WritingDatabase
-from nanobot.writing.repository import ArticleNotFound, ArticleRepository
-from nanobot.writing.run_extension import WRITING_CONTEXT_KEY, WritingRunExtension
-from nanobot.writing.team_seed import EDITOR_AGENT_ID, MEMBER_AGENT_IDS
+from threadkeep.writing.database import WritingDatabase
+from threadkeep.writing.repository import ArticleNotFound, ArticleRepository
+from threadkeep.writing.run_extension import WRITING_CONTEXT_KEY, WritingRunExtension
+from threadkeep.writing.team_seed import EDITOR_AGENT_ID, MEMBER_AGENT_IDS
 
 
 class _Sessions:
@@ -40,7 +40,7 @@ def article(db: WritingDatabase) -> dict[str, Any]:
 
 
 def _binder(db: WritingDatabase, sessions: _Sessions, team_revision: int = 1):
-    from nanobot.writing.session_binding import WritingSessionBinder
+    from threadkeep.writing.session_binding import WritingSessionBinder
 
     return WritingSessionBinder(
         db,

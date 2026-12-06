@@ -8,18 +8,18 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from nanobot.agent.context import ContextBuilder
-from nanobot.agent.tools.cli_apps import CliAppsTool
-from nanobot.agent.tools.context import RequestContext, ToolContext, request_context
-from nanobot.agent.tools.filesystem import ReadFileTool, WriteFileTool
-from nanobot.agent.tools.image_generation import ImageGenerationError, ImageGenerationTool
-from nanobot.agent.tools.message import MessageTool
-from nanobot.agent.tools.search import GrepTool
-from nanobot.agent.tools.shell import ExecTool
-from nanobot.agent.tools.spawn import SpawnTool
-from nanobot.apps.cli.service import CliAppManager, CliAppsRuntimeConfig
-from nanobot.config.schema import ImageGenerationToolConfig, ProviderConfig, ToolsConfig
-from nanobot.security.workspace_access import (
+from threadkeep.agent.context import ContextBuilder
+from threadkeep.agent.tools.cli_apps import CliAppsTool
+from threadkeep.agent.tools.context import RequestContext, ToolContext, request_context
+from threadkeep.agent.tools.filesystem import ReadFileTool, WriteFileTool
+from threadkeep.agent.tools.image_generation import ImageGenerationError, ImageGenerationTool
+from threadkeep.agent.tools.message import MessageTool
+from threadkeep.agent.tools.search import GrepTool
+from threadkeep.agent.tools.shell import ExecTool
+from threadkeep.agent.tools.spawn import SpawnTool
+from threadkeep.apps.cli.service import CliAppManager, CliAppsRuntimeConfig
+from threadkeep.config.schema import ImageGenerationToolConfig, ProviderConfig, ToolsConfig
+from threadkeep.security.workspace_access import (
     WORKSPACE_SCOPE_METADATA_KEY,
     WorkspaceScopeError,
     WorkspaceScopeResolver,
@@ -455,9 +455,9 @@ async def test_cli_app_scope_controls_working_dir(
     CliAppManager(workspace=project, data_dir=data_dir)._save_installed(
         {"demo": {"entry_point": "demo-cli"}}
     )
-    monkeypatch.setattr("nanobot.apps.cli.service.get_runtime_subdir", lambda _name: data_dir)
+    monkeypatch.setattr("threadkeep.apps.cli.service.get_runtime_subdir", lambda _name: data_dir)
     monkeypatch.setattr(
-        "nanobot.apps.cli.service.shutil.which",
+        "threadkeep.apps.cli.service.shutil.which",
         lambda entry: "/usr/bin/demo-cli" if entry == "demo-cli" else None,
     )
 
@@ -467,7 +467,7 @@ async def test_cli_app_scope_controls_working_dir(
         seen["cwd"] = kwargs["cwd"]
         return SimpleNamespace(returncode=0, stdout="ok", stderr="")
 
-    monkeypatch.setattr("nanobot.apps.cli.service.subprocess.run", fake_run)
+    monkeypatch.setattr("threadkeep.apps.cli.service.subprocess.run", fake_run)
     tool = CliAppsTool(
         workspace=tmp_path,
         restrict_to_workspace=True,

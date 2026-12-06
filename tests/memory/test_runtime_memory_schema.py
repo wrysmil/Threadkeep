@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.models import Episode, Memory, ScratchpadEntry
-from nanobot.memory.repository import (
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.models import Episode, Memory, ScratchpadEntry
+from threadkeep.memory.repository import (
     add_episode,
     add_memory,
     get_episode,

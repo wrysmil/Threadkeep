@@ -56,8 +56,8 @@ import {
 import { copyTextToClipboard } from "@/lib/clipboard";
 import type {
   ChannelValidationPayload,
-  ZhixuFeatureInfo,
-  ZhixuFeaturesPayload,
+  ThreadkeepFeatureInfo,
+  ThreadkeepFeaturesPayload,
 } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useClient } from "@/providers/ClientProvider";
@@ -68,7 +68,7 @@ export function ChannelCatalogRow({
   showBrandLogos,
   onSelect,
 }: {
-  feature: ZhixuFeatureInfo;
+  feature: ThreadkeepFeatureInfo;
   selected: boolean;
   showBrandLogos: boolean;
   onSelect: () => void;
@@ -126,12 +126,12 @@ export function ChannelSetupPanel({
   onFeaturesUpdate,
 }: {
   token: string;
-  feature: ZhixuFeatureInfo;
+  feature: ThreadkeepFeatureInfo;
   actionKey: string | null;
   chatAppsDocsUrl?: string;
   showBrandLogos: boolean;
   onAction: (action: "enable" | "disable", name: string) => void;
-  onFeaturesUpdate: (payload: ZhixuFeaturesPayload) => void;
+  onFeaturesUpdate: (payload: ThreadkeepFeaturesPayload) => void;
 }) {
   const { t, i18n } = useTranslation();
   const tx = (key: string, fallback: string) => t(key, { defaultValue: fallback });
@@ -180,7 +180,7 @@ export function ChannelSetupPanel({
     || channelBusy
     || needsSetupBeforeEnable
     || (!feature.install_supported && !feature.installed && !feature.enabled);
-  const installSupportLabel = tx("settings.zhixuFeatures.installSupport", "Install support");
+  const installSupportLabel = tx("settings.threadkeepFeatures.installSupport", "Install support");
   const toggleAriaLabel = t("settings.channels.toggleChannel", {
     name: displayName,
     defaultValue: "{{name}} channel",
@@ -270,12 +270,12 @@ function ChannelSetupSurface({
   onFeaturesUpdate,
 }: {
   token: string;
-  feature: ZhixuFeatureInfo;
+  feature: ThreadkeepFeatureInfo;
   setup: ChannelSetupPresentation;
   chatAppsDocsUrl?: string;
   connectRequestId: number;
   ConnectFlow?: ComponentType<ChannelPluginConnectFlowProps>;
-  onFeaturesUpdate: (payload: ZhixuFeaturesPayload) => void;
+  onFeaturesUpdate: (payload: ThreadkeepFeaturesPayload) => void;
 }) {
   const { client } = useClient();
   const { t } = useTranslation();
@@ -303,7 +303,7 @@ function ChannelSetupSurface({
   const requirements = channelRequirements(feature, t);
   const summary = setup.summary ?? tx(
     "settings.channels.setupSummary",
-    "Enable only turns on 知序 support. Add the platform credentials, then restart 知序.",
+    "Enable only turns on Threadkeep support. Add the platform credentials, then restart Threadkeep.",
   );
   const [fieldValues, setFieldValues] = useState<Record<string, string>>(() =>
     defaultChannelFieldValues(editableFields, feature.config_values),
@@ -369,8 +369,8 @@ function ChannelSetupSurface({
         values,
         { enable: true },
       );
-      if (payload.zhixu_features) {
-        onFeaturesUpdate(payload.zhixu_features);
+      if (payload.threadkeep_features) {
+        onFeaturesUpdate(payload.threadkeep_features);
       }
       setNotice(tx("settings.channels.checkedAndEnabled", "Checked and enabled."));
     } catch (err) {

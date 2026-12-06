@@ -5,18 +5,18 @@ from datetime import datetime, timezone
 
 import pytest
 
-from nanobot.agent.tools.context import RequestContext, ToolContext, request_context
-from nanobot.agent.tools.loader import ToolLoader
-from nanobot.agent.tools.memory_admin import (
+from threadkeep.agent.tools.context import RequestContext, ToolContext, request_context
+from threadkeep.agent.tools.loader import ToolLoader
+from threadkeep.agent.tools.memory_admin import (
     AddMemoryTool,
     MemoryDeleteTool,
     MemoryForgetTool,
     MemoryRememberTool,
 )
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.models import Memory, MemoryPriority, MemoryType
-from nanobot.memory.repository import add_memory, current_memory_sql, get_current_memory, get_memory
-from nanobot.webui.memory_services import MemoryServices
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.models import Memory, MemoryPriority, MemoryType
+from threadkeep.memory.repository import add_memory, current_memory_sql, get_current_memory, get_memory
+from threadkeep.webui.memory_services import MemoryServices
 
 
 @pytest.fixture

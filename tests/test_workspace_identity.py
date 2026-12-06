@@ -2,7 +2,7 @@
 
 Every test resolves identities inside ``tmp_path`` and redirects the runtime
 registry to a temporary directory, so the suite never writes into the real
-``~/.nanobot`` data directory.
+``~/.threadkeep`` data directory.
 """
 
 from __future__ import annotations
@@ -15,8 +15,8 @@ from pathlib import Path
 
 import pytest
 
-from nanobot import workspace_identity
-from nanobot.workspace_identity import (
+from threadkeep import workspace_identity
+from threadkeep.workspace_identity import (
     path_fallback_id,
     reset_workspace_identity_cache,
     workspace_identity_id,
@@ -87,7 +87,7 @@ def test_copied_workspace_gets_a_new_identity(tmp_path: Path) -> None:
 def test_missing_workspace_is_not_created_on_disk(tmp_path: Path) -> None:
     """不存在的工作区不得被 marker 写入凭空造出来。
 
-    ``_write_marker`` 用 ``mkdir(parents=True)`` 建 ``.nanobot/``：如果工作区
+    ``_write_marker`` 用 ``mkdir(parents=True)`` 建 ``.threadkeep/``：如果工作区
     目录本身不存在，就会连工作区一起凭空创建——POSIX 上 ``C:\\Work\\A`` 这类
     Windows 路径被 ``pathlib`` 当成相对目录，直接在进程 cwd 里长出一层同名
     目录。身份解析必须退化为 path 哈希，且不碰文件系统。

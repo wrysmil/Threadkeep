@@ -4,13 +4,13 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 
-from nanobot.agent.loop import AgentLoop
-from nanobot.bus.queue import MessageBus
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.models import RuntimeMemoryEntry, RuntimeMemoryImportance, RuntimeMemoryTarget
-from nanobot.memory.repository import add_runtime_memory
-from nanobot.providers.base import LLMProvider
-from nanobot.webui.memory_services import MemoryServices
+from threadkeep.agent.loop import AgentLoop
+from threadkeep.bus.queue import MessageBus
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.models import RuntimeMemoryEntry, RuntimeMemoryImportance, RuntimeMemoryTarget
+from threadkeep.memory.repository import add_runtime_memory
+from threadkeep.providers.base import LLMProvider
+from threadkeep.webui.memory_services import MemoryServices
 
 
 def _loop(tmp_path: Path, *, enabled: bool = True) -> AgentLoop:

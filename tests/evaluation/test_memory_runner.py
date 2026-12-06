@@ -13,12 +13,12 @@ from typing import Any
 
 import pytest
 
-from nanobot.evaluation.memory.grading import (
+from threadkeep.evaluation.memory.grading import (
     MemoryStateObservation,
     default_grading_policy,
     grade_memory_trial,
 )
-from nanobot.evaluation.memory.models import (
+from threadkeep.evaluation.memory.models import (
     ForgetRequest,
     ForgetResult,
     MemoryCandidate,
@@ -36,7 +36,7 @@ from nanobot.evaluation.memory.models import (
     RecallResult,
     SettleResult,
 )
-from nanobot.evaluation.memory.runner import (
+from threadkeep.evaluation.memory.runner import (
     NullExecutionObserver,
     ScenarioLedgerEntry,
     build_trial_execution,

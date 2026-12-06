@@ -77,11 +77,11 @@ describe("appearance before React startup", () => {
   });
 
   it("migrates the original brand theme key on a fresh page", () => {
-    localStorage.setItem("nanobot-webui.theme", "dark");
+    localStorage.setItem("threadkeep-webui.theme", "dark");
     boot();
     expect(document.documentElement.classList.contains("dark")).toBe(true);
-    expect(localStorage.getItem("zhixu-webui.theme")).toBe("dark");
-    expect(localStorage.getItem("nanobot-webui.theme")).toBeNull();
+    expect(localStorage.getItem("threadkeep-webui.theme")).toBe("dark");
+    expect(localStorage.getItem("threadkeep-webui.theme")).toBeNull();
     expect(document.documentElement.style.getPropertyValue("--background")).toBe("220 49% 8%");
   });
 

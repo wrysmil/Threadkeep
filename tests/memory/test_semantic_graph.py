@@ -2,11 +2,11 @@ from datetime import datetime, timezone
 
 import pytest
 
-from nanobot.agent.tools.context import RequestContext, ToolContext, request_context
-from nanobot.agent.tools.memory_graph import MemoryLinkTool, MemoryRelatedTool
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.models import Memory
-from nanobot.memory.semantic_graph import link_memory, list_graph, list_related
+from threadkeep.agent.tools.context import RequestContext, ToolContext, request_context
+from threadkeep.agent.tools.memory_graph import MemoryLinkTool, MemoryRelatedTool
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.models import Memory
+from threadkeep.memory.semantic_graph import link_memory, list_graph, list_related
 
 
 def make_memory(identifier: str, workspace: str = "ws") -> Memory:
@@ -18,7 +18,7 @@ def test_graph_migration_link_is_idempotent_and_scoped(tmp_path):
     database = MemoryDatabase(tmp_path)
     database.ensure_schema()
     with database.connect() as conn:
-        from nanobot.memory.repository import add_memory
+        from threadkeep.memory.repository import add_memory
         add_memory(conn, make_memory("a"))
         add_memory(conn, make_memory("b"))
         add_memory(conn, make_memory("global", "default"))
@@ -49,7 +49,7 @@ def test_graph_rejects_invalid_or_cross_workspace_links(tmp_path):
     database = MemoryDatabase(tmp_path)
     database.ensure_schema()
     with database.connect() as conn:
-        from nanobot.memory.repository import add_memory
+        from threadkeep.memory.repository import add_memory
         add_memory(conn, make_memory("a"))
         add_memory(conn, make_memory("b", "other"))
     with pytest.raises(KeyError):
@@ -68,7 +68,7 @@ def test_related_limit_keeps_all_edges_for_selected_neighbors(tmp_path):
     database = MemoryDatabase(tmp_path)
     database.ensure_schema()
     with database.connect() as conn:
-        from nanobot.memory.repository import add_memory
+        from threadkeep.memory.repository import add_memory
         for ident in ("root", "a", "b"):
             add_memory(conn, make_memory(ident))
     link_memory(database, source_id="root", target_id="a", workspace_id="ws", relation="one")
@@ -86,7 +86,7 @@ async def test_graph_tools_use_runtime_database_and_session_visibility(tmp_path)
     database = MemoryDatabase(tmp_path)
     database.ensure_schema()
     with database.connect() as conn:
-        from nanobot.memory.repository import add_memory
+        from threadkeep.memory.repository import add_memory
         add_memory(conn, make_memory("source"))
         add_memory(conn, make_memory("global", "default"))
     attrs = {

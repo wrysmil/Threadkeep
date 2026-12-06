@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.models import RuntimeMemoryEntry, RuntimeMemoryTarget
-from nanobot.memory.repository import (
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.models import RuntimeMemoryEntry, RuntimeMemoryTarget
+from threadkeep.memory.repository import (
     add_runtime_memory,
     delete_runtime_memory,
     list_runtime_memory,

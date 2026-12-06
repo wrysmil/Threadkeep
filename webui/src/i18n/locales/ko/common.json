@@ -7,7 +7,7 @@
     "light": "Light",
     "dark": "Dark",
     "theme": "Theme",
-    "zhixu": "Zhixu",
+    "threadkeep": "Threadkeep",
     "graphite": "Graphite",
     "ocean": "Ocean",
     "sand": "Warm sand",
@@ -338,26 +338,26 @@
     }
   },
   "app": {
-    "brand": "知序",
+    "brand": "Threadkeep",
     "loading": {
-      "connecting": "知序에 연결 중…",
-      "boot": "知序 불러오는 중…"
+      "connecting": "Threadkeep에 연결 중…",
+      "boot": "Threadkeep 불러오는 중…"
     },
     "error": {
-      "title": "知序에 연결할 수 없습니다",
-      "gatewayHint": "gateway(`nanobot gateway`)가 실행 중인지, 그리고 이 페이지가 같은 머신에서 열려 있는지 확인하세요."
+      "title": "Threadkeep에 연결할 수 없습니다",
+      "gatewayHint": "gateway(`threadkeep gateway`)가 실행 중인지, 그리고 이 페이지가 같은 머신에서 열려 있는지 확인하세요."
     },
     "auth": {
       "label": "비밀번호",
       "local": "로컬 작업 공간",
-      "title": "知序에 연결",
-      "subtitle": "이 知序 인스턴스는 사용자의 컴퓨터에서 실행됩니다. 계속하려면 WebUI 비밀번호를 입력하세요.",
+      "title": "Threadkeep에 연결",
+      "subtitle": "이 Threadkeep 인스턴스는 사용자의 컴퓨터에서 실행됩니다. 계속하려면 WebUI 비밀번호를 입력하세요.",
       "showPassword": "비밀번호 표시",
       "hidePassword": "비밀번호 숨기기",
       "submit": "연결",
       "required": "비밀번호를 입력하세요.",
       "invalid": "비밀번호가 올바르지 않습니다. 다시 시도하세요.",
-      "hint": "비밀번호: ~/.nanobot/config.json → channels.websocket.tokenIssueSecret"
+      "hint": "비밀번호: ~/.threadkeep/config.json → channels.websocket.tokenIssueSecret"
     },
     "account": {
       "section": "계정",
@@ -366,8 +366,8 @@
     },
     "system": {
       "section": "시스템",
-      "restartHint": "런타임 변경 사항을 적용하려면 知序을 다시 시작하세요.",
-      "restart": "知序 다시 시작",
+      "restartHint": "런타임 변경 사항을 적용하려면 Threadkeep을 다시 시작하세요.",
+      "restart": "Threadkeep 다시 시작",
       "restarting": "다시 시작 중...",
       "restartEngine": "엔진 다시 시작",
       "restartingEngine": "엔진 다시 시작 중..."
@@ -376,11 +376,11 @@
       "completed": "{{seconds}}초 만에 다시 시작되었습니다."
     },
     "documentTitle": {
-      "base": "知序",
-      "chat": "{{title}} · 知序"
+      "base": "Threadkeep",
+      "chat": "{{title}} · Threadkeep"
     },
     "meta": {
-      "description": "知序 웹 UI — 知序 작업공간과 대화하세요."
+      "description": "Threadkeep 웹 UI — Threadkeep 작업공간과 대화하세요."
     },
     "pairing": {
       "title": "채팅 사용자 연결",
@@ -966,7 +966,7 @@
           "maxTotalCost": "Cost budget (optional)",
           "maxTrials": "Total trial budget",
           "mode.noPersistentMemory": "No persistent memory reference",
-          "mode.zhixu": "Zhixu memory",
+          "mode.threadkeep": "Threadkeep memory",
           "modeHint": "The no-persistent-memory reference is only valid for end-to-end runs; it never ranks extraction algorithms.",
           "modelMode": "Model mode",
           "modelMode.real": "Real model",
@@ -1184,7 +1184,7 @@
       "language": "언어",
       "provider": "제공자",
       "model": "모델",
-      "restart": "知序 재시작",
+      "restart": "Threadkeep 재시작",
       "configPath": "설정 경로",
       "activePreset": "활성 프리셋",
       "gateway": "게이트웨이",
@@ -1260,7 +1260,7 @@
       "selectedModelValue": "선택한 모델에 의해 설정됩니다.",
       "brandLogos": "설정에서 타사 제공자와 CLI 로고를 표시합니다.",
       "browserNotifications": "이 페이지가 백그라운드에 있을 때만 알립니다. 기본값은 꺼짐입니다.",
-      "cliAppsCatalog": "知序이 로컬에서 실행할 수 있는 앱 CLI 어댑터만 설치합니다. 네이티브 앱은 변경하지 않습니다.",
+      "cliAppsCatalog": "Threadkeep이 로컬에서 실행할 수 있는 앱 CLI 어댑터만 설치합니다. 네이티브 앱은 변경하지 않습니다.",
       "cliAppsFilter": "앱, 카테고리 또는 기능으로 검색합니다.",
       "logs": "네이티브 엔진 로그 폴더를 엽니다.",
       "diagnostics": "지원용 작은 런타임 보고서를 내보냅니다.",
@@ -1310,11 +1310,11 @@
       "loadError": "설정을 불러올 수 없습니다",
       "unsaved": "저장되지 않은 변경 사항이 있습니다.",
       "upToDate": "최신 상태입니다.",
-      "savedRestart": "저장했습니다. 적용하려면 知序을 재시작하세요.",
+      "savedRestart": "저장했습니다. 적용하려면 Threadkeep을 재시작하세요.",
       "restartAfterSaving": "변경 사항을 저장한 뒤 준비되면 재시작하세요.",
       "savedRestartApply": "저장했습니다. 준비되면 재시작하세요.",
       "imageProviderRestart": "이미지 제공자 변경 사항을 저장했습니다. 준비되면 재시작하세요.",
-      "hostRestartAfterSaving": "저장하면 知序이 엔진을 재시작합니다.",
+      "hostRestartAfterSaving": "저장하면 Threadkeep이 엔진을 재시작합니다.",
       "hostRestartPending": "저장했습니다. 준비되면 엔진을 재시작합니다.",
       "hostApiUnavailable": "호스트 작업은 네이티브 앱 안에서만 사용할 수 있습니다.",
       "logsOpened": "로그 폴더를 열었습니다.",
@@ -1338,7 +1338,7 @@
       "exporting": "내보내는 중..."
     },
     "byok": {
-      "description": "직접 제공자 키를 사용합니다. 知序은 현재 구성에서 값을 읽고, 설정된 제공자만 모델 프리셋에서 사용할 수 있습니다.",
+      "description": "직접 제공자 키를 사용합니다. Threadkeep은 현재 구성에서 값을 읽고, 설정된 제공자만 모델 프리셋에서 사용할 수 있습니다.",
       "configured": "설정됨",
       "notConfigured": "설정 안 됨",
       "configuredSection": "설정됨",
@@ -1586,7 +1586,7 @@
       "saveCustom": "MCP 저장",
       "configImport": "mcp.json 가져오기",
       "importConfig": "가져오기",
-      "restartRequired": "업데이트된 MCP 도구를 연결하려면 知序을 다시 시작하세요.",
+      "restartRequired": "업데이트된 MCP 도구를 연결하려면 Threadkeep을 다시 시작하세요.",
       "toolsFound": "도구 {{count}}개",
       "loading": "MCP 프리셋 로드 중...",
       "empty": "이 필터와 일치하는 MCP 프리셋이 없습니다.",
@@ -1614,14 +1614,14 @@
       "preparingSignIn": "안전한 로그인을 준비하는 중…",
       "openSignInToContinue": "계속하려면 로그인 페이지를 여세요.",
       "finishSignInInBrowser": "브라우저 창에서 로그인을 완료하세요.",
-      "manualCallbackRequired": "로그인을 완료한 다음 콜백 URL을 知序에 붙여 넣으세요.",
+      "manualCallbackRequired": "로그인을 완료한 다음 콜백 URL을 Threadkeep에 붙여 넣으세요.",
       "manualCallbackHelp": "접근을 승인하면 localhost 페이지가 열리지 않습니다. 주소 표시줄에서 전체 URL을 복사해 여기에 붙여 넣으세요.",
       "finishingConnection": "연결을 마무리하는 중…",
       "activatingTools": "도구를 활성화하는 중…",
       "connected": "연결됨.",
       "connectionFailed": "연결에 실패했습니다.",
       "connectionCancelled": "연결을 취소했습니다.",
-      "reloadFailed": "로그인했지만 知序에서 도구를 연결하지 못했습니다. 知序을 다시 시작해 보세요.",
+      "reloadFailed": "로그인했지만 Threadkeep에서 도구를 연결하지 못했습니다. Threadkeep을 다시 시작해 보세요.",
       "oauthFailed": "연결할 수 없습니다. 다시 로그인해 보세요.",
       "statusMissingDependency": "의존성 필요",
       "statusComingSoon": "곧 제공",
@@ -1694,15 +1694,15 @@
     },
     "observability": {
       "title": "관측성",
-      "configured": "知序이 추적 자격 증명을 사용할 수 있습니다.",
-      "environment": "LANGFUSE_SECRET_KEY와 LANGFUSE_PUBLIC_KEY를 설정한 뒤 知序을 다시 시작하세요.",
+      "configured": "Threadkeep이 추적 자격 증명을 사용할 수 있습니다.",
+      "environment": "LANGFUSE_SECRET_KEY와 LANGFUSE_PUBLIC_KEY를 설정한 뒤 Threadkeep을 다시 시작하세요.",
       "enable": "추적 지원 활성화"
     },
     "legal": {
       "thirdPartyBrands": "제품 이름, 로고 및 브랜드는 각 소유자의 자산입니다. 사용은 식별 목적일 뿐 보증이나 제휴를 의미하지 않습니다."
     },
     "apps": {
-      "description": "知序에 도구를 추가한 뒤 채팅에서 @로 사용하세요.",
+      "description": "Threadkeep에 도구를 추가한 뒤 채팅에서 @로 사용하세요.",
       "cliLabel": "앱",
       "mcpLabel": "MCP",
       "channelLabel": "채널",
@@ -1725,21 +1725,21 @@
       "browseApps": "앱 둘러보기",
       "browseIntegrations": "MCP 도구 둘러보기",
       "emptyIntegrationsHint": "아래에서 사용자 지정 MCP 서버를 추가하세요.",
-      "restartRequired": "업데이트된 앱과 MCP 도구를 적용하려면 知序을 다시 시작하세요."
+      "restartRequired": "업데이트된 앱과 MCP 도구를 적용하려면 Threadkeep을 다시 시작하세요."
     },
     "channels": {
-      "description": "知序을 채팅 앱에 연결합니다. 지원 설치는 통합 패키지만 추가하며, 대부분의 채널은 여전히 토큰이나 워크스페이스 설정이 필요합니다.",
+      "description": "Threadkeep을 채팅 앱에 연결합니다. 지원 설치는 통합 패키지만 추가하며, 대부분의 채널은 여전히 토큰이나 워크스페이스 설정이 필요합니다.",
       "caption": "{{enabled}}개 활성화됨 · 총 {{total}}개 채널",
       "searchPlaceholder": "채널 검색",
       "backToChannels": "모든 채널",
       "catalog": "채널",
       "loading": "채널을 불러오는 중...",
       "empty": "일치하는 채널이 없습니다.",
-      "restartRequired": "업데이트된 채널 지원을 적용하려면 知序을 다시 시작하세요.",
+      "restartRequired": "업데이트된 채널 지원을 적용하려면 Threadkeep을 다시 시작하세요.",
       "requires": "필요: {{requirements}}",
       "setUp": "설정",
       "setupGuide": "설정 가이드",
-      "setupSummary": "활성화는 知序 지원만 켭니다. 플랫폼 자격 증명을 추가한 뒤 知序을 다시 시작하세요.",
+      "setupSummary": "활성화는 Threadkeep 지원만 켭니다. 플랫폼 자격 증명을 추가한 뒤 Threadkeep을 다시 시작하세요.",
       "configKeys": "설정 키",
       "enable": "채널 활성화",
       "disable": "채널 비활성화",
@@ -1794,7 +1794,7 @@
         "unsupported": "수동 설정"
       }
     },
-    "zhixuFeatures": {
+    "threadkeepFeatures": {
       "enabled": "활성화됨",
       "enable": "활성화",
       "disable": "비활성화",
@@ -1802,7 +1802,7 @@
       "missingDependency": "지원 패키지 없음",
       "installSupport": "지원 패키지 설치",
       "installConfirmTitle": "{{name}} 지원을 설치할까요?",
-      "installConfirmDescription": "知序이 {{name}}에 필요한 것을 추가한 뒤 활성화합니다. 계속할까요?",
+      "installConfirmDescription": "Threadkeep이 {{name}}에 필요한 것을 추가한 뒤 활성화합니다. 계속할까요?",
       "installConfirmAction": "설치하고 활성화",
       "websocketRequired": "WebUI 필수",
       "channelDisabled": "채널이 비활성화됨",
@@ -1946,7 +1946,7 @@
       "signedInAs": "{{account}}로 로그인됨",
       "signInHelp": "이 기기에서 로그인합니다. API 키는 구성에 저장되지 않습니다.",
       "remoteSignInHelp": "로그인을 선택하여 사용자 컴퓨터에서 xAI를 연 다음, 로그인 후 표시되는 인증 코드를 붙여 넣으세요.",
-      "codexRemoteSignInHelp": "이 브라우저에서 로그인한 다음 전체 localhost 콜백 URL을 知序에 붙여 넣으세요.",
+      "codexRemoteSignInHelp": "이 브라우저에서 로그인한 다음 전체 localhost 콜백 URL을 Threadkeep에 붙여 넣으세요.",
       "signInRequired": "로그인이 필요합니다",
       "signInBeforeSaving": "프리셋을 저장하기 전에 이 제공자에 로그인하세요.",
       "signedIn": "로그인됨",
@@ -1954,9 +1954,9 @@
       "proxyLabel": "네트워크 프록시",
       "proxySaveBeforeSignIn": "로그인하기 전에 프록시 변경 사항을 저장하세요.",
       "saveProxy": "프록시 저장",
-      "localCodeHelp": "브라우저에서 로그인을 완료하세요. 일반적으로 知序이 자동으로 완료합니다. 완료되지 않으면 인증 코드를 아래에 붙여 넣으세요.",
+      "localCodeHelp": "브라우저에서 로그인을 완료하세요. 일반적으로 Threadkeep이 자동으로 완료합니다. 완료되지 않으면 인증 코드를 아래에 붙여 넣으세요.",
       "remoteCodeHelp": "로그인을 선택하여 사용자 컴퓨터에서 xAI를 여세요. 로그인 후 xAI에 표시된 인증 코드를 아래에 붙여 넣으세요.",
-      "localCallbackHelp": "브라우저에서 로그인을 완료하세요. 일반적으로 知序이 자동으로 완료합니다. 완료되지 않으면 주소 표시줄에서 전체 localhost 콜백 URL을 복사해 아래에 붙여 넣으세요.",
+      "localCallbackHelp": "브라우저에서 로그인을 완료하세요. 일반적으로 Threadkeep이 자동으로 완료합니다. 완료되지 않으면 주소 표시줄에서 전체 localhost 콜백 URL을 복사해 아래에 붙여 넣으세요.",
       "remoteCallbackHelp": "이 브라우저에서 ChatGPT를 열고 로그인을 완료하세요. localhost 페이지가 열리지 않으면 주소 표시줄의 전체 URL을 복사해 아래에 붙여 넣으세요.",
       "authorizationCode": "인증 코드",
       "callbackUrl": "전체 콜백 URL",
@@ -1999,7 +1999,7 @@
       "deleteConfirmAction": "스킬 삭제",
       "instructionsTitle": "스킬 안내",
       "setupRequired": "설정 필요",
-      "setupDescription": "知序을 실행하는 컴퓨터에 누락된 종속성을 설치한 후 다시 확인하세요.",
+      "setupDescription": "Threadkeep을 실행하는 컴퓨터에 누락된 종속성을 설치한 후 다시 확인하세요.",
       "copySetupCommand": "설정 명령 복사",
       "checkAgain": "다시 확인",
       "marketplaceSearchFailed": "스킬 마켓을 검색할 수 없습니다.",
@@ -3066,7 +3066,7 @@
       "imageQuickActions": {
         "icon": {
           "title": "앱 아이콘 디자인",
-          "prompt": "知序을 위한 깔끔한 1:1 앱 아이콘을 생성해 주세요. 친근한 로봇, 단순한 벡터 스타일, 부드러운 파란색과 흰색 팔레트, 텍스트 없음."
+          "prompt": "Threadkeep을 위한 깔끔한 1:1 앱 아이콘을 생성해 주세요. 친근한 로봇, 단순한 벡터 스타일, 부드러운 파란색과 흰색 팔레트, 텍스트 없음."
         },
         "sticker": {
           "title": "스티커 만들기",
@@ -3309,7 +3309,7 @@
             "description": "이 채팅에서 실행 중인 에이전트 턴을 취소합니다."
           },
           "restart": {
-            "title": "知序 재시작",
+            "title": "Threadkeep 재시작",
             "description": "bot 프로세스를 제자리에서 재시작합니다."
           },
           "status": {
@@ -3390,7 +3390,7 @@
         "agentGroup": "에이전트",
         "cliGroup": "CLI 앱",
         "mcpGroup": "MCP 서비스",
-        "sessionGroup": "知序 대화",
+        "sessionGroup": "Threadkeep 대화",
         "agentBadge": "에이전트",
         "defaultAgentBadge": "기본 에이전트",
         "cliBadge": "CLI",
@@ -3400,7 +3400,7 @@
         "mcpDescription": "@{{name}}을 MCP 서버로 사용",
         "cliTitle": "CLI 앱: {{name}}",
         "mcpTitle": "MCP 서버: {{name}}",
-        "sessionBadge": "知序 대화",
+        "sessionBadge": "Threadkeep 대화",
         "sessionDescription": "@{{name}}을 이전 채팅으로 참조"
       },
       "workspace": {
@@ -3439,7 +3439,7 @@
       "railAria": "사용자 프롬프트 탐색"
     },
     "welcome": {
-      "eyebrow": "Zhixu · Your memory companion",
+      "eyebrow": "Threadkeep · Your memory companion",
       "title": "Remember everything about you",
       "description": "Your preferences, experiences and what matters to you — so every conversation starts with understanding.",
       "startersLabel": "Start with something about you",
@@ -3587,7 +3587,7 @@
     "close": "파일 미리보기 닫기",
     "loading": "미리보기 로딩 중...",
     "failed": "이 파일을 미리 볼 수 없습니다.",
-    "routeMissing": "파일 미리보기에는 최신 gateway가 필요합니다. 知序 gateway를 다시 시작한 뒤 다시 시도하세요.",
+    "routeMissing": "파일 미리보기에는 최신 gateway가 필요합니다. Threadkeep gateway를 다시 시작한 뒤 다시 시도하세요.",
     "resize": "파일 미리보기 크기 조절",
     "pickFile": "파일을 선택하면 여기에 미리보기가 표시됩니다.",
     "truncated": "파일이 커서 미리보기가 잘렸습니다.",
@@ -3719,7 +3719,7 @@
       "usePath": "경로 사용",
       "absolutePathRequired": "이 머신의 절대 폴더 경로를 입력하세요."
     },
-    "brand": "知序",
+    "brand": "Threadkeep",
     "nav": {
       "assistant": "어시스턴트",
       "creative": "크리에이티브",

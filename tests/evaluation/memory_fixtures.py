@@ -74,7 +74,7 @@ def make_memory_scenario(**overrides: Any) -> dict[str, Any]:
 def make_memory_dataset_source(**overrides: Any) -> dict[str, Any]:
     """契约 §1：来源与 gold 版本不可变。"""
     payload: dict[str, Any] = {
-        "repo_url": "https://example.invalid/zhixu/memory-core-v1",
+        "repo_url": "https://example.invalid/threadkeep/memory-core-v1",
         "revision": "r1",
         "sha256": "a" * 64,
         "license": "CC-BY-4.0",
@@ -105,7 +105,7 @@ def make_memory_candidate(**overrides: Any) -> dict[str, Any]:
     payload: dict[str, Any] = {
         "id": "cand-current",
         "name": "当前候选",
-        "mode": "zhixu",
+        "mode": "threadkeep",
         "agent_profile_id": "agent-profile",
         "extractor_profile_id": "extractor-profile",
         "memory_settings": {

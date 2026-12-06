@@ -31,10 +31,10 @@
 
 ### 0.2 失效的根因
 
-上一版读的是 `nanobot/memory/extractor.py`（批次协议），但 v2 的生产装配里**只有一个钩子工厂**：
+上一版读的是 `threadkeep/memory/extractor.py`（批次协议），但 v2 的生产装配里**只有一个钩子工厂**：
 
 ```python
-# nanobot/agent/loop.py:968
+# threadkeep/agent/loop.py:968
 self._hook_factories.append(_review_hook)
 ```
 
@@ -43,7 +43,7 @@ self._hook_factories.append(_review_hook)
 `_extractor_provider` 确实还在（`loop.py:982`），但它唯一的外部用途是给 CLI 当开关：
 
 ```python
-# nanobot/cli/commands.py:405
+# threadkeep/cli/commands.py:405
 if agent_loop.memory_extractor_provider is not None:
     session_end_consumer = _finish_memory_review   # 只借它判断要不要挂回调
 ```
@@ -102,7 +102,7 @@ if agent_loop.memory_extractor_provider is not None:
 
 ## 2. 与 engram 的差异重估
 
-| 维度 | engram | zhixu v2 |
+| 维度 | engram | threadkeep v2 |
 |---|---|---|
 | 谁决定记 | 对话中的 agent 随时 `mem_save` | 独立复核器，空闲后跑 |
 | 主动写入 | 唯一途径 | **默认禁止**，需用户明说 |
@@ -156,7 +156,7 @@ if agent_loop.memory_extractor_provider is not None:
 
 **验收**
 
-- `grep -rn "MemoryExtractionHook" nanobot/` 只剩 0 处。
+- `grep -rn "MemoryExtractionHook" threadkeep/` 只剩 0 处。
 - 一次空闲提取**只发起 1 次** LLM 调用（mock runtime 断言调用次数）。
 - `memory_idle_seconds` 不再出现在任何注释的"触发"描述里。
 - 删除的测试用例在 PR 描述里逐条列出，不静默移除。
@@ -346,7 +346,7 @@ bm25(memories_fts, 1.0, 3.0, 3.0, 2.0)   -- content, subject, predicate, tags
 
 **验收**
 
-- `nanobot/evaluation/memory/` 上 MRR 与 Recall@5 不低于改动前；任一指标降 >2% 回滚。
+- `threadkeep/evaluation/memory/` 上 MRR 与 Recall@5 不低于改动前；任一指标降 >2% 回滚。
 - 单测：构造"subject 命中 vs content 命中"两条，断言前者更前。
 
 ---
@@ -380,7 +380,7 @@ bm25(memories_fts, 1.0, 3.0, 3.0, 2.0)   -- content, subject, predicate, tags
 
 **只记录，不排期。**
 
-engram 用 `SubagentStop` hook 把子 agent 输出的 `## Key Learnings:` 段落正则抽出，**零额外 LLM 调用**。zhixu 没有这条通道。
+engram 用 `SubagentStop` hook 把子 agent 输出的 `## Key Learnings:` 段落正则抽出，**零额外 LLM 调用**。threadkeep 没有这条通道。
 
 若启用，注意两点：
 

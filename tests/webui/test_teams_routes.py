@@ -14,30 +14,30 @@ from typing import Any
 
 import pytest
 
-from nanobot.teams.database import TeamDatabase
-from nanobot.teams.leader import ModelPresetUnavailable
-from nanobot.teams.models import (
+from threadkeep.teams.database import TeamDatabase
+from threadkeep.teams.leader import ModelPresetUnavailable
+from threadkeep.teams.models import (
     SERVER_OWNED_DEFINITION_FIELDS,
     TeamDefinition,
     TeamValidationError,
 )
-from nanobot.teams.repository import (
+from threadkeep.teams.repository import (
     RunNotFound,
     TaskNotFound,
     TeamNotFound,
     TeamRepository,
     TeamRevisionConflict,
 )
-from nanobot.teams.runs import CrossSessionForbidden
-from nanobot.teams.service import (
+from threadkeep.teams.runs import CrossSessionForbidden
+from threadkeep.teams.service import (
     ProfileRecord,
     TeamArchived,
     TeamDisabled,
     TeamProfileUnavailable,
     TeamService,
 )
-from nanobot.webui.settings_contracts import SettingsRequest, WebUISettingsError
-from nanobot.webui.teams_routes import (
+from threadkeep.webui.settings_contracts import SettingsRequest, WebUISettingsError
+from threadkeep.webui.teams_routes import (
     TEAMS_ACTION_NAMES,
     TEAMS_CONTROL_ACTION_NAMES,
     TeamSettingsHandler,
@@ -528,7 +528,7 @@ async def test_control_errors_are_translated_to_contract_codes() -> None:
 
 def test_teams_paths_are_registered_in_the_settings_router() -> None:
     """动作名必须与冻结契约和 TS 客户端逐字一致：写错一个字符就是前端 404。"""
-    from nanobot.webui import settings_routes
+    from threadkeep.webui import settings_routes
 
     for path, action in {
         "/api/settings/teams": "teams-list",
@@ -550,7 +550,7 @@ def test_teams_paths_are_registered_in_the_settings_router() -> None:
 
 def test_team_writes_are_ws_only() -> None:
     """契约 §3：写只能走已认证 WS。漏登记 = 免认证写 HTTP；读误登记 = 正常 GET 被 405。"""
-    from nanobot.webui import settings_routes
+    from threadkeep.webui import settings_routes
 
     router = settings_routes.WebUISettingsRouter
     for path in (
@@ -574,7 +574,7 @@ def test_team_writes_are_ws_only() -> None:
 
 
 def test_ws_mutation_actions_resolve_to_team_paths() -> None:
-    from nanobot.webui import ws_http
+    from threadkeep.webui import ws_http
 
     for action, path in {
         "teams.save": "/api/settings/teams/save",
@@ -589,7 +589,7 @@ def test_ws_mutation_actions_resolve_to_team_paths() -> None:
 
 def test_control_mutation_actions_pass_the_ws_action_filter() -> None:
     """``teamRuns.cancel`` 带大写：action 正则不放行的话整条 WS 写通道都是 404。"""
-    from nanobot.webui import inbound_commands
+    from threadkeep.webui import inbound_commands
 
     for action in ("teamRuns.cancel", "teamTasks.cancel", "teamRuns.retry"):
         assert inbound_commands.is_webui_mutation_action(action) is True
@@ -605,9 +605,9 @@ def test_control_mutation_actions_pass_the_ws_action_filter() -> None:
 
 def test_profile_directory_maps_agent_profiles(tmp_path: Path) -> None:
     """档案目录只搬运约束，绝不带上描述、图标或任何凭据字段。"""
-    from nanobot.agents.models import AgentProfile, AgentSelection
-    from nanobot.agents.store import AgentStore
-    from nanobot.webui.teams_api import AgentProfileDirectory
+    from threadkeep.agents.models import AgentProfile, AgentSelection
+    from threadkeep.agents.store import AgentStore
+    from threadkeep.webui.teams_api import AgentProfileDirectory
 
     store = AgentStore(tmp_path)
     store.save_profile(
@@ -633,7 +633,7 @@ def test_profile_directory_maps_agent_profiles(tmp_path: Path) -> None:
 
 
 def test_build_operations_covers_every_team_action(team_service: TeamService) -> None:
-    from nanobot.webui.teams_api import build_team_operations
+    from threadkeep.webui.teams_api import build_team_operations
 
     operations = build_team_operations(team_service)
     handler = TeamSettingsHandler(operations)
@@ -654,7 +654,7 @@ def test_team_reference_lookup_feeds_the_agent_delete_guard(
     tmp_path: Path, team_service: TeamService
 ) -> None:
     """删除档案前要知道它还被哪些**未归档**团队引用（契约 §3）。"""
-    from nanobot.webui.teams_api import team_reference_lookup
+    from threadkeep.webui.teams_api import team_reference_lookup
 
     definition = TeamDefinition.from_dict(_load_json("definition.json"))
     lookup = team_reference_lookup(tmp_path / "team-ws")
@@ -678,8 +678,8 @@ def test_builtin_team_save_is_409_with_code_through_production_wiring(tmp_path: 
     直接覆盖成功，契约 §4 的 ``BUILTIN_RESOURCE_PROTECTED`` 永不产生；本用例把
     「装配路径 → handler 信封」这一段钉死。
     """
-    from nanobot.webui import teams_api
-    from nanobot.writing.builtin import BUILTIN_RESOURCE_PROTECTED, WRITING_TEAM_LOGICAL_ID
+    from threadkeep.webui import teams_api
+    from threadkeep.writing.builtin import BUILTIN_RESOURCE_PROTECTED, WRITING_TEAM_LOGICAL_ID
 
     service = teams_api.build_service(tmp_path)
     assert service.builtin_registry is not None

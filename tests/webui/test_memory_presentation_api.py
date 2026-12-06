@@ -7,12 +7,12 @@ from pathlib import Path
 
 import pytest
 
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.models import Episode, EpisodeSource, Memory, MemoryPriority
-from nanobot.memory.provenance import workspace_from_path
-from nanobot.memory.repository import add_episode, add_memory, get_memory
-from nanobot.webui import memory_api
-from nanobot.webui.memory_services import MemoryServices
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.models import Episode, EpisodeSource, Memory, MemoryPriority
+from threadkeep.memory.provenance import workspace_from_path
+from threadkeep.memory.repository import add_episode, add_memory, get_memory
+from threadkeep.webui import memory_api
+from threadkeep.webui.memory_services import MemoryServices
 
 
 @pytest.fixture
@@ -67,11 +67,11 @@ def test_filters_compose_before_limit_and_counts_ignore_origin(services: MemoryS
 
 def test_workspaces_recover_only_from_saved_session_metadata_and_cache(services: MemoryServices):
     calls: list[str] = []
-    project = workspace_from_path("D:/projects/zhixu")
+    project = workspace_from_path("D:/projects/threadkeep")
 
     def metadata(key: str) -> dict[str, object]:
         calls.append(key)
-        return {"metadata": {"workspace_scope": {"project_path": "D:/projects/zhixu"}}}
+        return {"metadata": {"workspace_scope": {"project_path": "D:/projects/threadkeep"}}}
 
     scoped = replace(services, session_metadata=metadata)
     seed(
@@ -83,7 +83,7 @@ def test_workspaces_recover_only_from_saved_session_metadata_and_cache(services:
     )
     result = memory_api.list_memories_payload(scoped)
     workspace = next(item for item in result["items"] if item["id"] == "a")["workspaces"][0]
-    assert workspace["name"] == "zhixu"
+    assert workspace["name"] == "threadkeep"
     assert workspace in result["workspace_options"]
     assert calls == ["websocket:chat"]
     selected = memory_api.list_memories_payload(scoped, workspace=workspace["id"])

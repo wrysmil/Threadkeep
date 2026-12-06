@@ -6,15 +6,15 @@ from pathlib import Path
 
 import pytest
 
-from nanobot.agents.models import AgentProfile
-from nanobot.config.schema import Config
-from nanobot.webui import agents_api
-from nanobot.webui.agents_routes import (
+from threadkeep.agents.models import AgentProfile
+from threadkeep.config.schema import Config
+from threadkeep.webui import agents_api
+from threadkeep.webui.agents_routes import (
     AGENTS_ACTION_NAMES,
     AgentSettingsHandler,
     AgentSettingsOperations,
 )
-from nanobot.webui.settings_contracts import SettingsRequest, WebUISettingsError
+from threadkeep.webui.settings_contracts import SettingsRequest, WebUISettingsError
 
 
 @pytest.fixture()
@@ -24,7 +24,7 @@ def workspace(tmp_path: Path) -> Path:
 
 @pytest.fixture()
 def ops(workspace: Path) -> AgentSettingsOperations:
-    # catalog 依赖注入的 Config；用默认构造器，不读用户真实的 ~/.nanobot 配置。
+    # catalog 依赖注入的 Config；用默认构造器，不读用户真实的 ~/.threadkeep 配置。
     return AgentSettingsOperations(
         list_profiles=lambda: agents_api.agents_list(workspace),
         list_catalog=lambda: agents_api.agents_catalog(workspace, load_config=Config),

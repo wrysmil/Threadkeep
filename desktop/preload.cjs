@@ -15,7 +15,7 @@ ipcRenderer.on("mira:window-state", (_event, state) => {
 });
 
 contextBridge.exposeInMainWorld("mira", {
-  appName: "知序",
+  appName: "Threadkeep",
   platform: process.platform,
   retryBoot: () => ipcRenderer.send("mira:retry"),
   pickFolder: () => ipcRenderer.invoke("mira:pick-folder"),

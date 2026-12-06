@@ -6,8 +6,8 @@ from uuid import NAMESPACE_DNS, uuid4, uuid5
 
 import pytest
 
-from nanobot.memory.project_document_store import ProjectDocumentStore
-from nanobot.memory.project_documents import ProjectDocumentError, ProjectDocumentService
+from threadkeep.memory.project_document_store import ProjectDocumentStore
+from threadkeep.memory.project_documents import ProjectDocumentError, ProjectDocumentService
 
 
 def _request(label: str) -> str:
@@ -369,7 +369,7 @@ def test_own_cursor_roundtrips_with_long_unicode_query(tmp_path: Path) -> None:
 
 
 def test_parallel_creates_share_receipt_and_quota(tmp_path: Path, monkeypatch) -> None:
-    monkeypatch.setattr("nanobot.memory.project_documents.ACTIVE_COUNT_LIMIT", 1)
+    monkeypatch.setattr("threadkeep.memory.project_documents.ACTIVE_COUNT_LIMIT", 1)
     make_service(tmp_path)
     barrier = Barrier(2)
     request = str(uuid4())
@@ -449,7 +449,7 @@ def test_reader_keeps_its_body_until_write_commit(tmp_path: Path, monkeypatch) -
 def test_managed_create_archives_lru_but_regular_create_rejects_overflow(
     tmp_path: Path, monkeypatch
 ) -> None:
-    monkeypatch.setattr("nanobot.memory.project_documents.ACTIVE_COUNT_LIMIT", 2)
+    monkeypatch.setattr("threadkeep.memory.project_documents.ACTIVE_COUNT_LIMIT", 2)
     service = make_service(tmp_path)
     first = service.create(
         workspace_id="project-a", request_id=_request("first"), title="First", content="first body"
@@ -484,7 +484,7 @@ def test_managed_create_archives_lru_but_regular_create_rejects_overflow(
 def test_managed_update_excludes_target_and_archives_all_needed_documents(
     tmp_path: Path, monkeypatch
 ) -> None:
-    monkeypatch.setattr("nanobot.memory.project_documents.ACTIVE_LIMIT_BYTES", 12)
+    monkeypatch.setattr("threadkeep.memory.project_documents.ACTIVE_LIMIT_BYTES", 12)
     service = make_service(tmp_path)
     documents = [
         service.create(
@@ -517,7 +517,7 @@ def test_managed_body_update_enforces_active_count_for_existing_documents(
         )["document"]["id"]
         for label in ("original", "edited")
     ]
-    monkeypatch.setattr("nanobot.memory.project_documents.ACTIVE_COUNT_LIMIT", 1)
+    monkeypatch.setattr("threadkeep.memory.project_documents.ACTIVE_COUNT_LIMIT", 1)
 
     receipt = service.update(
         workspace_id="project-a", id=edited, request_id=_request("update"),
@@ -532,7 +532,7 @@ def test_managed_body_update_enforces_active_count_for_existing_documents(
 def test_failed_managed_write_rolls_back_archives_and_allows_retry(
     tmp_path: Path, monkeypatch
 ) -> None:
-    monkeypatch.setattr("nanobot.memory.project_documents.ACTIVE_COUNT_LIMIT", 1)
+    monkeypatch.setattr("threadkeep.memory.project_documents.ACTIVE_COUNT_LIMIT", 1)
     service = make_service(tmp_path)
     old = service.create(
         workspace_id="project-a", request_id=_request("old"), title="Old", content="original"
@@ -560,7 +560,7 @@ def test_failed_managed_write_rolls_back_archives_and_allows_retry(
 def test_managed_create_that_cannot_fit_keeps_existing_documents(
     tmp_path: Path, monkeypatch
 ) -> None:
-    monkeypatch.setattr("nanobot.memory.project_documents.ACTIVE_LIMIT_BYTES", 8)
+    monkeypatch.setattr("threadkeep.memory.project_documents.ACTIVE_LIMIT_BYTES", 8)
     service = make_service(tmp_path)
     service.create(
         workspace_id="project-a", request_id=_request("old"), title="Old", content="1234"

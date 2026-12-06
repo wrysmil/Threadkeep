@@ -1,10 +1,10 @@
 """MemoryIndexer：写路径与双向对账（V8）。"""
 from __future__ import annotations
 
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.models import Memory, MemoryType
-from nanobot.memory.repository import add_memory
-from nanobot.memory.vector.indexer import MemoryIndexer
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.models import Memory, MemoryType
+from threadkeep.memory.repository import add_memory
+from threadkeep.memory.vector.indexer import MemoryIndexer
 
 
 class _FakeStore:

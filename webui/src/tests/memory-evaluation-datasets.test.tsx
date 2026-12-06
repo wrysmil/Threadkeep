@@ -25,7 +25,7 @@ const readyDataset: MemoryDatasetRevisionView = {
   probeCount: 24,
   coverage: ["事实记忆", "遗忘"],
   source: {
-    repoUrl: "local://nanobot/evaluation/samples",
+    repoUrl: "local://threadkeep/evaluation/samples",
     revision: "sha-abc",
     license: "internal-test-only",
     loaderVersion: "memory-dataset-loader/v1",
@@ -119,7 +119,7 @@ describe("MemoryDatasets", () => {
       />,
     );
 
-    expect(screen.getByText("local://nanobot/evaluation/samples")).toBeInTheDocument();
+    expect(screen.getByText("local://threadkeep/evaluation/samples")).toBeInTheDocument();
     expect(screen.getByText("internal-test-only")).toBeInTheDocument();
     expect(screen.getByText("开发 20")).toBeInTheDocument();
     expect(screen.getByText("事实记忆")).toBeInTheDocument();

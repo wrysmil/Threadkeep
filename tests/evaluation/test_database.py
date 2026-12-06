@@ -12,8 +12,8 @@ from pathlib import Path
 
 import pytest
 
-from nanobot.evaluation import database as database_module
-from nanobot.evaluation.database import SCHEMA_VERSION, EvaluationDatabase
+from threadkeep.evaluation import database as database_module
+from threadkeep.evaluation.database import SCHEMA_VERSION, EvaluationDatabase
 
 EXPECTED_TABLES = {
     "suites", "cases", "case_revisions", "runs", "attempts", "idempotency",

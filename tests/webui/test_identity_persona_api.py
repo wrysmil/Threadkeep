@@ -2,12 +2,12 @@ from pathlib import Path
 
 import pytest
 
-from nanobot.webui.identity_api import (
+from threadkeep.webui.identity_api import (
     identity_get_active_persona,
     identity_list_files,
     identity_set_active_persona,
 )
-from nanobot.webui.settings_contracts import WebUISettingsError
+from threadkeep.webui.settings_contracts import WebUISettingsError
 
 
 def _ws(tmp_path: Path) -> Path:

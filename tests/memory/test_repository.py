@@ -6,8 +6,8 @@ import uuid
 
 import pytest
 
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.models import (
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.models import (
     Episode,
     EpisodeOutcome,
     EpisodeSource,
@@ -15,7 +15,7 @@ from nanobot.memory.models import (
     MemoryPriority,
     MemoryType,
 )
-from nanobot.memory.repository import (
+from threadkeep.memory.repository import (
     add_episode,
     add_memory,
     delete_episode,

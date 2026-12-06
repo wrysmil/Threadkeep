@@ -19,19 +19,19 @@
 
 | 事实 | 位置 |
 |---|---|
-| `decay_rate` / `expires_at` / `importance_score` 字段齐全，全仓无衰减计算 | `nanobot/memory/models.py` |
+| `decay_rate` / `expires_at` / `importance_score` 字段齐全，全仓无衰减计算 | `threadkeep/memory/models.py` |
 | `grep consolidat` 只命中枚举与 provenance，无整理实现 | — |
-| Dream 每 2 小时跑，但只做增量，不做全库去重 | `nanobot/config/schema.py::DreamConfig` |
+| Dream 每 2 小时跑，但只做增量，不做全库去重 | `threadkeep/config/schema.py::DreamConfig` |
 | 记忆按 `workspace_id` 隔离，无 global 概念 | `MemoryLifecycle.for_workspace` |
-| `MEMORY_MD_MAX_CHARS` 已定义，但是否用于注入裁剪待确认 | `nanobot/identity/catalog.py::CHAR_LIMIT` |
+| `MEMORY_MD_MAX_CHARS` 已定义，但是否用于注入裁剪待确认 | `threadkeep/identity/catalog.py::CHAR_LIMIT` |
 | 定时任务页面已有「系统」筛选，可显示内置 job | `webui/src/components/settings/system/AutomationsSettings.tsx` |
-| Dream job 不可删除、不可改名 | `nanobot/agent/tools/cron.py` 中 `job.name == "dream"` 的硬编码 |
+| Dream job 不可删除、不可改名 | `threadkeep/agent/tools/cron.py` 中 `job.name == "dream"` 的硬编码 |
 
 ## 改动清单
 
 ### 1. 新增日整理 job
 
-在 `nanobot/cron/service.py` 注册内置 job `memory_consolidate`，默认每天 03:00
+在 `threadkeep/cron/service.py` 注册内置 job `memory_consolidate`，默认每天 03:00
 （本地时区，与 Dream 的 every 2h 完全独立）。
 
 **不要改 Dream 的 `interval_h`。** Dream 靠 `.dream_cursor` 做增量，频率从 2h 降到 24h
@@ -52,7 +52,7 @@
 
 ### 2. 衰减算法
 
-新增 `nanobot/memory/decay.py`，每日盘账时执行：
+新增 `threadkeep/memory/decay.py`，每日盘账时执行：
 
 ```
 effective = importance_score - decay_rate * days_since_last_access

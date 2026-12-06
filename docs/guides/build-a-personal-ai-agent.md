@@ -1,4 +1,4 @@
-# How to Build a Personal AI Agent with Zhixu
+# How to Build a Personal AI Agent with Threadkeep
 
 This guide builds a personal AI agent you can run locally, talk to from the
 terminal or browser, and later connect to chat apps, memory, tools, and
@@ -6,7 +6,7 @@ automations.
 
 ## What you will build
 
-- a configured Zhixu install
+- a configured Threadkeep install
 - one working model provider
 - one local agent reply
 - a browser WebUI session for ongoing work
@@ -14,13 +14,13 @@ automations.
 ## When to use this
 
 Use this when you want a personal AI agent that you control rather than a hosted
-chat-only interface. Zhixu is useful when the agent needs local workspace
+chat-only interface. Threadkeep is useful when the agent needs local workspace
 access, tool calls, session history, memory, scheduled work, or chat app
 delivery.
 
 ## Install
 
-Follow [Quick Start](../quick-start.md) to install Zhixu using the recommended
+Follow [Quick Start](../quick-start.md) to install Threadkeep using the recommended
 method for your operating system and configure one model. Return here after
 you receive the first reply. If terminals and config files are new to you, use
 [Start Without Technical Background](../start-without-technical-background.md)
@@ -31,13 +31,13 @@ instead.
 First prove the runtime can answer:
 
 ```bash
-nanobot agent -m "Hello!"
+threadkeep agent -m "Hello!"
 ```
 
 Then open the browser workbench:
 
 ```bash
-nanobot webui
+threadkeep webui
 ```
 
 The WebUI starts the local gateway, opens a browser, and keeps persistent chat
@@ -48,7 +48,7 @@ sessions for longer work.
 - Keep one workspace per project or personal context.
 - Use `modelPresets` when you want stable names for fast, deep, local, or
   fallback models.
-- Keep `nanobot gateway` running for WebUI, chat apps, automations, and the
+- Keep `threadkeep gateway` running for WebUI, chat apps, automations, and the
   WebSocket channel.
 - Use the Python SDK or OpenAI-compatible API when another program should call
   the agent.
@@ -64,13 +64,13 @@ sessions for longer work.
 
 ## Troubleshooting
 
-- `nanobot status` shows the config path, workspace path, and active model.
-- If `nanobot agent -m "Hello!"` fails, fix provider setup before opening the
+- `threadkeep status` shows the config path, workspace path, and active model.
+- If `threadkeep agent -m "Hello!"` fails, fix provider setup before opening the
   WebUI or chat apps.
 - If the WebUI opens but does not answer, check gateway logs and provider
   credentials.
 
-## Related Zhixu docs
+## Related Threadkeep docs
 
 - [Quick Start](../quick-start.md)
 - [Concepts](../concepts.md)

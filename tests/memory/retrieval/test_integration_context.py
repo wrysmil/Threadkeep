@@ -16,12 +16,12 @@ from typing import Any
 
 import pytest
 
-from nanobot.agent.context import ContextBuilder
-from nanobot.memory.context import RecalledMemorySection
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.models import Memory, MemoryType
-from nanobot.memory.repository import add_memory
-from nanobot.memory.retrieval.candidate import MemoryHit
+from threadkeep.agent.context import ContextBuilder
+from threadkeep.memory.context import RecalledMemorySection
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.models import Memory, MemoryType
+from threadkeep.memory.repository import add_memory
+from threadkeep.memory.retrieval.candidate import MemoryHit
 
 
 def _hit(record_id: str = "m1", content: str = "Python 爬虫项目", *, kind: str = "memory"):
@@ -269,7 +269,7 @@ def test_plain_rendered_section_is_not_injected(tmp_path: Path):
 
 
 def test_build_transcript_forwards_carrier(tmp_path: Path):
-    from nanobot.agent.context import TranscriptInput
+    from threadkeep.agent.context import TranscriptInput
 
     builder = _builder(tmp_path)
     section = RecalledMemorySection("", [_hit("m1", "透传条目")])

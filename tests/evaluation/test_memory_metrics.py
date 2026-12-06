@@ -16,7 +16,7 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from nanobot.evaluation.memory.metrics import (
+from threadkeep.evaluation.memory.metrics import (
     METRIC_IDS,
     METRIC_SPECS,
     build_metric,
@@ -27,7 +27,7 @@ from nanobot.evaluation.memory.metrics import (
     ratio_metric,
     total_metric,
 )
-from nanobot.evaluation.reports import (
+from threadkeep.evaluation.reports import (
     aggregate_judged_task_outcomes,
     aggregate_task_outcomes,
     aggregate_tool_decision_accuracy,

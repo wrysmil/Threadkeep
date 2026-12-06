@@ -19,21 +19,21 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from nanobot.agent.tools.exec_session import ExecSessionManager
-from nanobot.security.workspace_access import build_workspace_scope, default_workspace_scope
-from nanobot.webui.inbound_commands import WebUICommandRouter
-from nanobot.webui.outbound_wire import (
+from threadkeep.agent.tools.exec_session import ExecSessionManager
+from threadkeep.security.workspace_access import build_workspace_scope, default_workspace_scope
+from threadkeep.webui.inbound_commands import WebUICommandRouter
+from threadkeep.webui.outbound_wire import (
     encode_terminal_exit,
     encode_terminal_list_result,
     encode_terminal_output,
     encode_terminal_started,
 )
-from nanobot.webui.terminal_bridge import (
+from threadkeep.webui.terminal_bridge import (
     MAX_OUTPUT_CHUNK_BYTES,
     WebuiTerminalBridge,
     split_output_chunks,
 )
-from nanobot.webui.workspaces import WebUIWorkspaceController
+from threadkeep.webui.workspaces import WebUIWorkspaceController
 
 _SKIP_WINDOWS = pytest.mark.skipif(
     sys.platform == "win32",
@@ -701,7 +701,7 @@ _VALID_TERMINAL_ID = "5f0c1a9e-2b6f-4c3a-9a77-lockedterm"
 
 def test_analyze_restricted_segment_classifies_shapes() -> None:
     """Pure segment classifier: continuation vs guard-ready vs fail-closed reject."""
-    from nanobot.webui.terminal_bridge import analyze_restricted_segment
+    from threadkeep.webui.terminal_bridge import analyze_restricted_segment
 
     # Provably complete single/multi logical command -> run the whole-segment guard.
     assert analyze_restricted_segment("ls\n") == "ready"
@@ -887,12 +887,12 @@ async def test_bridge_start_sandbox_wrap_failure_is_fail_closed(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """A sandbox wrap error must not launch an unsandboxed shell (contract §1.2)."""
-    from nanobot.agent.tools.shell import ExecToolConfig
+    from threadkeep.agent.tools.shell import ExecToolConfig
 
     def _boom(*args: Any, **kwargs: Any) -> str:
         raise RuntimeError("bwrap unavailable")
 
-    monkeypatch.setattr("nanobot.webui.terminal_bridge.wrap_command", _boom)
+    monkeypatch.setattr("threadkeep.webui.terminal_bridge.wrap_command", _boom)
     bridge = _make_bridge(tmp_path, exec_config=ExecToolConfig(sandbox="bwrap"))
     collector = Collector()
     scope = build_workspace_scope(tmp_path, "full")

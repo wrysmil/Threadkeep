@@ -20,25 +20,25 @@ from pathlib import Path
 
 import pytest
 
-from nanobot.evaluation.memory.checkpoints import (
+from threadkeep.evaluation.memory.checkpoints import (
     CheckpointError,
     CheckpointManifest,
     MemoryCheckpointStore,
     backup_sqlite,
     hash_file,
 )
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.models import Memory
-from nanobot.memory.repository import add_memory, get_memory
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.models import Memory
+from threadkeep.memory.repository import add_memory, get_memory
 
 # ---------------------------------------------------------------------------
-# 身份 registry 重定向到临时目录（不写真实 ~/.nanobot）
+# 身份 registry 重定向到临时目录（不写真实 ~/.threadkeep）
 # ---------------------------------------------------------------------------
 
 
 @pytest.fixture(autouse=True)
 def _isolated_identity_registry(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
-    from nanobot import workspace_identity
+    from threadkeep import workspace_identity
 
     registry_root = tmp_path / "registry"
 
@@ -59,7 +59,7 @@ def _isolated_identity_registry(tmp_path: Path, monkeypatch: pytest.MonkeyPatch)
 
 def _seed_memory(database: MemoryDatabase, content: str, workspace_id: str = "default") -> str:
     """用产品自己的持久化原语写一条记忆（不加任何测试专用写路径）。"""
-    from nanobot.memory.models import MemoryPriority, MemoryType
+    from threadkeep.memory.models import MemoryPriority, MemoryType
 
     memory = Memory(
         id=f"mem-{content[:8]}-{abs(hash(content)) % 100000:05d}",
@@ -297,7 +297,7 @@ def test_restore_writes_marker_and_copy_rotates_identity(tmp_path: Path) -> None
     快照携带原 marker（状态的一部分），但 registry 的复制检测会让 probe 旋转
     出新隔离键；由适配层做 probe 接管（见 test_memory_adapter）。
     """
-    from nanobot.workspace_identity import workspace_identity_id
+    from threadkeep.workspace_identity import workspace_identity_id
 
     workspace = tmp_path / "ws"
     workspace.mkdir(parents=True)
@@ -308,7 +308,7 @@ def test_restore_writes_marker_and_copy_rotates_identity(tmp_path: Path) -> None
     snapshot = store.capture("cp-id", database, workspace_path=workspace)
 
     restored = store.restore(snapshot, tmp_path / "probes" / "p")
-    marker = restored.workspace_path / ".nanobot" / "workspace-id"
+    marker = restored.workspace_path / ".threadkeep" / "workspace-id"
     assert marker.is_file()
     assert marker.read_text(encoding="utf-8").strip() == original_id
     # 复制检测：probe 按产品规则解析出「新键」，不冒充原工作区。
@@ -316,7 +316,7 @@ def test_restore_writes_marker_and_copy_rotates_identity(tmp_path: Path) -> None
 
 
 def test_missing_checkpoint_is_rejected(tmp_path: Path) -> None:
-    from nanobot.evaluation.memory.models import MemoryStateSnapshot
+    from threadkeep.evaluation.memory.models import MemoryStateSnapshot
 
     store = MemoryCheckpointStore(tmp_path / "checkpoints")
     ghost = MemoryStateSnapshot(

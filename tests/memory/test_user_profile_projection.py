@@ -10,8 +10,8 @@ import uuid
 
 import pytest
 
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.lifecycle import (
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.lifecycle import (
     USER_NOTE_BEGIN,
     USER_NOTE_PLACEHOLDER,
     USER_VIEW_BEGIN,
@@ -24,9 +24,9 @@ from nanobot.memory.lifecycle import (
     select_user_facts,
     user_note_id,
 )
-from nanobot.memory.models import Memory, MemoryPriority, MemoryType
-from nanobot.memory.repository import add_memory, delete_memory
-from nanobot.webui.memory_services import MemoryServices
+from threadkeep.memory.models import Memory, MemoryPriority, MemoryType
+from threadkeep.memory.repository import add_memory, delete_memory
+from threadkeep.webui.memory_services import MemoryServices
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -165,7 +165,7 @@ class TestSelectUserFacts:
 
     def test_sections(self):
         assert classify_user_section(_mem("用户的称呼是老王", predicate="称呼")) == "基本信息"
-        assert classify_user_section(_mem("用户常做的项目是知序", predicate="项目")) == "工作上下文"
+        assert classify_user_section(_mem("用户常做的项目是Threadkeep", predicate="项目")) == "工作上下文"
         assert classify_user_section(_mem("用户偏好简洁回复", predicate="偏好")) == "协作偏好"
         # 都不命中 → 兜底「协作偏好」，不冒充客观事实。
         assert classify_user_section(_mem("用户周末爱爬山")) == "协作偏好"
@@ -217,7 +217,7 @@ class TestRefreshUserMd:
 
     def test_empty_profile_renders_factory_template(self, lifecycle, services):
         """一条画像都没有时回到出厂模板：编译侧据此「未定制」跳过注入。"""
-        from nanobot.utils.helpers import load_bundled_template
+        from threadkeep.utils.helpers import load_bundled_template
 
         lifecycle.refresh_user_md_sync("test-ws")
         text = _read(lifecycle)
@@ -225,7 +225,7 @@ class TestRefreshUserMd:
 
     def test_note_area_survives_refresh(self, lifecycle, services):
         with services.database.connect() as conn:
-            from nanobot.memory.lifecycle import save_user_note
+            from threadkeep.memory.lifecycle import save_user_note
 
             save_user_note(conn, workspace_id="test-ws", content="不吃香菜，别推荐")
         _seed(services, _mem("用户偏好简洁回复", predicate="偏好"))
@@ -261,7 +261,7 @@ class TestRefreshUserMd:
 
     def test_long_note_does_not_starve_facts(self, lifecycle, services):
         """画像优先于手写区：一份长笔记不许把自动区挤成「暂无记录」。"""
-        from nanobot.memory.lifecycle import save_user_note
+        from threadkeep.memory.lifecycle import save_user_note
 
         with services.database.connect() as conn:
             save_user_note(
@@ -280,7 +280,7 @@ class TestRefreshUserMd:
 
     def test_meta_observation_kept_out_of_core_view(self, services):
         """核心视图每轮进 prompt：AI 对配置文件的观察不该出现在里面。"""
-        from nanobot.memory.lifecycle import select_core_facts
+        from threadkeep.memory.lifecycle import select_core_facts
 
         _seed(
             services,
@@ -299,7 +299,7 @@ class TestRefreshUserMd:
 
 class TestLegacyMigration:
     def test_factory_template_not_migrated(self, lifecycle, services):
-        from nanobot.utils.helpers import load_bundled_template
+        from threadkeep.utils.helpers import load_bundled_template
 
         lifecycle.user_file_legacy.parent.mkdir(parents=True, exist_ok=True)
         lifecycle.user_file_legacy.write_text(
@@ -358,7 +358,7 @@ class TestLegacyMigration:
 
 class TestCompileLinkage:
     def test_compiled_profile_updated(self, lifecycle, services):
-        from nanobot.identity.compiler import runtime_dir
+        from threadkeep.identity.compiler import runtime_dir
 
         _seed(services, _mem("用户偏好简洁回复", MemoryType.PREFERENCE, predicate="偏好"))
         lifecycle.refresh_user_md_sync("test-ws")

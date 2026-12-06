@@ -5,11 +5,11 @@ from pathlib import Path
 
 import pytest
 
-from nanobot.bus.events import InboundMessage
-from nanobot.bus.outbound_events import RecoveryStateEvent, SessionUpdatedEvent
-from nanobot.bus.queue import MessageBus
-from nanobot.session.manager import Session, SessionManager
-from nanobot.session.recovery import (
+from threadkeep.bus.events import InboundMessage
+from threadkeep.bus.outbound_events import RecoveryStateEvent, SessionUpdatedEvent
+from threadkeep.bus.queue import MessageBus
+from threadkeep.session.manager import Session, SessionManager
+from threadkeep.session.recovery import (
     PENDING_FOLLOWUPS_KEY,
     PENDING_USER_TURN_KEY,
     RECOVERY_METADATA_KEY,
@@ -20,7 +20,7 @@ from nanobot.session.recovery import (
     pending_followups,
     record_pending_followup,
 )
-from nanobot.webui import session_list_index, transcript
+from threadkeep.webui import session_list_index, transcript
 
 
 def _persist(manager: SessionManager, session: Session) -> None:
@@ -59,7 +59,7 @@ async def test_stale_incomplete_transcript_waits_for_confirmation(tmp_path: Path
     session = sessions.get_or_create("websocket:chat")
     _persist(sessions, session)
     monkeypatch.setattr(
-        "nanobot.webui.transcript.has_unfinished_transcript_tail",
+        "threadkeep.webui.transcript.has_unfinished_transcript_tail",
         lambda _key: True,
     )
 
@@ -92,7 +92,7 @@ async def test_materialized_interruption_can_continue_from_saved_context(
     )
     _persist(sessions, session)
     monkeypatch.setattr(
-        "nanobot.webui.transcript.has_unfinished_transcript_tail",
+        "threadkeep.webui.transcript.has_unfinished_transcript_tail",
         lambda _key: True,
     )
 
@@ -186,7 +186,7 @@ async def test_scan_loads_only_sessions_that_need_webui_recovery(
 
     monkeypatch.setattr(restarted, "get_or_create", tracked_get_or_create)
     monkeypatch.setattr(
-        "nanobot.webui.transcript.has_unfinished_transcript_tail",
+        "threadkeep.webui.transcript.has_unfinished_transcript_tail",
         lambda _key: False,
     )
 

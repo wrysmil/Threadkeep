@@ -1,6 +1,6 @@
 """离线 HTML 报告渲染器（契约 §5 导出边界 + 附录 A.4 / A.5）。
 
-只覆盖 ``nanobot.evaluation.report_view.render_run_report`` 这一个纯函数：
+只覆盖 ``threadkeep.evaluation.report_view.render_run_report`` 这一个纯函数：
 不碰 HTTP 路由、不碰数据库。快照形状严格按附录 A.5 的键定义构造。
 """
 
@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from nanobot.evaluation.report_view import render_run_report
+from threadkeep.evaluation.report_view import render_run_report
 
 # --------------------------------------------------------------------------
 # 快照构造（局部 fixture，不污染共享 conftest）
@@ -616,7 +616,7 @@ def test_report_contains_no_hyperlink_or_resource_reference() -> None:
 def test_renderer_source_has_no_io_env_or_network_access() -> None:
     import inspect
 
-    from nanobot.evaluation import report_view
+    from threadkeep.evaluation import report_view
 
     source = inspect.getsource(report_view)
     for forbidden in (
@@ -629,8 +629,8 @@ def test_renderer_source_has_no_io_env_or_network_access() -> None:
         "sqlite3",
         "getenv",
         "os.environ",
-        "nanobot.evaluation.database",
-        "nanobot.evaluation.repository",
+        "threadkeep.evaluation.database",
+        "threadkeep.evaluation.repository",
     ):
         assert forbidden not in source
 

@@ -14,16 +14,16 @@ from typing import Any
 
 import pytest
 
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.models import Memory
-from nanobot.memory.repository import add_memory
-from nanobot.webui import memory_api
-from nanobot.webui.memory_routes import (
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.models import Memory
+from threadkeep.memory.repository import add_memory
+from threadkeep.webui import memory_api
+from threadkeep.webui.memory_routes import (
     MemorySettingsHandler,
     MemorySettingsOperations,
 )
-from nanobot.webui.memory_services import MemoryServices
-from nanobot.webui.settings_contracts import SettingsRequest, SettingsRouteResult
+from threadkeep.webui.memory_services import MemoryServices
+from threadkeep.webui.settings_contracts import SettingsRequest, SettingsRouteResult
 
 
 @pytest.fixture
@@ -144,7 +144,7 @@ def test_handle_memory_delete_via_query(handler, operations):
 
 
 def test_handle_memory_restore_clears_expiry(handler, operations, services):
-    from nanobot.memory.repository import get_memory
+    from threadkeep.memory.repository import get_memory
 
     mem_id = operations.create_memory(content="已归档的事实", type="fact")["memory"]["id"]
     with services.database.connect() as conn:

@@ -29,12 +29,12 @@ import { cn } from "@/lib/utils";
  * 身份配置页：布局与交互照抄 openakita 的 setup-center 身份视图
  * （左侧源文件清单 + 右侧工具栏/警告条/编辑器/状态栏）。
  *
- * 差异只在两处：文件清单按知序实际存在的身份文件渲染（见
- * `nanobot/identity/catalog.py`），高风险确认在前端本地完成——
- * 知序没有 openakita 那套 validate 端点。
+ * 差异只在两处：文件清单按Threadkeep实际存在的身份文件渲染（见
+ * `threadkeep/identity/catalog.py`），高风险确认在前端本地完成——
+ * Threadkeep没有 openakita 那套 validate 端点。
  */
 
-const BANNER_STORAGE_KEY = "zhixu.identity.banner-dismissed";
+const BANNER_STORAGE_KEY = "threadkeep.identity.banner-dismissed";
 
 /** 改动后直接影响每次对话的文件：保存前要二次确认。 */
 const HIGH_RISK_FILES = new Set(["SOUL.md", "AGENT.md", "AGENTS.md"]);

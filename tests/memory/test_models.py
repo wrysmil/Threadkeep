@@ -2,7 +2,7 @@
 
 import pytest
 
-from nanobot.memory.models import (
+from threadkeep.memory.models import (
     EpisodeOutcome,
     EpisodeSource,
     Memory,

@@ -5,14 +5,14 @@ import json
 
 import pytest
 
-from nanobot.agent.tools.context import RequestContext, ToolContext, request_context
-from nanobot.agent.tools.project_documents import (
+from threadkeep.agent.tools.context import RequestContext, ToolContext, request_context
+from threadkeep.agent.tools.project_documents import (
     DocumentCreateTool,
     DocumentManageTool,
     DocumentSearchTool,
     ProjectDocumentTurnState,
 )
-from nanobot.agent.tools.registry import ToolRegistry
+from threadkeep.agent.tools.registry import ToolRegistry
 
 
 class FakeError(ValueError):

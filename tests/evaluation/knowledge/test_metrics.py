@@ -15,7 +15,7 @@ import math
 
 import pytest
 
-from nanobot.evaluation.knowledge.metrics import (
+from threadkeep.evaluation.knowledge.metrics import (
     METRIC_IDS,
     METRIC_SPECS,
     UNSCORED_RATE,

@@ -9,7 +9,7 @@ const api = vi.hoisted(() => ({ listMemories: vi.fn(), fetchMemory: vi.fn(), del
 vi.mock("@/lib/api", async (original) => ({ ...await original<typeof import("@/lib/api")>(), ...api }));
 vi.mock("@/providers/ClientProvider", () => ({ useClient: () => ({ token: "token", client: {} }) }));
 
-const workspace = { id: "ws-zhixu", name: "Zhixu", path: "D:/projects/Zhixu" };
+const workspace = { id: "ws-threadkeep", name: "Threadkeep", path: "D:/projects/Threadkeep" };
 const memory: MemoryPayload = {
   id: "m1", content: "文件修改前先说明改动边界", type: "rule", priority: "long_term", source: "extraction",
   importance_score: 0.8, access_count: 3, tags: ["协作"], subject: "用户", predicate: "偏好", confidence: 0.9,
@@ -42,13 +42,13 @@ describe("记忆页面信息与筛选", () => {
     expect(await screen.findByLabelText("搜索语义记忆")).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
     expect(container.querySelector(".assistant-page-header")).toBeNull();
-    expect(container.querySelector("img[src='/illustrations/zhixu-toolbox.webp']")).toBeNull();
+    expect(container.querySelector("img[src='/illustrations/threadkeep-toolbox.webp']")).toBeNull();
   });
   it("常驻展示完整日期、来源、工作区、重要性与引用次数，并使用图标详情", async () => {
     render(<MemoryListView />);
     expect(await screen.findByText(memory.content)).toBeInTheDocument();
     expect(screen.getByText("2026-10-27 09:05")).toBeInTheDocument();
-    expect(screen.getAllByText("Zhixu").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Threadkeep").length).toBeGreaterThan(0);
     expect(screen.getByText("重要性 高 · 80%")).toHaveClass("text-amber-800");
     expect(screen.getByText("已引用 3 次")).toBeInTheDocument();
     const row = screen.getByText(memory.content).closest("li")!;
@@ -86,7 +86,7 @@ describe("记忆页面信息与筛选", () => {
     await screen.findByText(memory.content);
     fireEvent.click(screen.getByRole("button", { name: /手动触发/ }));
     fireEvent.click(screen.getByRole("combobox", { name: "工作区" }));
-    fireEvent.click(screen.getByRole("option", { name: /Zhixu/ }));
+    fireEvent.click(screen.getByRole("option", { name: /Threadkeep/ }));
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "边界" } });
     await waitFor(() => expect(api.listMemories).toHaveBeenLastCalledWith("token", expect.objectContaining({ origin: "manual", workspace: workspace.id, q: "边界" })));
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "" } });

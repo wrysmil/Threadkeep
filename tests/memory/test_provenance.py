@@ -4,16 +4,16 @@ from pathlib import Path
 
 import pytest
 
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.extractor import FilteredExtractionResult, LLMEpisodeItem, LLMMemoryItem
-from nanobot.memory.models import Episode
-from nanobot.memory.repository import (
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.extractor import FilteredExtractionResult, LLMEpisodeItem, LLMMemoryItem
+from threadkeep.memory.models import Episode
+from threadkeep.memory.repository import (
     add_episode,
     get_episode,
     list_memories,
     list_memories_by_session,
 )
-from nanobot.session.manager import Session
+from threadkeep.session.manager import Session
 from tests.memory.test_extractor import _FakeProvider, _make_extractor
 
 
@@ -54,7 +54,7 @@ def test_schema_upgrades_old_episode_table_idempotently(db: MemoryDatabase):
 
 
 def test_workspace_id_uses_normalized_path_without_touching_filesystem():
-    from nanobot.memory.provenance import workspace_from_path
+    from threadkeep.memory.provenance import workspace_from_path
 
     first = workspace_from_path("C:/Work/Project/")
     same = workspace_from_path("c:/work/project")
@@ -69,7 +69,7 @@ def test_workspace_id_uses_normalized_path_without_touching_filesystem():
     ("source", "expected"), [("idle", "automatic"), ("manual", "manual"), ("future", "unknown")]
 )
 def test_extraction_provenance_does_not_infer_unknown_triggers(source: str, expected: str):
-    from nanobot.memory.provenance import extraction_provenance
+    from threadkeep.memory.provenance import extraction_provenance
 
     result = extraction_provenance(Session(key="s"), source)
     assert result["trigger_mode"] == expected
@@ -106,7 +106,7 @@ def test_cross_workspace_persist_does_not_merge_profiles(db: MemoryDatabase):
     旧契约是「跨项目合并成一行并累积项目快照」；工作区隔离后该行为被推翻
     （plan §6 R6）：归属不同的记忆互不污染。
     """
-    from nanobot.memory.provenance import memory_workspace_id
+    from threadkeep.memory.provenance import memory_workspace_id
 
     extractor = _make_extractor(db, _FakeProvider())
     session = Session(key="websocket:s", metadata={"workspace_scope": {"project_path": r"C:\Work\A"}})

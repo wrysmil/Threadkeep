@@ -3,11 +3,11 @@ from __future__ import annotations
 import pytest
 from pydantic import ValidationError
 
-from nanobot.evaluation.knowledge.models import (
+from threadkeep.evaluation.knowledge.models import (
     ALLOWED_RETRIEVAL_FIELDS,
     KnowledgeRetrievalConfig,
 )
-from nanobot.evaluation.knowledge.runner import _retriever_settings
+from threadkeep.evaluation.knowledge.runner import _retriever_settings
 
 
 def test_graph_fields_are_whitelisted():

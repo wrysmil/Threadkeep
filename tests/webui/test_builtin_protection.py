@@ -9,7 +9,7 @@
    ``builtin resource is protected: <asset_kind>/<logical_id>``（契约 §4）。
    普通用户资源的既有语义（删除 / 覆盖 / 归档）不受影响。
 
-数据源一律取 ``nanobot.writing.builtin``：本文件不复制第二份内置名单。
+数据源一律取 ``threadkeep.writing.builtin``：本文件不复制第二份内置名单。
 """
 
 from __future__ import annotations
@@ -20,28 +20,28 @@ from typing import Any
 
 import pytest
 
-from nanobot.agents.models import AgentProfile
-from nanobot.agents.store import (
+from threadkeep.agents.models import AgentProfile
+from threadkeep.agents.store import (
     AgentStore,
     AgentStoreError,
     protected_write_message,
 )
-from nanobot.teams.database import TeamDatabase
-from nanobot.teams.models import (
+from threadkeep.teams.database import TeamDatabase
+from threadkeep.teams.models import (
     SERVER_OWNED_DEFINITION_FIELDS,
     TeamDefinition,
     TeamLimits,
     TeamMember,
 )
-from nanobot.teams.repository import TeamRepository
-from nanobot.teams.service import ProfileRecord, TeamService
-from nanobot.webui import agents_api, skills_api, teams_api
-from nanobot.webui.gateway_services import build_team_stack
-from nanobot.webui.mcp_presets_api import custom_mcp_action, mcp_presets_action
-from nanobot.webui.skills_api import SkillManagementError
-from nanobot.webui.skills_marketplace import SkillsMarketplaceError, install_marketplace_skill
-from nanobot.webui.teams_routes import TeamSettingsHandler, translate
-from nanobot.writing.builtin import (
+from threadkeep.teams.repository import TeamRepository
+from threadkeep.teams.service import ProfileRecord, TeamService
+from threadkeep.webui import agents_api, skills_api, teams_api
+from threadkeep.webui.gateway_services import build_team_stack
+from threadkeep.webui.mcp_presets_api import custom_mcp_action, mcp_presets_action
+from threadkeep.webui.skills_api import SkillManagementError
+from threadkeep.webui.skills_marketplace import SkillsMarketplaceError, install_marketplace_skill
+from threadkeep.webui.teams_routes import TeamSettingsHandler, translate
+from threadkeep.writing.builtin import (
     BUILTIN_RESOURCE_PROTECTED,
     ORIGIN_BUILTIN,
     OWNER_MODULE,
@@ -51,7 +51,7 @@ from nanobot.writing.builtin import (
     BuiltinAssetRegistry,
     BuiltinResourceProtected,
 )
-from nanobot.writing.database import WritingDatabase
+from threadkeep.writing.database import WritingDatabase
 
 _AGENT_LOGICAL_IDS = tuple(
     asset.logical_id for asset in WRITING_BUILTIN_ASSETS if asset.kind == "agent"
@@ -220,7 +220,7 @@ def _builtin_team_definition(team_id: str = WRITING_TEAM_LOGICAL_ID) -> TeamDefi
 
 
 def _team_service(tmp_path: Path) -> TeamService:
-    """接上真实内置注册表（``nanobot.writing.builtin`` 是唯一真相源）。"""
+    """接上真实内置注册表（``threadkeep.writing.builtin`` 是唯一真相源）。"""
     db = TeamDatabase(tmp_path / "team-ws")
     db.init_schema()
     writing_db = WritingDatabase(tmp_path)
@@ -457,7 +457,7 @@ async def test_skill_same_name_install_does_not_shadow_builtin(
     logical_id = _SKILL_LOGICAL_IDS[0]
     # 守卫若晚于子进程启动，这个替身会直接把用例打红——顺序也被钉住了。
     monkeypatch.setattr(
-        "nanobot.webui.skills_marketplace.asyncio.create_subprocess_exec",
+        "threadkeep.webui.skills_marketplace.asyncio.create_subprocess_exec",
         pytest.fail,
     )
 
@@ -524,8 +524,8 @@ def test_mcp_import_and_enable_derived_from_registry(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """守卫集合必须从 ``nanobot.writing.builtin`` 派生，而不是另写一份硬编码名单。"""
-    from nanobot.webui import mcp_presets_api
+    """守卫集合必须从 ``threadkeep.writing.builtin`` 派生，而不是另写一份硬编码名单。"""
+    from threadkeep.webui import mcp_presets_api
 
     assert hasattr(mcp_presets_api, "_builtin_mcp_logical_ids")
     assert set(mcp_presets_api._builtin_mcp_logical_ids()) == set(_MCP_LOGICAL_IDS)
@@ -533,7 +533,7 @@ def test_mcp_import_and_enable_derived_from_registry(
     # 注入一个假的内置 MCP 条目：remove / import / enable 三处守卫必须同时生效。
     # 清单是唯一真相源（``BuiltinAssetRegistry.get_asset`` 查的也是这张表），
     # 因此registry 与 ``_builtin_mcp_logical_ids()`` 会同时看到它。
-    from nanobot.writing import builtin as writing_builtin
+    from threadkeep.writing import builtin as writing_builtin
 
     fake = writing_builtin.BuiltinAsset("mcp", "writing-fake", "假内置 MCP")
     monkeypatch.setattr(
@@ -547,7 +547,7 @@ def test_mcp_import_and_enable_derived_from_registry(
         json.dumps({"agents": {"defaults": {"workspace": str(tmp_path / "workspace")}}}),
         encoding="utf-8",
     )
-    monkeypatch.setattr("nanobot.config.loader._current_config_path", config_path)
+    monkeypatch.setattr("threadkeep.config.loader._current_config_path", config_path)
 
     query: dict[str, list[str]] = {"name": ["writing-fake"]}
     for action in ("remove", "enable"):
@@ -638,7 +638,7 @@ def test_user_assets_unaffected(tmp_path: Path, monkeypatch: pytest.MonkeyPatch)
         json.dumps({"agents": {"defaults": {"workspace": str(tmp_path / "workspace")}}}),
         encoding="utf-8",
     )
-    monkeypatch.setattr("nanobot.config.loader._current_config_path", config_path)
+    monkeypatch.setattr("threadkeep.config.loader._current_config_path", config_path)
     custom_mcp_action(
         "custom",
         {"name": ["my-server"], "type": ["stdio"], "command": ["echo"]},
@@ -733,7 +733,7 @@ def test_protected_code_is_uniform(tmp_path: Path, monkeypatch: pytest.MonkeyPat
 
 def test_handler_translates_builtin_protection_to_409() -> None:
     """handler 的失败信封必须带 409 与业务码前缀（契约 §4）。"""
-    from nanobot.writing.builtin import BuiltinResourceProtected
+    from threadkeep.writing.builtin import BuiltinResourceProtected
 
     handler = TeamSettingsHandler.__new__(TeamSettingsHandler)
     assert handler is not None

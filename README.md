@@ -1,7 +1,7 @@
 <div align="center">
-  <img src="./webui/public/brand/zhixu_logo.png" alt="知序 Logo" width="88">
+  <img src="./webui/public/brand/threadkeep_logo.png" alt="Threadkeep Logo" width="88">
 
-  <h1>知序 Zhixu</h1>
+  <h1>Threadkeep</h1>
 
   <p><strong>有记忆、能执行的个人 AI 工作台</strong></p>
 
@@ -12,27 +12,27 @@
     <a href="#记忆如何帮助工作接续">记忆系统</a> ·
     <a href="#在创作空间里写文章">创作空间</a> ·
     <a href="#开发与扩展">开发与扩展</a> ·
-    <a href="https://github.com/wrysmil/Zhixu/issues">反馈问题</a>
+    <a href="https://github.com/wrysmil/Threadkeep/issues">反馈问题</a>
   </p>
 </div>
 
 ---
 
-知序是一个开源、自托管的个人 AI Agent 项目。你可以让它阅读项目、检索资料、处理文件、执行命令，也可以在创作空间里与写作团队一起整理素材、搭提纲、修改文章。
+Threadkeep是一个开源、自托管的个人 AI Agent 项目。你可以让它阅读项目、检索资料、处理文件、执行命令，也可以在创作空间里与写作团队一起整理素材、搭提纲、修改文章。
 
 项目围绕三个问题持续开发：**怎样记住有用的背景，怎样把任务做到文件里，怎样让人看得见并参与执行过程。** WebUI 是主要工作入口，同时提供桌面客户端、终端和聊天渠道接入。
 
-![知序首页：项目、话题与任务输入入口](./images/readme/zhixu-home.jpg)
+![Threadkeep首页：项目、话题与任务输入入口](./images/readme/threadkeep-home.jpg)
 
-<p align="center"><sub>从一个问题、一份资料或一个项目开始。本文截图取自知序的界面预览模式，展示示例内容，不代表真实模型执行结果。</sub></p>
+<p align="center"><sub>从一个问题、一份资料或一个项目开始。本文截图取自Threadkeep的界面预览模式，展示示例内容，不代表真实模型执行结果。</sub></p>
 
 > **当前使用说明**
 >
-> 本页面向 `feature/desktop-app` 分支的源码版本。界面品牌已改为「知序」，Python 包目录、命令 `nanobot` 和默认数据目录 `~/.nanobot` 仍沿用旧名，下文命令与当前代码保持一致。
+> 本页面向 `feature/desktop-app` 分支的源码版本。界面品牌已改为「Threadkeep」，Python 包目录、命令 `threadkeep` 和默认数据目录 `~/.threadkeep` 仍沿用旧名，下文命令与当前代码保持一致。
 >
-> 请按下面的源码方式安装知序。`pip install nanobot-ai` 安装的是上游发布包，不能用来获得本仓库的改动。
+> 请按下面的源码方式安装Threadkeep。`pip install nanobot-ai` 安装的是上游发布包，不能用来获得本仓库的改动。
 
-## 可以用知序做什么
+## 可以用Threadkeep做什么
 
 | 场景 | 当前提供的能力 |
 | --- | --- |
@@ -43,7 +43,7 @@
 | 安排重复工作 | 使用定时任务与自动化执行周期性工作，通过网关持续运行 |
 | 接入自己的模型和工具 | 配置模型服务与模型预设，使用 Skills、MCP、Python SDK 或 OpenAI 兼容 API 扩展 |
 
-涉及外部模型、搜索、图片生成或聊天平台的能力，需要配置对应服务；知序本身不提供模型账号。
+涉及外部模型、搜索、图片生成或聊天平台的能力，需要配置对应服务；Threadkeep本身不提供模型账号。
 
 可以从这些具体任务开始：
 
@@ -57,7 +57,7 @@
 
 ## 记忆如何帮助工作接续
 
-项目开发、资料整理和写作往往会跨很多次对话。知序把当前进度、长期知识和历史经历分开保存，减少重复交代背景的成本。
+项目开发、资料整理和写作往往会跨很多次对话。Threadkeep把当前进度、长期知识和历史经历分开保存，减少重复交代背景的成本。
 
 | 记忆层 | 关注什么 | 例子 |
 | --- | --- | --- |
@@ -84,7 +84,7 @@ flowchart LR
 
 **首次使用时，请在「记忆」页面开启记忆开关。** 当前配置默认关闭；提取与检索效果取决于对话内容、模型能力和配置，自动提取也会产生额外模型调用。检索默认使用全文搜索，可按需配置向量检索。
 
-项目同时保留会话历史与 Dream 记忆整理能力。现有 [记忆指南](./docs/memory.md) 主要介绍历史归档、长期知识文件和 Dream；本仓库的三层记忆实现位于 [`nanobot/memory/`](./nanobot/memory/)。
+项目同时保留会话历史与 Dream 记忆整理能力。现有 [记忆指南](./docs/memory.md) 主要介绍历史归档、长期知识文件和 Dream；本仓库的三层记忆实现位于 [`threadkeep/memory/`](./threadkeep/memory/)。
 
 ## 围绕项目开展工作
 
@@ -95,7 +95,7 @@ flowchart LR
 - **终端与工作区**：在同一个界面中处理命令、文件和对话，减少窗口切换。
 - **模型与团队**：为会话选择模型预设，需要分工时使用 Agent 团队。
 
-例如，可以先让知序阅读一个项目并定位问题，再沿着同一会话继续修改文件、检查结果。相关背景可由记忆系统辅助保留，文件和会话也会成为后续工作的依据。
+例如，可以先让Threadkeep阅读一个项目并定位问题，再沿着同一会话继续修改文件、检查结果。相关背景可由记忆系统辅助保留，文件和会话也会成为后续工作的依据。
 
 ## 在创作空间里写文章
 
@@ -105,14 +105,14 @@ flowchart LR
 
 编辑器提供 Markdown 编辑、预览和分屏，文章支持保存、恢复草稿、查看 AI 改动并撤销，以及导出 Markdown。模型与团队的实际写作质量仍需要你审阅，文章的最终取舍由你决定。
 
-![知序文章编辑器：Markdown 正文与渲染预览并排显示](./images/readme/zhixu-editor.jpg)
+![Threadkeep文章编辑器：Markdown 正文与渲染预览并排显示](./images/readme/threadkeep-editor.jpg)
 
 <p align="center"><sub>文章编辑示例：左侧写正文，右侧看排版；素材和提纲按需展开。预览模式不连接写作团队，图中未展示团队对话与实际改稿结果。</sub></p>
 
 <details>
 <summary>展开查看创作首页：从提纲模板起稿，或继续已有文章</summary>
 
-![知序创作首页：新建文章、提纲模板与文章列表](./images/readme/zhixu-creative.jpg)
+![Threadkeep创作首页：新建文章、提纲模板与文章列表](./images/readme/threadkeep-creative.jpg)
 
 创作首页把新建草稿、提纲模板和已有文章放在一起。截图中的文章与状态均为示例数据。
 
@@ -125,8 +125,8 @@ flowchart LR
 需要 **Python 3.11 或更新版本、Git，以及 Node.js 20+ / npm**。WebUI 也支持使用 Bun 安装依赖和构建；原生终端 TUI 的源码运行需要 Bun。
 
 ```bash
-git clone --branch feature/desktop-app --single-branch https://github.com/wrysmil/Zhixu.git
-cd Zhixu
+git clone --branch feature/desktop-app --single-branch https://github.com/wrysmil/Threadkeep.git
+cd Threadkeep
 python -m venv .venv
 ```
 
@@ -155,14 +155,14 @@ npm --prefix webui run build
 ### 2. 启动 WebUI，配置模型
 
 ```bash
-nanobot webui
+threadkeep webui
 ```
 
 启动器会准备本地 WebUI 配置、启动网关并打开浏览器。默认地址为 `http://127.0.0.1:8765`，端口以本机配置为准。
 
 进入 **设置 → 模型**，添加模型服务、凭据和模型预设，再发送一条消息确认连接成功。需要记忆时，进入 **记忆** 页面开启开关；需要处理项目时，在界面中选择项目目录。
 
-正常通过启动器打开时会自动认证。如果手动打开地址后出现 Password / Connect 页面，密码来自 `~/.nanobot/config.json` 中的 `channels.websocket.tokenIssueSecret`，为空时回退到 `channels.websocket.token`。
+正常通过启动器打开时会自动认证。如果手动打开地址后出现 Password / Connect 页面，密码来自 `~/.threadkeep/config.json` 中的 `channels.websocket.tokenIssueSecret`，为空时回退到 `channels.websocket.token`。
 
 ### 3. 选择其他入口（可选）
 
@@ -182,31 +182,31 @@ npm --prefix desktop start
 配置模型后，可以使用经典交互模式，或发送一条消息：
 
 ```bash
-nanobot agent --classic
-nanobot agent -m "介绍一下你能帮我做什么"
+threadkeep agent --classic
+threadkeep agent -m "介绍一下你能帮我做什么"
 ```
 
-安装 Bun 后，`nanobot` 可启动当前源码的原生终端 TUI。
+安装 Bun 后，`threadkeep` 可启动当前源码的原生终端 TUI。
 
 **后台与聊天渠道**
 
 ```bash
-nanobot gateway --background
+threadkeep gateway --background
 ```
 
 网关用于持续运行聊天渠道与自动化。飞书、Telegram、Discord、Slack、微信等渠道需要各自配置，见 [渠道指南](./docs/chat-apps.md)。后台运行和服务器部署见 [部署指南](./docs/deployment.md)。
 
 ## 数据与模型
 
-会话、记忆、文章和配置由你运行的实例持久保存，默认配置文件为 `~/.nanobot/config.json`。在 WebUI 中选择项目目录，会改变该会话的项目上下文与工具工作目录；它与 Agent 的数据工作区是不同概念。
+会话、记忆、文章和配置由你运行的实例持久保存，默认配置文件为 `~/.threadkeep/config.json`。在 WebUI 中选择项目目录，会改变该会话的项目上下文与工具工作目录；它与 Agent 的数据工作区是不同概念。
 
-模型可以连接托管服务、OpenAI 兼容接口或本地模型服务。**自托管指知序运行在你自己的环境中；模型请求发往哪里，由你配置的服务决定。** 配置云端模型时，相关上下文会发送给该服务。
+模型可以连接托管服务、OpenAI 兼容接口或本地模型服务。**自托管指Threadkeep运行在你自己的环境中；模型请求发往哪里，由你配置的服务决定。** 配置云端模型时，相关上下文会发送给该服务。
 
 模型接入见 [模型配置](./docs/providers.md) 和 [Provider 配置示例](./docs/provider-cookbook.md)。自定义数据目录、多实例和完整配置见 [多实例指南](./docs/multiple-instances.md) 与 [配置参考](./docs/configuration.md)。
 
 ## 开发与扩展
 
-知序采用 **Python + asyncio** 实现 Agent 运行时，**React + TypeScript** 实现 WebUI，桌面端使用 **Electron**。
+Threadkeep采用 **Python + asyncio** 实现 Agent 运行时，**React + TypeScript** 实现 WebUI，桌面端使用 **Electron**。
 
 ```mermaid
 flowchart TB
@@ -225,36 +225,36 @@ flowchart TB
 
 | 目录 | 内容 |
 | --- | --- |
-| `nanobot/agent/` | Agent 循环、上下文、工具与生命周期钩子 |
-| `nanobot/memory/` | 记忆提取、存储、检索与生命周期管理 |
-| `nanobot/writing/` | 文章存储、写作会话与文章工具 |
-| `nanobot/teams/` | Agent 团队与任务调度 |
-| `nanobot/providers/`、`nanobot/channels/` | 模型服务与聊天渠道 |
-| `nanobot/webui/` | WebUI 后端接口与服务 |
+| `threadkeep/agent/` | Agent 循环、上下文、工具与生命周期钩子 |
+| `threadkeep/memory/` | 记忆提取、存储、检索与生命周期管理 |
+| `threadkeep/writing/` | 文章存储、写作会话与文章工具 |
+| `threadkeep/teams/` | Agent 团队与任务调度 |
+| `threadkeep/providers/`、`threadkeep/channels/` | 模型服务与聊天渠道 |
+| `threadkeep/webui/` | WebUI 后端接口与服务 |
 | `webui/`、`desktop/`、`tui/` | 浏览器、桌面和终端客户端 |
 
 开发 WebUI 时，可在已安装前端依赖的环境中运行：
 
 ```bash
-nanobot webui --dev
+threadkeep webui --dev
 ```
 
 更多入口：
 
 - [架构说明](./docs/architecture.md) · [开发指南](./docs/development.md)
-- [Skills](./nanobot/skills/) · [MCP 配置](./docs/guides/configure-mcp-tools.md)
+- [Skills](./threadkeep/skills/) · [MCP 配置](./docs/guides/configure-mcp-tools.md)
 - [Python SDK](./docs/python-sdk.md) · [OpenAI 兼容 API](./docs/openai-api.md)
 - [自动化](./docs/automations.md) · [问题排查](./docs/troubleshooting.md)
 - [文档索引](./docs/README.md)
 
-部分详细指南仍保留上游的安装、发布和社区说明。安装知序请以本页的仓库地址、分支和步骤为准；功能配置请结合当前源码核对。
+部分详细指南仍保留上游的安装、发布和社区说明。安装Threadkeep请以本页的仓库地址、分支和步骤为准；功能配置请结合当前源码核对。
 
 ## 参与项目
 
-欢迎通过 [Issue](https://github.com/wrysmil/Zhixu/issues) 反馈问题、讨论需求，或提交 [Pull Request](https://github.com/wrysmil/Zhixu/pulls)。报告问题时，请附上操作系统、分支或提交版本、复现步骤与必要日志；请隐去日志中的密钥。
+欢迎通过 [Issue](https://github.com/wrysmil/Threadkeep/issues) 反馈问题、讨论需求，或提交 [Pull Request](https://github.com/wrysmil/Threadkeep/pulls)。报告问题时，请附上操作系统、分支或提交版本、复现步骤与必要日志；请隐去日志中的密钥。
 
 ## 来源与许可
 
-知序基于 [HKUDS/nanobot](https://github.com/HKUDS/nanobot) 继续开发，在其 Agent 运行时基础上扩展记忆系统、项目工作台与创作空间。感谢上游作者与贡献者提供的基础工作。
+Threadkeep基于 [HKUDS/nanobot](https://github.com/HKUDS/nanobot) 继续开发，在其 Agent 运行时基础上扩展记忆系统、项目工作台与创作空间。感谢上游作者与贡献者提供的基础工作。
 
 本项目遵循 [MIT License](./LICENSE)，保留原始版权与许可声明。第三方组件说明见 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)。

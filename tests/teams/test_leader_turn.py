@@ -12,14 +12,14 @@ from typing import Any
 
 import pytest
 
-from nanobot.agent.subagent import SubagentExecutionResult
-from nanobot.agents.runtime import ResolvedAgent
-from nanobot.teams.binding import SESSION_TEAM_BINDING_KEY, TeamBinding
-from nanobot.teams.execution import TeamExecutionRequest
-from nanobot.teams.repository import TeamRepository
-from nanobot.teams.scheduler import TeamScheduler
-from nanobot.teams.service import TeamProfileUnavailable
-from nanobot.teams.turn import TeamLeaderTurns, bind_team_turns, build_team_turns
+from threadkeep.agent.subagent import SubagentExecutionResult
+from threadkeep.agents.runtime import ResolvedAgent
+from threadkeep.teams.binding import SESSION_TEAM_BINDING_KEY, TeamBinding
+from threadkeep.teams.execution import TeamExecutionRequest
+from threadkeep.teams.repository import TeamRepository
+from threadkeep.teams.scheduler import TeamScheduler
+from threadkeep.teams.service import TeamProfileUnavailable
+from threadkeep.teams.turn import TeamLeaderTurns, bind_team_turns, build_team_turns
 
 BINDING = TeamBinding(team_id="content-team", team_revision=1, team_name="内容团队")
 TOOL_NAMES = ("read_file", "write_file", "exec", "spawn")

@@ -8,9 +8,9 @@ from typing import Any
 
 import pytest
 
-from nanobot.webui.inbound_commands import WebUICommandRouter, normalize_agent_selection
-from nanobot.webui.session_projection import WebUISessionProjection
-from nanobot.webui.workspaces import WebUIWorkspaceController
+from threadkeep.webui.inbound_commands import WebUICommandRouter, normalize_agent_selection
+from threadkeep.webui.session_projection import WebUISessionProjection
+from threadkeep.webui.workspaces import WebUIWorkspaceController
 
 
 class _Transport:

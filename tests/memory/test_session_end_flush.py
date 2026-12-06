@@ -21,23 +21,23 @@ import pytest
 import pytest_asyncio
 from aiohttp import web
 
-from nanobot.api.endpoints.sessions import (
+from threadkeep.api.endpoints.sessions import (
     SESSION_END_CONSUMER_KEY,
     SESSION_END_FLUSH_TASKS_KEY,
     handle_session_end,
 )
-from nanobot.api.server import create_app
-from nanobot.bus.queue import MessageBus
-from nanobot.memory.database import MemoryDatabase, get_extraction_batch
-from nanobot.memory.extractor import MemoryExtractor
-from nanobot.memory.provenance import memory_workspace_id
-from nanobot.memory.repository import get_extraction_seq, list_memories
-from nanobot.memory.session_end_event import (
+from threadkeep.api.server import create_app
+from threadkeep.bus.queue import MessageBus
+from threadkeep.memory.database import MemoryDatabase, get_extraction_batch
+from threadkeep.memory.extractor import MemoryExtractor
+from threadkeep.memory.provenance import memory_workspace_id
+from threadkeep.memory.repository import get_extraction_seq, list_memories
+from threadkeep.memory.session_end_event import (
     SessionEndEvent,
     SessionEndFlushConsumer,
     SessionEndReason,
 )
-from nanobot.session.manager import Session
+from threadkeep.session.manager import Session
 
 try:
     from aiohttp.test_utils import TestClient, TestServer

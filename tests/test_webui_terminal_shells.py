@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import pytest
 from websockets.datastructures import Headers
 
-from nanobot.webui.ws_http import GatewayHTTPHandler
+from threadkeep.webui.ws_http import GatewayHTTPHandler
 
 
 def _handler(allowed: bool) -> GatewayHTTPHandler:
@@ -35,12 +35,12 @@ async def test_shells_route_lists_whitelisted_installed_shells(
     白名单按平台切换，所以这里显式钉住 ``_IS_WINDOWS``，让两个分支在任意
     操作系统上都被覆盖，而不是只测到当前平台那一个。
     """
-    monkeypatch.setattr("nanobot.webui.pty_terminal._IS_WINDOWS", is_windows)
+    monkeypatch.setattr("threadkeep.webui.pty_terminal._IS_WINDOWS", is_windows)
     monkeypatch.setattr(
-        "nanobot.webui.pty_terminal.shutil.which",
+        "threadkeep.webui.pty_terminal.shutil.which",
         lambda name: f"/bin/{name}" if name == expected_id else None,
     )
-    monkeypatch.setattr("nanobot.webui.pty_terminal.os.environ.get", lambda key, **k: None)
+    monkeypatch.setattr("threadkeep.webui.pty_terminal.os.environ.get", lambda key, **k: None)
     handler = _handler(True)
 
     response = await handler._dispatch_misc_routes(

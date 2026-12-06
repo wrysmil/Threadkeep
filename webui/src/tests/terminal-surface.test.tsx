@@ -6,8 +6,8 @@ import {
   TerminalSurface,
   type TerminalEmulator,
 } from "@/components/workbench/TerminalSurface";
-import { getTerminalStore } from "@/hooks/useZhixuStream";
-import { ZhixuClient } from "@/lib/zhixu-client";
+import { getTerminalStore } from "@/hooks/useThreadkeepStream";
+import { ThreadkeepClient } from "@/lib/threadkeep-client";
 import type { TerminalEvent } from "@/lib/types";
 import { ClientProvider } from "@/providers/ClientProvider";
 
@@ -154,7 +154,7 @@ describe("TerminalSurface appearance", () => {
     const written = [...emulator.writes];
     const fitted = emulator.fit.mock.calls.length;
 
-    act(() => window.dispatchEvent(new Event("zhixu-webui.appearance-applied")));
+    act(() => window.dispatchEvent(new Event("threadkeep-webui.appearance-applied")));
     expect(emulator.updateAppearance).toHaveBeenCalledTimes(2);
     expect(emulator.fit.mock.calls.length).toBe(fitted + 1);
     expect(instances).toHaveLength(1);
@@ -163,7 +163,7 @@ describe("TerminalSurface appearance", () => {
     expect(client.terminalKill).not.toHaveBeenCalled();
 
     unmount();
-    window.dispatchEvent(new Event("zhixu-webui.appearance-applied"));
+    window.dispatchEvent(new Event("threadkeep-webui.appearance-applied"));
     expect(emulator.updateAppearance).toHaveBeenCalledTimes(2);
   });
 });
@@ -188,7 +188,7 @@ function setup(options: { terminalId?: string; sessionKey?: string | null } = {}
     );
   let utils = renderSurface();
   const latest = (): RecordedTerminal | undefined => instances.at(-1);
-  const store = () => getTerminalStore(client as unknown as ZhixuClient);
+  const store = () => getTerminalStore(client as unknown as ThreadkeepClient);
   return {
     client,
     instances,
@@ -437,7 +437,7 @@ describe("TerminalSurface toolbar and replay", () => {
 });
 
 /**
- * Transport-layer checks on the real ZhixuClient with a scripted socket
+ * Transport-layer checks on the real ThreadkeepClient with a scripted socket
  * (migrated from terminal-section.test.tsx + contract v2 shell/resize frames):
  * the outbound frames match contract v2 §4.2 and the inbound events
  * (plus terminal-scoped error frames) reach ``onTerminalEvent`` subscribers.
@@ -483,13 +483,13 @@ class FakeSocket {
   }
 }
 
-describe("ZhixuClient terminal channel", () => {
-  let client: ZhixuClient;
+describe("ThreadkeepClient terminal channel", () => {
+  let client: ThreadkeepClient;
   let socket: FakeSocket;
 
   beforeEach(() => {
     FakeSocket.instances = [];
-    client = new ZhixuClient({
+    client = new ThreadkeepClient({
       url: "ws://test",
       reconnect: false,
       socketFactory: () => new FakeSocket() as unknown as WebSocket,

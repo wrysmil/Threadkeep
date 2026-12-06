@@ -8,8 +8,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from nanobot.session import labels as labels_module
-from nanobot.session.labels import SESSION_LABEL_MAX_CHARS, session_label
+from threadkeep.session import labels as labels_module
+from threadkeep.session.labels import SESSION_LABEL_MAX_CHARS, session_label
 
 
 class TestTitlePriority:

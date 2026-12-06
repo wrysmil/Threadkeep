@@ -1,4 +1,4 @@
-export const SESSION_DRAG_TYPE = "application/x-zhixu-session-key";
+export const SESSION_DRAG_TYPE = "application/x-threadkeep-session-key";
 
 let activeSessionKey: string | null = null;
 

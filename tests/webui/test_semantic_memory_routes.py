@@ -2,9 +2,9 @@ from __future__ import annotations
 
 from typing import Any
 
-from nanobot.webui.gateway_services import build_memory_operations
-from nanobot.webui.memory_routes import MemorySettingsHandler, MemorySettingsOperations
-from nanobot.webui.settings_contracts import SettingsRequest
+from threadkeep.webui.gateway_services import build_memory_operations
+from threadkeep.webui.memory_routes import MemorySettingsHandler, MemorySettingsOperations
+from threadkeep.webui.settings_contracts import SettingsRequest
 
 
 def _ops(**overrides: Any) -> MemorySettingsOperations:

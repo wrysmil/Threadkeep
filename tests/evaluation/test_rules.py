@@ -4,7 +4,7 @@
 §4（``AssertionResult.passed`` 三态）与 §6.1（AttemptEvidence 消费侧字段与读取入口）。
 
 **并行隔离说明**：``FakeAttemptEvidence`` 只是契约 §6.1 的结构化替身，字段名、读取入口与
-``resolve_ref`` 语义逐字照抄该节；真实的 ``nanobot/evaluation/evidence.py`` 由 WU-03 拥有，
+``resolve_ref`` 语义逐字照抄该节；真实的 ``threadkeep/evaluation/evidence.py`` 由 WU-03 拥有，
 本文件不 import 也不修改它。屏障时由 Leader 用真实证据跑集成检查。
 """
 
@@ -20,8 +20,8 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from nanobot.evaluation.graders.rules import evaluate_rules
-from nanobot.evaluation.schemas import AssertionResult, TraceEvent
+from threadkeep.evaluation.graders.rules import evaluate_rules
+from threadkeep.evaluation.schemas import AssertionResult, TraceEvent
 
 # --------------------------------------------------------------------- §6.1 替身
 

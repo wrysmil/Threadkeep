@@ -3,7 +3,7 @@
 契约依据：L4 契约 §2（`writing_builtin_assets` DDL）、§4（`BUILTIN_RESOURCE_PROTECTED`）、
 §7（内置资产清单与统一投影字段）；plan Task 3 冻结了 `BuiltinAssetRegistry` 的四方法签名。
 
-allocator 协议（plan 未冻结语义，本文件与 `nanobot/writing/builtin.py` 的 docstring 一致）：
+allocator 协议（plan 未冻结语义，本文件与 `threadkeep/writing/builtin.py` 的 docstring 一致）：
 ``allocator(candidate) -> str`` 以 candidate 为首选创建内置记录并返回其实物理 ID；
 candidate 被**用户对象**占住时返回空串表示拒绝占用。协调器收到空串即追加后缀重试。
 """
@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from nanobot.writing.builtin import (
+from threadkeep.writing.builtin import (
     BUILTIN_RESOURCE_PROTECTED,
     WRITING_BUILTIN_ASSETS,
     WRITING_BUILTIN_VERSION,
@@ -24,7 +24,7 @@ from nanobot.writing.builtin import (
     BuiltinAssetRegistry,
     BuiltinResourceProtected,
 )
-from nanobot.writing.database import SCHEMA_VERSION, WritingDatabase, compute_workspace_key
+from threadkeep.writing.database import SCHEMA_VERSION, WritingDatabase, compute_workspace_key
 
 _EXPECTED_AGENTS = (
     "writing-editor",
@@ -283,8 +283,8 @@ def test_builtin_team_member_roles_do_not_repeat_their_own_name() -> None:
     这条是真实渲染里抓到的：主管层把成员列给 Leader 看，重复前缀让名册一眼像是没配好。
     ``role`` 只写职责，身份由 ``profile.name`` 提供。
     """
-    from nanobot.agents.catalog import FACTORY_PROFILES
-    from nanobot.writing.team_seed import writing_team_template
+    from threadkeep.agents.catalog import FACTORY_PROFILES
+    from threadkeep.writing.team_seed import writing_team_template
 
     names = {profile.id: profile.name for profile in FACTORY_PROFILES}
     team = writing_team_template()

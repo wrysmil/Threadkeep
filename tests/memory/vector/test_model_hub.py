@@ -5,7 +5,7 @@ import os
 
 import pytest
 
-from nanobot.memory.vector import model_hub
+from threadkeep.memory.vector import model_hub
 
 
 @pytest.fixture(autouse=True)

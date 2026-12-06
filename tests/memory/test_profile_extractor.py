@@ -1,6 +1,6 @@
 """ProfileExtractor 单测（S3 Track 1：用户画像 + 经验）。
 
-增量合并/冲突判定已收敛到 ``nanobot.memory.writer`` 的写入决策表（D08），
+增量合并/冲突判定已收敛到 ``threadkeep.memory.writer`` 的写入决策表（D08），
 合并语义的测试见 ``test_writer.py`` 与 ``test_profile_merge_persistence.py``。
 
 引用评分（``citation_scores``）已随 D11 删除：模型即便多吐这个字段也只被忽略。
@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import pytest
 
-from nanobot.memory.profile_extractor import ProfileExtractor
+from threadkeep.memory.profile_extractor import ProfileExtractor
 
 
 class _FakeProvider:

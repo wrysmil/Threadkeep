@@ -3,7 +3,7 @@
 验证 prompts.py 中的提示词常量符合规范。
 """
 
-from nanobot.memory.prompts import (
+from threadkeep.memory.prompts import (
     EPISODE_EXTRACTION_PROMPT,
     SEMANTIC_EXTRACTION_PROMPT,
 )
@@ -98,7 +98,7 @@ class TestEpisodeExtractionPrompt:
         assert 'completed' in EPISODE_EXTRACTION_PROMPT
         assert 'partial' in EPISODE_EXTRACTION_PROMPT
         assert 'failed' in EPISODE_EXTRACTION_PROMPT
-        assert 'ongoing' in EPISODE_EXTRACTION_PROMPT  # nanobot 特有
+        assert 'ongoing' in EPISODE_EXTRACTION_PROMPT  # threadkeep 特有
 
     def test_contains_entities_field(self):
         """应包含 entities 字段"""

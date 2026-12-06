@@ -7,7 +7,7 @@
     "light": "Light",
     "dark": "Dark",
     "theme": "Theme",
-    "zhixu": "Zhixu",
+    "threadkeep": "Threadkeep",
     "graphite": "Graphite",
     "ocean": "Ocean",
     "sand": "Warm sand",
@@ -338,26 +338,26 @@
     }
   },
   "app": {
-    "brand": "知序",
+    "brand": "Threadkeep",
     "loading": {
-      "connecting": "Connecting to 知序…",
-      "boot": "Loading 知序…"
+      "connecting": "Connecting to Threadkeep…",
+      "boot": "Loading Threadkeep…"
     },
     "error": {
-      "title": "Couldn't reach 知序",
-      "gatewayHint": "Make sure the gateway is running (`nanobot gateway`) and that this page is open on the same machine."
+      "title": "Couldn't reach Threadkeep",
+      "gatewayHint": "Make sure the gateway is running (`threadkeep gateway`) and that this page is open on the same machine."
     },
     "auth": {
       "label": "Password",
       "local": "Local workspace",
-      "title": "Connect to 知序",
-      "subtitle": "This Zhixu instance runs on your own machine. Enter the WebUI password to continue.",
+      "title": "Connect to Threadkeep",
+      "subtitle": "This Threadkeep instance runs on your own machine. Enter the WebUI password to continue.",
       "showPassword": "Show password",
       "hidePassword": "Hide password",
       "submit": "Connect",
       "required": "Enter your password.",
       "invalid": "Incorrect password. Try again.",
-      "hint": "Password: ~/.nanobot/config.json → channels.websocket.tokenIssueSecret"
+      "hint": "Password: ~/.threadkeep/config.json → channels.websocket.tokenIssueSecret"
     },
     "account": {
       "section": "Account",
@@ -366,8 +366,8 @@
     },
     "system": {
       "section": "System",
-      "restartHint": "Restart 知序 to apply runtime changes.",
-      "restart": "Restart 知序",
+      "restartHint": "Restart Threadkeep to apply runtime changes.",
+      "restart": "Restart Threadkeep",
       "restarting": "Restarting...",
       "restartEngine": "Restart engine",
       "restartingEngine": "Restarting engine..."
@@ -376,11 +376,11 @@
       "completed": "Restart completed in {{seconds}}s."
     },
     "documentTitle": {
-      "base": "知序",
-      "chat": "{{title}} · 知序"
+      "base": "Threadkeep",
+      "chat": "{{title}} · Threadkeep"
     },
     "meta": {
-      "description": "Zhixu · Your memory companion"
+      "description": "Threadkeep · Your memory companion"
     },
     "pairing": {
       "title": "Pair a chat user",
@@ -966,7 +966,7 @@
           "maxTotalCost": "Cost budget (optional)",
           "maxTrials": "Total trial budget",
           "mode.noPersistentMemory": "No persistent memory reference",
-          "mode.zhixu": "Zhixu memory",
+          "mode.threadkeep": "Threadkeep memory",
           "modeHint": "The no-persistent-memory reference is only valid for end-to-end runs; it never ranks extraction algorithms.",
           "modelMode": "Model mode",
           "modelMode.real": "Real model",
@@ -1537,7 +1537,7 @@
       "language": "Language",
       "provider": "Provider",
       "model": "Model",
-      "restart": "Restart 知序",
+      "restart": "Restart Threadkeep",
       "configPath": "Config path",
       "activePreset": "Active preset",
       "gateway": "Gateway",
@@ -1610,7 +1610,7 @@
       "defaultImageSize": "Size hint sent to providers that support it.",
       "maxImagesPerTurn": "Upper bound for one generate_image request.",
       "timezone": "Used for schedules and time-aware replies.",
-      "cliAppsCatalog": "Install only the app-specific CLI adapters 知序 can run locally; native apps stay untouched.",
+      "cliAppsCatalog": "Install only the app-specific CLI adapters Threadkeep can run locally; native apps stay untouched.",
       "cliAppsFilter": "Search by app, category, or capability.",
       "localServiceAccess": "Allow Full Access shell commands to reach localhost services.",
       "webuiDefaultAccess": "Used by web chats without a project-specific permission.",
@@ -1656,7 +1656,7 @@
       "readyStatus": "Ready",
       "readyTry": "Try @{{name}}",
       "readyCopied": "Copied",
-      "readyPrompt": "Ask 知序 to use @{{name}} for this task.",
+      "readyPrompt": "Ask Threadkeep to use @{{name}} for this task.",
       "openChat": "Open chat",
       "unsupported": "Unsupported",
       "unavailable": "Unavailable",
@@ -1700,7 +1700,7 @@
       "saveCustom": "Save MCP",
       "configImport": "Import mcp.json",
       "importConfig": "Import",
-      "restartRequired": "Restart 知序 to connect updated MCP tools.",
+      "restartRequired": "Restart Threadkeep to connect updated MCP tools.",
       "toolsFound": "{{count}} tools",
       "loading": "Loading MCP presets...",
       "empty": "No MCP presets match this filter.",
@@ -1728,14 +1728,14 @@
       "preparingSignIn": "Preparing secure sign-in…",
       "openSignInToContinue": "Open the sign-in page to continue.",
       "finishSignInInBrowser": "Finish signing in in the browser window.",
-      "manualCallbackRequired": "Finish signing in, then paste the callback URL into 知序.",
+      "manualCallbackRequired": "Finish signing in, then paste the callback URL into Threadkeep.",
       "manualCallbackHelp": "After approving access, the localhost page will not load. Copy its full URL from the address bar and paste it here.",
       "finishingConnection": "Finishing connection…",
       "activatingTools": "Activating tools…",
       "connected": "Connected.",
       "connectionFailed": "Connection failed.",
       "connectionCancelled": "Connection cancelled.",
-      "reloadFailed": "Signed in, but 知序 could not connect the tools. Try restarting 知序.",
+      "reloadFailed": "Signed in, but Threadkeep could not connect the tools. Try restarting Threadkeep.",
       "oauthFailed": "Unable to connect. Try signing in again.",
       "statusMissingDependency": "Needs dependency",
       "statusComingSoon": "Coming soon",
@@ -1822,11 +1822,11 @@
       "loadError": "Could not load settings",
       "unsaved": "Unsaved changes.",
       "upToDate": "Up to date.",
-      "savedRestart": "Saved. Restart 知序 to apply.",
+      "savedRestart": "Saved. Restart Threadkeep to apply.",
       "restartAfterSaving": "Save changes, then restart when ready.",
       "savedRestartApply": "Saved. Restart when ready.",
       "imageProviderRestart": "Image provider changes saved. Restart when ready.",
-      "hostRestartAfterSaving": "Save changes and 知序 will restart its engine.",
+      "hostRestartAfterSaving": "Save changes and Threadkeep will restart its engine.",
       "hostRestartPending": "Saved. Restarting engine when ready.",
       "hostApiUnavailable": "Host actions are only available inside the native app.",
       "logsOpened": "Opened logs folder.",
@@ -1850,7 +1850,7 @@
       "exporting": "Exporting..."
     },
     "byok": {
-      "description": "Bring your own provider keys. 知序 reads these values from the current config and only configured providers can be used in model presets.",
+      "description": "Bring your own provider keys. Threadkeep reads these values from the current config and only configured providers can be used in model presets.",
       "configured": "Configured",
       "notConfigured": "Not configured",
       "configuredSection": "Configured",
@@ -1997,12 +1997,12 @@
     },
     "observability": {
       "title": "Observability",
-      "configured": "Tracing credentials are available to 知序.",
-      "environment": "Set LANGFUSE_SECRET_KEY and LANGFUSE_PUBLIC_KEY, then restart 知序.",
+      "configured": "Tracing credentials are available to Threadkeep.",
+      "environment": "Set LANGFUSE_SECRET_KEY and LANGFUSE_PUBLIC_KEY, then restart Threadkeep.",
       "enable": "Enable tracing support"
     },
     "apps": {
-      "description": "Add tools to 知序, then @ them in chat.",
+      "description": "Add tools to Threadkeep, then @ them in chat.",
       "cliLabel": "App",
       "mcpLabel": "MCP",
       "channelLabel": "Channel",
@@ -2025,21 +2025,21 @@
       "browseApps": "Browse apps",
       "browseIntegrations": "Browse MCP tools",
       "emptyIntegrationsHint": "Add a custom MCP server below.",
-      "restartRequired": "Restart 知序 to apply updated apps and MCP tools."
+      "restartRequired": "Restart Threadkeep to apply updated apps and MCP tools."
     },
     "channels": {
-      "description": "Connect chat apps, email, and WebUI to 知序.",
+      "description": "Connect chat apps, email, and WebUI to Threadkeep.",
       "caption": "{{enabled}} running · {{total}} channels",
       "searchPlaceholder": "Search channels",
       "backToChannels": "All channels",
       "catalog": "Channels",
       "loading": "Loading Channels...",
       "empty": "No channels match this filter.",
-      "restartRequired": "Restart 知序 to apply updated channel support.",
+      "restartRequired": "Restart Threadkeep to apply updated channel support.",
       "requires": "Requires: {{requirements}}",
       "setUp": "Set up",
       "setupGuide": "Setup guide",
-      "setupSummary": "Enable only turns on 知序 support. Add the platform credentials, then restart 知序.",
+      "setupSummary": "Enable only turns on Threadkeep support. Add the platform credentials, then restart Threadkeep.",
       "configKeys": "Config keys",
       "enable": "Enable channel",
       "disable": "Disable channel",
@@ -2094,7 +2094,7 @@
         "unsupported": "Manual setup"
       }
     },
-    "zhixuFeatures": {
+    "threadkeepFeatures": {
       "enabled": "Enabled",
       "enable": "Enable",
       "disable": "Disable",
@@ -2102,7 +2102,7 @@
       "missingDependency": "Support missing",
       "installSupport": "Install support",
       "installConfirmTitle": "Install support for {{name}}?",
-      "installConfirmDescription": "知序 will add what {{name}} needs, then turn it on. Continue?",
+      "installConfirmDescription": "Threadkeep will add what {{name}} needs, then turn it on. Continue?",
       "installConfirmAction": "Install and enable",
       "websocketRequired": "Required for WebUI",
       "channelDisabled": "Channel is disabled",
@@ -2246,7 +2246,7 @@
       "signedInAs": "Signed in as {{account}}",
       "signInHelp": "Sign in from this device; no API key is stored in config.",
       "remoteSignInHelp": "Select Sign in to open xAI on your computer, then paste the authorization code shown after login.",
-      "codexRemoteSignInHelp": "Sign in through this browser, then paste the full localhost callback URL back into 知序.",
+      "codexRemoteSignInHelp": "Sign in through this browser, then paste the full localhost callback URL back into Threadkeep.",
       "signInRequired": "Sign in required",
       "signInBeforeSaving": "Sign in before saving this provider in the preset.",
       "signedIn": "Signed in",
@@ -2254,9 +2254,9 @@
       "proxyLabel": "Network proxy",
       "proxySaveBeforeSignIn": "Save proxy changes before signing in.",
       "saveProxy": "Save proxy",
-      "localCodeHelp": "Complete sign-in in your browser. 知序 usually finishes automatically; if it does not, paste the authorization code below.",
+      "localCodeHelp": "Complete sign-in in your browser. Threadkeep usually finishes automatically; if it does not, paste the authorization code below.",
       "remoteCodeHelp": "Select Sign in to open xAI on your computer. After signing in, paste the authorization code shown by xAI below.",
-      "localCallbackHelp": "Complete sign-in in your browser. 知序 usually finishes automatically; if it does not, copy the full localhost callback URL from the address bar and paste it below.",
+      "localCallbackHelp": "Complete sign-in in your browser. Threadkeep usually finishes automatically; if it does not, copy the full localhost callback URL from the address bar and paste it below.",
       "remoteCallbackHelp": "Open ChatGPT in this browser and finish signing in. When the localhost page fails to load, copy the full URL from the address bar and paste it below.",
       "authorizationCode": "Authorization code",
       "callbackUrl": "Full callback URL",
@@ -2299,7 +2299,7 @@
       "deleteConfirmAction": "Delete skill",
       "instructionsTitle": "Skill instructions",
       "setupRequired": "Setup required",
-      "setupDescription": "Install the missing dependency on the machine running 知序, then check again.",
+      "setupDescription": "Install the missing dependency on the machine running Threadkeep, then check again.",
       "copySetupCommand": "Copy setup command",
       "checkAgain": "Check again",
       "marketplaceSearchFailed": "Could not search skill marketplaces.",
@@ -2553,7 +2553,7 @@
         "dismissError": "Dismiss error",
         "editorAria": "Identity file content",
         "soulWarning": "SOUL defines the Agent's core values and personality. It is injected into the system prompt as full text and changes take effect immediately. Removing key principles may cost the Agent its honesty calibration and safety boundaries.",
-        "agentWarning": "AGENT defines the task flow, tool usage rules and forbidden behaviours. Improper changes may break task execution or bypass safety limits. Zhixu recompiles it automatically right after saving.",
+        "agentWarning": "AGENT defines the task flow, tool usage rules and forbidden behaviours. Improper changes may break task execution or bypass safety limits. Threadkeep recompiles it automatically right after saving.",
         "userWarning": "This file is maintained automatically by the learning system. A lifecycle refresh rewrites the whole file; edits you make here may be overwritten.",
         "memoryWarning": "This file is refreshed daily by the memory system. Manual edits may be overwritten on the next refresh — use the memory system's add_memory for durable rules.",
         "policiesMdWarning": "This file's content is appended to the system prompt as a \"## Policies\" section (appended only — it never overrides built-in sections). Content identical to the factory template counts as uncustomized and is not injected, so it only takes effect once you write your own constraints.",
@@ -2573,7 +2573,7 @@
     },
     "memory": {
       "pageEyebrow": "Memories about you",
-      "pageSubtitle": "Review, add to and organize what Zhixu has remembered.",
+      "pageSubtitle": "Review, add to and organize what Threadkeep has remembered.",
       "tabSemantic": "Semantic memory",
       "tabEpisode": "Conversation excerpts",
       "tabsLabel": "Memory sections",
@@ -2612,10 +2612,10 @@
       "empty": "No memories here yet",
       "newTitle": "New memory",
       "editTitle": "Edit memory",
-      "newDescription": "Write down something you'd like Zhixu to remember.",
+      "newDescription": "Write down something you'd like Threadkeep to remember.",
       "editDescription": "Edit this memory entry",
       "fieldContent": "Content",
-      "contentPlaceholder": "What would you like Zhixu to remember?",
+      "contentPlaceholder": "What would you like Threadkeep to remember?",
       "fieldType": "Type",
       "fieldPriority": "Priority",
       "fieldImportance": "Importance",
@@ -3198,7 +3198,7 @@
       "imageQuickActions": {
         "icon": {
           "title": "Design an app icon",
-          "prompt": "Generate a clean 1:1 app icon for 知序: friendly robot, simple vector style, soft blue and white palette, no text."
+          "prompt": "Generate a clean 1:1 app icon for Threadkeep: friendly robot, simple vector style, soft blue and white palette, no text."
         },
         "sticker": {
           "title": "Make a sticker",
@@ -3451,7 +3451,7 @@
             "description": "Cancel the active agent turn for this chat."
           },
           "restart": {
-            "title": "Restart 知序",
+            "title": "Restart Threadkeep",
             "description": "Restart the bot process in place."
           },
           "status": {
@@ -3506,7 +3506,7 @@
         "agentGroup": "Agents",
         "cliGroup": "CLI apps",
         "mcpGroup": "MCP services",
-        "sessionGroup": "知序 conversations",
+        "sessionGroup": "Threadkeep conversations",
         "agentBadge": "Agent",
         "defaultAgentBadge": "Default agent",
         "cliBadge": "CLI",
@@ -3516,7 +3516,7 @@
         "mcpDescription": "Use @{{name}} as an MCP server",
         "cliTitle": "CLI app: {{name}}",
         "mcpTitle": "MCP server: {{name}}",
-        "sessionBadge": "知序 conversation",
+        "sessionBadge": "Threadkeep conversation",
         "sessionDescription": "Reference @{{name}} as a previous chat"
       },
       "encoding": "Encoding…",
@@ -3571,7 +3571,7 @@
       "railAria": "User prompt navigation"
     },
     "welcome": {
-      "eyebrow": "Zhixu · Your memory companion",
+      "eyebrow": "Threadkeep · Your memory companion",
       "title": "Remember everything about you",
       "description": "Your preferences, experiences and what matters to you — so every conversation starts with understanding.",
       "startersLabel": "Start with something about you",
@@ -3719,7 +3719,7 @@
     "close": "Close file preview",
     "loading": "Loading preview...",
     "failed": "Could not preview this file.",
-    "routeMissing": "File preview needs the latest gateway. Restart 知序 gateway and try again.",
+    "routeMissing": "File preview needs the latest gateway. Restart Threadkeep gateway and try again.",
     "resize": "Resize file preview",
     "pickFile": "Pick a file to preview it here.",
     "truncated": "Preview is truncated because this file is large.",
@@ -3795,7 +3795,7 @@
       "usePath": "Use Path",
       "absolutePathRequired": "Enter an absolute folder path on this machine."
     },
-    "brand": "知序",
+    "brand": "Threadkeep",
     "nav": {
       "assistant": "Assistant",
       "creative": "Creative",

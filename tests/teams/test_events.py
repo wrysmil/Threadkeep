@@ -18,9 +18,9 @@ from typing import Any
 
 import pytest
 
-from nanobot.agent.subagent import SubagentExecutionResult
-from nanobot.agents.runtime import ResolvedAgent
-from nanobot.teams.events import (
+from threadkeep.agent.subagent import SubagentExecutionResult
+from threadkeep.agents.runtime import ResolvedAgent
+from threadkeep.teams.events import (
     ACTIVITY_MAX_DATA_BYTES,
     TeamEventPublisher,
     TeamRunEventSink,
@@ -29,13 +29,13 @@ from nanobot.teams.events import (
     project_team_event,
     render_activity_action,
 )
-from nanobot.teams.models import (
+from threadkeep.teams.models import (
     MAX_LAST_ACTION_CHARS,
     TeamBinding,
     TeamEvent,
     TeamTaskInput,
 )
-from nanobot.teams.scheduler import TeamActivitySink, TeamScheduler
+from threadkeep.teams.scheduler import TeamActivitySink, TeamScheduler
 
 # 投影后这些词一个都不许出现在线上：参数、输出、私有推理与凭据。
 FORBIDDEN_KEYS = ("instruction", "arguments", "reasoning", "prompt", "token", "apiKey")

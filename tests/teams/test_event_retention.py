@@ -11,10 +11,10 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from nanobot.teams.binding import TeamBinding
-from nanobot.teams.database import StorageUnavailable
-from nanobot.teams.models import TeamDefinition
-from nanobot.teams.repository import TeamRepository
+from threadkeep.teams.binding import TeamBinding
+from threadkeep.teams.database import StorageUnavailable
+from threadkeep.teams.models import TeamDefinition
+from threadkeep.teams.repository import TeamRepository
 
 BINDING_REVISION = 1
 
@@ -154,7 +154,7 @@ def test_events_are_scoped_to_their_workspace(
     repository: TeamRepository, team_definition: TeamDefinition, tmp_path_factory
 ) -> None:
     """另一个 workspace 的库文件读不到这条 run。"""
-    from nanobot.teams.database import TeamDatabase
+    from threadkeep.teams.database import TeamDatabase
 
     run_id, _ = _run_with_task(repository, team_definition)
     other = TeamRepository(TeamDatabase(tmp_path_factory.mktemp("other-workspace")))

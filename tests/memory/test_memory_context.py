@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pytest
 
-from nanobot.memory.context import (
+from threadkeep.memory.context import (
     CORE_HEADING,
     CORE_NOTE_RECORD_ID_PREFIX,
     INSUFFICIENT_BUDGET_HINT,
@@ -15,7 +15,7 @@ from nanobot.memory.context import (
     compose_memory_context,
     select_memory_context,
 )
-from nanobot.memory.retrieval.candidate import MemoryHit
+from threadkeep.memory.retrieval.candidate import MemoryHit
 
 
 def _count_tokens(text: str) -> int:

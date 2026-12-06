@@ -1,8 +1,8 @@
 """VectorSettings 与 pydantic 配置的映射契约。"""
 from __future__ import annotations
 
-from nanobot.config.schema import AgentDefaults
-from nanobot.memory.vector.settings import VectorSettings
+from threadkeep.config.schema import AgentDefaults
+from threadkeep.memory.vector.settings import VectorSettings
 
 
 def test_default_backend_is_chromadb_and_vector_enabled():

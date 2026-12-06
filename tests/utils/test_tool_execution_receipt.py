@@ -1,9 +1,9 @@
 import pytest
 
-from nanobot.agent.hook import AgentHook, AgentHookContext
-from nanobot.agent.tools.base import ToolResult
-from nanobot.agent.tools.execution import execute_tool_calls
-from nanobot.providers.base import ToolCallRequest
+from threadkeep.agent.hook import AgentHook, AgentHookContext
+from threadkeep.agent.tools.base import ToolResult
+from threadkeep.agent.tools.execution import execute_tool_calls
+from threadkeep.providers.base import ToolCallRequest
 
 
 class _FailingTools:

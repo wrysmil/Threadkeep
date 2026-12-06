@@ -18,10 +18,10 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from nanobot.evaluation.database import _MIGRATIONS, SCHEMA_VERSION, EvaluationDatabase
-from nanobot.evaluation.manifests import build_manifest
-from nanobot.evaluation.repository import EvaluationRepository
-from nanobot.evaluation.schemas import CaseWrite, RunCreate
+from threadkeep.evaluation.database import _MIGRATIONS, SCHEMA_VERSION, EvaluationDatabase
+from threadkeep.evaluation.manifests import build_manifest
+from threadkeep.evaluation.repository import EvaluationRepository
+from threadkeep.evaluation.schemas import CaseWrite, RunCreate
 
 from .conftest import make_case_payload, make_run_payload, make_suite_payload
 

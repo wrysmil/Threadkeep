@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { ApiError } from "@/lib/api";
-import type { TrajectoryBatchFrame } from "@/lib/zhixu-client";
+import type { TrajectoryBatchFrame } from "@/lib/threadkeep-client";
 
 import { TrajectoryClient } from "./client";
 import { parseRecordList } from "./parser";

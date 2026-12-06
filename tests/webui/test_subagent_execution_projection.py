@@ -6,20 +6,20 @@ import json
 from types import SimpleNamespace
 from typing import Any
 
-from nanobot.bus.events import OutboundMessage
-from nanobot.bus.queue import MessageBus
-from nanobot.config.loader import get_config_path
-from nanobot.subagent_executions import ExecutionRepository
-from nanobot.webui.http_utils import http_json_response
-from nanobot.webui.outbound_projection import WebUIOutboundProjector
-from nanobot.webui.outbound_wire import (
+from threadkeep.bus.events import OutboundMessage
+from threadkeep.bus.queue import MessageBus
+from threadkeep.config.loader import get_config_path
+from threadkeep.subagent_executions import ExecutionRepository
+from threadkeep.webui.http_utils import http_json_response
+from threadkeep.webui.outbound_projection import WebUIOutboundProjector
+from threadkeep.webui.outbound_wire import (
     SubagentExecutionWireEvent,
     encode_subagent_execution_event,
     encode_subagent_execution_snapshot,
 )
-from nanobot.webui.settings_routes import WebUISettingsRouter
-from nanobot.webui.settings_services import WebUISettingsServices
-from nanobot.webui.subagent_execution_routes import build_subagent_execution_operations
+from threadkeep.webui.settings_routes import WebUISettingsRouter
+from threadkeep.webui.settings_services import WebUISettingsServices
+from threadkeep.webui.subagent_execution_routes import build_subagent_execution_operations
 
 
 class _FakeTransport:

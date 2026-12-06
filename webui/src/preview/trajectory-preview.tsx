@@ -100,7 +100,7 @@ const recordPage = {
       attempts: [{ attempt: 1, provider: "deepseek" }],
       usage: { inputTokens: 8421, outputTokens: 96, source: "reported" },
     }, body("b-req1", JSON.stringify({
-      system: "You are Zhixu, a careful coding agent.",
+      system: "You are Threadkeep, a careful coding agent.",
       messages: [{ role: "user", content: "暂停，先提交这一步，再把测试跑一遍。" }],
       tools: ["read_file", "exec", "interrupt_agent"],
       generation: { model: "deepseek-v3.2", temperature: 0.1 },

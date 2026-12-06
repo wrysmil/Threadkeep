@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import type { ZhixuClient } from "@/lib/zhixu-client";
+import type { ThreadkeepClient } from "@/lib/threadkeep-client";
 import { fetchSessionWorkbench, type SessionWorkbenchSnapshot } from "./session-workbench-api";
 
-export type WorkbenchEventClient = Pick<ZhixuClient, "onChat" | "onSessionUpdate" | "onStatus" | "status">;
+export type WorkbenchEventClient = Pick<ThreadkeepClient, "onChat" | "onSessionUpdate" | "onStatus" | "status">;
 interface Options { sessionKey?: string | null; token?: string; client?: WorkbenchEventClient; }
 interface State { identity: string; snapshot: SessionWorkbenchSnapshot | null; loading: boolean; error: string | null; }
 

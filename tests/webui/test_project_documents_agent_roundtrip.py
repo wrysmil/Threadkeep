@@ -8,14 +8,14 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 from uuid import uuid4
 
-from nanobot.agent.loop import AgentLoop
-from nanobot.bus.events import InboundMessage
-from nanobot.bus.queue import MessageBus
-from nanobot.channels.websocket.runtime import WebSocketChannel, WebSocketConfig
-from nanobot.channels.websocket.tests.ws_test_client import WsTestClient, http_get
-from nanobot.providers.base import LLMProvider, LLMResponse, ToolCallRequest
-from nanobot.webui.gateway_services import build_gateway_services
-from nanobot.webui.sidebar_state import write_webui_sidebar_state
+from threadkeep.agent.loop import AgentLoop
+from threadkeep.bus.events import InboundMessage
+from threadkeep.bus.queue import MessageBus
+from threadkeep.channels.websocket.runtime import WebSocketChannel, WebSocketConfig
+from threadkeep.channels.websocket.tests.ws_test_client import WsTestClient, http_get
+from threadkeep.providers.base import LLMProvider, LLMResponse, ToolCallRequest
+from threadkeep.webui.gateway_services import build_gateway_services
+from threadkeep.webui.sidebar_state import write_webui_sidebar_state
 
 _BASE = "/api/settings/memory/project-documents"
 
@@ -47,7 +47,7 @@ async def _mutate(client, action, payload):
 
 
 async def test_project_documents_roundtrip_through_gateway_and_agent(tmp_path, monkeypatch):
-    monkeypatch.setattr("nanobot.config.paths.get_data_dir", lambda: tmp_path)
+    monkeypatch.setattr("threadkeep.config.paths.get_data_dir", lambda: tmp_path)
     project_a = tmp_path / "project-a"
     project_b = tmp_path / "project-b"
     workspace = tmp_path / "workspace"

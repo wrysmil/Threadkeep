@@ -6,14 +6,14 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from nanobot.agent.loop import AgentLoop
-from nanobot.bus.events import InboundMessage
-from nanobot.bus.outbound_events import ContextCompactionEvent
-from nanobot.bus.queue import MessageBus
-from nanobot.bus.runtime_events import TurnCompleted
-from nanobot.command.builtin import cmd_stop
-from nanobot.command.router import CommandContext
-from nanobot.providers.base import GenerationSettings, LLMResponse, ProviderConversationState
+from threadkeep.agent.loop import AgentLoop
+from threadkeep.bus.events import InboundMessage
+from threadkeep.bus.outbound_events import ContextCompactionEvent
+from threadkeep.bus.queue import MessageBus
+from threadkeep.bus.runtime_events import TurnCompleted
+from threadkeep.command.builtin import cmd_stop
+from threadkeep.command.router import CommandContext
+from threadkeep.providers.base import GenerationSettings, LLMResponse, ProviderConversationState
 
 
 @pytest.fixture
@@ -42,7 +42,7 @@ async def loop(tmp_path):
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("command", ["/compact", " /COMPACT@nanobot "])
+@pytest.mark.parametrize("command", ["/compact", " /COMPACT@threadkeep "])
 async def test_compact_emits_one_lifecycle_and_keeps_the_session(loop, command) -> None:
     bus = loop.bus
     session = loop.sessions.get_or_create("cli:test")
@@ -126,7 +126,7 @@ async def test_empty_compact_finishes_silently_and_does_not_schedule_idle_archiv
 async def test_compact_during_active_turn_waits_for_the_session_lock(loop) -> None:
     key = "websocket:test"
     msg = InboundMessage(
-        channel="websocket", sender_id="user", chat_id="test", content="/COMPACT@nanobot",
+        channel="websocket", sender_id="user", chat_id="test", content="/COMPACT@threadkeep",
     )
     lock = loop._get_session_lock(key)
     async with lock:

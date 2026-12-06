@@ -2,7 +2,7 @@
 
 三段口径，**互不混称**：
 
-- **执行段**：真实 ``create_attempt`` + 真实 ``AgentLoop``/``Nanobot``，只有 LLM 被换成受控
+- **执行段**：真实 ``create_attempt`` + 真实 ``AgentLoop``/``Threadkeep``，只有 LLM 被换成受控
   provider（用例 ``script`` 回放）。工具、Trace、产物密封、判分全部是生产代码路径，
   没有一处 monkeypatch。
 - **校准段**：同样只换 Judge 的 provider，量表折算、一致率、门禁判定走真实
@@ -26,27 +26,27 @@ from typing import Any
 import pytest
 from aiohttp.test_utils import TestClient, TestServer
 
-from nanobot.config import loader
-from nanobot.evaluation.controlled_provider import ControlledProvider, ScriptStep
-from nanobot.evaluation.database import EvaluationDatabase
-from nanobot.evaluation.evidence import AttemptEvidence, EvidenceArtifact, build_attempt_evidence
-from nanobot.evaluation.graders.calibration import (
+from threadkeep.config import loader
+from threadkeep.evaluation.controlled_provider import ControlledProvider, ScriptStep
+from threadkeep.evaluation.database import EvaluationDatabase
+from threadkeep.evaluation.evidence import AttemptEvidence, EvidenceArtifact, build_attempt_evidence
+from threadkeep.evaluation.graders.calibration import (
     CalibrationError,
     judge_fingerprint,
     lookup_calibration,
     rubric_payload,
     run_calibration,
 )
-from nanobot.evaluation.graders.judge import evaluate_judge
-from nanobot.evaluation.graders.rules import evaluate_rules
-from nanobot.evaluation.repository import EvaluationRepository
-from nanobot.evaluation.runtime_factory import attempt_paths
-from nanobot.evaluation.schemas import AgentWorkerBoot, CaseWrite
-from nanobot.evaluation.server import API_PREFIX
-from nanobot.evaluation.services import EvaluationService
-from nanobot.evaluation.trace import read_trace
-from nanobot.evaluation.validation import resolve_inside
-from nanobot.evaluation.worker import (
+from threadkeep.evaluation.graders.judge import evaluate_judge
+from threadkeep.evaluation.graders.rules import evaluate_rules
+from threadkeep.evaluation.repository import EvaluationRepository
+from threadkeep.evaluation.runtime_factory import attempt_paths
+from threadkeep.evaluation.schemas import AgentWorkerBoot, CaseWrite
+from threadkeep.evaluation.server import API_PREFIX
+from threadkeep.evaluation.services import EvaluationService
+from threadkeep.evaluation.trace import read_trace
+from threadkeep.evaluation.validation import resolve_inside
+from threadkeep.evaluation.worker import (
     ARTIFACT_INDEX_NAME,
     WorkerChannel,
     evidence_from_payload,
@@ -66,7 +66,7 @@ TEST_LABEL_COMMENT = "离线测试夹具：由测试代码批量确认，非人�
 
 
 def sample_path(sample_id: str) -> Path:
-    return Path(__file__).resolve().parents[2] / "nanobot" / "evaluation" / "samples" / f"{sample_id}.json"
+    return Path(__file__).resolve().parents[2] / "threadkeep" / "evaluation" / "samples" / f"{sample_id}.json"
 
 
 def load_sample(sample_id: str) -> dict[str, Any]:

@@ -48,15 +48,15 @@ from typing import Any
 
 import pytest
 
-from nanobot.agent.hook import AgentRunHookContext
-from nanobot.agent.hooks.memory_extraction import (
+from threadkeep.agent.hook import AgentRunHookContext
+from threadkeep.agent.hooks.memory_extraction import (
     _PENDING_IDLE_TIMERS,
     MemoryExtractionHook,
 )
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.extractor import MemoryExtractor
-from nanobot.memory.models import MemoryType
-from nanobot.memory.repository import (
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.extractor import MemoryExtractor
+from threadkeep.memory.models import MemoryType
+from threadkeep.memory.repository import (
     get_episode,
     get_extraction_state,
     get_memory,
@@ -65,8 +65,8 @@ from nanobot.memory.repository import (
     search_memories,
     upsert_extraction_state,
 )
-from nanobot.memory.scratchpad_writer import ScratchpadWriter
-from nanobot.session.manager import Session
+from threadkeep.memory.scratchpad_writer import ScratchpadWriter
+from threadkeep.session.manager import Session
 
 # ---------------------------------------------------------------------------
 # Shared fakes (duck-typed; no inheritance)
@@ -243,7 +243,7 @@ _IDLE_SEMANTIC_JSON = json.dumps(
 
 _IDLE_EPISODE_JSON = json.dumps(
     {
-        "summary": "用户通过 nanobot 约定使用 uv 管理依赖",
+        "summary": "用户通过 threadkeep 约定使用 uv 管理依赖",
         "goal": "约定依赖管理工具",
         "outcome": "completed",
         "entities": ["uv"],
@@ -661,7 +661,7 @@ class TestSourceEpisodeBackfill:
 
     async def test_backfill_failure_rolls_back_batch(self, tmp_path: Path, monkeypatch):
         """FIX-6 + D07：回填在同一事务内，失败整批回滚并可重试，不静默吞错。"""
-        from nanobot.memory import extractor as extractor_module
+        from threadkeep.memory import extractor as extractor_module
 
         db = _init_db(tmp_path)
         semantic = json.dumps(

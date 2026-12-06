@@ -15,8 +15,8 @@ import httpx
 import pytest
 import websockets
 
-from nanobot.session.manager import SessionManager
-from nanobot.session.recovery import PENDING_USER_TURN_KEY, RUNTIME_CHECKPOINT_KEY
+from threadkeep.session.manager import SessionManager
+from threadkeep.session.recovery import PENDING_USER_TURN_KEY, RUNTIME_CHECKPOINT_KEY
 
 _BOOTSTRAP_SECRET = "smoke-secret"
 
@@ -69,7 +69,7 @@ def _start_gateway(config_path: Path, log_path: Path) -> subprocess.Popen[bytes]
             [
                 sys.executable,
                 "-m",
-                "nanobot",
+                "threadkeep",
                 "gateway",
                 "--config",
                 str(config_path),
@@ -104,7 +104,7 @@ def _get_json(url: str, *, token: str | None = None) -> dict:
 def _get_bootstrap(url: str) -> dict:
     response = httpx.get(
         url,
-        headers={"X-Nanobot-Auth": _BOOTSTRAP_SECRET},
+        headers={"X-Threadkeep-Auth": _BOOTSTRAP_SECRET},
         timeout=5.0,
         trust_env=False,
     )

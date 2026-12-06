@@ -3,12 +3,12 @@
 Covers: is_task_artifact / is_ai_self_talk / compute_content_hash.
 
 相似度丢弃与 FilterResult 已随 D08 删除：去重/纠正/冲突统一由
-``nanobot.memory.writer`` 的写入决策表判断（见 ``test_writer.py``）。
+``threadkeep.memory.writer`` 的写入决策表判断（见 ``test_writer.py``）。
 """
 
 from __future__ import annotations
 
-from nanobot.memory.filters import (
+from threadkeep.memory.filters import (
     compute_content_hash,
     is_ai_self_talk,
     is_task_artifact,

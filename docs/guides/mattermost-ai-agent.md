@@ -1,36 +1,36 @@
-# Build a Mattermost AI Agent with Zhixu
+# Build a Mattermost AI Agent with Threadkeep
 
-This guide connects Zhixu to Mattermost through the built-in Mattermost
+This guide connects Threadkeep to Mattermost through the built-in Mattermost
 channel, using WebSocket events and the Mattermost REST API.
 
 ## What this guide builds
 
 - a Mattermost bot account or token
-- the `mattermost` channel enabled in Zhixu
+- the `mattermost` channel enabled in Threadkeep
 - mention-only group behavior for first deployment
 - one pairing-approved DM or mention test
 
 ## Prerequisites
 
-- A working local Zhixu reply:
+- A working local Threadkeep reply:
 
 ```bash
-nanobot agent -m "Hello!"
+threadkeep agent -m "Hello!"
 ```
 
 - A Mattermost server URL.
 - A bot token or personal access token for the bot account.
 
-## Install Zhixu
+## Install Threadkeep
 
 ```bash
 python -m pip install nanobot-ai
-nanobot onboard --wizard
+threadkeep onboard --wizard
 ```
 
 ## Enable the Mattermost channel
 
-Merge this snippet into `~/.nanobot/config.json`:
+Merge this snippet into `~/.threadkeep/config.json`:
 
 ```json
 {
@@ -66,11 +66,11 @@ Mattermost DMs are open by default. Setting `dm.policy` to `"allowlist"` with no
 `dm.allowFrom` entries makes new DM senders receive a pairing code. Approve the
 code before using the bot normally.
 
-## Run nanobot gateway
+## Run threadkeep gateway
 
 ```bash
-nanobot channels status
-nanobot gateway
+threadkeep channels status
+threadkeep gateway
 ```
 
 ## Test a message
@@ -79,13 +79,13 @@ DM the bot account. It should return a pairing code. Approve it from a trusted
 local surface:
 
 ```bash
-nanobot agent -m "/pairing approve ABCD-EFGH"
+threadkeep agent -m "/pairing approve ABCD-EFGH"
 ```
 
 Then DM the bot again, or mention it in a channel where the bot has access:
 
 ```text
-@nanobot Hello from Mattermost
+@threadkeep Hello from Mattermost
 ```
 
 ## Security notes

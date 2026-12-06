@@ -27,14 +27,14 @@ def _run(code: str) -> subprocess.CompletedProcess[str]:
 
 def test_importing_services_first_does_not_circular_import() -> None:
     """gateway 先 import ``services``（经 ``profiles``），必须成功。"""
-    result = _run("import nanobot.evaluation.services")
+    result = _run("import threadkeep.evaluation.services")
     assert result.returncode == 0, result.stderr
 
 
 def test_knowledge_package_exposes_routes_without_importing_them_eagerly() -> None:
     """包的导出仍然可用，但导入包本身不触发 routes。"""
     result = _run(
-        "from nanobot.evaluation.knowledge import knowledge_route_defs, KNOWLEDGE_API_PREFIX;"
+        "from threadkeep.evaluation.knowledge import knowledge_route_defs, KNOWLEDGE_API_PREFIX;"
         "assert KNOWLEDGE_API_PREFIX == '/api/eval/v1';"
         "assert len(knowledge_route_defs(KNOWLEDGE_API_PREFIX)) == 13"
     )

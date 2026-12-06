@@ -6,14 +6,14 @@ from pathlib import Path
 
 import yaml
 
-from nanobot.identity.bootstrap import (
+from threadkeep.identity.bootstrap import (
     PERSONA_PRESET_STEMS,
     ensure_identity_templates,
     load_identity_template,
     upgrade_legacy_factory_templates,
 )
-from nanobot.identity.catalog import IDENTITY_DIR_NAME, char_limit_for
-from nanobot.utils.helpers import load_bundled_template, sync_workspace_templates
+from threadkeep.identity.catalog import IDENTITY_DIR_NAME, char_limit_for
+from threadkeep.utils.helpers import load_bundled_template, sync_workspace_templates
 
 ALL_TEMPLATE_NAMES = [
     "SOUL.md",

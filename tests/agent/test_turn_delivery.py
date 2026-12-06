@@ -2,16 +2,16 @@ from pathlib import Path
 
 import pytest
 
-from nanobot.agent.turn_delivery import TurnDeliveryFactory
-from nanobot.bus.events import InboundMessage, OutboundMessage
-from nanobot.bus.outbound_events import ContextCompactionEvent
-from nanobot.bus.queue import MessageBus
-from nanobot.bus.runtime_events import TurnCompleted
-from nanobot.events import RetryStatusEvent
-from nanobot.providers.base import LLMProvider, ProviderCallContext
-from nanobot.session.manager import SessionManager
-from nanobot.session.webui_turns import WebuiTurnRoutePolicy
-from nanobot.webui.metadata import (
+from threadkeep.agent.turn_delivery import TurnDeliveryFactory
+from threadkeep.bus.events import InboundMessage, OutboundMessage
+from threadkeep.bus.outbound_events import ContextCompactionEvent
+from threadkeep.bus.queue import MessageBus
+from threadkeep.bus.runtime_events import TurnCompleted
+from threadkeep.events import RetryStatusEvent
+from threadkeep.providers.base import LLMProvider, ProviderCallContext
+from threadkeep.session.manager import SessionManager
+from threadkeep.session.webui_turns import WebuiTurnRoutePolicy
+from threadkeep.webui.metadata import (
     WEBSOCKET_TURN_OWNER_METADATA_KEY,
     WEBUI_TURN_METADATA_KEY,
 )
@@ -202,7 +202,7 @@ async def test_retry_completion_is_isolated_between_turns_in_one_session() -> No
 async def test_next_model_request_clears_exhaustion_within_the_same_turn() -> None:
     from unittest.mock import AsyncMock, patch
 
-    from nanobot.providers.base import LLMResponse
+    from threadkeep.providers.base import LLMResponse
 
     class Provider(LLMProvider):
         async def chat(self, **kwargs):
@@ -217,7 +217,7 @@ async def test_next_model_request_clears_exhaustion_within_the_same_turn() -> No
     msg = InboundMessage(channel="websocket", sender_id="user", chat_id="chat", content="")
     delivery = TurnDeliveryFactory(bus).create(msg, msg.session_key)
     await delivery.events.emit(RetryStatusEvent("exhausted", 4, 4, "connection"))
-    with patch("nanobot.providers.base.asyncio.sleep", new_callable=AsyncMock):
+    with patch("threadkeep.providers.base.asyncio.sleep", new_callable=AsyncMock):
         response = await Provider(provider_name="test").chat_with_retry(
             [{"role": "user", "content": "continue"}],
             provider_context=ProviderCallContext(events=delivery.events),
@@ -263,7 +263,7 @@ def test_websocket_lifecycles_get_distinct_internal_owners(tmp_path: Path) -> No
 
 
 def test_websocket_lifecycle_reuses_registered_ingress_owner(tmp_path: Path) -> None:
-    from nanobot.session import webui_turns as wth
+    from threadkeep.session import webui_turns as wth
 
     owner = wth.register_queued_websocket_turn_if_idle("chat-queued", "turn-queued")
     assert owner is not None
@@ -292,7 +292,7 @@ def test_websocket_lifecycle_reuses_registered_ingress_owner(tmp_path: Path) -> 
 
 
 def test_internal_user_input_uses_the_persisted_webui_route(tmp_path: Path) -> None:
-    from nanobot.session import webui_turns as wth
+    from threadkeep.session import webui_turns as wth
 
     sessions = SessionManager(tmp_path / "sessions")
     target = sessions.get_or_create("websocket:target")
@@ -326,7 +326,7 @@ async def test_same_chat_different_sessions_restore_previous_active_projection(
 ) -> None:
     from unittest.mock import AsyncMock, MagicMock
 
-    from nanobot.session import webui_turns as wth
+    from threadkeep.session import webui_turns as wth
 
     factory = TurnDeliveryFactory(
         MessageBus(),

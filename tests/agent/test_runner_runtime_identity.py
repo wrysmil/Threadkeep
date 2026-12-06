@@ -2,16 +2,16 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from nanobot.agent.runner import AgentRunner, AgentRunSpec
-from nanobot.config.schema import AgentDefaults
-from nanobot.providers.base import (
+from threadkeep.agent.runner import AgentRunner, AgentRunSpec
+from threadkeep.config.schema import AgentDefaults
+from threadkeep.providers.base import (
     GenerationSettings,
     LLMProvider,
     LLMResponse,
     ProviderCallContext,
     ToolCallRequest,
 )
-from nanobot.utils.llm_runtime import LLMRuntime
+from threadkeep.utils.llm_runtime import LLMRuntime
 
 
 @pytest.mark.asyncio

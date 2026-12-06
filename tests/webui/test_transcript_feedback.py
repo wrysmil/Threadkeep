@@ -1,4 +1,4 @@
-from nanobot.webui.transcript import replay_transcript_to_ui_messages
+from threadkeep.webui.transcript import replay_transcript_to_ui_messages
 
 
 def test_feedback_event_marks_assistant_message() -> None:

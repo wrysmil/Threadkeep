@@ -5,12 +5,12 @@ from datetime import datetime, timezone
 
 import pytest
 
-from nanobot.agent.tools.memory_search import MemoryRecallTool
-from nanobot.memory import repository
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.models import Memory, MemoryType
-from nanobot.memory.repository import add_memory
-from nanobot.memory.semantic_recall import recall_semantic
+from threadkeep.agent.tools.memory_search import MemoryRecallTool
+from threadkeep.memory import repository
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.models import Memory, MemoryType
+from threadkeep.memory.repository import add_memory
+from threadkeep.memory.semantic_recall import recall_semantic
 
 
 def _memory(memory_id: str, content: str, *, workspace_id: str = "default", type: MemoryType = MemoryType.FACT) -> Memory:
@@ -63,7 +63,7 @@ def test_smart_recall_uses_active_vector_store(database, monkeypatch):
             return [("c", 0.99)]
 
     monkeypatch.setattr(
-        "nanobot.memory.vector.indexer.get_active_store",
+        "threadkeep.memory.vector.indexer.get_active_store",
         lambda: FakeStore(),
     )
     rows = recall_semantic(database, "红茶", mode="smart", workspace_ids=("default",))
@@ -101,7 +101,7 @@ def test_smart_passes_actual_request_limit_to_adapter(database, monkeypatch):
         return []
 
     monkeypatch.setattr(
-        "nanobot.memory.retrieval.store_adapter.MemoryStoreAdapter.search_semantic_scored",
+        "threadkeep.memory.retrieval.store_adapter.MemoryStoreAdapter.search_semantic_scored",
         fake_search,
     )
     recall_semantic(database, "红茶", mode="smart", limit=2)
@@ -116,7 +116,7 @@ def test_query_is_bounded_before_shared_recall(database, monkeypatch):
         return []
 
     monkeypatch.setattr(
-        "nanobot.memory.retrieval.store_adapter.MemoryStoreAdapter.search_semantic_scored",
+        "threadkeep.memory.retrieval.store_adapter.MemoryStoreAdapter.search_semantic_scored",
         fake_search,
     )
     recall_semantic(database, "x" * 500, mode="smart", limit=2)

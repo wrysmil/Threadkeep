@@ -4,9 +4,9 @@
 
 ## 项目身份
 
-**知序 Zhixu v0.3.0（Agent-With-Memory 仓库）** — 超轻量、自托管的个人 AI agent 框架（Python），支持 WebUI / 终端 / 聊天应用多端运行，内置工具、长期记忆（Dream）、MCP 集成、模型路由、多 agent 委派、定时任务与 OpenAI 兼容 API。
+**Threadkeep v0.3.0（Agent-With-Memory 仓库）** — 超轻量、自托管的个人 AI agent 框架（Python），支持 WebUI / 终端 / 聊天应用多端运行，内置工具、长期记忆（Dream）、MCP 集成、模型路由、多 agent 委派、定时任务与 OpenAI 兼容 API。
 
-本仓库是上游 HKUDS/nanobot 的个人分支（remote: `github.com/wrysmil/Agent-With-Memory`）。当前主线工作分支为 **feature/desktop-app**（与 `origin/feature/desktop-app` 同步，无未推送提交）；品牌改名（知序 Zhixu）等专项工作会在其之上开临时分支（如 `feature/zhixu-rename-phase1`）完成后合回。记忆系统二期扩展（WebUI 记忆管理 API 与前端原型、episode 相关与部分更新 repository CRUD、phase-2 抽取设计）属于 `feature/memory-system` 分支的历史工作，结论见 `docs/memory.md` 与 `.ai-runtime-artifacts/`。
+本仓库是上游 HKUDS/nanobot 的个人分支（remote: `github.com/wrysmil/Agent-With-Memory`）。当前主线工作分支为 **feature/desktop-app**（与 `origin/feature/desktop-app` 同步，无未推送提交）；品牌改名（nanobot/zhixu → threadkeep）等专项工作会在其之上开临时分支（如 `feature/threadkeep-rename-phase1`）完成后合回。记忆系统二期扩展（WebUI 记忆管理 API 与前端原型、episode 相关与部分更新 repository CRUD、phase-2 抽取设计）属于 `feature/memory-system` 分支的历史工作，结论见 `docs/memory.md` 与 `.ai-runtime-artifacts/`。
 
 ## 技术栈
 
@@ -15,7 +15,7 @@
 | 用户端 | React + TypeScript + Vite + Tailwind（`webui/`，Bun 1.3.x） |
 | 终端 UI | TypeScript + Bun（`tui/`） |
 | 共享前端包 | TypeScript（`packages/client-events/`） |
-| 后端 / Agent 运行时 | Python ≥3.11 + asyncio（`nanobot/`）；`uv sync --all-extras --dev` |
+| 后端 / Agent 运行时 | Python ≥3.11 + asyncio（`threadkeep/`）；`uv sync --all-extras --dev` |
 | 数据库 / 持久化 | SQLite / JSON 文件（session、memory、config 均以文件持久化，原子写 + fsync） |
 | 测试 | pytest（`asyncio_mode=auto`）、WebUI/TUI 用 `bun run test` |
 | 静态检查 | `ruff check` + `basedpyright`（strict，匹配 CI） |
@@ -26,11 +26,11 @@
 
 | 路径 | 职责 |
 | --- | --- |
-| `nanobot/` | 核心 Python 包：agent 循环、providers、channels、tools、memory、session、gateway、web、api |
+| `threadkeep/` | 核心 Python 包：agent 循环、providers、channels、tools、memory、session、gateway、web、api |
 | `webui/` | Web SPA（React + TS + Vite），经 WebSocket 多路复用协议连 gateway |
 | `tui/` | 终端 UI（Bun + TS） |
 | `packages/client-events/` | 前端共享事件包 |
-| `tests/` | Python 测试（镜像 `nanobot/` 结构） |
+| `tests/` | Python 测试（镜像 `threadkeep/` 结构） |
 | `docs/` | 项目文档（architecture、development、memory、deployment 等） |
 | `scripts/` | 安装/CI 辅助脚本（`install_channel_dependencies.py` 等） |
 | `images/` | README 封面图 |
@@ -47,7 +47,7 @@
 ## 交付口径
 
 - 非琐碎需求：先 spec → 人确认 → plan → 人确认 → 实现 → **尾盘**：集体测试 → 集体审查（Leader 落盘）→ execution-log 完成。
-- 验收标准：Python 改动须 `pytest` + `ruff check nanobot/` + `basedpyright` 通过（匹配 CI）；WebUI 改动须 `bun run test` + `bun run build` 通过；涉及 gateway/WS 的改动须确认 gateway 进程可启动。
+- 验收标准：Python 改动须 `pytest` + `ruff check threadkeep/` + `basedpyright` 通过（匹配 CI）；WebUI 改动须 `bun run test` + `bun run build` 通过；涉及 gateway/WS 的改动须确认 gateway 进程可启动。
 - 文档与根 `README.md` 不一致时，以 **已批准 spec/plan** 与当前代码为准，并记待确认项。
 
 ## 推断项

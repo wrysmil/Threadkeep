@@ -1,4 +1,4 @@
-# 知序记忆功能手动测试集 v2（桌面客户端）
+# Threadkeep记忆功能手动测试集 v2（桌面客户端）
 
 > 适用：桌面版（Electron 壳 + 本地 gateway + WebUI）。目的：人工主动询问，验证记忆的**提取、检索、注入**三环节，以及日志能否解释「为什么记得 / 为什么没记住」。
 > 配套：日志实现见 `.ai-runtime-artifacts/specs/2026-11-02-memory-observability-and-test-suites-spec.md`；自动化测试集见同目录 `memory-eval-smoke-20.jsonl`。
@@ -23,7 +23,7 @@
 - **不触发的情况**：新增消息不足 2 条，且只有一条短于 10 字的用户消息、又没有工具调用 → `extraction_skipped(reason=signal_threshold)`，这是产品策略，不是 bug。
 | 记录 | 每条用例记录：实际回答、日志关键行（kind + id）、截图（面板类）、通过/失败 |
 
-**日志位置**：`~/.nanobot/logs/memory.log`（文本）、`~/.nanobot/logs/memory-events.jsonl`（结构化，开启后）。
+**日志位置**：`~/.threadkeep/logs/memory.log`（文本）、`~/.threadkeep/logs/memory-events.jsonl`（结构化，开启后）。
 **断言用词**：`extraction_completed` / `memory_changed(change=...)` / `recall_candidates` / `reranked` / `injected(ids, dropped, hint)`。
 
 ## 二、A 组：典型对话流程（12 条）

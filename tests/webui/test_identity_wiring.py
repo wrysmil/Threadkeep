@@ -24,19 +24,19 @@ import pytest
 from websockets.datastructures import Headers
 from websockets.http11 import Response
 
-from nanobot.identity.catalog import IDENTITY_DIR_NAME
-from nanobot.webui import identity_api
-from nanobot.webui.http_utils import http_json_response
-from nanobot.webui.identity_routes import IdentitySettingsOperations
-from nanobot.webui.settings_routes import (
+from threadkeep.identity.catalog import IDENTITY_DIR_NAME
+from threadkeep.webui import identity_api
+from threadkeep.webui.http_utils import http_json_response
+from threadkeep.webui.identity_routes import IdentitySettingsOperations
+from threadkeep.webui.settings_routes import (
     _IDENTITY_MUTATION_PATHS,
     _SETTINGS_MUTATION_PATHS,
     _SYSTEM_ROUTES,
     WebUISettingsRouter,
     _null_identity_operations,
 )
-from nanobot.webui.settings_services import WebUISettingsServices
-from nanobot.webui.ws_http import _WEBUI_MUTATION_PATHS, GatewayHTTPHandler
+from threadkeep.webui.settings_services import WebUISettingsServices
+from threadkeep.webui.ws_http import _WEBUI_MUTATION_PATHS, GatewayHTTPHandler
 
 # path -> canonical action, as specified for WU-04.
 EXPECTED_SYSTEM_ROUTES = {
@@ -133,8 +133,8 @@ def test_ws_mapped_paths_are_known_mutations() -> None:
 
 
 def test_null_identity_operations_returns_503_for_every_action() -> None:
-    from nanobot.webui.identity_routes import IdentitySettingsHandler
-    from nanobot.webui.settings_contracts import SettingsRequest
+    from threadkeep.webui.identity_routes import IdentitySettingsHandler
+    from threadkeep.webui.settings_contracts import SettingsRequest
 
     handler = IdentitySettingsHandler(_null_identity_operations())
     # 输入必须合法，否则 dispatch 会先在参数校验上返回 400，碰不到 operations。
@@ -211,9 +211,9 @@ def _router(config_path: Path, operations: IdentitySettingsOperations | None):
 
 def _mutation_request(path: str, payload: dict[str, Any]) -> SimpleNamespace:
     request = SimpleNamespace(path=path, headers=Headers())
-    request._nanobot_webui_mutation_request = True
-    request._nanobot_webui_mutation_payload = payload
-    request._nanobot_trusted_proxy_authenticated = True
+    request._threadkeep_webui_mutation_request = True
+    request._threadkeep_webui_mutation_payload = payload
+    request._threadkeep_trusted_proxy_authenticated = True
     return request
 
 

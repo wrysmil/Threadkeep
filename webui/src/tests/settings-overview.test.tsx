@@ -21,7 +21,7 @@ describe("Settings overview and appearance", () => {
     fireEvent.click(screen.getByRole("button", { name: "Diff" }));
 
     await waitFor(() => {
-      const saved = JSON.parse(localStorage.getItem("zhixu-webui.settings-preferences") || "{}");
+      const saved = JSON.parse(localStorage.getItem("threadkeep-webui.settings-preferences") || "{}");
       expect(saved.fileEditDisplayMode).toBe("diff");
     });
   });

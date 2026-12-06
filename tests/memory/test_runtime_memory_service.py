@@ -5,15 +5,15 @@ from sqlite3 import IntegrityError
 
 import pytest
 
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.models import MemoryType, RuntimeMemoryEntry, RuntimeMemoryTarget
-from nanobot.memory.repository import add_runtime_memory
-from nanobot.memory.runtime import (
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.models import MemoryType, RuntimeMemoryEntry, RuntimeMemoryTarget
+from threadkeep.memory.repository import add_runtime_memory
+from threadkeep.memory.runtime import (
     RuntimeMemoryError,
     apply_runtime_mutation,
     project_runtime_memory,
 )
-from nanobot.memory.semantic_recall import recall_semantic
+from threadkeep.memory.semantic_recall import recall_semantic
 
 
 @pytest.fixture
@@ -174,7 +174,7 @@ def test_profile_compacts_duplicate_legacy_records_without_moving_private_memory
 
 
 def test_profile_overflow_keeps_the_same_qualifier_on_each_distinct_record(db):
-    qualifier = "仅限知序项目，" + "核对" * 130 + "。"
+    qualifier = "仅限Threadkeep项目，" + "核对" * 130 + "。"
     profiles = [
         "用 uv 管理 Python。",
         "用 npm 管理前端。",

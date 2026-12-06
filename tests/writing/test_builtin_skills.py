@@ -1,6 +1,6 @@
 """内置写作 Skill 正文的契约测试。
 
-锁定 ``nanobot/skills/article-*/SKILL.md`` 的加载契约（front matter ``name`` 等于目录名、
+锁定 ``threadkeep/skills/article-*/SKILL.md`` 的加载契约（front matter ``name`` 等于目录名、
 ``description`` 长度 1–1024）、结构契约（用途/输入/步骤/产物格式/边界/失败处理六节）、
 产物契约（末尾一个 ```json 围栏，字段限于产物字段且禁止模型自报服务端标识）、
 以及来源合规契约（无上游署名与个人路径）。这些约束来自 plan Task 1 与协作契约 §7。
@@ -15,10 +15,10 @@ from pathlib import Path
 
 import pytest
 
-from nanobot.agent.skills import SkillsLoader
+from threadkeep.agent.skills import SkillsLoader
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-BUILTIN_SKILLS_DIR = REPO_ROOT / "nanobot" / "skills"
+BUILTIN_SKILLS_DIR = REPO_ROOT / "threadkeep" / "skills"
 
 WRITING_SKILLS = (
     "article-brief",

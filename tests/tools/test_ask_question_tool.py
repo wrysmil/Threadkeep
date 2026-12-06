@@ -7,17 +7,17 @@ from typing import Any
 
 import pytest
 
-from nanobot.agent.questions import (
+from threadkeep.agent.questions import (
     forget_question,
     pending_for_chat,
     register_question,
     resolve_answer,
 )
-from nanobot.agent.tools.ask_question import AskQuestionTool
-from nanobot.agent.tools.context import RequestContext, request_context
-from nanobot.bus.events import OutboundMessage
-from nanobot.bus.outbound_events import QuestionRequestedEvent
-from nanobot.webui.outbound_projection import WebUIOutboundProjector
+from threadkeep.agent.tools.ask_question import AskQuestionTool
+from threadkeep.agent.tools.context import RequestContext, request_context
+from threadkeep.bus.events import OutboundMessage
+from threadkeep.bus.outbound_events import QuestionRequestedEvent
+from threadkeep.webui.outbound_projection import WebUIOutboundProjector
 
 _OPTIONS = [
     {"label": "Continue phase 2", "description": "Follow the spec order", "recommended": True},
@@ -98,7 +98,7 @@ async def test_single_option_rejected() -> None:
 
 
 async def test_timeout_forgets_question(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr("nanobot.agent.tools.ask_question._ANSWER_TIMEOUT_SECONDS", 0.05)
+    monkeypatch.setattr("threadkeep.agent.tools.ask_question._ANSWER_TIMEOUT_SECONDS", 0.05)
     bus = _FakeBus()
     task = await _run_tool(bus, question="Q?", options=_OPTIONS)
     result = await task

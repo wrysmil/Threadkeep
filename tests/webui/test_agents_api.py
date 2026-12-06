@@ -8,9 +8,9 @@ from typing import Any
 
 import pytest
 
-from nanobot.config.schema import Config, MCPServerConfig, ToolsConfig
-from nanobot.webui import agents_api
-from nanobot.webui.settings_contracts import WebUISettingsError
+from threadkeep.config.schema import Config, MCPServerConfig, ToolsConfig
+from threadkeep.webui import agents_api
+from threadkeep.webui.settings_contracts import WebUISettingsError
 
 PROFILE_WIRE: dict[str, Any] = {
     "id": "writer",
@@ -104,7 +104,7 @@ def _minimal_workspace(tmp_path: Path) -> Path:
 
 
 def _catalog(workspace: Path) -> dict[str, Any]:
-    # 目录构造依赖注入的 Config；用默认构造器，不读用户真实的 ~/.nanobot 配置。
+    # 目录构造依赖注入的 Config；用默认构造器，不读用户真实的 ~/.threadkeep 配置。
     return agents_api.agents_catalog(workspace, load_config=Config)
 
 
@@ -190,7 +190,7 @@ def test_catalog_shell_tool_risk_matches_real_tool_name(tmp_path: Path) -> None:
     ``read_only`` 推导。表里若还留着改名前的 ``execute_command``，``exec``
     就会落到兜底桶拿到 ``medium``。
     """
-    from nanobot.agents.catalog import TOOL_RISK_OVERRIDES
+    from threadkeep.agents.catalog import TOOL_RISK_OVERRIDES
 
     catalog = _catalog(_minimal_workspace(tmp_path))
     risk = {t["name"]: t["risk"] for t in catalog["tools"]}
@@ -244,7 +244,7 @@ def test_catalog_does_not_leak_absolute_paths(tmp_path: Path) -> None:
 
 
 def _mcp_catalog(tmp_path: Path, servers: dict[str, MCPServerConfig]) -> dict[str, Any]:
-    """带自定义 ``mcp_servers`` 的 catalog：目录构造不读用户真实的 ~/.nanobot 配置。"""
+    """带自定义 ``mcp_servers`` 的 catalog：目录构造不读用户真实的 ~/.threadkeep 配置。"""
     config = Config(tools=ToolsConfig(mcp_servers=servers))
     return agents_api.agents_catalog(_minimal_workspace(tmp_path), load_config=lambda: config)
 
@@ -374,7 +374,7 @@ def test_catalog_mcp_servers_are_not_persisted_into_profiles(tmp_path: Path) -> 
 
 def test_delete_rejects_agent_referenced_by_an_active_team(tmp_path: Path) -> None:
     """契约 §3：被未归档团队引用的档案不能删，错误里要给出团队 id。"""
-    from nanobot.webui.agents_api import agents_save
+    from threadkeep.webui.agents_api import agents_save
 
     agents_save(tmp_path, dict(PROFILE_WIRE, id="writer", name="写作"))
     with pytest.raises(WebUISettingsError) as excinfo:
@@ -388,7 +388,7 @@ def test_delete_rejects_agent_referenced_by_an_active_team(tmp_path: Path) -> No
 
 def test_delete_still_works_without_any_team_data(tmp_path: Path) -> None:
     """没注入引用查询、或注入了但查不到：现有删除行为必须保持一致（契约 §3）。"""
-    from nanobot.webui.agents_api import agents_save
+    from threadkeep.webui.agents_api import agents_save
 
     agents_save(tmp_path, dict(PROFILE_WIRE, id="writer", name="写作"))
     assert agents_api.agents_delete(tmp_path, "writer") == {"id": "writer"}
@@ -407,8 +407,8 @@ def test_builtin_agent_protection_code_is_carried_to_the_error_body(tmp_path: Pa
     契约 §4 + agent-team 契约 §3「失败码放固定前缀」：口径与
     ``teams_routes.translate`` 一致 —— ``<CODE> <原文>``。
     """
-    from nanobot.agents.store import AgentStore, AgentStoreError, protected_write_message
-    from nanobot.writing.builtin import BUILTIN_RESOURCE_PROTECTED
+    from threadkeep.agents.store import AgentStore, AgentStoreError, protected_write_message
+    from threadkeep.writing.builtin import BUILTIN_RESOURCE_PROTECTED
 
     # 异常对象自己带码：这里断言的是真实对象，不是本用例硬编码的字符串。
     with pytest.raises(AgentStoreError) as store_error:

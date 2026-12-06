@@ -1,4 +1,4 @@
-export const LOCALE_STORAGE_KEY = "zhixu.locale";
+export const LOCALE_STORAGE_KEY = "threadkeep.locale";
 
 export const supportedLocales = [
   { code: "en", nativeLabel: "English" },

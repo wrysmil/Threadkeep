@@ -1,6 +1,6 @@
 // 团队事件的线格式解析（契约 §6）。
 //
-// 真值源是 `nanobot/teams/events.py` 的 `EVENT_DATA_FIELDS` 与
+// 真值源是 `threadkeep/teams/events.py` 的 `EVENT_DATA_FIELDS` 与
 // `tests/fixtures/teams/event.json`：每种 type 的 data 只有一个白名单键。
 // 解析器面对任何**不认识**的输入都必须返回 null —— 前端宁可什么都不显示，
 // 也不能拿半懂的字段当团队状态（契约 §6 的补拉协议依赖这一点）。

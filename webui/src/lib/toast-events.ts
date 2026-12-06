@@ -1,4 +1,4 @@
-export const TOAST_EVENT = "zhixu:toast";
+export const TOAST_EVENT = "threadkeep:toast";
 
 export type ToastTone = "success" | "error";
 

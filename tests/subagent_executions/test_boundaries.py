@@ -3,8 +3,8 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-import nanobot.subagent_executions.repository as ledger
-from nanobot.subagent_executions import ExecutionRepository
+import threadkeep.subagent_executions.repository as ledger
+from threadkeep.subagent_executions import ExecutionRepository
 
 
 def create(repo, chat='chat'):

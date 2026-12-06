@@ -23,18 +23,18 @@ from typing import Any
 
 import pytest
 
-import nanobot.evaluation
-from nanobot.evaluation.evidence import tool_calls_from_events
-from nanobot.evaluation.fixtures import CONTROLLED_TOOL_NAMES
-from nanobot.evaluation.schemas import (
+import threadkeep.evaluation
+from threadkeep.evaluation.evidence import tool_calls_from_events
+from threadkeep.evaluation.fixtures import CONTROLLED_TOOL_NAMES
+from threadkeep.evaluation.schemas import (
     FIXTURE_TOOLS,
     CaseWrite,
     GoldSample,
     Rubric,
 )
-from nanobot.evaluation.worker import evidence_from_payload
+from threadkeep.evaluation.worker import evidence_from_payload
 
-SAMPLES_DIR = Path(nanobot.evaluation.__file__).parent / "samples"
+SAMPLES_DIR = Path(threadkeep.evaluation.__file__).parent / "samples"
 
 CASE_IDS = [f"B{i:02d}" for i in range(1, 21)]
 GOLD_IDS = [f"C{i:02d}" for i in range(1, 11)]
@@ -295,7 +295,7 @@ def test_reliability_v2_imports_through_service(
     evaluation_repository: Any, tmp_path: Path
 ) -> None:
     """36 条分层样本必须能真的入库，不能只是躺在 JSON 里。"""
-    from nanobot.evaluation.services import EvaluationService, Profile
+    from threadkeep.evaluation.services import EvaluationService, Profile
 
     service = EvaluationService(
         repository=evaluation_repository,
@@ -323,7 +323,7 @@ def test_reliability_v2_imports_through_service(
 def test_reliability_v2_import_is_idempotent(
     evaluation_repository: Any, tmp_path: Path
 ) -> None:
-    from nanobot.evaluation.services import EvaluationService, Profile
+    from threadkeep.evaluation.services import EvaluationService, Profile
 
     service = EvaluationService(
         repository=evaluation_repository,

@@ -1,7 +1,7 @@
 # tests/evaluation/test_profiles.py
 """WU-02：gateway config → 评估 Profile 构建函数。
 
-关键约束（读 nanobot/config/schema.py 与 runtime_factory.build_attempt_config 后确认）：
+关键约束（读 threadkeep/config/schema.py 与 runtime_factory.build_attempt_config 后确认）：
 - bundle 一律 camelCase（``apiKey`` / ``modelPreset`` / ``modelPresets``）：
   worker 侧 _merge 的 base 是 ``Config.model_dump(by_alias=True)``，snake key 会与
   base 的 camel key 并存，pydantic 别名优先会吞掉 bundle 里的新值。
@@ -10,8 +10,8 @@
 - "default" 是 Config 保留名：modelPresets 里出现它会让 worker 的
   Config.model_validate 直接报错，因此只遍历命名预设。
 """
-from nanobot.config.schema import Config, ModelPresetConfig
-from nanobot.evaluation.profiles import build_profiles_from_config
+from threadkeep.config.schema import Config, ModelPresetConfig
+from threadkeep.evaluation.profiles import build_profiles_from_config
 
 
 def test_profiles_from_config_maps_presets_with_credential_bundle() -> None:

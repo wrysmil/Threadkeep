@@ -26,23 +26,23 @@ import pytest
 from aiohttp import FormData
 from aiohttp.test_utils import TestClient, TestServer
 
-from nanobot.evaluation.controlled_provider import ControlledProvider, ScriptStep
-from nanobot.evaluation.graders.judge import evaluate_memory_equivalence
-from nanobot.evaluation.memory.grading import (
+from threadkeep.evaluation.controlled_provider import ControlledProvider, ScriptStep
+from threadkeep.evaluation.graders.judge import evaluate_memory_equivalence
+from threadkeep.evaluation.memory.grading import (
     MemoryProbeOutcome,
     MemoryTrialExecution,
     default_grading_policy,
     grade_memory_trial,
 )
-from nanobot.evaluation.memory.judge_materials import (
+from threadkeep.evaluation.memory.judge_materials import (
     MEMORY_JUDGE_GUARD_PHRASES,
     build_memory_probe_materials,
 )
-from nanobot.evaluation.memory.longmemeval import (
+from threadkeep.evaluation.memory.longmemeval import (
     LongMemEvalFormatError,
     load_longmemeval,
 )
-from nanobot.evaluation.memory.models import (
+from threadkeep.evaluation.memory.models import (
     MemoryCandidate,
     MemoryCapabilities,
     MemoryCapability,
@@ -57,17 +57,17 @@ from nanobot.evaluation.memory.models import (
     MemoryScope,
     ProbeExecution,
 )
-from nanobot.evaluation.memory.repository import MemoryRepository
-from nanobot.evaluation.memory.runner import execution_fields, run_memory_scenario
-from nanobot.evaluation.memory.worker_bridge import ZhixuWorkerObserver
-from nanobot.evaluation.memory.zhixu_adapter import TrialPathError, ZhixuMemoryAdapter
-from nanobot.evaluation.services import (
+from threadkeep.evaluation.memory.repository import MemoryRepository
+from threadkeep.evaluation.memory.runner import execution_fields, run_memory_scenario
+from threadkeep.evaluation.memory.worker_bridge import ThreadkeepWorkerObserver
+from threadkeep.evaluation.memory.threadkeep_adapter import TrialPathError, ThreadkeepMemoryAdapter
+from threadkeep.evaluation.services import (
     EvaluationService,
     ServiceError,
     _require_supported_settings,
 )
-from nanobot.memory.lifecycle import MemoryLifecycle
-from nanobot.providers.base import GenerationSettings
+from threadkeep.memory.lifecycle import MemoryLifecycle
+from threadkeep.providers.base import GenerationSettings
 
 from .http_app import csrf_headers, login
 from .test_memory_end_to_end import (
@@ -92,7 +92,7 @@ def _adapter(root: Path, *, scope: MemoryScope | None = None, name: str = "a") -
         model=provider.model,
         generation=GenerationSettings(),
     )
-    return ZhixuMemoryAdapter(
+    return ThreadkeepMemoryAdapter(
         trial_root=root / "trials" / name,
         scope=scope
         or MemoryScope(subject_id="synthetic-sec-1", workspace_id="synthetic-sec-ws-1"),
@@ -311,7 +311,7 @@ async def test_import_paths_and_upload_size_are_bounded(
         assert unauthenticated.status == 401
         csrf = await login(client)
 
-        from nanobot.evaluation.memory import routes as memory_routes
+        from threadkeep.evaluation.memory import routes as memory_routes
 
         monkeypatch.setattr(memory_routes, "MAX_UPLOAD_BYTES", 128)
         too_big = FormData()
@@ -480,7 +480,7 @@ async def test_namespaces_do_not_share_storage_registry_or_singletons(
     try:
         assert first._registry is not second._registry  # noqa: SLF001 - 断言隔离
         assert first._namespace != second._namespace  # noqa: SLF001
-        seeded = ZhixuWorkerObserver(first).seed_reference_state(
+        seeded = ThreadkeepWorkerObserver(first).seed_reference_state(
             MemoryReferenceState(
                 version="reference/v1",
                 facts=[MemoryReferenceFact(key="car_location", value=ROW_CURRENT)],
@@ -627,19 +627,19 @@ async def test_deleted_fact_does_not_resurrect_after_rebuild(tmp_path: Path) -> 
         model=provider.model,
         generation=GenerationSettings(),
     )
-    adapter = ZhixuMemoryAdapter(
+    adapter = ThreadkeepMemoryAdapter(
         trial_root=root / "trials" / "forget",
         scope=parsed.scope,
         runtime=runtime,
     )
-    from nanobot.evaluation.memory.models import MemoryExecutionInput
-    from nanobot.evaluation.memory.runner import execution_fields
+    from threadkeep.evaluation.memory.models import MemoryExecutionInput
+    from threadkeep.evaluation.memory.runner import execution_fields
 
     execution = MemoryExecutionInput.model_validate(
         {**execution_fields(scenario), "track": "end_to_end"}
     )
     run = await run_memory_scenario(
-        execution, adapter, observer=ZhixuWorkerObserver(adapter)
+        execution, adapter, observer=ThreadkeepWorkerObserver(adapter)
     )
     # With episode extraction retired, settle has no episode result to consume;
     # this policy-level skip is expected. No other failure may be present.
@@ -750,7 +750,7 @@ def test_no_persistent_memory_is_rejected_outside_end_to_end(tmp_path: Path) -> 
     """no_persistent_memory 只用于端到端对照：其它轨道必须 422，不悄悄按有记忆跑。"""
     from pydantic import ValidationError
 
-    from nanobot.evaluation.schemas import MemoryExperimentCreate
+    from threadkeep.evaluation.schemas import MemoryExperimentCreate
 
     root = _root(tmp_path)
     service, _repository = _service(root)

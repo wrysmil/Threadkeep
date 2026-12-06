@@ -7,9 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from nanobot.agents.catalog import FACTORY_PROFILES
-from nanobot.agents.models import AgentProfile, AgentSelection
-from nanobot.agents.store import AgentStore, AgentStoreError
+from threadkeep.agents.catalog import FACTORY_PROFILES
+from threadkeep.agents.models import AgentProfile, AgentSelection
+from threadkeep.agents.store import AgentStore, AgentStoreError
 
 
 def test_list_includes_factory_presets_without_touching_disk(tmp_path: Path) -> None:
@@ -170,6 +170,6 @@ def test_save_categories_round_trips(tmp_path: Path) -> None:
 
 
 def AgentCategoryHelper(cid: str, name: str, color: str, order: int):  # noqa: N802
-    from nanobot.agents.models import AgentCategory
+    from threadkeep.agents.models import AgentCategory
 
     return AgentCategory(id=cid, name=name, color=color, order=order)

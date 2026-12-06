@@ -8,8 +8,8 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from nanobot.config.paths import get_knowledge_dir
-from nanobot.config.schema import (
+from threadkeep.config.paths import get_knowledge_dir
+from threadkeep.config.schema import (
     Config,
     KnowledgeChunkingConfig,
     KnowledgeConfig,
@@ -17,7 +17,7 @@ from nanobot.config.schema import (
     KnowledgeQuestionGenerationConfig,
     KnowledgeRetrievalConfig,
 )
-from nanobot.knowledge.graph.prompts import (
+from threadkeep.knowledge.graph.prompts import (
     DEFAULT_GRAPH_EXTRACTION_PROMPT,
     DEFAULT_QUERY_ENTITY_SYSTEM_PROMPT,
     DEFAULT_QUERY_ENTITY_USER_PROMPT,
@@ -227,7 +227,7 @@ def test_knowledge_defaults_nest_subconfigs() -> None:
     assert isinstance(
         config.question_generation, KnowledgeQuestionGenerationConfig
     )
-    from nanobot.config.schema import KnowledgeGraphConfig
+    from threadkeep.config.schema import KnowledgeGraphConfig
 
     assert isinstance(config.graph, KnowledgeGraphConfig)
     assert config.graph.enabled is True
@@ -304,7 +304,7 @@ def test_get_knowledge_dir_follows_config_path_without_creating_it(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     config_file = tmp_path / "instance-a" / "config.json"
-    monkeypatch.setattr("nanobot.config.paths.get_config_path", lambda: config_file)
+    monkeypatch.setattr("threadkeep.config.paths.get_config_path", lambda: config_file)
 
     knowledge_dir = get_knowledge_dir()
 

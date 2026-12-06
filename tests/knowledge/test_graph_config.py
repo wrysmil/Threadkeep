@@ -3,7 +3,7 @@ from __future__ import annotations
 import pytest
 from pydantic import ValidationError
 
-from nanobot.config.schema import (
+from threadkeep.config.schema import (
     KnowledgeConfig,
     KnowledgeGraphConfig,
     KnowledgeGraphExtractionConfig,

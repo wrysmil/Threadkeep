@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 export function BrandMark({ className }: { className?: string }) {
   return (
     <span
-      aria-label="知序 Zhixu"
+      aria-label="Threadkeep"
       className={cn(
         "inline-flex select-none items-center whitespace-nowrap text-[13px] leading-none",
         className,
@@ -15,7 +15,7 @@ export function BrandMark({ className }: { className?: string }) {
         letterSpacing: "0.015em",
       }}
     >
-      ZhiXu~
+      Threadkeep
     </span>
   );
 }

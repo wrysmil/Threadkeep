@@ -4,11 +4,11 @@ from __future__ import annotations
 
 from typing import Any
 
-from nanobot.trajectory.context import bind_trace_recorder, reset_trace_recorder
-from nanobot.trajectory.service import TrajectoryService, TrajectorySettings
-from nanobot.webui.settings_contracts import SettingsRequest
-from nanobot.webui.settings_routes import WebUISettingsRouter
-from nanobot.webui.trajectory_routes import (
+from threadkeep.trajectory.context import bind_trace_recorder, reset_trace_recorder
+from threadkeep.trajectory.service import TrajectoryService, TrajectorySettings
+from threadkeep.webui.settings_contracts import SettingsRequest
+from threadkeep.webui.settings_routes import WebUISettingsRouter
+from threadkeep.webui.trajectory_routes import (
     TRAJECTORY_ACTION_NAMES,
     TrajectorySettingsHandler,
     build_trajectory_operations,

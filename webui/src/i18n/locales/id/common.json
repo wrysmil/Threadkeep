@@ -7,7 +7,7 @@
     "light": "Light",
     "dark": "Dark",
     "theme": "Theme",
-    "zhixu": "Zhixu",
+    "threadkeep": "Threadkeep",
     "graphite": "Graphite",
     "ocean": "Ocean",
     "sand": "Warm sand",
@@ -338,26 +338,26 @@
     }
   },
   "app": {
-    "brand": "知序",
+    "brand": "Threadkeep",
     "loading": {
-      "connecting": "Menghubungkan ke 知序…",
-      "boot": "Memuat 知序…"
+      "connecting": "Menghubungkan ke Threadkeep…",
+      "boot": "Memuat Threadkeep…"
     },
     "error": {
-      "title": "Tidak dapat menjangkau 知序",
-      "gatewayHint": "Pastikan gateway sedang berjalan (`nanobot gateway`) dan halaman ini dibuka pada mesin yang sama."
+      "title": "Tidak dapat menjangkau Threadkeep",
+      "gatewayHint": "Pastikan gateway sedang berjalan (`threadkeep gateway`) dan halaman ini dibuka pada mesin yang sama."
     },
     "auth": {
       "label": "Kata sandi",
       "local": "Ruang kerja lokal",
-      "title": "Hubungkan ke 知序",
-      "subtitle": "Instance 知序 ini berjalan di mesin Anda sendiri. Masukkan kata sandi WebUI untuk melanjutkan.",
+      "title": "Hubungkan ke Threadkeep",
+      "subtitle": "Instance Threadkeep ini berjalan di mesin Anda sendiri. Masukkan kata sandi WebUI untuk melanjutkan.",
       "showPassword": "Tampilkan kata sandi",
       "hidePassword": "Sembunyikan kata sandi",
       "submit": "Hubungkan",
       "required": "Masukkan kata sandi.",
       "invalid": "Kata sandi salah. Coba lagi.",
-      "hint": "Kata sandi: ~/.nanobot/config.json → channels.websocket.tokenIssueSecret"
+      "hint": "Kata sandi: ~/.threadkeep/config.json → channels.websocket.tokenIssueSecret"
     },
     "account": {
       "section": "Akun",
@@ -366,8 +366,8 @@
     },
     "system": {
       "section": "Sistem",
-      "restartHint": "Mulai ulang 知序 untuk menerapkan perubahan runtime.",
-      "restart": "Mulai ulang 知序",
+      "restartHint": "Mulai ulang Threadkeep untuk menerapkan perubahan runtime.",
+      "restart": "Mulai ulang Threadkeep",
       "restarting": "Memulai ulang...",
       "restartEngine": "Mulai ulang mesin",
       "restartingEngine": "Memulai ulang mesin..."
@@ -376,11 +376,11 @@
       "completed": "Mulai ulang selesai dalam {{seconds}} dtk."
     },
     "documentTitle": {
-      "base": "知序",
-      "chat": "{{title}} · 知序"
+      "base": "Threadkeep",
+      "chat": "{{title}} · Threadkeep"
     },
     "meta": {
-      "description": "UI web 知序 — ngobrol dengan ruang kerja 知序 Anda."
+      "description": "UI web Threadkeep — ngobrol dengan ruang kerja Threadkeep Anda."
     },
     "pairing": {
       "title": "Hubungkan pengguna chat",
@@ -966,7 +966,7 @@
           "maxTotalCost": "Cost budget (optional)",
           "maxTrials": "Total trial budget",
           "mode.noPersistentMemory": "No persistent memory reference",
-          "mode.zhixu": "Zhixu memory",
+          "mode.threadkeep": "Threadkeep memory",
           "modeHint": "The no-persistent-memory reference is only valid for end-to-end runs; it never ranks extraction algorithms.",
           "modelMode": "Model mode",
           "modelMode.real": "Real model",
@@ -1184,7 +1184,7 @@
       "language": "Bahasa",
       "provider": "Penyedia",
       "model": "Model",
-      "restart": "Mulai ulang 知序",
+      "restart": "Mulai ulang Threadkeep",
       "configPath": "Path konfigurasi",
       "activePreset": "Prasetel aktif",
       "gateway": "Gerbang",
@@ -1260,7 +1260,7 @@
       "selectedModelValue": "Ditentukan oleh model yang dipilih.",
       "brandLogos": "Tampilkan logo penyedia pihak ketiga dan CLI di Pengaturan.",
       "browserNotifications": "Beri tahu hanya saat halaman ini di latar belakang. Nonaktif secara bawaan.",
-      "cliAppsCatalog": "Instal hanya adaptor CLI aplikasi yang dapat dijalankan 知序 secara lokal; aplikasi asli tidak diubah.",
+      "cliAppsCatalog": "Instal hanya adaptor CLI aplikasi yang dapat dijalankan Threadkeep secara lokal; aplikasi asli tidak diubah.",
       "cliAppsFilter": "Cari berdasarkan aplikasi, kategori, atau kemampuan.",
       "logs": "Buka folder log mesin asli.",
       "diagnostics": "Ekspor laporan waktu proses singkat untuk dukungan.",
@@ -1310,11 +1310,11 @@
       "loadError": "Tidak dapat memuat pengaturan",
       "unsaved": "Perubahan belum disimpan.",
       "upToDate": "Sudah terbaru.",
-      "savedRestart": "Tersimpan. Mulai ulang 知序 untuk menerapkan.",
+      "savedRestart": "Tersimpan. Mulai ulang Threadkeep untuk menerapkan.",
       "restartAfterSaving": "Simpan perubahan, lalu mulai ulang saat siap.",
       "savedRestartApply": "Tersimpan. Mulai ulang saat siap.",
       "imageProviderRestart": "Perubahan penyedia gambar tersimpan. Mulai ulang saat siap.",
-      "hostRestartAfterSaving": "Saat disimpan, 知序 akan memulai ulang mesinnya.",
+      "hostRestartAfterSaving": "Saat disimpan, Threadkeep akan memulai ulang mesinnya.",
       "hostRestartPending": "Tersimpan. Mesin akan dimulai ulang saat siap.",
       "hostApiUnavailable": "Tindakan host hanya tersedia di aplikasi asli.",
       "logsOpened": "Folder log dibuka.",
@@ -1338,7 +1338,7 @@
       "exporting": "Mengekspor..."
     },
     "byok": {
-      "description": "Gunakan kunci penyedia Anda sendiri. 知序 membaca nilai ini dari konfigurasi saat ini dan hanya penyedia yang sudah dikonfigurasi yang dapat digunakan dalam prasetel model.",
+      "description": "Gunakan kunci penyedia Anda sendiri. Threadkeep membaca nilai ini dari konfigurasi saat ini dan hanya penyedia yang sudah dikonfigurasi yang dapat digunakan dalam prasetel model.",
       "configured": "Terkonfigurasi",
       "notConfigured": "Belum dikonfigurasi",
       "configuredSection": "Terkonfigurasi",
@@ -1586,7 +1586,7 @@
       "saveCustom": "Simpan MCP",
       "configImport": "Impor mcp.json",
       "importConfig": "Impor",
-      "restartRequired": "Mulai ulang 知序 untuk menyambungkan alat MCP yang diperbarui.",
+      "restartRequired": "Mulai ulang Threadkeep untuk menyambungkan alat MCP yang diperbarui.",
       "toolsFound": "{{count}} alat",
       "loading": "Memuat prasetel MCP...",
       "empty": "Tidak ada prasetel MCP yang cocok dengan filter ini.",
@@ -1614,14 +1614,14 @@
       "preparingSignIn": "Menyiapkan proses masuk yang aman…",
       "openSignInToContinue": "Buka halaman masuk untuk melanjutkan.",
       "finishSignInInBrowser": "Selesaikan proses masuk di jendela browser.",
-      "manualCallbackRequired": "Selesaikan proses masuk, lalu tempel URL callback ke 知序.",
+      "manualCallbackRequired": "Selesaikan proses masuk, lalu tempel URL callback ke Threadkeep.",
       "manualCallbackHelp": "Setelah menyetujui akses, halaman localhost tidak akan terbuka. Salin URL lengkap dari bilah alamat lalu tempel di sini.",
       "finishingConnection": "Menyelesaikan koneksi…",
       "activatingTools": "Mengaktifkan alat…",
       "connected": "Terhubung.",
       "connectionFailed": "Koneksi gagal.",
       "connectionCancelled": "Koneksi dibatalkan.",
-      "reloadFailed": "Anda sudah masuk, tetapi 知序 tidak dapat menghubungkan alat. Coba mulai ulang 知序.",
+      "reloadFailed": "Anda sudah masuk, tetapi Threadkeep tidak dapat menghubungkan alat. Coba mulai ulang Threadkeep.",
       "oauthFailed": "Tidak dapat terhubung. Coba masuk lagi.",
       "statusMissingDependency": "Butuh dependensi",
       "statusComingSoon": "Segera hadir",
@@ -1694,15 +1694,15 @@
     },
     "observability": {
       "title": "Observabilitas",
-      "configured": "Kredensial tracing tersedia untuk 知序.",
-      "environment": "Atur LANGFUSE_SECRET_KEY dan LANGFUSE_PUBLIC_KEY, lalu mulai ulang 知序.",
+      "configured": "Kredensial tracing tersedia untuk Threadkeep.",
+      "environment": "Atur LANGFUSE_SECRET_KEY dan LANGFUSE_PUBLIC_KEY, lalu mulai ulang Threadkeep.",
       "enable": "Aktifkan dukungan tracing"
     },
     "legal": {
       "thirdPartyBrands": "Nama produk, logo, dan merek adalah milik pemiliknya masing-masing. Penggunaan hanya untuk identifikasi dan tidak menyiratkan dukungan."
     },
     "apps": {
-      "description": "Tambahkan alat ke 知序, lalu gunakan dengan @ di chat.",
+      "description": "Tambahkan alat ke Threadkeep, lalu gunakan dengan @ di chat.",
       "cliLabel": "Aplikasi",
       "mcpLabel": "MCP",
       "channelLabel": "Kanal",
@@ -1725,21 +1725,21 @@
       "browseApps": "Jelajahi aplikasi",
       "browseIntegrations": "Jelajahi alat MCP",
       "emptyIntegrationsHint": "Tambahkan server MCP khusus di bawah.",
-      "restartRequired": "Mulai ulang 知序 untuk menerapkan aplikasi dan alat MCP yang diperbarui."
+      "restartRequired": "Mulai ulang Threadkeep untuk menerapkan aplikasi dan alat MCP yang diperbarui."
     },
     "channels": {
-      "description": "Hubungkan 知序 ke aplikasi chat. Memasang dukungan hanya menambahkan paket integrasi; sebagian besar kanal tetap memerlukan token atau pengaturan ruang kerja.",
+      "description": "Hubungkan Threadkeep ke aplikasi chat. Memasang dukungan hanya menambahkan paket integrasi; sebagian besar kanal tetap memerlukan token atau pengaturan ruang kerja.",
       "caption": "{{enabled}} aktif · {{total}} kanal",
       "searchPlaceholder": "Cari kanal",
       "backToChannels": "Semua kanal",
       "catalog": "Kanal",
       "loading": "Memuat kanal...",
       "empty": "Tidak ada kanal yang cocok dengan filter ini.",
-      "restartRequired": "Mulai ulang 知序 untuk menerapkan dukungan kanal yang diperbarui.",
+      "restartRequired": "Mulai ulang Threadkeep untuk menerapkan dukungan kanal yang diperbarui.",
       "requires": "Memerlukan: {{requirements}}",
       "setUp": "Siapkan",
       "setupGuide": "Panduan penyiapan",
-      "setupSummary": "Mengaktifkan hanya menyalakan dukungan 知序. Tambahkan kredensial platform, lalu mulai ulang 知序.",
+      "setupSummary": "Mengaktifkan hanya menyalakan dukungan Threadkeep. Tambahkan kredensial platform, lalu mulai ulang Threadkeep.",
       "configKeys": "Kunci konfigurasi",
       "enable": "Aktifkan kanal",
       "disable": "Nonaktifkan kanal",
@@ -1794,7 +1794,7 @@
         "unsupported": "Penyiapan manual"
       }
     },
-    "zhixuFeatures": {
+    "threadkeepFeatures": {
       "enabled": "Aktif",
       "enable": "Aktifkan",
       "disable": "Nonaktifkan",
@@ -1802,7 +1802,7 @@
       "missingDependency": "Dukungan belum terpasang",
       "installSupport": "Instal dukungan",
       "installConfirmTitle": "Instal dukungan untuk {{name}}?",
-      "installConfirmDescription": "知序 akan menambahkan yang dibutuhkan {{name}}, lalu mengaktifkannya. Lanjutkan?",
+      "installConfirmDescription": "Threadkeep akan menambahkan yang dibutuhkan {{name}}, lalu mengaktifkannya. Lanjutkan?",
       "installConfirmAction": "Instal dan aktifkan",
       "websocketRequired": "Wajib untuk WebUI",
       "channelDisabled": "Kanal dinonaktifkan",
@@ -1946,7 +1946,7 @@
       "signedInAs": "Masuk sebagai {{account}}",
       "signInHelp": "Masuk dari perangkat ini; kunci API tidak disimpan di config.",
       "remoteSignInHelp": "Pilih Masuk untuk membuka xAI di komputer Anda, lalu tempel kode otorisasi yang ditampilkan setelah masuk.",
-      "codexRemoteSignInHelp": "Masuk melalui browser ini, lalu tempel URL callback localhost lengkap kembali ke 知序.",
+      "codexRemoteSignInHelp": "Masuk melalui browser ini, lalu tempel URL callback localhost lengkap kembali ke Threadkeep.",
       "signInRequired": "Perlu masuk",
       "signInBeforeSaving": "Masuk ke penyedia ini sebelum menyimpan prasetel.",
       "signedIn": "Sudah masuk",
@@ -1954,9 +1954,9 @@
       "proxyLabel": "Proksi jaringan",
       "proxySaveBeforeSignIn": "Simpan perubahan proksi sebelum login.",
       "saveProxy": "Simpan proksi",
-      "localCodeHelp": "Selesaikan proses masuk di browser. 知序 biasanya menyelesaikannya secara otomatis; jika tidak, tempel kode otorisasi di bawah.",
+      "localCodeHelp": "Selesaikan proses masuk di browser. Threadkeep biasanya menyelesaikannya secara otomatis; jika tidak, tempel kode otorisasi di bawah.",
       "remoteCodeHelp": "Pilih Masuk untuk membuka xAI di komputer Anda. Setelah masuk, tempel kode otorisasi yang ditampilkan xAI di bawah.",
-      "localCallbackHelp": "Selesaikan proses masuk di browser. 知序 biasanya menyelesaikannya secara otomatis; jika tidak, salin URL callback localhost lengkap dari bilah alamat dan tempel di bawah.",
+      "localCallbackHelp": "Selesaikan proses masuk di browser. Threadkeep biasanya menyelesaikannya secara otomatis; jika tidak, salin URL callback localhost lengkap dari bilah alamat dan tempel di bawah.",
       "remoteCallbackHelp": "Buka ChatGPT di browser ini dan selesaikan proses masuk. Saat halaman localhost gagal dimuat, salin URL lengkap dari bilah alamat dan tempel di bawah.",
       "authorizationCode": "Kode otorisasi",
       "callbackUrl": "URL callback lengkap",
@@ -1999,7 +1999,7 @@
       "deleteConfirmAction": "Hapus keterampilan",
       "instructionsTitle": "Petunjuk keterampilan",
       "setupRequired": "Perlu penyiapan",
-      "setupDescription": "Instal dependensi yang belum tersedia di mesin yang menjalankan 知序, lalu periksa lagi.",
+      "setupDescription": "Instal dependensi yang belum tersedia di mesin yang menjalankan Threadkeep, lalu periksa lagi.",
       "copySetupCommand": "Salin perintah penyiapan",
       "checkAgain": "Periksa lagi",
       "marketplaceSearchFailed": "Tidak dapat mencari marketplace keterampilan.",
@@ -2158,7 +2158,7 @@
       "mdModalDiffCurrent": "MEMORY.md saat ini",
       "mdModalDiffCurrentPlaceholder": "（MEMORY.md tidak ada atau kosong）",
       "masterToggleTitle": "Ekstraksi & pencarian memori otomatis",
-      "masterToggleDescription": "Saat aktif, 知序 mengekstrak fakta dari obrolan dan mengambil memori terkait di giliran berikutnya. Berlaku seketika — tanpa restart.",
+      "masterToggleDescription": "Saat aktif, Threadkeep mengekstrak fakta dari obrolan dan mengambil memori terkait di giliran berikutnya. Berlaku seketika — tanpa restart.",
       "masterToggleAria": "Alihkan ekstraksi memori",
       "masterToggleOn": "Aktif",
       "masterToggleOff": "Nonaktif",
@@ -2376,7 +2376,7 @@
         "dismissError": "Tutup galat",
         "editorAria": "Isi berkas identitas",
         "soulWarning": "SOUL menentukan nilai-nilai dan kepribadian inti Agent. Isinya disisipkan utuh ke system prompt sehingga perubahan langsung berlaku. Menghapus prinsip penting dapat menghilangkan kejujuran dan batas keamanannya.",
-        "agentWarning": "AGENT menentukan alur tugas, aturan pakai alat, dan perilaku yang dilarang. Perubahan yang keliru dapat merusak eksekusi tugas atau melewati batas keamanan. Zhixu mengompilasi ulang tepat setelah disimpan.",
+        "agentWarning": "AGENT menentukan alur tugas, aturan pakai alat, dan perilaku yang dilarang. Perubahan yang keliru dapat merusak eksekusi tugas atau melewati batas keamanan. Threadkeep mengompilasi ulang tepat setelah disimpan.",
         "userWarning": "Berkas ini dikelola otomatis oleh sistem pembelajaran. Penyegaran siklus hidup menulis ulang seluruh berkas, jadi suntingan Anda bisa tertimpa.",
         "memoryWarning": "Sistem memori menyegarkan berkas ini setiap hari. Suntingan manual bisa tertimpa — gunakan add_memory untuk aturan yang bertahan.",
         "policiesMdWarning": "Isi berkas ini ditambahkan ke system prompt sebagai bagian “## Policies” (hanya menambahkan — tidak pernah menimpa bagian bawaan). Isi yang identik dengan templat pabrik dianggap belum dikustomisasi sehingga tidak disisipkan; baru berlaku setelah kamu menulis batasan sendiri.",
@@ -3066,7 +3066,7 @@
       "imageQuickActions": {
         "icon": {
           "title": "Desain ikon aplikasi",
-          "prompt": "Buat ikon aplikasi 1:1 yang bersih untuk 知序: robot ramah, gaya vektor sederhana, palet biru dan putih lembut, tanpa teks."
+          "prompt": "Buat ikon aplikasi 1:1 yang bersih untuk Threadkeep: robot ramah, gaya vektor sederhana, palet biru dan putih lembut, tanpa teks."
         },
         "sticker": {
           "title": "Buat stiker",
@@ -3309,7 +3309,7 @@
             "description": "Batalkan giliran agen yang sedang aktif di chat ini."
           },
           "restart": {
-            "title": "Mulai ulang 知序",
+            "title": "Mulai ulang Threadkeep",
             "description": "Mulai ulang proses bot di tempat."
           },
           "status": {
@@ -3390,7 +3390,7 @@
         "agentGroup": "Agen",
         "cliGroup": "Aplikasi CLI",
         "mcpGroup": "Layanan MCP",
-        "sessionGroup": "Percakapan 知序",
+        "sessionGroup": "Percakapan Threadkeep",
         "agentBadge": "Agen",
         "defaultAgentBadge": "Agen default",
         "cliBadge": "CLI",
@@ -3400,7 +3400,7 @@
         "mcpDescription": "Gunakan @{{name}} sebagai server MCP",
         "cliTitle": "Aplikasi CLI: {{name}}",
         "mcpTitle": "Server MCP: {{name}}",
-        "sessionBadge": "Percakapan 知序",
+        "sessionBadge": "Percakapan Threadkeep",
         "sessionDescription": "Referensikan @{{name}} sebagai chat sebelumnya"
       },
       "workspace": {
@@ -3439,7 +3439,7 @@
       "railAria": "Navigasi instruksi pengguna"
     },
     "welcome": {
-      "eyebrow": "Zhixu · Your memory companion",
+      "eyebrow": "Threadkeep · Your memory companion",
       "title": "Remember everything about you",
       "description": "Your preferences, experiences and what matters to you — so every conversation starts with understanding.",
       "startersLabel": "Start with something about you",
@@ -3587,7 +3587,7 @@
     "close": "Tutup pratinjau file",
     "loading": "Memuat pratinjau...",
     "failed": "Tidak dapat mempratinjau file ini.",
-    "routeMissing": "Pratinjau file memerlukan gateway terbaru. Mulai ulang 知序 gateway lalu coba lagi.",
+    "routeMissing": "Pratinjau file memerlukan gateway terbaru. Mulai ulang Threadkeep gateway lalu coba lagi.",
     "resize": "Ubah ukuran pratinjau file",
     "pickFile": "Pilih file untuk pratinjau di sini.",
     "truncated": "Pratinjau dipotong karena file ini besar.",
@@ -3719,7 +3719,7 @@
       "usePath": "Gunakan path",
       "absolutePathRequired": "Masukkan path folder absolut di mesin ini."
     },
-    "brand": "知序",
+    "brand": "Threadkeep",
     "nav": {
       "assistant": "Asisten",
       "creative": "Kreatif",

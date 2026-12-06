@@ -120,11 +120,13 @@ dev = [
 ]
 
 [project.scripts]
-nanobot = "nanobot.cli.entry:main"
+threadkeep = "threadkeep.cli.entry:main"
+# 兼容期：保留旧命令名，>=1 个大版本后删除（见 contracts/2026-12-06-contract-threadkeep-rename-mapping.md §2.1）
+nanobot = "threadkeep.cli.entry:main"
 
 # Third-party tool plugins register here.  Built-in tools are discovered
 # automatically via pkgutil scanning in ToolLoader.discover().
-# [project.entry-points."nanobot.tools"]
+# [project.entry-points."threadkeep.tools"]
 # my_plugin = "my_package.plugins:MyTool"
 
 [build-system]
@@ -139,39 +141,39 @@ allow-direct-references = true
 
 [tool.hatch.build]
 include = [
-    "nanobot/**/*.py",
-    "nanobot/templates/**/*.md",
-    "nanobot/templates/**/*.yaml",
-    "nanobot/skills/**/*.md",
-    "nanobot/skills/**/*.sh",
-    "nanobot/channels/*/webui/**/*",
-    "nanobot/web/dist/**/*",
+    "threadkeep/**/*.py",
+    "threadkeep/templates/**/*.md",
+    "threadkeep/templates/**/*.yaml",
+    "threadkeep/skills/**/*.md",
+    "threadkeep/skills/**/*.sh",
+    "threadkeep/channels/*/webui/**/*",
+    "threadkeep/web/dist/**/*",
 ]
-# nanobot/web/dist/ is produced by `cd webui && bun run build` and is
+# threadkeep/web/dist/ is produced by `cd webui && bun run build` and is
 # git-ignored. List it as an artifact so hatch ships it in both wheel and
 # sdist even though VCS does not track it.
 artifacts = [
-    "nanobot/web/dist/**/*",
+    "threadkeep/web/dist/**/*",
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["nanobot"]
-exclude = ["nanobot/channels/*/tests/**"]
+packages = ["threadkeep"]
+exclude = ["threadkeep/channels/*/tests/**"]
 
 [tool.hatch.build.targets.wheel.sources]
-"nanobot" = "nanobot"
+"threadkeep" = "threadkeep"
 
 [tool.hatch.build.targets.sdist]
 include = [
-    "nanobot/",
-    "nanobot/web/dist/",
+    "threadkeep/",
+    "threadkeep/web/dist/",
     "hatch_build.py",
     "README.md",
     "LICENSE",
     "THIRD_PARTY_NOTICES.md",
     "pyproject.toml",
 ]
-exclude = ["nanobot/channels/*/tests/**"]
+exclude = ["threadkeep/channels/*/tests/**"]
 
 [tool.ruff]
 line-length = 100
@@ -182,18 +184,18 @@ select = ["E", "F", "I", "N", "W"]
 ignore = ["E501"]
 
 [tool.basedpyright]
-include = ["nanobot"]
+include = ["threadkeep"]
 exclude = ["**/tests"]
 typeCheckingMode = "strict"
 pythonVersion = "3.11"
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
-testpaths = ["tests", "nanobot/channels"]
+testpaths = ["tests", "threadkeep/channels"]
 markers = ["neo4j: 需要 NEO4J_TEST_URI 的真实 Neo4j 集成测试"]
 
 [tool.coverage.run]
-source = ["nanobot"]
+source = ["threadkeep"]
 omit = ["tests/*", "**/tests/*"]
 
 [tool.coverage.report]

@@ -5,8 +5,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from nanobot.memory.retrieval.candidate import MemoryHit, RetrievalCandidate
-from nanobot.memory.retrieval.reranker import Reranker, rrf_scores
+from threadkeep.memory.retrieval.candidate import MemoryHit, RetrievalCandidate
+from threadkeep.memory.retrieval.reranker import Reranker, rrf_scores
 
 
 def _cand(

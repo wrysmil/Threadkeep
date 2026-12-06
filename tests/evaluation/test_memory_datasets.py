@@ -22,7 +22,7 @@ from typing import Any
 
 import pytest
 
-from nanobot.evaluation.memory.datasets import (
+from threadkeep.evaluation.memory.datasets import (
     MAX_SCENARIOS,
     MemoryDatasetError,
     edit_dataset_revision,
@@ -31,8 +31,8 @@ from nanobot.evaluation.memory.datasets import (
     read_scenario_stream,
     temporary_upload,
 )
-from nanobot.evaluation.memory.models import MemoryScenario
-from nanobot.evaluation.memory.repository import MemoryRepository
+from threadkeep.evaluation.memory.models import MemoryScenario
+from threadkeep.evaluation.memory.repository import MemoryRepository
 
 # ------------------------------------------------------------------ 夹具
 
@@ -88,7 +88,7 @@ def make_scenario(scenario_id: str = "s-001", **overrides: Any) -> dict[str, Any
 
 def make_source(sha256: str = "a" * 64, **overrides: Any) -> dict[str, Any]:
     payload: dict[str, Any] = {
-        "repo_url": "local://nanobot/evaluation/samples",
+        "repo_url": "local://threadkeep/evaluation/samples",
         "revision": "memory-core-v1",
         "sha256": sha256,
         "license": "internal-test-only",

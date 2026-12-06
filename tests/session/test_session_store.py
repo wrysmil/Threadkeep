@@ -1,10 +1,10 @@
 import json
 from unittest.mock import MagicMock
 
-from nanobot.providers.base import ProviderConversationState
-from nanobot.session import Session, SessionManager
-from nanobot.session.manager import SessionStore
-from nanobot.session.model_selection import SESSION_MODEL_PRESET_METADATA_KEY
+from threadkeep.providers.base import ProviderConversationState
+from threadkeep.session import Session, SessionManager
+from threadkeep.session.manager import SessionStore
+from threadkeep.session.model_selection import SESSION_MODEL_PRESET_METADATA_KEY
 
 
 def test_manager_delegates_persistence_to_store(tmp_path) -> None:

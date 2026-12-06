@@ -22,32 +22,32 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from nanobot.agent.skills import SkillsLoader
-from nanobot.channels.websocket.runtime import WebSocketConfig
-from nanobot.config.loader import save_config
-from nanobot.config.schema import Config
-from nanobot.webui.gateway_services import build_gateway_services
-from nanobot.writing.collab.models import (
+from threadkeep.agent.skills import SkillsLoader
+from threadkeep.channels.websocket.runtime import WebSocketConfig
+from threadkeep.config.loader import save_config
+from threadkeep.config.schema import Config
+from threadkeep.webui.gateway_services import build_gateway_services
+from threadkeep.writing.collab.models import (
     Action,
     BatchStatus,
     CollaborationStatus,
     HandoffStatus,
 )
-from nanobot.writing.collab.recipe import RECIPES
-from nanobot.writing.collab.repository import (
+from threadkeep.writing.collab.recipe import RECIPES
+from threadkeep.writing.collab.repository import (
     ActiveBatchConflict,
     CollabRepository,
     CollabVersionConflict,
 )
-from nanobot.writing.collab.runner import (
+from threadkeep.writing.collab.runner import (
     CollabRunner,
     CollabSelectionRequired,
     StartCollabRequest,
     frozen_preparer,
 )
-from nanobot.writing.database import WritingDatabase
-from nanobot.writing.models import snapshot_digest
-from nanobot.writing.repository import ArticleRepository
+from threadkeep.writing.database import WritingDatabase
+from threadkeep.writing.models import snapshot_digest
+from threadkeep.writing.repository import ArticleRepository
 
 # 配方表由 WU-06 拥有；本文件的假配方只提供运行器需要的 action → recipe 映射。
 _RECIPES: dict[str, dict[str, Any]] = {
@@ -814,7 +814,7 @@ async def test_default_preparer_runs_real_prepare_frozen(tmp_path: Path) -> None
 async def test_start_accepts_transport_payload_mapping(tmp_path: Path) -> None:
     """回归（冒烟）：payload 层送**普通 dict**，真执行栈必须按同一份字段名展开。
 
-    ``nanobot/webui/writing_collab_api.py::_start_request`` 刻意不 import runner 的
+    ``threadkeep/webui/writing_collab_api.py::_start_request`` 刻意不 import runner 的
     领域类型，组装出来的是 dict；缺陷版本 ``CollabRunner.start`` 只做属性访问
     （``request.action``），于是生产 ``writing.start`` 恒抛
     ``AttributeError: 'dict' object has no attribute 'action'``：异常未登记进
@@ -825,7 +825,7 @@ async def test_start_accepts_transport_payload_mapping(tmp_path: Path) -> None:
     当时的盲区：runner 单测一律构造 ``StartCollabRequest``，webui 单测又用同时接受
     映射与对象的宽松假 runner，因此没有一条用例跨过这个接缝。
     """
-    from nanobot.webui import writing_collab_api
+    from threadkeep.webui import writing_collab_api
 
     h = _harness(tmp_path)
     article = _create_article(h.articles)

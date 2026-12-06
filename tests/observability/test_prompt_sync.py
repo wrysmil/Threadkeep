@@ -17,15 +17,15 @@ def test_collects_named_prompt_sources() -> None:
     prompts = prompt_sync.collect_local_prompts(ROOT)
     names = {prompt.name for prompt in prompts}
 
-    assert "zhixu/agent/identity" in names
-    assert "zhixu/agent/tool_contract" in names
-    assert "zhixu/profile/commander" in names
+    assert "threadkeep/agent/identity" in names
+    assert "threadkeep/agent/tool_contract" in names
+    assert "threadkeep/profile/commander" in names
     # Identity files, personas and policies stay local and are not registered.
-    assert "zhixu/SOUL" not in names
-    assert "zhixu/AGENT" not in names
-    assert "zhixu/USER" not in names
-    assert "zhixu/policies" not in names
-    assert all(n.startswith(("zhixu/agent/", "zhixu/profile/")) for n in names)
+    assert "threadkeep/SOUL" not in names
+    assert "threadkeep/AGENT" not in names
+    assert "threadkeep/USER" not in names
+    assert "threadkeep/policies" not in names
+    assert all(n.startswith(("threadkeep/agent/", "threadkeep/profile/")) for n in names)
     assert all(prompt.text.strip() for prompt in prompts)
 
 

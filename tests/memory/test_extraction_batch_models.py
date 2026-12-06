@@ -6,7 +6,7 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
-from nanobot.memory.models import BatchReceipt, ExtractionRequest
+from threadkeep.memory.models import BatchReceipt, ExtractionRequest
 
 
 class TestExtractionRequest:

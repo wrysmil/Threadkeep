@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from nanobot.writing.collab.offsets import (
+from threadkeep.writing.collab.offsets import (
     OffsetError,
     apply_outline_target,
     apply_target,

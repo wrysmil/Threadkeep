@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.models import Memory, MemoryPriority, MemoryType
-from nanobot.memory.repository import add_memory, delete_memory, get_memory, list_memories
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.models import Memory, MemoryPriority, MemoryType
+from threadkeep.memory.repository import add_memory, delete_memory, get_memory, list_memories
 
 
 @pytest.fixture

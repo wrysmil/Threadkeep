@@ -28,25 +28,25 @@ import { Button } from "@/components/ui/button";
 import { useLogoFallback } from "@/hooks/useLogoFallback";
 import {
   configureChannel,
-  disableZhixuFeature,
-  enableZhixuFeature,
+  disableThreadkeepFeature,
+  enableThreadkeepFeature,
 } from "@/lib/api";
 import { logoFallbackUrls } from "@/lib/provider-brand";
 import type {
-  ZhixuChannelInstanceInfo,
-  ZhixuFeatureInfo,
-  ZhixuFeaturesPayload,
+  ThreadkeepChannelInstanceInfo,
+  ThreadkeepFeatureInfo,
+  ThreadkeepFeaturesPayload,
 } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useClient } from "@/providers/ClientProvider";
 
 export type ChannelInstancesPanelCustomization = {
   countLabel?: (runningCount: number) => string;
-  toggleAriaLabel?: (instance: ZhixuChannelInstanceInfo) => string;
+  toggleAriaLabel?: (instance: ThreadkeepChannelInstanceInfo) => string;
   configuredLabel?: string;
   needsSetupLabel?: string;
-  renderInstanceSummary?: (instance: ZhixuChannelInstanceInfo) => ReactNode;
-  renderInstanceAction?: (instance: ZhixuChannelInstanceInfo) => ReactNode;
+  renderInstanceSummary?: (instance: ThreadkeepChannelInstanceInfo) => ReactNode;
+  renderInstanceAction?: (instance: ThreadkeepChannelInstanceInfo) => ReactNode;
   footer?: ReactNode;
 };
 
@@ -58,11 +58,11 @@ export function ChannelInstancesPanel({
   onFeaturesUpdate,
   customization = {},
 }: {
-  feature: ZhixuFeatureInfo;
+  feature: ThreadkeepFeatureInfo;
   showBrandLogos: boolean;
   chatAppsDocsUrl?: string;
-  instances?: ZhixuChannelInstanceInfo[];
-  onFeaturesUpdate: (payload: ZhixuFeaturesPayload) => void;
+  instances?: ThreadkeepChannelInstanceInfo[];
+  onFeaturesUpdate: (payload: ThreadkeepFeaturesPayload) => void;
   customization?: ChannelInstancesPanelCustomization;
 }) {
   const { client } = useClient();
@@ -106,13 +106,13 @@ export function ChannelInstancesPanel({
     setVisibleSecrets({});
   }, [instanceFields, selected?.id, selectedValuesKey]);
 
-  const toggleInstance = async (instance: ZhixuChannelInstanceInfo, checked: boolean) => {
+  const toggleInstance = async (instance: ThreadkeepChannelInstanceInfo, checked: boolean) => {
     setBusyInstanceId(instance.id);
     setNotice(null);
     try {
       const payload = checked
-        ? await enableZhixuFeature(client, feature.name, { instanceId: instance.id })
-        : await disableZhixuFeature(client, feature.name, { instanceId: instance.id });
+        ? await enableThreadkeepFeature(client, feature.name, { instanceId: instance.id })
+        : await disableThreadkeepFeature(client, feature.name, { instanceId: instance.id });
       onFeaturesUpdate(payload);
     } catch (err) {
       setNotice((err as Error).message);
@@ -132,8 +132,8 @@ export function ChannelInstancesPanel({
         channelValuesForSave(instanceFields, fieldValues),
         { enable: selected.enabled, instanceId: selected.id },
       );
-      if (payload.zhixu_features) {
-        onFeaturesUpdate(payload.zhixu_features);
+      if (payload.threadkeep_features) {
+        onFeaturesUpdate(payload.threadkeep_features);
       }
       setNotice(tx("settings.channels.savedSettings", "Saved settings."));
     } catch (err) {
@@ -321,7 +321,7 @@ export function ChannelInstancesPanel({
   );
 }
 
-function channelInstanceDisplayName(instance: ZhixuChannelInstanceInfo): string {
+function channelInstanceDisplayName(instance: ThreadkeepChannelInstanceInfo): string {
   const displayName = instance.display_name?.trim();
   if (displayName) return displayName;
   const localName = instance.name?.trim();
@@ -329,7 +329,7 @@ function channelInstanceDisplayName(instance: ZhixuChannelInstanceInfo): string 
   return instance.id;
 }
 
-function instanceToggleChecked(instance: ZhixuChannelInstanceInfo): boolean {
+function instanceToggleChecked(instance: ThreadkeepChannelInstanceInfo): boolean {
   return instance.runtime_status === "running" || instance.runtime_status === "starting";
 }
 
@@ -338,7 +338,7 @@ function ChannelInstanceStatusBadge({
   configuredLabel,
   needsSetupLabel,
 }: {
-  instance: ZhixuChannelInstanceInfo;
+  instance: ThreadkeepChannelInstanceInfo;
   configuredLabel?: string;
   needsSetupLabel?: string;
 }) {
@@ -377,8 +377,8 @@ function ChannelInstanceAvatar({
   instance,
   showBrandLogos,
 }: {
-  feature: ZhixuFeatureInfo;
-  instance: ZhixuChannelInstanceInfo;
+  feature: ThreadkeepFeatureInfo;
+  instance: ThreadkeepChannelInstanceInfo;
   showBrandLogos: boolean;
 }) {
   const presentation = channelUiPresentation(feature.name, feature.webui);
@@ -430,7 +430,7 @@ function ChannelInstanceAvatar({
 }
 
 function channelInstanceFields(
-  feature: ZhixuFeatureInfo,
+  feature: ThreadkeepFeatureInfo,
   fields: ChannelConfigField[] | undefined,
   manualFields: ChannelConfigField[] | undefined,
 ): ChannelConfigField[] {

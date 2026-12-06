@@ -13,10 +13,10 @@
 
 | 事实 | 位置 |
 |---|---|
-| `MEMORY.md` 已是投影产物，含「自动导出区 + 手工笔记区」两段式 | `nanobot/memory/lifecycle.py` → `MemoryLifecycle.refresh_memory_md_sync` |
-| `USER.md` 仍是 Dream 直接改写的自由文本 | `nanobot/agent/memory.py` → `build_dream_tools`，`editable_files = [soul_file, user_file, draft_file]` |
+| `MEMORY.md` 已是投影产物，含「自动导出区 + 手工笔记区」两段式 | `threadkeep/memory/lifecycle.py` → `MemoryLifecycle.refresh_memory_md_sync` |
+| `USER.md` 仍是 Dream 直接改写的自由文本 | `threadkeep/agent/memory.py` → `build_dream_tools`，`editable_files = [soul_file, user_file, draft_file]` |
 | 两条写手整份覆盖同一文件，格式与语义都不同 | — |
-| 出厂模板占位符 `（待填）` 会被当真实内容渲染进 prompt | `nanobot/templates/USER.md` |
+| 出厂模板占位符 `（待填）` 会被当真实内容渲染进 prompt | `threadkeep/templates/USER.md` |
 
 编译器侧已经就绪，不需要改：
 
@@ -33,7 +33,7 @@
 
 ### 1. 上锁：USER.md 归 lifecycle 独有
 
-`nanobot/identity/catalog.py`
+`threadkeep/identity/catalog.py`
 
 - `LIFECYCLE_OWNED_FILES` 由 `frozenset({"MEMORY.md"})` 扩为 `{"MEMORY.md", "USER.md"}`。
 - `IdentityStore` 对该集合内的文件拒绝直写，行为与 MEMORY.md 完全一致（抛 `IdentityStoreError`）。
@@ -46,7 +46,7 @@
 
 ### 2. 投影函数
 
-`nanobot/memory/lifecycle.py` → `MemoryLifecycle`
+`threadkeep/memory/lifecycle.py` → `MemoryLifecycle`
 
 新增 `refresh_user_md_sync(workspace_id)`，结构照抄 `refresh_memory_md_sync`：
 
@@ -80,35 +80,35 @@
 
 ### 4. 模板改两段式
 
-`nanobot/templates/USER.md`，与 MEMORY.md 的手工区约定保持一致：
+`threadkeep/templates/USER.md`，与 MEMORY.md 的手工区约定保持一致：
 
 实际落地的模板（比计划少一层「字段名」，理由见实施记录）：
 
 ```markdown
 # User Profile
 
-帮助知序了解你，以便用你舒服的方式协作。
+帮助Threadkeep了解你，以便用你舒服的方式协作。
 
-<!-- zhixu:user-auto:begin ... 请勿手改 -->
+<!-- threadkeep:user-auto:begin ... 请勿手改 -->
 （暂无记录：对话中了解到的信息会自动出现在这里）
-<!-- zhixu:user-auto:end -->
+<!-- threadkeep:user-auto:end -->
 
-<!-- zhixu:user-note:begin ... 可自由编辑 -->
+<!-- threadkeep:user-note:begin ... 可自由编辑 -->
 ## 特别说明
 
 （暂无手写笔记：任何希望 AI 长期记住的禁忌、习惯或偏好，写在这里）
-<!-- zhixu:user-note:end -->
+<!-- threadkeep:user-note:end -->
 ```
 
 有内容时自动区按 `## 基本信息 / ## 工作上下文 / ## 协作偏好` 分节，每节若干条
 `- 正文`；空分区不渲染。**不再**写 `（待填）` 这类占位符——它们会被模型当真实值。
 
-同步更新 `nanobot/identity/bootstrap.py::ensure_identity_templates` 的 seed 逻辑，
+同步更新 `threadkeep/identity/bootstrap.py::ensure_identity_templates` 的 seed 逻辑，
 让新 workspace 直接用新模板。
 
 ### 5. 收回 Dream 的写权限
 
-`nanobot/agent/memory.py::build_dream_tools`
+`threadkeep/agent/memory.py::build_dream_tools`
 
 - `editable_files` 去掉 `self.user_file`，只留 `soul_file` 与 `draft_file`。
 - `_DREAM_CONTENT_PATHS` 去掉 `"USER.md"`，否则 `/dream-log` 仍会把 USER.md 的变化记成 Dream 的改动，
@@ -225,7 +225,7 @@ USER.md 若照抄这套筛选，会继承同一条死路。因此 P0 一并改�
 
 ### 真数据干跑
 
-拿真实 workspace（`~/.nanobot/workspace`，17 条记忆、全部 `scope=global`、
+拿真实 workspace（`~/.threadkeep/workspace`，17 条记忆、全部 `scope=global`、
 `subject` 16/17 为空）的副本跑了一遍：
 
 - 候选命中 11 条，六条被正确剔除（3 条 AI 对配置文件的观察、2 条 SKILL、1 条 ERROR）；

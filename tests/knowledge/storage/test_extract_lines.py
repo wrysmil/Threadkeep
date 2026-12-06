@@ -1,7 +1,7 @@
 import pytest
 
-from nanobot.knowledge import extractor
-from nanobot.utils.document import DocumentLineSource, LocatedDocumentLine
+from threadkeep.knowledge import extractor
+from threadkeep.utils.document import DocumentLineSource, LocatedDocumentLine
 
 
 def _source(lines, continuation=None):

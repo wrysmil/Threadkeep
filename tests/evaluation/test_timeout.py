@@ -15,10 +15,10 @@ from typing import Any
 
 import pytest
 
-from nanobot.evaluation.repository import EvaluationRepository
-from nanobot.evaluation.scheduler import Scheduler, SchedulerConfig
-from nanobot.evaluation.schemas import RunCreate
-from nanobot.evaluation.services import EvaluationService
+from threadkeep.evaluation.repository import EvaluationRepository
+from threadkeep.evaluation.scheduler import Scheduler, SchedulerConfig
+from threadkeep.evaluation.schemas import RunCreate
+from threadkeep.evaluation.services import EvaluationService
 
 from .conftest import (
     make_case_payload,
@@ -123,7 +123,7 @@ async def test_run_without_timeout_settles_normally(
     run = _seed_judge_blocked_run(repository, service, run_timeout_s=None, key="t2")
     # 同一形状但把 judge 换成立即可完成：不限时路径要能正常跑完。
     async def instant_judge(**_kwargs: Any) -> Any:
-        from nanobot.evaluation.schemas import JudgeDimensionResult, JudgeResult
+        from threadkeep.evaluation.schemas import JudgeDimensionResult, JudgeResult
 
         return JudgeResult(
             status="completed", model="eval-model", version="judge-v1",

@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from nanobot.memory.profile_extractor import ProfileExtractor
+from threadkeep.memory.profile_extractor import ProfileExtractor
 
 _USER_MESSAGE = (
     "纸舟客服新增了邮件接入。今天网关超时后的重投，又产生了两张工单。"

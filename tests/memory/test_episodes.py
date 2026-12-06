@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.models import Episode, EpisodeOutcome
-from nanobot.memory.repository import add_episode, get_episode, list_episodes_by_session
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.models import Episode, EpisodeOutcome
+from threadkeep.memory.repository import add_episode, get_episode, list_episodes_by_session
 
 
 @pytest.fixture

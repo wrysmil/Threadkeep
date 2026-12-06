@@ -28,7 +28,7 @@ function experimentInput(): MemoryExperimentCreate {
       {
         id: "cand-1",
         name: "当前候选",
-        mode: "zhixu",
+        mode: "threadkeep",
         agent_profile_id: "agent-1",
         memory_settings: { extraction_enabled: true },
       },
@@ -94,7 +94,7 @@ describe("memory-evaluation-api", () => {
     resetEvaluationSession();
     FakeXhr.instances = [];
     vi.stubGlobal("fetch", vi.fn());
-    window.localStorage.setItem("zhixu-webui.bootstrap-secret", "secret-1");
+    window.localStorage.setItem("threadkeep-webui.bootstrap-secret", "secret-1");
   });
 
   afterEach(() => {

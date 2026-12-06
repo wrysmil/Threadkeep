@@ -1,26 +1,26 @@
-# How to Add MCP Tools to an AI Agent with Zhixu
+# How to Add MCP Tools to an AI Agent with Threadkeep
 
-Zhixu can connect MCP servers and expose their tools to the agent alongside
+Threadkeep can connect MCP servers and expose their tools to the agent alongside
 built-in file, shell, web, cron, image generation, and subagent tools.
 
 ## What you will build
 
-- a working Zhixu agent
+- a working Threadkeep agent
 - one MCP server configured in `config.json`
 - a restricted set of tools available to the model
 
 ## When to use this
 
 Use MCP when a tool already exists as an MCP server, when another application
-publishes an MCP adapter, or when you want a clean boundary between Zhixu and
+publishes an MCP adapter, or when you want a clean boundary between Threadkeep and
 external tool logic.
 
 ## Install
 
 ```bash
 python -m pip install nanobot-ai
-nanobot onboard --wizard
-nanobot agent -m "Hello!"
+threadkeep onboard --wizard
+threadkeep agent -m "Hello!"
 ```
 
 Install the MCP server's own runtime separately. For example, many local MCP
@@ -28,7 +28,7 @@ servers use `npx` or `uvx`.
 
 ## Minimal working example
 
-Add a stdio MCP server to `~/.nanobot/config.json`:
+Add a stdio MCP server to `~/.threadkeep/config.json`:
 
 ```json
 {
@@ -44,14 +44,14 @@ Add a stdio MCP server to `~/.nanobot/config.json`:
 }
 ```
 
-Restart Zhixu, then ask a question that needs the MCP tool.
+Restart Threadkeep, then ask a question that needs the MCP tool.
 
 ## Production notes
 
 - Use `enabledTools` to expose only the tools the agent actually needs.
 - Set `toolTimeout` for slow MCP servers.
 - Prefer stdio MCP for local tools and HTTP MCP for trusted remote services.
-- Keep MCP server install/update steps outside Zhixu config when possible.
+- Keep MCP server install/update steps outside Threadkeep config when possible.
 
 ## Security notes
 
@@ -63,12 +63,12 @@ Restart Zhixu, then ask a question that needs the MCP tool.
 
 ## Troubleshooting
 
-- Start `nanobot gateway --verbose` and check MCP startup logs.
-- Confirm the MCP command works by itself before debugging Zhixu.
+- Start `threadkeep gateway --verbose` and check MCP startup logs.
+- Confirm the MCP command works by itself before debugging Threadkeep.
 - If an HTTP MCP server is blocked, review the SSRF whitelist and use a narrow
   host CIDR.
 
-## Related Zhixu docs
+## Related Threadkeep docs
 
 - [Configure MCP tools](./configure-mcp-tools.md)
 - [Configuration: MCP](../configuration.md#mcp-model-context-protocol)

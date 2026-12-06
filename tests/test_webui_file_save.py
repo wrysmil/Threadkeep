@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import pytest
 
-from nanobot.security.workspace_access import build_workspace_scope
-from nanobot.webui.file_preview import (
+from threadkeep.security.workspace_access import build_workspace_scope
+from threadkeep.webui.file_preview import (
     WebUIFilePreviewError,
     file_save_payload,
 )

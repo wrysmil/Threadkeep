@@ -1,6 +1,6 @@
 # 知识库
 
-知序的本地知识库（Knowledge Center）把 PDF / Office / Markdown / 纯文本切成块，
+Threadkeep的本地知识库（Knowledge Center）把 PDF / Office / Markdown / 纯文本切成块，
 写入 SQLite + FTS5（关键词层）与可选的 Chroma（向量层），并同时暴露给 CLI、WebUI
 和 Agent 工具（`knowledge_search` / `knowledge_read`）。v1 定位是「个人与企业内部的
 私域文档检索」，不是通用 RAG 平台。
@@ -9,25 +9,25 @@
 
 ```bash
 # 1. 建库（--global 让所有工作区可见；不加则只在当前工作区可见）
-nanobot knowledge create 产品手册 --global
+threadkeep knowledge create 产品手册 --global
 
 # 2. 入库（CLI 默认同步等处理完成；--no-wait 只入队，交给常驻 gateway）
-nanobot knowledge add ./docs/deploy.md --kb 产品手册
-nanobot knowledge add ./docs/api.pdf --kb 产品手册 --title "API 手册"
+threadkeep knowledge add ./docs/deploy.md --kb 产品手册
+threadkeep knowledge add ./docs/api.pdf --kb 产品手册 --title "API 手册"
 
 # 3. 查看与检索
-nanobot knowledge list
-nanobot knowledge docs --kb 产品手册
-nanobot knowledge doc doc_ab12cd34ef56
-nanobot knowledge search "部署失败怎么回滚"
-nanobot knowledge search "E-1024" --kb 产品手册 --mode keyword --json
+threadkeep knowledge list
+threadkeep knowledge docs --kb 产品手册
+threadkeep knowledge doc doc_ab12cd34ef56
+threadkeep knowledge search "部署失败怎么回滚"
+threadkeep knowledge search "E-1024" --kb 产品手册 --mode keyword --json
 
 # 4. 维护与删除（删除类命令必须显式 --yes，且不会删除你的源文件）
-nanobot knowledge reindex 产品手册 --wait
-nanobot knowledge repair --fts
-nanobot knowledge stats
-nanobot knowledge rm-doc doc_ab12cd34ef56 --yes
-nanobot knowledge rm 产品手册 --yes
+threadkeep knowledge reindex 产品手册 --wait
+threadkeep knowledge repair --fts
+threadkeep knowledge stats
+threadkeep knowledge rm-doc doc_ab12cd34ef56 --yes
+threadkeep knowledge rm 产品手册 --yes
 ```
 
 所有子命令都支持 `--config/-c <path>` 指定配置文件，`--workspace-id/--workspace`
@@ -49,7 +49,7 @@ nanobot knowledge rm 产品手册 --yes
 默认目录（`get_knowledge_dir()`，即实例数据目录下的 `knowledge/`）：
 
 ```
-~/.nanobot/knowledge/
+~/.threadkeep/knowledge/
 ├── state.db              # SQLite：knowledge_bases / documents / document_chunks + FTS5
 ├── state.db-wal / -shm   # WAL 附属文件
 ├── chromadb/             # 向量库（仅启用 embedding 时创建）
@@ -62,8 +62,8 @@ nanobot knowledge rm 产品手册 --yes
 {
   "knowledge": {
     "enabled": true,
-    "databasePath": "/data/zhixu/state.db",
-    "vectorPath": "/data/zhixu/chromadb",
+    "databasePath": "/data/threadkeep/state.db",
+    "vectorPath": "/data/threadkeep/chromadb",
     "chunking": {
       "chunkSize": 800,
       "chunkOverlap": 120,
@@ -95,7 +95,7 @@ nanobot knowledge rm 产品手册 --yes
 }
 ```
 
-- `databasePath` 为空 → `~/.nanobot/knowledge/state.db`；`vectorPath` 为空 →
+- `databasePath` 为空 → `~/.threadkeep/knowledge/state.db`；`vectorPath` 为空 →
   `<state.db 所在目录>/chromadb`；`uploads/` 始终跟在 `state.db` 同级，没有独立配置项。
 - `embedding.backend`：`auto`（优先 `remote`：`baseUrl` 非空且 key/`apiKeyEnv` 可用；
   否则 `local`：`sentence_transformers` 与 `chromadb` 都可用；都不满足则 `none`）/
@@ -113,7 +113,7 @@ nanobot knowledge rm 产品手册 --yes
 | 项 | 说明 |
 | --- | --- |
 | 格式 | `.pdf` `.docx` `.xlsx` `.pptx` `.md` `.txt`（后缀白名单 + WebUI MIME 双校验） |
-| CLI 文件上限 | 建议单文件 ≤ 50 MB：pdf/docx/xlsx/pptx 解析层有 50 MB 上限（`nanobot/utils/document.py`），md/txt 直接解码、无单独预检；超过 20 MB 的文件请走 CLI |
+| CLI 文件上限 | 建议单文件 ≤ 50 MB：pdf/docx/xlsx/pptx 解析层有 50 MB 上限（`threadkeep/utils/document.py`），md/txt 直接解码、无单独预检；超过 20 MB 的文件请走 CLI |
 | WebUI 上传上限 | `min(20 MB, knowledge.chunking.maxFileMb)`，超限返回 `KNOWLEDGE_FILE_TOO_LARGE` |
 | 单文档块数 | 20 000 块（超出报 `KNOWLEDGE_CHUNK_LIMIT`） |
 | 分块 | 默认 800 字符、重叠 120 字符；按空行分段（`paragraphMode=blank_line`），标题/代码块不做结构感知 |
@@ -122,7 +122,7 @@ nanobot knowledge rm 产品手册 --yes
 | 不支持的类型 | 直接拒绝并返回明确原因（`KNOWLEDGE_UNSUPPORTED_TYPE`） |
 
 `md` / `txt` 由知识抽取层直接解码（UTF-8、chardet 兜底、GB18030 兜底），
-其余格式复用 `nanobot/utils/document.py` 的行流解析（含压缩炸弹与单页流上限）。
+其余格式复用 `threadkeep/utils/document.py` 的行流解析（含压缩炸弹与单页流上限）。
 
 ## 检索与降级
 
@@ -191,10 +191,10 @@ Agent 工具对「失败」与「空结果」的措辞是分开的：失败会�
 ## 修复与统计
 
 ```bash
-nanobot knowledge stats
-nanobot knowledge repair                 # = --fts --vectors --purge
-nanobot knowledge repair --fts --vectors # 只做指定项
-nanobot knowledge repair --purge --yes   # 清理孤儿
+threadkeep knowledge stats
+threadkeep knowledge repair                 # = --fts --vectors --purge
+threadkeep knowledge repair --fts --vectors # 只做指定项
+threadkeep knowledge repair --purge --yes   # 清理孤儿
 ```
 
 - `stats`（JSON）：`kbs`、`documents`、`chunks`、`by_status`、`vector`、

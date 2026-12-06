@@ -8,14 +8,14 @@ from datetime import datetime
 
 import pytest
 
-from nanobot.agent.tools.context import RequestContext, request_context
-from nanobot.agent.tools.loader import ToolLoader
-from nanobot.agent.tools.registry import ToolRegistry
-from nanobot.agent.tools.sessions import ReadSessionTool, SearchSessionsTool
-from nanobot.runtime_context import RuntimeContextBlock, append_runtime_context
-from nanobot.session.manager import SessionManager
-from nanobot.session.session_handles import SessionHandleResolver
-from nanobot.webui.transcript import append_transcript_object
+from threadkeep.agent.tools.context import RequestContext, request_context
+from threadkeep.agent.tools.loader import ToolLoader
+from threadkeep.agent.tools.registry import ToolRegistry
+from threadkeep.agent.tools.sessions import ReadSessionTool, SearchSessionsTool
+from threadkeep.runtime_context import RuntimeContextBlock, append_runtime_context
+from threadkeep.session.manager import SessionManager
+from threadkeep.session.session_handles import SessionHandleResolver
+from threadkeep.webui.transcript import append_transcript_object
 
 
 def _save_session(
@@ -84,8 +84,8 @@ async def test_search_sessions_reads_the_full_webui_transcript_after_compaction(
     monkeypatch,
 ):
     webui_dir = tmp_path / "webui"
-    monkeypatch.setattr("nanobot.webui.transcript.get_webui_dir", lambda: webui_dir)
-    monkeypatch.setattr("nanobot.webui.session_list_index.get_webui_dir", lambda: webui_dir)
+    monkeypatch.setattr("threadkeep.webui.transcript.get_webui_dir", lambda: webui_dir)
+    monkeypatch.setattr("threadkeep.webui.session_list_index.get_webui_dir", lambda: webui_dir)
     manager = SessionManager(tmp_path)
     _save_session(
         manager,
@@ -110,8 +110,8 @@ async def test_search_sessions_reads_the_full_webui_transcript_after_compaction(
 @pytest.mark.asyncio
 async def test_search_sessions_has_no_hidden_content_scan_cutoff(tmp_path, monkeypatch):
     webui_dir = tmp_path / "webui"
-    monkeypatch.setattr("nanobot.webui.transcript.get_webui_dir", lambda: webui_dir)
-    monkeypatch.setattr("nanobot.webui.session_list_index.get_webui_dir", lambda: webui_dir)
+    monkeypatch.setattr("threadkeep.webui.transcript.get_webui_dir", lambda: webui_dir)
+    monkeypatch.setattr("threadkeep.webui.session_list_index.get_webui_dir", lambda: webui_dir)
     manager = SessionManager(tmp_path)
     for index in range(200):
         _save_session(
@@ -138,8 +138,8 @@ async def test_search_sessions_has_no_hidden_content_scan_cutoff(tmp_path, monke
 @pytest.mark.asyncio
 async def test_search_sessions_ranks_titles_before_message_matches(tmp_path, monkeypatch):
     webui_dir = tmp_path / "webui"
-    monkeypatch.setattr("nanobot.webui.transcript.get_webui_dir", lambda: webui_dir)
-    monkeypatch.setattr("nanobot.webui.session_list_index.get_webui_dir", lambda: webui_dir)
+    monkeypatch.setattr("threadkeep.webui.transcript.get_webui_dir", lambda: webui_dir)
+    monkeypatch.setattr("threadkeep.webui.session_list_index.get_webui_dir", lambda: webui_dir)
     manager = SessionManager(tmp_path)
     _save_session(
         manager,
@@ -353,8 +353,8 @@ async def test_read_session_accepts_a_persisted_session_handle(tmp_path):
 @pytest.mark.asyncio
 async def test_session_tools_work_without_request_context(tmp_path, monkeypatch):
     webui_dir = tmp_path / "webui"
-    monkeypatch.setattr("nanobot.webui.transcript.get_webui_dir", lambda: webui_dir)
-    monkeypatch.setattr("nanobot.webui.session_list_index.get_webui_dir", lambda: webui_dir)
+    monkeypatch.setattr("threadkeep.webui.transcript.get_webui_dir", lambda: webui_dir)
+    monkeypatch.setattr("threadkeep.webui.session_list_index.get_webui_dir", lambda: webui_dir)
     manager = SessionManager(tmp_path)
     _save_session(
         manager,

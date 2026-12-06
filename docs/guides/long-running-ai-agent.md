@@ -1,6 +1,6 @@
-# How to Run a Long-Running AI Agent with Zhixu
+# How to Run a Long-Running AI Agent with Threadkeep
 
-Zhixu can keep agent work alive across turns through sustained goals,
+Threadkeep can keep agent work alive across turns through sustained goals,
 persistent sessions, scheduled automations, local triggers, and a gateway
 process that stays running.
 
@@ -21,8 +21,8 @@ from scripts and build jobs.
 
 ```bash
 python -m pip install nanobot-ai
-nanobot onboard --wizard
-nanobot agent -m "Hello!"
+threadkeep onboard --wizard
+threadkeep agent -m "Hello!"
 ```
 
 ## Minimal working example
@@ -30,7 +30,7 @@ nanobot agent -m "Hello!"
 Start a gateway:
 
 ```bash
-nanobot gateway
+threadkeep gateway
 ```
 
 From the WebUI or a chat session, start a sustained goal:
@@ -40,7 +40,7 @@ From the WebUI or a chat session, start a sustained goal:
 ```
 
 For scheduled or trigger-based runs, create the automation from the target chat
-so Zhixu can link it to the correct session and workspace.
+so Threadkeep can link it to the correct session and workspace.
 
 ## Production notes
 
@@ -64,7 +64,7 @@ so Zhixu can link it to the correct session and workspace.
 - If a local trigger fails, check the command copied from the WebUI Automations
   view.
 
-## Related Zhixu docs
+## Related Threadkeep docs
 
 - [Automations](../automations.md)
 - [WebUI Automations](../webui.md#automations)

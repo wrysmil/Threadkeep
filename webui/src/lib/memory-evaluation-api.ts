@@ -155,7 +155,7 @@ export type MemoryExperimentCreateResult = {
 export type MemoryCandidate = {
   id: string;
   name: string;
-  mode: "zhixu" | "no_persistent_memory";
+  mode: "threadkeep" | "no_persistent_memory";
   agent_profile_id: string;
   extractor_profile_id?: string | null;
   memory_settings: Record<string, unknown>;

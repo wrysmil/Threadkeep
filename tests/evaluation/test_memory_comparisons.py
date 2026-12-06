@@ -19,7 +19,7 @@ from typing import Any
 
 import pytest
 
-from nanobot.evaluation.memory.comparisons import (
+from threadkeep.evaluation.memory.comparisons import (
     BOOTSTRAP_ROUNDS,
     BOOTSTRAP_SEED,
     MIN_CLUSTERS_FOR_INTERVAL,
@@ -33,15 +33,15 @@ from nanobot.evaluation.memory.comparisons import (
     page_comparison_pairs,
     quantile_type7,
 )
-from nanobot.evaluation.memory.manifests import build_memory_manifest
-from nanobot.evaluation.memory.models import (
+from threadkeep.evaluation.memory.manifests import build_memory_manifest
+from threadkeep.evaluation.memory.models import (
     MemoryAdoptionPolicy,
     MemoryBudgets,
     MemoryCapabilities,
     MemoryCapability,
     MemorySettings,
 )
-from nanobot.memory.clock import MemoryClock
+from threadkeep.memory.clock import MemoryClock
 
 DATASET_ID = "11111111-1111-4111-8111-111111111111"
 BASELINE_EXPERIMENT_ID = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
@@ -123,7 +123,7 @@ def _manifest(
             {
                 "id": candidate_id,
                 "name": f"候选 {candidate_id}",
-                "mode": "zhixu",
+                "mode": "threadkeep",
                 "agent_profile_id": "agent-profile",
                 "extractor_profile_id": extractor_profile,
                 "memory_settings": MemorySettings(

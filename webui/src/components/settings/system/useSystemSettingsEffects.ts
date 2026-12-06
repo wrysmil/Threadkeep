@@ -11,7 +11,7 @@ import {
   fetchAutomations,
   fetchCliApps,
   fetchMcpPresets,
-  fetchZhixuFeatures,
+  fetchThreadkeepFeatures,
 } from "@/lib/api";
 
 interface SystemSettingsEffectsOptions {
@@ -42,9 +42,9 @@ export function useSystemSettingsEffects({
     setMcpError,
     setMcpPresets,
     setMcpPresetsLoading,
-    setZhixuFeatures,
-    setZhixuFeaturesError,
-    setZhixuFeaturesLoading,
+    setThreadkeepFeatures,
+    setThreadkeepFeaturesError,
+    setThreadkeepFeaturesLoading,
   } = state;
 
   useEffect(() => {
@@ -94,19 +94,19 @@ export function useSystemSettingsEffects({
     const refresh = async (showLoading = false): Promise<void> => {
       if (refreshing) return;
       refreshing = true;
-      if (showLoading) setZhixuFeaturesLoading(true);
+      if (showLoading) setThreadkeepFeaturesLoading(true);
       try {
-        const payload = await fetchZhixuFeatures(getToken());
+        const payload = await fetchThreadkeepFeatures(getToken());
         if (!cancelled) {
-          setZhixuFeatures(payload);
-          setZhixuFeaturesError(null);
+          setThreadkeepFeatures(payload);
+          setThreadkeepFeaturesError(null);
         }
       } catch (err) {
         const message = (err as Error).message;
-        if (!cancelled && message !== "HTTP 404") setZhixuFeaturesError(message);
+        if (!cancelled && message !== "HTTP 404") setThreadkeepFeaturesError(message);
       } finally {
         refreshing = false;
-        if (!cancelled && showLoading) setZhixuFeaturesLoading(false);
+        if (!cancelled && showLoading) setThreadkeepFeaturesLoading(false);
       }
     };
     void refresh(true);

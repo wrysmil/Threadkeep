@@ -154,7 +154,7 @@ function agent(
 }
 
 const AGENTS: AgentProfile[] = [
-  agent("commander", "知序指挥官"),
+  agent("commander", "Threadkeep指挥官"),
   agent("code-helper", "代码助手", { icon: "🛠", color: "#2563EB" }),
   agent("secret-helper", "隐藏助手", { hidden: true }),
 ];
@@ -221,7 +221,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
   vi.useRealTimers();
-  Reflect.deleteProperty(window, "nanobotHost");
+  Reflect.deleteProperty(window, "threadkeepHost");
   if (ORIGINAL_MEDIA_DEVICES) {
     Object.defineProperty(navigator, "mediaDevices", {
       configurable: true,
@@ -1261,7 +1261,7 @@ describe("ThreadComposer", () => {
     const user = userEvent.setup();
     const onWorkspaceScopeChange = vi.fn();
     const defaultScope = {
-      project_path: "/Users/test/.nanobot/workspace",
+      project_path: "/Users/test/.threadkeep/workspace",
       project_name: "workspace",
       access_mode: "restricted" as const,
       restrict_to_workspace: true,
@@ -1320,9 +1320,9 @@ describe("ThreadComposer", () => {
   });
 
   it.each([
-    ["Windows", "D:\\Users\\test\\.nanobot\\workspace", "D:\\path\\to\\project"],
-    ["macOS", "/Users/test/.nanobot/workspace", "/Users/name/project"],
-    ["Linux", "/home/test/.nanobot/workspace", "/home/name/project"],
+    ["Windows", "D:\\Users\\test\\.threadkeep\\workspace", "D:\\path\\to\\project"],
+    ["macOS", "/Users/test/.threadkeep/workspace", "/Users/name/project"],
+    ["Linux", "/home/test/.threadkeep/workspace", "/home/name/project"],
   ])("uses a %s path example for the project picker", async (_, projectPath, placeholder) => {
     const user = userEvent.setup();
     const defaultScope = {
@@ -1351,7 +1351,7 @@ describe("ThreadComposer", () => {
 
   it("hides project controls in the context tab row without a compact replacement", () => {
     const defaultScope = {
-      project_path: "/Users/test/.nanobot/workspace",
+      project_path: "/Users/test/.threadkeep/workspace",
       project_name: "workspace",
       access_mode: "full" as const,
       restrict_to_workspace: false,
@@ -1394,12 +1394,12 @@ describe("ThreadComposer", () => {
     const onWorkspaceScopeChange = vi.fn();
     const pickFolder = vi.fn().mockResolvedValue("/Users/test/native-project");
     const defaultScope = {
-      project_path: "/Users/test/.nanobot/workspace",
+      project_path: "/Users/test/.threadkeep/workspace",
       project_name: "workspace",
       access_mode: "full" as const,
       restrict_to_workspace: false,
     };
-    Object.defineProperty(window, "nanobotHost", {
+    Object.defineProperty(window, "threadkeepHost", {
       configurable: true,
       value: {
         getRuntimeInfo: vi.fn(),
@@ -1438,7 +1438,7 @@ describe("ThreadComposer", () => {
     const onWorkspaceScopeChange = vi.fn();
     const pickFolder = vi.fn().mockResolvedValue("/Users/test/gateway-project");
     const defaultScope = {
-      project_path: "/Users/test/.nanobot/workspace",
+      project_path: "/Users/test/.threadkeep/workspace",
       project_name: "workspace",
       access_mode: "full" as const,
       restrict_to_workspace: false,
@@ -1476,7 +1476,7 @@ describe("ThreadComposer", () => {
   it("uses the web path menu when no native host picker is available", async () => {
     const user = userEvent.setup();
     const defaultScope = {
-      project_path: "/Users/test/.nanobot/workspace",
+      project_path: "/Users/test/.threadkeep/workspace",
       project_name: "workspace",
       access_mode: "full" as const,
       restrict_to_workspace: false,
@@ -1665,11 +1665,11 @@ describe("ThreadComposer", () => {
 
     expect(onStop).toHaveBeenCalledTimes(1);
     expect(input).toHaveValue("");
-    expect(window.localStorage.getItem("nanobot.webui.slashCommandRecents")).toBeNull();
+    expect(window.localStorage.getItem("threadkeep.webui.slashCommandRecents")).toBeNull();
   });
 
   it("orders recent slash commands first for the blank slash menu", () => {
-    window.localStorage.setItem("nanobot.webui.slashCommandRecents", JSON.stringify(["/history"]));
+    window.localStorage.setItem("threadkeep.webui.slashCommandRecents", JSON.stringify(["/history"]));
     render(
       <ThreadComposer
         onSend={vi.fn()}
@@ -1818,7 +1818,7 @@ describe("ThreadComposer", () => {
     const manyAgents = Array.from({ length: 10 }, (_, index) =>
       agent(
         index === 0 ? "commander" : `agent-${index}`,
-        index === 0 ? "知序指挥官" : `助手 ${index}`,
+        index === 0 ? "Threadkeep指挥官" : `助手 ${index}`,
       ));
     render(
       <ThreadComposer
@@ -1996,7 +1996,7 @@ describe("ThreadComposer", () => {
       target: { value: "参考 @收费", selectionStart: 6 },
     });
 
-    expect(screen.getByRole("group", { name: "知序 conversations" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Threadkeep conversations" })).toBeInTheDocument();
     expect(screen.getByRole("option", { name: /@收费设计/i })).toBeInTheDocument();
     fireEvent.keyDown(input, { key: "Tab" });
 
@@ -3380,7 +3380,7 @@ describe("ThreadComposer", () => {
     expect(await screen.findByText("do not persist this")).toBeInTheDocument();
     expect(
       window.localStorage.getItem(
-        "nanobot.webui.composerQueuedGuidance.v1:temporary-private",
+        "threadkeep.webui.composerQueuedGuidance.v1:temporary-private",
       ),
     ).toBeNull();
 
@@ -3400,7 +3400,7 @@ describe("ThreadComposer", () => {
     });
     expect(
       window.localStorage.getItem(
-        "nanobot.webui.composerQueuedGuidance.v1:temporary-private",
+        "threadkeep.webui.composerQueuedGuidance.v1:temporary-private",
       ),
     ).toBeNull();
   });
@@ -3420,7 +3420,7 @@ describe("ThreadComposer agent selection", () => {
       />,
     );
 
-    await user.click(screen.getByRole("button", { name: "Current agent: 知序指挥官" }));
+    await user.click(screen.getByRole("button", { name: "Current agent: Threadkeep指挥官" }));
     await user.click(await screen.findByRole("button", { name: /代码助手/ }));
 
     expect(onAgentSelectionChange).toHaveBeenCalledWith("code-helper");
@@ -3437,7 +3437,7 @@ describe("ThreadComposer agent selection", () => {
       />,
     );
 
-    await user.click(screen.getByRole("button", { name: "Current agent: 知序指挥官" }));
+    await user.click(screen.getByRole("button", { name: "Current agent: Threadkeep指挥官" }));
 
     expect(await screen.findByRole("button", { name: /代码助手/ })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /隐藏助手/ })).not.toBeInTheDocument();
@@ -3503,7 +3503,7 @@ describe("ThreadComposer agent selection", () => {
     // 胶囊跟着本轮生效的档案走。
     expect(screen.getByRole("button", { name: "Current agent: 代码助手" })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Current agent: 代码助手" }));
-    await user.click(await screen.findByRole("button", { name: /知序指挥官/ }));
+    await user.click(await screen.findByRole("button", { name: /Threadkeep指挥官/ }));
 
     expect(onAgentSelectionChange).toHaveBeenCalledWith("commander");
     expect(input).toHaveValue("@commander 看一下");

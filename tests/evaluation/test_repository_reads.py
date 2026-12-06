@@ -16,8 +16,8 @@ from typing import Any
 
 import pytest
 
-from nanobot.evaluation.repository import EvaluationRepository, StateConflict
-from nanobot.evaluation.schemas import RunCreate
+from threadkeep.evaluation.repository import EvaluationRepository, StateConflict
+from threadkeep.evaluation.schemas import RunCreate
 
 from .conftest import (
     make_case_payload,
@@ -231,7 +231,7 @@ def test_list_run_attempts_only_exposes_frozen_snapshot_to_internal_callers(
 
 
 def test_list_run_attempts_rejects_unknown_run(repository: EvaluationRepository) -> None:
-    from nanobot.evaluation.repository import RecordNotFound
+    from threadkeep.evaluation.repository import RecordNotFound
 
     with pytest.raises(RecordNotFound):
         repository.list_run_attempts("00000000-0000-4000-8000-000000000000")
@@ -254,7 +254,7 @@ def test_get_artifact_only_from_registered_row(repository: EvaluationRepository)
     assert found["attempt_id"] == attempt_id
     assert found["relative_path"] == "output.txt"
 
-    from nanobot.evaluation.repository import RecordNotFound
+    from threadkeep.evaluation.repository import RecordNotFound
 
     with pytest.raises(RecordNotFound):
         repository.get_artifact("00000000-0000-4000-8000-000000000000")

@@ -17,9 +17,9 @@ from typing import Any
 import pytest
 from aiohttp.test_utils import TestClient, TestServer
 
-from nanobot.evaluation.repository import EvaluationRepository
-from nanobot.evaluation.schemas import RunCreate
-from nanobot.evaluation.server import API_PREFIX
+from threadkeep.evaluation.repository import EvaluationRepository
+from threadkeep.evaluation.schemas import RunCreate
+from threadkeep.evaluation.server import API_PREFIX
 
 from .conftest import (
     make_case_payload,
@@ -77,7 +77,7 @@ async def test_login_sets_httponly_strict_cookie(client: TestClient) -> None:
     cookie = response.headers.get("Set-Cookie", "")
     assert "HttpOnly" in cookie
     assert "SameSite=Strict" in cookie
-    assert "nanobot_eval_session" in cookie
+    assert "threadkeep_eval_session" in cookie
 
 
 async def test_session_requires_login(client: TestClient) -> None:

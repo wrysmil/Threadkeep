@@ -13,8 +13,8 @@ from typing import Any
 
 import pytest
 
-from nanobot.evaluation.schemas import TraceEvent
-from nanobot.evaluation.trace import (
+from threadkeep.evaluation.schemas import TraceEvent
+from threadkeep.evaluation.trace import (
     MAX_EVENT_BODY_BYTES,
     MAX_SEGMENT_BYTES,
     MAX_TRACE_BYTES,

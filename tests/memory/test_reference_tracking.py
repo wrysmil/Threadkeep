@@ -6,16 +6,16 @@ from types import SimpleNamespace
 
 import pytest
 
-from nanobot.agent.context import ContextBuilder
-from nanobot.agent.memory import Consolidator, MemoryStore
-from nanobot.memory.context import RecalledMemorySection
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.models import Episode, Memory
-from nanobot.memory.repository import add_episode, add_memory, get_episode, get_memory
-from nanobot.memory.retrieval.candidate import hit_from_episode, hit_from_memory
-from nanobot.memory.retrieval.engine import RetrievalEngine
-from nanobot.memory.retrieval.store_adapter import MemoryStoreAdapter
-from nanobot.session.manager import Session
+from threadkeep.agent.context import ContextBuilder
+from threadkeep.agent.memory import Consolidator, MemoryStore
+from threadkeep.memory.context import RecalledMemorySection
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.models import Episode, Memory
+from threadkeep.memory.repository import add_episode, add_memory, get_episode, get_memory
+from threadkeep.memory.retrieval.candidate import hit_from_episode, hit_from_memory
+from threadkeep.memory.retrieval.engine import RetrievalEngine
+from threadkeep.memory.retrieval.store_adapter import MemoryStoreAdapter
+from threadkeep.session.manager import Session
 
 STAMP = "2026-11-02T10:00:00+00:00"
 
@@ -134,7 +134,7 @@ async def test_preliminary_context_selection_does_not_count(records, tmp_path):
 
 def test_context_does_not_count_budget_dropped_hits(records, tmp_path, monkeypatch):
     database, fact, *_ = records
-    monkeypatch.setattr("nanobot.agent.context.MEMORY_CONTEXT_MAX_TOKENS", 1)
+    monkeypatch.setattr("threadkeep.agent.context.MEMORY_CONTEXT_MAX_TOKENS", 1)
     result = ContextBuilder(workspace=tmp_path).build_system_prompt(
         include_memory=False,
         retrieved_memory_section=RecalledMemorySection("", [hit_from_memory(fact)]),
@@ -168,7 +168,7 @@ def test_token_estimate_does_not_auto_inject_semantic_memory(records, tmp_path, 
         probe_prompts.append(messages[0]["content"])
         return 123, "test"
 
-    monkeypatch.setattr("nanobot.agent.memory.estimate_prompt_tokens_chain", estimate)
+    monkeypatch.setattr("threadkeep.agent.memory.estimate_prompt_tokens_chain", estimate)
     consolidator = Consolidator(
         store=MemoryStore(tmp_path), sessions=SimpleNamespace(),
         build_messages=builder.build_messages, get_tool_definitions=lambda: [],

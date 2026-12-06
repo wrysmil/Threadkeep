@@ -14,13 +14,13 @@ from loguru import logger
 
 
 @pytest.fixture(autouse=True)
-def _isolate_nanobot_log_activation() -> Iterator[None]:
+def _isolate_threadkeep_log_activation() -> Iterator[None]:
     """Keep CLI log settings from leaking into later tests in the same process."""
-    logger.enable("nanobot")
+    logger.enable("threadkeep")
     try:
         yield
     finally:
-        logger.enable("nanobot")
+        logger.enable("threadkeep")
 
 
 @pytest.fixture(autouse=True)
@@ -39,11 +39,11 @@ def _isolate_sessions_root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> I
         return path
 
     monkeypatch.setattr(
-        "nanobot.session.manager.get_runtime_subdir",
+        "threadkeep.session.manager.get_runtime_subdir",
         runtime_subdir,
     )
     monkeypatch.setattr(
-        "nanobot.session.manager.get_legacy_sessions_dir",
+        "threadkeep.session.manager.get_legacy_sessions_dir",
         lambda: legacy_root,
     )
     yield
@@ -65,7 +65,7 @@ def _isolate_proxy_source(monkeypatch: pytest.MonkeyPatch) -> None:
     from urllib.request import getproxies_environment
 
     monkeypatch.setattr(
-        "nanobot.security.network.getproxies",
+        "threadkeep.security.network.getproxies",
         getproxies_environment,
     )
 
@@ -75,7 +75,7 @@ def _isolate_pairing_store(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> N
     """Keep channel pairing tests out of the user's active pairing store."""
     pairing_path = tmp_path / "pairing.json"
     monkeypatch.setattr(
-        "nanobot.pairing.store._store_path",
+        "threadkeep.pairing.store._store_path",
         lambda: pairing_path,
     )
 

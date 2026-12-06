@@ -12,16 +12,16 @@ from __future__ import annotations
 
 import pytest
 
-from nanobot.agent.memory import MemoryStore
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.dream_audit import (
+from threadkeep.agent.memory import MemoryStore
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.dream_audit import (
     active_run,
     begin_run,
     end_run,
     list_recent_runs,
     reset_active_runs,
 )
-from nanobot.webui.memory_services import MemoryServices
+from threadkeep.webui.memory_services import MemoryServices
 
 
 @pytest.fixture(autouse=True)

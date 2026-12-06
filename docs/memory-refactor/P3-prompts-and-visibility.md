@@ -17,10 +17,10 @@
 
 | 事实 | 位置 |
 |---|---|
-| `templates/agent/dream.md` 139 行，路由表仍指向 SOUL.md / USER.md / draft | `nanobot/templates/agent/dream.md` |
-| AGENT.md 编译上限 900 字符，已有「任务执行 / 工具与环境 / 沟通契约」三节 | `nanobot/identity/compiler.py::COMPILE_TARGETS` |
-| SOUL.md 18 行，无「我会记住」类承诺 | `nanobot/templates/SOUL.md` |
-| `provenance` 已有来源标记，无页面入口 | `nanobot/memory/provenance.py` |
+| `templates/agent/dream.md` 139 行，路由表仍指向 SOUL.md / USER.md / draft | `threadkeep/templates/agent/dream.md` |
+| AGENT.md 编译上限 900 字符，已有「任务执行 / 工具与环境 / 沟通契约」三节 | `threadkeep/identity/compiler.py::COMPILE_TARGETS` |
+| SOUL.md 18 行，无「我会记住」类承诺 | `threadkeep/templates/SOUL.md` |
+| `provenance` 已有来源标记，无页面入口 | `threadkeep/memory/provenance.py` |
 | identity 有 mtime 变更检测，但 system prompt 带缓存 | `identity/compiler.py` + `core/_agent_runtime` |
 
 `dream.md` 是**整个记忆系统里质量最高的一份资产**，本批只改三段，不要重写。
@@ -112,7 +112,7 @@
 
 ## 明确不做
 
-- 不重写 SOUL.md 的气质与篇幅。openakita 那份是 Claude 宪法式长文，Zhixu 是 694 字节的
+- 不重写 SOUL.md 的气质与篇幅。openakita 那份是 Claude 宪法式长文，Threadkeep 是 694 字节的
   「跑在你自己设备上的猫」。**参考它的章节分层，不要参考它的文字量**，编译上限也不允许。
 - 不把 dream.md 翻成中文。LLM 对英文指令的遵循度通常更高，且现有内容质量稳定，
   没有充分理由动语言。

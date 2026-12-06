@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from typing import Any
 
-from nanobot.agent.runner import AgentRunSpec
-from nanobot.config.schema import AgentDefaults
-from nanobot.providers.base import GenerationSettings, LLMProvider
-from nanobot.utils.llm_runtime import LLMRuntime
+from threadkeep.agent.runner import AgentRunSpec
+from threadkeep.config.schema import AgentDefaults
+from threadkeep.providers.base import GenerationSettings, LLMProvider
+from threadkeep.utils.llm_runtime import LLMRuntime
 
 
 def make_run_spec(provider: LLMProvider, **kwargs: Any) -> AgentRunSpec:

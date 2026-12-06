@@ -6,9 +6,9 @@ import {
   channelStatusLabel,
   channelToggleChecked,
 } from "@/components/settings/channels/ChannelIdentity";
-import type { ZhixuFeatureInfo } from "@/lib/types";
+import type { ThreadkeepFeatureInfo } from "@/lib/types";
 
-function feature(overrides: Partial<ZhixuFeatureInfo>): ZhixuFeatureInfo {
+function feature(overrides: Partial<ThreadkeepFeatureInfo>): ThreadkeepFeatureInfo {
   return {
     name: "plugin-chat",
     display_name: "Plugin Chat",

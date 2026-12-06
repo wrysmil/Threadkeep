@@ -16,7 +16,7 @@ from typing import Any
 
 import pytest
 
-from nanobot.evaluation.comparisons import (
+from threadkeep.evaluation.comparisons import (
     IMPROVED,
     INCOMPARABLE,
     MIN_PAIRS_FOR_INTERVAL,
@@ -28,9 +28,9 @@ from nanobot.evaluation.comparisons import (
     pair_cases,
     summarize_trials,
 )
-from nanobot.evaluation.repository import EvaluationRepository
-from nanobot.evaluation.schemas import ComparisonCreate, RunCreate
-from nanobot.evaluation.services import EvaluationService, ServiceError
+from threadkeep.evaluation.repository import EvaluationRepository
+from threadkeep.evaluation.schemas import ComparisonCreate, RunCreate
+from threadkeep.evaluation.services import EvaluationService, ServiceError
 
 from .conftest import make_case_payload, make_run_payload, make_suite_payload
 

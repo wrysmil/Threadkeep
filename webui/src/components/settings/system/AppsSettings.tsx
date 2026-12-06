@@ -281,7 +281,7 @@ export function AppsCatalogSettings({
 
       {requiresRestartPending ? (
         <RestartRequiredNotice
-          message={tx("settings.apps.restartRequired", "Restart 知序 to apply updated apps and MCP tools.")}
+          message={tx("settings.apps.restartRequired", "Restart Threadkeep to apply updated apps and MCP tools.")}
           onRestart={onRestart}
           isRestarting={isRestarting}
         />
@@ -542,7 +542,7 @@ function McpAppsCatalogRow({
   const runtimeConnecting = !toggleable && preset.runtime_status === "connecting";
   const runtimeFailed = !toggleable && preset.runtime_status === "failed";
   const statusLabel = toggleable
-    ? tx("settings.zhixuFeatures.enabled", "Enabled")
+    ? tx("settings.threadkeepFeatures.enabled", "Enabled")
     : runtimeConnected
       ? tx("connection.open", "Connected")
       : mcpPresetStatusLabel(preset.status, tx);
@@ -674,7 +674,7 @@ function McpAppsCatalogRow({
                     onClick={() => onAction("disable", preset.name)}
                   >
                     <PauseCircle aria-hidden />
-                    {tx("settings.zhixuFeatures.disable", "Disable")}
+                    {tx("settings.threadkeepFeatures.disable", "Disable")}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -695,8 +695,8 @@ function McpAppsCatalogRow({
             )
           ) : preset.enabled === false ? (
             <AppsActionButton
-              ariaLabel={tx("settings.zhixuFeatures.enable", "Enable")}
-              visibleLabel={tx("settings.zhixuFeatures.enable", "Enable")}
+              ariaLabel={tx("settings.threadkeepFeatures.enable", "Enable")}
+              visibleLabel={tx("settings.threadkeepFeatures.enable", "Enable")}
               busy={enableBusy}
               onClick={() => onAction("enable", preset.name, values)}
             />
@@ -1286,7 +1286,7 @@ function mcpOAuthStatusText(
       if (completionInput === "callback_url") {
         return tx(
           "settings.mcp.manualCallbackRequired",
-          "Finish signing in, then paste the callback URL into 知序.",
+          "Finish signing in, then paste the callback URL into Threadkeep.",
         );
       }
       return popupBlocked

@@ -5,7 +5,7 @@ import pytest
 
 class TestPublicApi:
     def test_public_api_exports(self):
-        from nanobot.memory import (
+        from threadkeep.memory import (
             MemoryDatabase, Memory, Episode, ScratchpadEntry,
             MemoryType, MemoryPriority, EpisodeOutcome,
             add_memory, get_memory, list_memories, search_memories, delete_memory,
@@ -31,7 +31,7 @@ class TestPublicApi:
         assert get_scratchpad is not None
 
     def test_all_exported_from_memory(self):
-        from nanobot.memory import __all__
+        from threadkeep.memory import __all__
         expected = [
             "MemoryDatabase",
             "Memory", "Episode", "ScratchpadEntry",

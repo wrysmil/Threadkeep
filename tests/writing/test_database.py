@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from nanobot.writing.database import WritingDatabase, compute_workspace_key
+from threadkeep.writing.database import WritingDatabase, compute_workspace_key
 
 
 def _tables(db: WritingDatabase) -> set[str]:

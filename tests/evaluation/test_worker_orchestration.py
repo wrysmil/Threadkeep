@@ -21,25 +21,25 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from nanobot.agent.hook import AgentHookContext
-from nanobot.agent.tools.base import ToolResult
-from nanobot.config import loader
-from nanobot.config.schema import Config
-from nanobot.evaluation import worker as worker_mod
-from nanobot.evaluation.evidence import EvidenceArtifact, build_attempt_evidence
-from nanobot.evaluation.fixtures import ControlledClock
-from nanobot.evaluation.graders.rules import evaluate_rules
-from nanobot.evaluation.graders.verdict import derive_verdict
-from nanobot.evaluation.ipc import ParentIpc, read_frame_lines
-from nanobot.evaluation.runtime_factory import AttemptPaths, AttemptRuntime
-from nanobot.evaluation.schemas import (
+from threadkeep.agent.hook import AgentHookContext
+from threadkeep.agent.tools.base import ToolResult
+from threadkeep.config import loader
+from threadkeep.config.schema import Config
+from threadkeep.evaluation import worker as worker_mod
+from threadkeep.evaluation.evidence import EvidenceArtifact, build_attempt_evidence
+from threadkeep.evaluation.fixtures import ControlledClock
+from threadkeep.evaluation.graders.rules import evaluate_rules
+from threadkeep.evaluation.graders.verdict import derive_verdict
+from threadkeep.evaluation.ipc import ParentIpc, read_frame_lines
+from threadkeep.evaluation.runtime_factory import AttemptPaths, AttemptRuntime
+from threadkeep.evaluation.schemas import (
     AgentWorkerBoot,
     AgentWorkerResult,
     JudgeWorkerBoot,
     TraceEvent,
 )
-from nanobot.evaluation.trace import read_trace
-from nanobot.evaluation.worker import (
+from threadkeep.evaluation.trace import read_trace
+from threadkeep.evaluation.worker import (
     REDACTED,
     WorkerChannel,
     WorkerError,
@@ -49,9 +49,9 @@ from nanobot.evaluation.worker import (
     run_agent_worker,
     run_judge_worker,
 )
-from nanobot.llm_usage.models import LLMCallRecord
-from nanobot.providers.base import GenerationSettings, LLMUsage
-from nanobot.sdk.types import RunResult
+from threadkeep.llm_usage.models import LLMCallRecord
+from threadkeep.providers.base import GenerationSettings, LLMUsage
+from threadkeep.sdk.types import RunResult
 
 from .conftest import make_case_payload, make_rubric_payload
 

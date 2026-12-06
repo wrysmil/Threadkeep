@@ -1,4 +1,4 @@
-"""Create the Langfuse score configs and annotation queue used by Zhixu.
+"""Create the Langfuse score configs and annotation queue used by Threadkeep.
 
 Idempotent: safe to run repeatedly against the local self-hosted instance.
 """
@@ -11,8 +11,8 @@ from typing import Any
 import httpx
 
 BASE = os.environ.get("LANGFUSE_BASE_URL", "http://127.0.0.1:3000").rstrip("/")
-QUEUE_NAME = os.environ.get("LANGFUSE_ANNOTATION_QUEUE", "zhixu-review")
-DATASET_NAME = os.environ.get("LANGFUSE_DATASET", "zhixu-evals")
+QUEUE_NAME = os.environ.get("LANGFUSE_ANNOTATION_QUEUE", "threadkeep-review")
+DATASET_NAME = os.environ.get("LANGFUSE_DATASET", "threadkeep-evals")
 
 SCORE_CONFIGS: list[dict[str, Any]] = [
     {"name": "user_feedback", "dataType": "BOOLEAN", "description": "用户点赞/点踩"},
@@ -86,7 +86,7 @@ def ensure_queue(client: httpx.Client, score_config_ids: list[str]) -> str:
         "/api/public/annotation-queues",
         json={
             "name": QUEUE_NAME,
-            "description": "知序人工复核队列",
+            "description": "Threadkeep人工复核队列",
             "scoreConfigIds": score_config_ids,
         },
     )
@@ -103,7 +103,7 @@ def ensure_dataset(client: httpx.Client) -> None:
         return
     response = client.post(
         "/api/public/datasets",
-        json={"name": DATASET_NAME, "description": "知序评估数据集"},
+        json={"name": DATASET_NAME, "description": "Threadkeep评估数据集"},
     )
     response.raise_for_status()
     print(f"dataset created: {DATASET_NAME}")

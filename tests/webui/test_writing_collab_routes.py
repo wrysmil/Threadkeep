@@ -5,7 +5,7 @@
 ``writing.retry``）必须在事件循环上执行，sync 入口必须响亮地回 500 而不是偷偷
 ``to_thread``；``client_request_id`` 与其余必填字段在本层做协议级校验。
 
-runner 是注入的假件：本层不认识 ``nanobot.writing.collab.runner``，只认 Protocol。
+runner 是注入的假件：本层不认识 ``threadkeep.writing.collab.runner``，只认 Protocol。
 """
 
 from __future__ import annotations
@@ -20,10 +20,10 @@ from typing import Any
 
 import pytest
 
-from nanobot.webui import writing_api
-from nanobot.webui.gateway_services import build_writing_collab_operations
-from nanobot.webui.settings_contracts import SettingsRequest, WebUISettingsError
-from nanobot.webui.writing_collab_api import (
+from threadkeep.webui import writing_api
+from threadkeep.webui.gateway_services import build_writing_collab_operations
+from threadkeep.webui.settings_contracts import SettingsRequest, WebUISettingsError
+from threadkeep.webui.writing_collab_api import (
     PROTECTED_PAYLOAD_FIELDS,
     WritingCollabServices,
     apply_suggestion,
@@ -36,7 +36,7 @@ from nanobot.webui.writing_collab_api import (
     start_collaboration,
     undo,
 )
-from nanobot.webui.writing_collab_routes import (
+from threadkeep.webui.writing_collab_routes import (
     WRITING_COLLAB_ACTION_NAMES,
     WRITING_COLLAB_CONTROL_ACTION_NAMES,
     WRITING_COLLAB_MUTATION_ACTION_NAMES,
@@ -45,16 +45,16 @@ from nanobot.webui.writing_collab_routes import (
     WritingCollabSettingsOperations,
     sanitized_extras,
 )
-from nanobot.webui.writing_services import WritingServices
-from nanobot.writing.collab.models import ACTIVE_BATCH_STATUSES, Batch
-from nanobot.writing.collab.repository import (
+from threadkeep.webui.writing_services import WritingServices
+from threadkeep.writing.collab.models import ACTIVE_BATCH_STATUSES, Batch
+from threadkeep.writing.collab.repository import (
     ActiveBatchConflict,
     CollabRepository,
     CollabVersionConflict,
     NoActiveBatch,
 )
-from nanobot.writing.database import WritingDatabase
-from nanobot.writing.models import new_id, utc_now_iso
+from threadkeep.writing.database import WritingDatabase
+from threadkeep.writing.models import new_id, utc_now_iso
 
 CHAT_ID = "chat-collab-1"
 SESSION_KEY = "websocket:chat-collab-1"
@@ -341,7 +341,7 @@ def test_routes_delegate_to_the_payload_layer() -> None:
     """
     source = inspect.getsource(build_writing_collab_operations)
     payload = inspect.getsource(
-        __import__("nanobot.webui.writing_collab_api", fromlist=["x"]),
+        __import__("threadkeep.webui.writing_collab_api", fromlist=["x"]),
     )
     for name in (
         "start_collaboration", "reply_collaboration", "confirm_handoff",
@@ -656,7 +656,7 @@ async def test_read_actions_prefer_query_then_payload(
 
 @pytest.mark.asyncio
 async def test_null_operations_are_503() -> None:
-    from nanobot.webui.settings_routes import _null_writing_collab_operations
+    from threadkeep.webui.settings_routes import _null_writing_collab_operations
 
     handler = WritingCollabSettingsHandler(_null_writing_collab_operations())
     # 四个控制动作走 handle_control：未装配 → 503（契约 §4），而不是 500 或 AttributeError。

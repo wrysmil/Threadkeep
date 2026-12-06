@@ -52,7 +52,7 @@ import type { KnowledgeSourceHit } from "@/lib/knowledge-sources";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { TeamSelector, teamPickerVisibility } from "@/components/thread/TeamSelector";
 import { TeamProgressPanel } from "@/components/thread/TeamProgressPanel";
-import { useZhixuStream, type SendAttachment, type SendOptions } from "@/hooks/useZhixuStream";
+import { useThreadkeepStream, type SendAttachment, type SendOptions } from "@/hooks/useThreadkeepStream";
 import { useSubagentExecutions } from "@/features/subagent-execution/useSubagentExecutions";
 import { useTeamProgress } from "@/hooks/useTeamProgress";
 import { useSessionHistory } from "@/hooks/useSessions";
@@ -77,7 +77,7 @@ import {
   installedMcpPresetsFromPayload,
   isMcpPresetsPayload,
 } from "@/lib/mcp-preset-events";
-import type { CanonicalRunSnapshot, StreamError } from "@/lib/zhixu-client";
+import type { CanonicalRunSnapshot, StreamError } from "@/lib/threadkeep-client";
 import { inferProviderFromModelName, providerDisplayLabel } from "@/lib/provider-brand";
 import type {
   ChatSummary,
@@ -914,7 +914,7 @@ export function ThreadShell({
     setMessages,
     streamError,
     dismissStreamError,
-  } = useZhixuStream(chatId, initial, hasPendingToolCalls, handleTurnEnd);
+  } = useThreadkeepStream(chatId, initial, hasPendingToolCalls, handleTurnEnd);
 
   useLayoutEffect(() => {
     if (currentUiMessagesRef.current === messages) return;
@@ -1485,7 +1485,7 @@ export function ThreadShell({
     }
   }, [chatId, displayMessages]);
 
-  // Persist thread to in-memory cache after paint so ``useZhixuStream``'s chat switch
+  // Persist thread to in-memory cache after paint so ``useThreadkeepStream``'s chat switch
   // ``useEffect`` reset has flushed; ``skipLayoutCacheRef`` drops the first run that still
   // sees the *previous* chat's ``messages`` (avoids stale rows leaking across sessions).
   useEffect(() => {

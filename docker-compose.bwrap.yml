@@ -6,11 +6,11 @@ x-bwrap-security: &bwrap-security
     - seccomp=unconfined
 
 services:
-  nanobot-gateway:
+  threadkeep-gateway:
     <<: *bwrap-security
 
-  nanobot-api:
+  threadkeep-api:
     <<: *bwrap-security
 
-  nanobot-cli:
+  threadkeep-cli:
     <<: *bwrap-security

@@ -6,9 +6,9 @@ import uuid
 
 import pytest
 
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.filters import content_hash_legacy
-from nanobot.memory.lifecycle import (
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.filters import content_hash_legacy
+from threadkeep.memory.lifecycle import (
     CORE_NOTE_BEGIN,
     CORE_NOTE_END,
     CORE_NOTE_PLACEHOLDER,
@@ -23,9 +23,9 @@ from nanobot.memory.lifecycle import (
     read_core_note,
     select_core_facts,
 )
-from nanobot.memory.models import Memory, MemoryPriority, MemoryType
-from nanobot.memory.repository import add_memory
-from nanobot.webui.memory_services import MemoryServices
+from threadkeep.memory.models import Memory, MemoryPriority, MemoryType
+from threadkeep.memory.repository import add_memory
+from threadkeep.webui.memory_services import MemoryServices
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -142,7 +142,7 @@ class TestSelectCoreFacts:
 
     def test_manual_notes_never_count_as_facts(self, services):
         """手工笔记（core-note / user-note）不是「自动派生事实」。"""
-        from nanobot.memory.lifecycle import core_note_id, save_core_note, save_user_note
+        from threadkeep.memory.lifecycle import core_note_id, save_core_note, save_user_note
 
         _seed(services, _mem("普通事实", MemoryType.FACT, importance=0.9))
         with services.database.connect() as conn:
@@ -301,13 +301,13 @@ class TestCoreNote:
         lifecycle.write_memory_md("手工笔记正文")
 
         content = lifecycle.memory_file.read_text(encoding="utf-8")
-        note_start = content.index("zhixu:core-note:begin")
+        note_start = content.index("threadkeep:core-note:begin")
         assert content.index("自动事实") < note_start
         assert content.index("手工笔记正文") > note_start
 
     def test_core_note_injected_only_after_review(self, lifecycle, services):
         with services.database.connect() as conn:
-            from nanobot.memory.lifecycle import save_core_note
+            from threadkeep.memory.lifecycle import save_core_note
 
             save_core_note(conn, workspace_id="test-ws", content="待核对旧稿", needs_review=True)
 
@@ -411,7 +411,7 @@ class TestLegacyMigration:
         assert CORE_NOTE_REVIEW_MARK in content
 
     def test_template_content_not_migrated(self, lifecycle):
-        from nanobot.utils.helpers import load_bundled_template
+        from threadkeep.utils.helpers import load_bundled_template
 
         template = load_bundled_template("memory/MEMORY.md")
         assert template

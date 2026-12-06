@@ -10,18 +10,18 @@ from typing import Any
 
 import pytest
 
-from nanobot.knowledge.embedding import EmbeddingError, EmbeddingUnavailable
-from nanobot.knowledge.fusion import SearchResult
-from nanobot.knowledge.models import KnowledgeBase
-from nanobot.knowledge.repository import FtsHit, StoredChunk
-from nanobot.knowledge.rerank import RankResult
-from nanobot.knowledge.retriever import (
+from threadkeep.knowledge.embedding import EmbeddingError, EmbeddingUnavailable
+from threadkeep.knowledge.fusion import SearchResult
+from threadkeep.knowledge.models import KnowledgeBase
+from threadkeep.knowledge.repository import FtsHit, StoredChunk
+from threadkeep.knowledge.rerank import RankResult
+from threadkeep.knowledge.retriever import (
     KnowledgeSearchError,
     Retriever,
     RetrieverSettings,
     _query_variants,
 )
-from nanobot.knowledge.trace import SearchTrace
+from threadkeep.knowledge.trace import SearchTrace
 
 _UNSET = object()
 

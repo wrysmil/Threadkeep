@@ -8,15 +8,15 @@
   aria-labelledby="title desc"
   shape-rendering="geometricPrecision"
 >
-  <title id="title">Zhixu README cover</title>
-  <desc id="desc">Zhixu. Your open-source agent. Everywhere you work.</desc>
+  <title id="title">Threadkeep README cover</title>
+  <desc id="desc">Threadkeep. Your open-source agent. Everywhere you work.</desc>
   <metadata>
     Tagline outlines were created with Cascadia Mono, licensed under the SIL Open Font License 1.1.
     https://github.com/microsoft/cascadia-code
   </metadata>
   <g transform="translate(140 95) scale(0.9)">
       <g transform="translate(16 20) scale(0.2507)">
-        <image href="zhixu-mark.png" x="0" y="0" width="760" height="760" preserveAspectRatio="xMidYMid meet" />
+        <image href="threadkeep-mark.png" x="0" y="0" width="760" height="760" preserveAspectRatio="xMidYMid meet" />
       </g>
       <g
         fill="none"

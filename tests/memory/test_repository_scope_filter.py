@@ -1,9 +1,9 @@
 """scope / min_importance 过滤逻辑测试（WU-2）。"""
 from __future__ import annotations
 
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.models import Memory, MemoryType
-from nanobot.memory.repository import add_memory, list_memories
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.models import Memory, MemoryType
+from threadkeep.memory.repository import add_memory, list_memories
 
 
 def _seed_mixed(tmp_path) -> MemoryDatabase:

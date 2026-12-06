@@ -2,7 +2,7 @@
 
 from datetime import datetime, timezone
 
-from nanobot.memory import (
+from threadkeep.memory import (
     Episode,
     EpisodeOutcome,
     Memory,
@@ -63,7 +63,7 @@ def test_full_lifecycle(tmp_path):
         upsert_scratchpad(conn, ScratchpadEntry(
             user_id="default", workspace_id="ws1", updated_at=now,
             content="当前在做三层记忆系统实施",
-            active_projects=["nanobot-memory"],
+            active_projects=["threadkeep-memory"],
             current_focus="实现 SQLite schema",
             open_questions=["FTS5 中文分词效果?"],
             next_steps=["接入 Consolidator", "接入 Dream 导出"],
@@ -87,7 +87,7 @@ def test_full_lifecycle(tmp_path):
 
         # 工作记忆：直接取
         sp = get_scratchpad(conn, "default", "ws1")
-        assert sp.active_projects == ["nanobot-memory"]
+        assert sp.active_projects == ["threadkeep-memory"]
         assert sp.current_focus == "实现 SQLite schema"
 
     # 3. 关闭并重启 DB,验证持久化

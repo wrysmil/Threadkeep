@@ -1,6 +1,6 @@
-# 知序记忆系统
+# Threadkeep记忆系统
 
-知序的长期记忆以工作区中的 SQLite 数据库为唯一真相源。`MEMORY.md`、Dream 草稿和
+Threadkeep的长期记忆以工作区中的 SQLite 数据库为唯一真相源。`MEMORY.md`、Dream 草稿和
 `history.jsonl` 都是不同的辅助层，不能替代 SQLite。
 
 ## 真相源

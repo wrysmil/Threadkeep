@@ -17,7 +17,7 @@ import hashlib
 import json
 import re
 
-from nanobot.evaluation.memory.report import (
+from threadkeep.evaluation.memory.report import (
     COMPARISON_SNAPSHOT_VERSION,
     MemoryComparisonSnapshot,
     build_comparison_snapshot,

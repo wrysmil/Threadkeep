@@ -1,13 +1,13 @@
 from __future__ import annotations
 
-from nanobot.knowledge.database import (
+from threadkeep.knowledge.database import (
     _V1_STATEMENTS,
     _V2_STATEMENTS,
     SCHEMA_VERSION,
     KnowledgeDatabase,
 )
-from nanobot.knowledge.graph.repo import GraphRepository
-from nanobot.knowledge.repository import KnowledgeRepository
+from threadkeep.knowledge.graph.repo import GraphRepository
+from threadkeep.knowledge.repository import KnowledgeRepository
 
 GRAPH_TABLES = {
     "graph_entities",

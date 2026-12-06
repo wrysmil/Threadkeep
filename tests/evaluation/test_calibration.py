@@ -26,7 +26,7 @@ from typing import Any
 
 import pytest
 
-from nanobot.evaluation.graders.calibration import (
+from threadkeep.evaluation.graders.calibration import (
     AGREEMENT_TARGET,
     GOLD_MIN_PER_POLARITY,
     GOLD_MIN_SAMPLES,
@@ -38,9 +38,9 @@ from nanobot.evaluation.graders.calibration import (
     select_gold_samples,
     verdict_from_scores,
 )
-from nanobot.evaluation.graders.judge import PROMPT_VERSION
-from nanobot.evaluation.graders.verdict import derive_verdict, judge_state_of
-from nanobot.evaluation.schemas import JudgeDimensionResult, JudgeResult
+from threadkeep.evaluation.graders.judge import PROMPT_VERSION
+from threadkeep.evaluation.graders.verdict import derive_verdict, judge_state_of
+from threadkeep.evaluation.schemas import JudgeDimensionResult, JudgeResult
 from tests.evaluation.conftest import make_rubric_payload
 
 RUBRIC = make_rubric_payload()

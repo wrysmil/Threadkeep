@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from nanobot.agent.hooks.memory_extraction import MemoryExtractionHook
+from threadkeep.agent.hooks.memory_extraction import MemoryExtractionHook
 
 
 class _FakeExtractor:

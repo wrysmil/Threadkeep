@@ -13,14 +13,14 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.models import Memory, MemoryPriority, MemoryType
-from nanobot.webui.memory_api import (
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.models import Memory, MemoryPriority, MemoryType
+from threadkeep.webui.memory_api import (
     create_memory,
     delete_memory,
     update_memory,
 )
-from nanobot.webui.memory_services import MemoryServices
+from threadkeep.webui.memory_services import MemoryServices
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -53,7 +53,7 @@ def _iso_now() -> str:
 
 def _seed_memory(services: MemoryServices, content: str = "test content") -> str:
     """Insert a memory directly via repository and return its id."""
-    from nanobot.memory.repository import add_memory
+    from threadkeep.memory.repository import add_memory
 
     memory_id = str(uuid.uuid4())
     memory = Memory(
@@ -88,7 +88,7 @@ def mock_lifecycle():
     Patches at the source module because memory_api uses lazy import.
     """
     with patch(
-        "nanobot.memory.lifecycle.MemoryLifecycle"
+        "threadkeep.memory.lifecycle.MemoryLifecycle"
     ) as mock_cls:
         instance = MagicMock()
         mock_cls.for_workspace.return_value = instance
@@ -137,7 +137,7 @@ class TestUpdateMemoryTriggersRefresh:
         self, services: MemoryServices, mock_lifecycle
     ):
         """update_memory 404 时不触发 refresh。"""
-        from nanobot.webui.memory_api import WebUIMemoryError
+        from threadkeep.webui.memory_api import WebUIMemoryError
 
         with pytest.raises(WebUIMemoryError) as exc_info:
             update_memory(services, "non-existent-id", content="x")
@@ -163,7 +163,7 @@ class TestDeleteMemoryTriggersRefresh:
         self, services: MemoryServices, mock_lifecycle
     ):
         """delete_memory 404 时不触发 refresh。"""
-        from nanobot.webui.memory_api import WebUIMemoryError
+        from threadkeep.webui.memory_api import WebUIMemoryError
 
         with pytest.raises(WebUIMemoryError) as exc_info:
             delete_memory(services, "non-existent-id")
@@ -210,7 +210,7 @@ class TestRefreshOnlyOnSuccess:
         memory_id = result["memory"]["id"]
 
         # 回读确认写入
-        from nanobot.memory.repository import get_memory
+        from threadkeep.memory.repository import get_memory
 
         with services.database.connect() as conn:
             row = get_memory(conn, memory_id)

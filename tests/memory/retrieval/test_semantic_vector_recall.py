@@ -9,11 +9,11 @@ from __future__ import annotations
 
 import pytest
 
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.models import Memory, MemoryType
-from nanobot.memory.repository import add_memory
-from nanobot.memory.retrieval.engine import RetrievalEngine
-from nanobot.memory.retrieval.store_adapter import MemoryStoreAdapter
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.models import Memory, MemoryType
+from threadkeep.memory.repository import add_memory
+from threadkeep.memory.retrieval.engine import RetrievalEngine
+from threadkeep.memory.retrieval.store_adapter import MemoryStoreAdapter
 
 
 class _KeywordVector:

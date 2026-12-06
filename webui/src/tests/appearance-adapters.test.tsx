@@ -26,13 +26,13 @@ vi.mock("@xterm/xterm", () => ({
 vi.mock("@xterm/addon-fit", () => ({ FitAddon: class { fit = mocks.fit; } }));
 vi.mock("@/providers/ClientProvider", () => ({ useClient: () => ({ client: { terminalResize() {} } }) }));
 let pty = true;
-vi.mock("@/hooks/useZhixuStream", () => ({
+vi.mock("@/hooks/useThreadkeepStream", () => ({
   useTerminalStore: () => ({ store: {}, terminals: { byId: { term: { pty, status: "running", lines: [] } } } }),
 }));
 
 afterEach(() => {
   document.documentElement.removeAttribute("style");
-  localStorage.removeItem("zhixu-webui.terminal-theme");
+  localStorage.removeItem("threadkeep-webui.terminal-theme");
   mocks.instances.length = 0;
   mocks.fit.mockClear();
 });
@@ -66,13 +66,13 @@ describe("standalone renderer appearance adapters", () => {
     });
 
     const fits = mocks.fit.mock.calls.length;
-    act(() => window.dispatchEvent(new Event("zhixu-webui.appearance-applied")));
+    act(() => window.dispatchEvent(new Event("threadkeep-webui.appearance-applied")));
     expect(instance.options.theme).toMatchObject({ selectionBackground: "hsl(210 40% 25%)", red: "#ff1234" });
     expect(mocks.fit.mock.calls.length).toBe(fits + 1);
     expect(mocks.instances).toHaveLength(1);
     view.unmount();
     document.documentElement.style.setProperty("--font-code", "monospace");
-    window.dispatchEvent(new Event("zhixu-webui.appearance-applied"));
+    window.dispatchEvent(new Event("threadkeep-webui.appearance-applied"));
     expect(instance.options.fontFamily).toBe('"Cascadia Code", monospace');
   });
 

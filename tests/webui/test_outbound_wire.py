@@ -2,15 +2,15 @@ from __future__ import annotations
 
 import pytest
 
-from nanobot.bus.outbound_events import (
+from threadkeep.bus.outbound_events import (
     ContextCompactionEvent,
     RecoveryStateEvent,
     RetryStatusEvent,
     TurnEndEvent,
 )
-from nanobot.providers.base import LLMUsage
-from nanobot.webui.metadata import WEBUI_TURN_METADATA_KEY
-from nanobot.webui.outbound_wire import (
+from threadkeep.providers.base import LLMUsage
+from threadkeep.webui.metadata import WEBUI_TURN_METADATA_KEY
+from threadkeep.webui.outbound_wire import (
     encode_context_compaction,
     encode_recovery_state,
     encode_retry_status,
@@ -81,7 +81,7 @@ def test_encode_recovery_state_preserves_false_can_continue() -> None:
 def test_encode_retry_status_projects_relative_wait_and_turn_id(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr("nanobot.webui.outbound_wire.time.time", lambda: 120.0)
+    monkeypatch.setattr("threadkeep.webui.outbound_wire.time.time", lambda: 120.0)
 
     payload = encode_retry_status(
         "chat-1",

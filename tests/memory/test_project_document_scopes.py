@@ -1,11 +1,11 @@
 from pathlib import Path
 
-from nanobot.memory import project_document_scopes as scopes
-from nanobot.workspace_identity import path_fallback_id, workspace_marker_path
+from threadkeep.memory import project_document_scopes as scopes
+from threadkeep.workspace_identity import path_fallback_id, workspace_marker_path
 
 
 def test_directory_contains_only_registered_existing_stable_projects(tmp_path, monkeypatch):
-    monkeypatch.setattr("nanobot.workspace_identity._registry_dir", lambda: tmp_path / "registry")
+    monkeypatch.setattr("threadkeep.workspace_identity._registry_dir", lambda: tmp_path / "registry")
     project = tmp_path / "project"
     project.mkdir()
     missing = tmp_path / "removed"
@@ -26,7 +26,7 @@ def test_directory_contains_only_registered_existing_stable_projects(tmp_path, m
 
 
 def test_moved_project_keeps_id_and_replaced_directory_gets_a_new_one(tmp_path, monkeypatch):
-    monkeypatch.setattr("nanobot.workspace_identity._registry_dir", lambda: tmp_path / "registry")
+    monkeypatch.setattr("threadkeep.workspace_identity._registry_dir", lambda: tmp_path / "registry")
     original = tmp_path / "original"
     original.mkdir()
     old_id = scopes.strict_workspace_id(original)
@@ -49,7 +49,7 @@ def test_path_hash_and_invalid_paths_are_rejected(tmp_path, monkeypatch):
 
 
 def test_recovers_after_persisting_workspace_identity_becomes_possible(tmp_path, monkeypatch):
-    monkeypatch.setattr("nanobot.workspace_identity._registry_dir", lambda: tmp_path / "registry")
+    monkeypatch.setattr("threadkeep.workspace_identity._registry_dir", lambda: tmp_path / "registry")
     project = tmp_path / "project"
     project.mkdir()
 
@@ -57,7 +57,7 @@ def test_recovers_after_persisting_workspace_identity_becomes_possible(tmp_path,
         raise PermissionError("read-only project")
 
     with monkeypatch.context() as isolated:
-        isolated.setattr("nanobot.workspace_identity._write_marker", deny_write)
+        isolated.setattr("threadkeep.workspace_identity._write_marker", deny_write)
         assert scopes.strict_workspace_id(project) is None
 
     assert (project_id := scopes.strict_workspace_id(project)) is not None

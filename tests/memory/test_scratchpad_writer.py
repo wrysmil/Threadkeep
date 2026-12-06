@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.repository import get_scratchpad
-from nanobot.memory.scratchpad_writer import (
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.repository import get_scratchpad
+from threadkeep.memory.scratchpad_writer import (
     MAX_ACTIVE_PROJECTS,
     ScratchpadWriter,
     _normalize_focus_entry,
@@ -206,8 +206,8 @@ class TestUpdateFocusArchiveDedupe:
         active_projects: list[str] | None = None,
     ) -> None:
         """预置一条 scratchpad 行，用于构造「旧 focus 已在列表中」的场景。"""
-        from nanobot.memory.models import ScratchpadEntry
-        from nanobot.memory.repository import upsert_scratchpad
+        from threadkeep.memory.models import ScratchpadEntry
+        from threadkeep.memory.repository import upsert_scratchpad
 
         entry = ScratchpadEntry(
             user_id="default",
@@ -384,7 +384,7 @@ class TestArchiveCompleted:
     async def test_archive_completed_removes_resolved(self, db):
         """resolved_items 从 open_questions 移除。"""
         # 先用 repository 写入一个带 open_questions 的 scratchpad
-        from nanobot.memory.models import ScratchpadEntry
+        from threadkeep.memory.models import ScratchpadEntry
 
         initial = ScratchpadEntry(
             user_id="default",
@@ -393,7 +393,7 @@ class TestArchiveCompleted:
             open_questions=["Q1: Auth bug", "Q2: Perf issue", "Q3: UI glitch"],
         )
         with db.connect() as conn:
-            from nanobot.memory.repository import upsert_scratchpad
+            from threadkeep.memory.repository import upsert_scratchpad
 
             upsert_scratchpad(conn, initial)
 
@@ -408,7 +408,7 @@ class TestArchiveCompleted:
 
     async def test_archive_completed_empty_list_no_change(self, db):
         """resolved_items 为空列表时 open_questions 保持不变。"""
-        from nanobot.memory.models import ScratchpadEntry
+        from threadkeep.memory.models import ScratchpadEntry
 
         initial = ScratchpadEntry(
             user_id="default",
@@ -417,7 +417,7 @@ class TestArchiveCompleted:
             open_questions=["Q1"],
         )
         with db.connect() as conn:
-            from nanobot.memory.repository import upsert_scratchpad
+            from threadkeep.memory.repository import upsert_scratchpad
 
             upsert_scratchpad(conn, initial)
 
@@ -432,7 +432,7 @@ class TestArchiveCompleted:
 
     async def test_archive_completed_no_matching_items(self, db):
         """resolved_items 中没有匹配项时 open_questions 完全保持。"""
-        from nanobot.memory.models import ScratchpadEntry
+        from threadkeep.memory.models import ScratchpadEntry
 
         initial = ScratchpadEntry(
             user_id="default",
@@ -441,7 +441,7 @@ class TestArchiveCompleted:
             open_questions=["Q1: Auth bug", "Q2: Perf issue"],
         )
         with db.connect() as conn:
-            from nanobot.memory.repository import upsert_scratchpad
+            from threadkeep.memory.repository import upsert_scratchpad
 
             upsert_scratchpad(conn, initial)
 
@@ -456,7 +456,7 @@ class TestArchiveCompleted:
 
     async def test_archive_completed_partial_match(self, db):
         """部分匹配时只移除存在的项，其余保留。"""
-        from nanobot.memory.models import ScratchpadEntry
+        from threadkeep.memory.models import ScratchpadEntry
 
         initial = ScratchpadEntry(
             user_id="default",
@@ -465,7 +465,7 @@ class TestArchiveCompleted:
             open_questions=["Q1", "Q2", "Q3"],
         )
         with db.connect() as conn:
-            from nanobot.memory.repository import upsert_scratchpad
+            from threadkeep.memory.repository import upsert_scratchpad
 
             upsert_scratchpad(conn, initial)
 

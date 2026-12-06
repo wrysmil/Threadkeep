@@ -5,13 +5,13 @@ from contextlib import contextmanager
 
 import pytest
 
-import nanobot.knowledge.repository as repository_module
-from nanobot.knowledge.repository import (
+import threadkeep.knowledge.repository as repository_module
+from threadkeep.knowledge.repository import (
     ChunkRecord,
     DuplicateKnowledgeBaseError,
     QuestionRecord,
 )
-from nanobot.knowledge.tokenizer import tokenize_index, tokenize_query
+from threadkeep.knowledge.tokenizer import tokenize_index, tokenize_query
 
 
 def test_create_and_get_kb(repo):
@@ -141,7 +141,7 @@ def test_duplicate_path_in_same_kb_is_rejected(repo):
 
 def test_duplicate_path_raises_distinct_error(repo):
     # 唯一约束冲突必须映射为专门的异常，且仍兼容 sqlite3.IntegrityError
-    from nanobot.knowledge.repository import DuplicateDocumentPathError
+    from threadkeep.knowledge.repository import DuplicateDocumentPathError
 
     kb = repo.create_kb(name="a", workspace_id="ws1")
     _insert_doc(repo, kb, path="/tmp/x.md")
@@ -152,7 +152,7 @@ def test_duplicate_path_raises_distinct_error(repo):
 
 
 def test_other_integrity_errors_are_not_masked(repo):
-    from nanobot.knowledge.repository import DuplicateDocumentPathError
+    from threadkeep.knowledge.repository import DuplicateDocumentPathError
 
     kb = repo.create_kb(name="a", workspace_id="ws1")
     with pytest.raises(sqlite3.IntegrityError) as excinfo:

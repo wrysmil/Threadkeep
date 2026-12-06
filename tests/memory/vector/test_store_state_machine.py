@@ -5,8 +5,8 @@ import time
 
 import pytest
 
-from nanobot.memory.vector.settings import VectorSettings
-from nanobot.memory.vector.store import VectorStore
+from threadkeep.memory.vector.settings import VectorSettings
+from threadkeep.memory.vector.store import VectorStore
 
 
 class _FakeModel:

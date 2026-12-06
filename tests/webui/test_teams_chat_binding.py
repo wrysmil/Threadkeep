@@ -17,14 +17,14 @@ from typing import Any
 
 import pytest
 
-from nanobot.teams.binding import TeamBindingStore
-from nanobot.teams.models import TeamBinding
-from nanobot.teams.repository import TeamNotFound
-from nanobot.teams.service import TeamArchived, TeamDisabled
-from nanobot.webui.inbound_commands import WebUICommandRouter
-from nanobot.webui.session_identity import webui_session_key
-from nanobot.webui.session_projection import WebUISessionProjection
-from nanobot.webui.workspaces import WebUIWorkspaceController
+from threadkeep.teams.binding import TeamBindingStore
+from threadkeep.teams.models import TeamBinding
+from threadkeep.teams.repository import TeamNotFound
+from threadkeep.teams.service import TeamArchived, TeamDisabled
+from threadkeep.webui.inbound_commands import WebUICommandRouter
+from threadkeep.webui.session_identity import webui_session_key
+from threadkeep.webui.session_projection import WebUISessionProjection
+from threadkeep.webui.workspaces import WebUIWorkspaceController
 
 _BOUND = TeamBinding(team_id="content-team", team_revision=3, team_name="内容团队")
 _BINDING_DICT = {"teamId": "content-team", "teamRevision": 3, "teamName": "内容团队"}

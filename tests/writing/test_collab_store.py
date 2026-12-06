@@ -15,8 +15,8 @@ from typing import Any
 
 import pytest
 
-from nanobot.writing.collab.database import COLLAB_SCHEMA_STATEMENTS, ensure_collab_schema
-from nanobot.writing.collab.models import (
+from threadkeep.writing.collab.database import COLLAB_SCHEMA_STATEMENTS, ensure_collab_schema
+from threadkeep.writing.collab.models import (
     ACTIONS,
     ACTIVE_BATCH_STATUSES,
     ARTIFACT_KINDS,
@@ -27,7 +27,7 @@ from nanobot.writing.collab.models import (
     InvalidEnumValueError,
     Stage,
 )
-from nanobot.writing.collab.repository import (
+from threadkeep.writing.collab.repository import (
     ActiveBatchConflict,
     ArtifactNotFound,
     CollaborationNotFound,
@@ -36,7 +36,7 @@ from nanobot.writing.collab.repository import (
     InvalidFieldError,
     RequestReplayConflict,
 )
-from nanobot.writing.database import WritingDatabase
+from threadkeep.writing.database import WritingDatabase
 
 DRAFT = {"body": "第一版", "title": "标题"}
 

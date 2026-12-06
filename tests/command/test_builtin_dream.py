@@ -5,9 +5,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from nanobot.agent.memory import MemoryStore
-from nanobot.bus.events import InboundMessage, OutboundMessage
-from nanobot.command.builtin import (
+from threadkeep.agent.memory import MemoryStore
+from threadkeep.bus.events import InboundMessage, OutboundMessage
+from threadkeep.command.builtin import (
     build_help_text,
     builtin_command_palette,
     cmd_dream,
@@ -15,9 +15,9 @@ from nanobot.command.builtin import (
     cmd_dream_prompt,
     cmd_dream_restore,
 )
-from nanobot.command.router import CommandContext
-from nanobot.session.manager import SessionManager
-from nanobot.utils.gitstore import CommitInfo
+from threadkeep.command.router import CommandContext
+from threadkeep.session.manager import SessionManager
+from threadkeep.utils.gitstore import CommitInfo
 
 
 class _FakeAudit:
@@ -452,7 +452,7 @@ async def test_dream_restore_with_sha_still_explains() -> None:
 async def test_dream_prompt_reports_default_prompt(tmp_path) -> None:
     out = await cmd_dream_prompt(_make_dream_prompt_ctx(tmp_path))
 
-    assert "Dream memory instructions: Zhixu default" in out.content
+    assert "Dream memory instructions: Threadkeep default" in out.content
     assert "prompts/dream.md" in out.content
     assert str(tmp_path) not in out.content
     assert "/dream-prompt init" in out.content
@@ -468,7 +468,7 @@ async def test_dream_prompt_init_copies_default_prompt(tmp_path) -> None:
     assert "Created Dream memory instructions" in out.content
     assert "prompts/dream.md" in out.content
     assert str(tmp_path) not in out.content
-    assert "fully replaces Zhixu's default Dream guide" in out.content
+    assert "fully replaces Threadkeep's default Dream guide" in out.content
     assert prompt_file.read_text(encoding="utf-8") == MemoryStore.default_dream_prompt() + "\n"
 
 

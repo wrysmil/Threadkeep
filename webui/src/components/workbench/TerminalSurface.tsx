@@ -21,7 +21,7 @@ import {
 import "@xterm/xterm/css/xterm.css";
 
 import { CLEAR_SCREEN, failureLabel } from "@/components/workbench/terminal-shared";
-import { useTerminalStore } from "@/hooks/useZhixuStream";
+import { useTerminalStore } from "@/hooks/useThreadkeepStream";
 import { APPEARANCE_APPLIED_EVENT } from "@/lib/appearance";
 import { copyTextToClipboard, readTextFromClipboard } from "@/lib/clipboard";
 import { cn } from "@/lib/utils";
@@ -62,7 +62,7 @@ const TERMINAL_FONT_FAMILY = "ui-monospace, SFMono-Regular, Menlo, Consolas, mon
 
 export type TerminalTheme = "dark" | "light";
 
-export const TERMINAL_THEME_STORAGE_KEY = "zhixu-webui.terminal-theme";
+export const TERMINAL_THEME_STORAGE_KEY = "threadkeep-webui.terminal-theme";
 
 export const TERMINAL_DARK_BACKGROUND = "#0b0f19";
 

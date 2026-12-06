@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from nanobot.trajectory.context import bind_trace_recorder, reset_trace_recorder
-from nanobot.trajectory.policy import redact_text
-from nanobot.trajectory.service import TrajectoryService, TrajectorySettings
+from threadkeep.trajectory.context import bind_trace_recorder, reset_trace_recorder
+from threadkeep.trajectory.policy import redact_text
+from threadkeep.trajectory.service import TrajectoryService, TrajectorySettings
 
 
 def _service(tmp_path: Path) -> TrajectoryService:
@@ -176,10 +176,10 @@ def test_redact_text_variants() -> None:
 
 
 def test_retention_removes_only_contiguous_prefix(tmp_path: Path) -> None:
-    from nanobot.trajectory.models import TraceContext
-    from nanobot.trajectory.policy import ContentPolicy
-    from nanobot.trajectory.recorder import TraceRecorder
-    from nanobot.trajectory.store import TrajectoryCursorExpired, TrajectoryStore
+    from threadkeep.trajectory.models import TraceContext
+    from threadkeep.trajectory.policy import ContentPolicy
+    from threadkeep.trajectory.recorder import TraceRecorder
+    from threadkeep.trajectory.store import TrajectoryCursorExpired, TrajectoryStore
 
     store = TrajectoryStore(tmp_path, retention_days=1)
     policy = ContentPolicy()
@@ -239,8 +239,8 @@ def test_purge_session_removes_all_facts(tmp_path: Path) -> None:
 
 @pytest.mark.asyncio
 async def test_compaction_events_become_records(tmp_path: Path) -> None:
-    from nanobot.events import NO_EVENTS, ContextCompactionEvent
-    from nanobot.trajectory import capture as trace_capture
+    from threadkeep.events import NO_EVENTS, ContextCompactionEvent
+    from threadkeep.trajectory import capture as trace_capture
 
     service = _service(tmp_path)
     recorder = service.begin_run(

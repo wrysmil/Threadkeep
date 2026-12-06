@@ -5,10 +5,10 @@ import json
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 
-from nanobot.agent.hook import AgentRunHookContext
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.runtime import apply_runtime_mutation, project_runtime_memory
-from nanobot.memory.write_review import MemoryReview, ReviewScope, memory_write_exclusions
+from threadkeep.agent.hook import AgentRunHookContext
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.runtime import apply_runtime_mutation, project_runtime_memory
+from threadkeep.memory.write_review import MemoryReview, ReviewScope, memory_write_exclusions
 
 
 def test_turn_policy_distinguishes_explicit_memory_and_opt_out() -> None:

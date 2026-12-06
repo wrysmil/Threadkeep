@@ -70,7 +70,7 @@ def list_prompt_names(client: httpx.Client, session_id: str | None) -> list[str]
         payload = _tool_json(result)
         for item in payload.get("data", []):
             name = item.get("name", "")
-            if name.startswith("zhixu/"):
+            if name.startswith("threadkeep/"):
                 names.append(name)
         meta = payload.get("meta", {})
         if page >= meta.get("totalPages", 1):
@@ -90,16 +90,16 @@ def _tool_json(result: dict[str, Any]) -> dict[str, Any]:
 
 
 def comment_text(config: dict[str, Any]) -> str:
-    description = config.get("description") or "知序系统提示词片段"
+    description = config.get("description") or "Threadkeep系统提示词片段"
     used_in = config.get("usedIn") or "system prompt"
-    source = config.get("source") or "nanobot/templates"
+    source = config.get("source") or "threadkeep/templates"
     return (
         f"【用途】{description}\n"
         f"【装配位置】{used_in}\n"
         f"【来源】{source}\n"
         f"【同步方式】scripts/langfuse_prompt_sync.py：--check 只读比对本地与线上，"
         f"--sync 生成新版本并移动 production 标签；线上改动不会自动生效，"
-        f"需知序接入运行时拉取后才会影响对话。"
+        f"需Threadkeep接入运行时拉取后才会影响对话。"
     )
 
 
@@ -114,7 +114,7 @@ def main() -> int:
             "params": {
                 "protocolVersion": "2024-11-05",
                 "capabilities": {},
-                "clientInfo": {"name": "zhixu-prompt-comments", "version": "1.0"},
+                "clientInfo": {"name": "threadkeep-prompt-comments", "version": "1.0"},
             },
         },
     )
@@ -124,7 +124,7 @@ def main() -> int:
 
     names = list_prompt_names(client, session_id)
     if not names:
-        print("no zhixu prompts found; run scripts/langfuse_prompt_sync.py --sync first")
+        print("no threadkeep prompts found; run scripts/langfuse_prompt_sync.py --sync first")
         return 1
 
     created = 0

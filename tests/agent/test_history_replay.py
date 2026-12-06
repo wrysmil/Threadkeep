@@ -7,12 +7,12 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from nanobot.agent.loop import AgentLoop
-from nanobot.bus.events import InboundMessage
-from nanobot.bus.queue import MessageBus
-from nanobot.providers.base import LLMResponse
-from nanobot.session.manager import Session
-from nanobot.session.summary import SUMMARY_CONTINUATION_TEXT
+from threadkeep.agent.loop import AgentLoop
+from threadkeep.bus.events import InboundMessage
+from threadkeep.bus.queue import MessageBus
+from threadkeep.providers.base import LLMResponse
+from threadkeep.session.manager import Session
+from threadkeep.session.summary import SUMMARY_CONTINUATION_TEXT
 
 
 #: 创作空间内置写作 Skill（2026-10-17 批次新增）。它们会进系统提示的技能清单，

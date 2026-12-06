@@ -16,15 +16,15 @@ from typing import Any
 
 import pytest
 
-from nanobot.evaluation.knowledge.models import KnowledgeEvalCaseMetrics
-from nanobot.evaluation.knowledge.repository import KnowledgeEvalRepository
-from nanobot.evaluation.knowledge.runner import (
+from threadkeep.evaluation.knowledge.models import KnowledgeEvalCaseMetrics
+from threadkeep.evaluation.knowledge.repository import KnowledgeEvalRepository
+from threadkeep.evaluation.knowledge.runner import (
     KnowledgeEvalRunner,
     build_pool,
     map_search_reason,
     split_by_label_source,
 )
-from nanobot.knowledge.retriever import KnowledgeSearchError
+from threadkeep.knowledge.retriever import KnowledgeSearchError
 
 # --------------------------------------------------------------------------- 纯函数
 

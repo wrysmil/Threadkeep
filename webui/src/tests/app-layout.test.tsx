@@ -254,8 +254,8 @@ vi.mock("@/lib/bootstrap", () => ({
   clearSavedSecret: vi.fn(),
 }));
 
-vi.mock("@/lib/zhixu-client", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@/lib/zhixu-client")>();
+vi.mock("@/lib/threadkeep-client", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/threadkeep-client")>();
   class MockClient {
     status = "idle" as const;
     defaultChatId: string | null = null;
@@ -306,7 +306,7 @@ vi.mock("@/lib/zhixu-client", async (importOriginal) => {
     updateMaxFrameBytes = vi.fn();
   }
 
-  return { ...actual, ZhixuClient: MockClient };
+  return { ...actual, ThreadkeepClient: MockClient };
 });
 
 import {
@@ -347,14 +347,14 @@ describe("App layout", () => {
     sidebarStateUpdateHandlers.clear();
     // Start on the explicit new-topic route unless a case overrides the hash.
     window.history.replaceState(null, "", "/#/new");
-    Reflect.deleteProperty(window, "nanobotHost");
+    Reflect.deleteProperty(window, "threadkeepHost");
     setNavigatorPlatform("Linux x86_64");
-    localStorage.removeItem("zhixu-webui.sidebar");
-    localStorage.removeItem("zhixu-webui.sidebar.completed-runs.v1");
-    localStorage.removeItem("zhixu-webui.sidebar.session-updates.v1");
-    localStorage.removeItem("zhixu-webui.collapsed-pane-groups.v1");
-    localStorage.removeItem("zhixu-webui.restartStartedAt");
-    localStorage.removeItem("zhixu-webui.restartRoute");
+    localStorage.removeItem("threadkeep-webui.sidebar");
+    localStorage.removeItem("threadkeep-webui.sidebar.completed-runs.v1");
+    localStorage.removeItem("threadkeep-webui.sidebar.session-updates.v1");
+    localStorage.removeItem("threadkeep-webui.collapsed-pane-groups.v1");
+    localStorage.removeItem("threadkeep-webui.restartStartedAt");
+    localStorage.removeItem("threadkeep-webui.restartRoute");
     vi.mocked(fetchBootstrap).mockReset().mockResolvedValue({
       token: "tok",
       api_token: "api-tok",
@@ -373,7 +373,7 @@ describe("App layout", () => {
 
   afterEach(() => {
     cleanup();
-    Reflect.deleteProperty(window, "nanobotHost");
+    Reflect.deleteProperty(window, "threadkeepHost");
     vi.useRealTimers();
     vi.unstubAllGlobals();
   });
@@ -385,9 +385,9 @@ describe("App layout", () => {
 
     render(<App />);
 
-    // 登录页现在是品牌卡片：h1 是「连接到知序」，密码是独立 label。
+    // 登录页现在是品牌卡片：h1 是「连接到Threadkeep」，密码是独立 label。
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Connect to 知序" }),
+      await screen.findByRole("heading", { level: 1, name: "Connect to Threadkeep" }),
     ).toBeInTheDocument();
     const password = screen.getByLabelText("Password");
     expect(password).toHaveAttribute(
@@ -458,9 +458,9 @@ describe("App layout", () => {
 
     render(<App />);
 
-    // 登录页现在是品牌卡片：h1 是「连接到知序」，密码是独立 label。
+    // 登录页现在是品牌卡片：h1 是「连接到Threadkeep」，密码是独立 label。
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Connect to 知序" }),
+      await screen.findByRole("heading", { level: 1, name: "Connect to Threadkeep" }),
     ).toBeInTheDocument();
     expect(
       screen.queryByText("Incorrect password. Try again."),
@@ -904,12 +904,12 @@ describe("App layout", () => {
   });
 
   it("restores the Settings route after a restart fallback hash", async () => {
-    localStorage.setItem("zhixu-webui.restartStartedAt", String(Date.now()));
-    localStorage.setItem("zhixu-webui.restartRoute", "#/settings?section=channels");
+    localStorage.setItem("threadkeep-webui.restartStartedAt", String(Date.now()));
+    localStorage.setItem("threadkeep-webui.restartRoute", "#/settings?section=channels");
     window.history.replaceState(null, "", "/#/new");
     mockFetchRoutes({
       "/api/settings": baseSettingsPayload(),
-      "/api/settings/zhixu-features": {
+      "/api/settings/threadkeep-features": {
         features: [{
           name: "websocket",
           display_name: "Websocket",
@@ -1047,7 +1047,7 @@ describe("App layout", () => {
     expect(screen.getByRole("navigation", { name: "Sidebar navigation" })).toBeInTheDocument();
     expect(screen.queryByRole("navigation", { name: "Settings sections" })).not.toBeInTheDocument();
     expectRailEntryCurrent("Skills");
-    expect(document.title).toBe("Skills · 知序");
+    expect(document.title).toBe("Skills · Threadkeep");
 
     fireEvent.click(screen.getByRole("button", { name: "Back to chat" }));
     expect(await screen.findByText(HERO_GREETING_PATTERN)).toBeInTheDocument();
@@ -1424,7 +1424,7 @@ describe("App layout", () => {
     expect(screen.queryByText("memory with dream state")).not.toBeInTheDocument();
     expect(screen.getByText("heartbeat")).toBeInTheDocument();
     expectRailEntryCurrent("Automations");
-    expect(document.title).toBe("Automations · 知序");
+    expect(document.title).toBe("Automations · Threadkeep");
 
     const searchInput = within(automationsMain as HTMLElement).getByPlaceholderText(
       "Search task, message, linked chat, or schedule",
@@ -1646,7 +1646,7 @@ describe("App layout", () => {
     expect(screen.queryByText("近期无问题")).not.toBeInTheDocument();
     expect(screen.queryByText("Workspace automations")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "刷新" })).not.toBeInTheDocument();
-    expect(document.title).toBe("自动任务 · 知序");
+    expect(document.title).toBe("自动任务 · Threadkeep");
   });
 
   it("uses the shared sidebar controls and rail on the native host", async () => {
@@ -1716,7 +1716,7 @@ describe("App layout", () => {
   });
 
   it("uses native chrome when the host bridge overrides browser gateway metadata", async () => {
-    Reflect.set(window, "nanobotHost", { pickFolder: vi.fn() });
+    Reflect.set(window, "threadkeepHost", { pickFolder: vi.fn() });
     vi.mocked(fetchBootstrap).mockResolvedValue({
       token: "tok",
       api_token: "api-tok",
@@ -2060,7 +2060,7 @@ describe("App layout", () => {
         chatId: "new",
         createdAt: "2026-04-15T12:00:00Z",
         updatedAt: "2026-04-15T12:00:00Z",
-        preview: "hi nanobot",
+        preview: "hi threadkeep",
       },
       {
         key: "websocket:alpha",
@@ -2284,7 +2284,7 @@ describe("App layout", () => {
       },
     ];
     localStorage.setItem(
-      "zhixu-webui.sidebar.session-updates.v1",
+      "threadkeep-webui.sidebar.session-updates.v1",
       JSON.stringify(["chat-b"]),
     );
 
@@ -2327,7 +2327,7 @@ describe("App layout", () => {
     render(<App />);
 
     await waitFor(() => expect(connectSpy).toHaveBeenCalled());
-    await waitFor(() => expect(document.title).toBe("Active after reload · 知序"));
+    await waitFor(() => expect(document.title).toBe("Active after reload · Threadkeep"));
     const sidebar = screen.getByRole("navigation", { name: "Sidebar navigation" });
     expect(
       within(sidebar).getByRole("button", { name: /^Active after reload$/ }),
@@ -2362,7 +2362,7 @@ describe("App layout", () => {
             port: 8900,
             timeout: 120,
             endpoint: "http://127.0.0.1:8900/v1",
-            command: "nanobot serve",
+            command: "threadkeep serve",
           });
         }
         if (href === "/api/settings/provider-models?provider=openai") {
@@ -2573,7 +2573,7 @@ describe("App layout", () => {
     );
 
     localStorage.setItem(
-      "zhixu-webui.settings-preferences",
+      "threadkeep-webui.settings-preferences",
       JSON.stringify({ brandLogos: true }),
     );
     render(<App />);
@@ -2591,12 +2591,12 @@ describe("App layout", () => {
       await screen.findByRole("navigation", { name: "Settings sections" }),
     ).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Overview" })).not.toBeInTheDocument();
-    expect(document.title).toBe("Settings · 知序");
+    expect(document.title).toBe("Settings · Threadkeep");
     expect(screen.getByTestId("overview-logo-openai")).toBeInTheDocument();
     expect(screen.getByTestId("overview-logo-brave")).toBeInTheDocument();
     expect(screen.getByTestId("overview-logo-openrouter")).toBeInTheDocument();
-    expect(screen.queryByTestId("overview-logo-nanobot-gateway")).not.toBeInTheDocument();
-    expect(screen.queryByTestId("overview-logo-nanobot-workspace")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("overview-logo-threadkeep-gateway")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("overview-logo-threadkeep-workspace")).not.toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: "Sidebar navigation" })).toBeInTheDocument();
     const settingsNav = screen.getByRole("navigation", { name: "Settings sections" });
     expect(settingsNav.className).not.toContain("overflow-x-auto");
@@ -2662,7 +2662,7 @@ describe("App layout", () => {
     expect(screen.queryByText("Ant Ling")).not.toBeInTheDocument();
     expect(
       screen.queryByText(
-        "Bring your own provider keys. 知序 reads these values from the current config and only configured providers can be used in model presets.",
+        "Bring your own provider keys. Threadkeep reads these values from the current config and only configured providers can be used in model presets.",
       ),
     ).not.toBeInTheDocument();
     expect(screen.queryByText("azure_openai")).not.toBeInTheDocument();
@@ -2746,7 +2746,7 @@ describe("App layout", () => {
       screen.queryByText("Used for schedules and time-aware replies."),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByText("Restart 知序 to apply runtime changes."),
+      screen.queryByText("Restart Threadkeep to apply runtime changes."),
     ).not.toBeInTheDocument();
     expect(screen.queryByText("Bot name")).not.toBeInTheDocument();
     expect(screen.queryByText("Bot icon")).not.toBeInTheDocument();
@@ -2800,12 +2800,12 @@ describe("App layout", () => {
     expect(systemSection).not.toBeNull();
     const system = within(systemSection as HTMLElement);
     const timezoneLabel = system.getByText("Timezone");
-    const restartButton = system.getByRole("button", { name: "Restart 知序" });
+    const restartButton = system.getByRole("button", { name: "Restart Threadkeep" });
     expect(
       timezoneLabel.compareDocumentPosition(restartButton) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
     expect(
-      system.queryByText("Restart 知序 to apply runtime changes."),
+      system.queryByText("Restart Threadkeep to apply runtime changes."),
     ).not.toBeInTheDocument();
   });
 
@@ -2888,7 +2888,7 @@ describe("App layout", () => {
     navigateToRail("Apps");
 
     expect(await screen.findByRole("heading", { name: "Apps" })).toBeInTheDocument();
-    expect(screen.queryByText("Add tools to 知序, then @ them in chat.")).not.toBeInTheDocument();
+    expect(screen.queryByText("Add tools to Threadkeep, then @ them in chat.")).not.toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: "Sidebar navigation" })).toBeInTheDocument();
     expect(screen.queryByRole("navigation", { name: "Settings sections" })).not.toBeInTheDocument();
     expectRailEntryCurrent("Apps");
@@ -2908,7 +2908,7 @@ describe("App layout", () => {
       "duration-200",
       "motion-reduce:animate-none",
     );
-    expect(document.title).toBe("Apps · 知序");
+    expect(document.title).toBe("Apps · Threadkeep");
 
     navigateToRail("Skills");
 
@@ -2925,7 +2925,7 @@ describe("App layout", () => {
       "data-active-id",
       "view:skills",
     );
-    expect(document.title).toBe("Skills · 知序");
+    expect(document.title).toBe("Skills · Threadkeep");
   });
 
   it("returns from settings to the blank start page when no session was active", async () => {
@@ -3060,7 +3060,7 @@ describe("App layout", () => {
     await waitFor(() => expect(connectSpy).toHaveBeenCalled());
     const sidebar = screen.getByRole("navigation", { name: "Sidebar navigation" });
     fireEvent.click(within(sidebar).getByRole("button", { name: "New chat" }));
-    await waitFor(() => expect(document.title).toBe("知序"));
+    await waitFor(() => expect(document.title).toBe("Threadkeep"));
 
     fireEvent.click(within(sidebar).getByRole("button", { name: "Settings" }));
     expect(
@@ -3068,7 +3068,7 @@ describe("App layout", () => {
     ).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Back to chat" }));
 
-    await waitFor(() => expect(document.title).toBe("知序"));
+    await waitFor(() => expect(document.title).toBe("Threadkeep"));
     expect(screen.getByText(HERO_GREETING_PATTERN)).toBeInTheDocument();
   });
 

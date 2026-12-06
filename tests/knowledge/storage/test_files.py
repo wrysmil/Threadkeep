@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-import nanobot.knowledge.files as files_module
-from nanobot.knowledge.files import (
+import threadkeep.knowledge.files as files_module
+from threadkeep.knowledge.files import (
     copy_and_hash,
     hash_file,
     is_within,

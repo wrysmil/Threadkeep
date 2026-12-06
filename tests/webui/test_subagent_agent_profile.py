@@ -7,14 +7,14 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from nanobot.agent.runner import AgentRunResult
-from nanobot.agent.subagent import SubagentManager, SubagentStatus
-from nanobot.agents.models import AgentProfile, AgentSelection
-from nanobot.agents.runtime import AgentProfileRuntime, ResolvedAgent
-from nanobot.agents.store import AgentStore
-from nanobot.bus.queue import MessageBus
-from nanobot.providers.base import GenerationSettings, LLMProvider
-from nanobot.utils.llm_runtime import LLMRuntime
+from threadkeep.agent.runner import AgentRunResult
+from threadkeep.agent.subagent import SubagentManager, SubagentStatus
+from threadkeep.agents.models import AgentProfile, AgentSelection
+from threadkeep.agents.runtime import AgentProfileRuntime, ResolvedAgent
+from threadkeep.agents.store import AgentStore
+from threadkeep.bus.queue import MessageBus
+from threadkeep.providers.base import GenerationSettings, LLMProvider
+from threadkeep.utils.llm_runtime import LLMRuntime
 
 
 def _runtime(model: str = "test-model") -> LLMRuntime:
@@ -67,7 +67,7 @@ def test_build_tools_with_empty_allowed_removes_all(tmp_path: Path) -> None:
 def test_build_prompt_without_agent_keeps_template(tmp_path: Path) -> None:
     prompt = _manager(tmp_path)._build_subagent_prompt(workspace=tmp_path)
     assert prompt
-    assert "nanobot" in prompt.lower() or "subagent" in prompt.lower()
+    assert "threadkeep" in prompt.lower() or "subagent" in prompt.lower()
 
 
 def test_build_prompt_prepends_agent_identity(tmp_path: Path) -> None:

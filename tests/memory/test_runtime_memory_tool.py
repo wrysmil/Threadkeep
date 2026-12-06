@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from nanobot.agent.tools.context import RequestContext, ToolContext, request_context
-from nanobot.agent.tools.runtime_memory import RuntimeMemoryTool
-from nanobot.memory.database import MemoryDatabase
+from threadkeep.agent.tools.context import RequestContext, ToolContext, request_context
+from threadkeep.agent.tools.runtime_memory import RuntimeMemoryTool
+from threadkeep.memory.database import MemoryDatabase
 
 
 @pytest.fixture
@@ -102,7 +102,7 @@ async def test_tool_is_awaitable_through_registry(database):
     回归守卫：``execute`` 若改回同步 def，这里会拿到 TypeError 而不是回执，
     而直接调用 ``tool.execute()`` 的用例发现不了。
     """
-    from nanobot.agent.tools.registry import ToolRegistry
+    from threadkeep.agent.tools.registry import ToolRegistry
 
     registry = ToolRegistry()
     registry.register(_tool(database))

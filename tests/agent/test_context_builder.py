@@ -6,11 +6,11 @@ from pathlib import Path
 
 import pytest
 
-from nanobot.agent.context import ContextBuilder, TranscriptInput
-from nanobot.identity.catalog import IDENTITY_DIR_NAME
-from nanobot.identity.compiler import compile_identity
-from nanobot.runtime_context import RuntimeContextBlock
-from nanobot.utils.helpers import load_bundled_template
+from threadkeep.agent.context import ContextBuilder, TranscriptInput
+from threadkeep.identity.catalog import IDENTITY_DIR_NAME
+from threadkeep.identity.compiler import compile_identity
+from threadkeep.runtime_context import RuntimeContextBlock
+from threadkeep.utils.helpers import load_bundled_template
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -162,7 +162,7 @@ class TestLoadBootstrapFiles:
         assert "## AGENTS.md (project)" not in result
 
     def test_unmodified_agents_and_user_templates_are_skipped(self, tmp_path):
-        from nanobot.utils.helpers import sync_workspace_templates
+        from threadkeep.utils.helpers import sync_workspace_templates
 
         sync_workspace_templates(tmp_path, silent=True)
 
@@ -174,7 +174,7 @@ class TestLoadBootstrapFiles:
 
     def test_user_file_is_no_longer_injected_as_identity(self, tmp_path):
         """用户画像改由运行时记忆注入，身份段落不再读 workspace/USER.md。"""
-        from nanobot.utils.helpers import sync_workspace_templates
+        from threadkeep.utils.helpers import sync_workspace_templates
 
         sync_workspace_templates(tmp_path, silent=True)
         (tmp_path / "USER.md").write_text("User prefers Chinese.", encoding="utf-8")
@@ -196,7 +196,7 @@ class TestIsTemplateContent:
 
     def test_content_matching_template(self):
         from importlib.resources import files as pkg_files
-        tpl = pkg_files("nanobot") / "templates" / "memory" / "MEMORY.md"
+        tpl = pkg_files("threadkeep") / "templates" / "memory" / "MEMORY.md"
         if not tpl.is_file():
             pytest.skip("MEMORY.md template not bundled")
         original = tpl.read_text(encoding="utf-8")
@@ -204,7 +204,7 @@ class TestIsTemplateContent:
 
     def test_modified_content_returns_false(self):
         from importlib.resources import files as pkg_files
-        tpl = pkg_files("nanobot") / "templates" / "memory" / "MEMORY.md"
+        tpl = pkg_files("threadkeep") / "templates" / "memory" / "MEMORY.md"
         if not tpl.is_file():
             pytest.skip("MEMORY.md template not bundled")
         assert ContextBuilder._is_template_content("totally different", "memory/MEMORY.md") is False
@@ -219,7 +219,7 @@ class TestBundledToolContract:
     def test_tool_contract_balances_general_and_coding_workflows(self):
         from importlib.resources import files as pkg_files
 
-        tpl = pkg_files("nanobot") / "templates" / "agent" / "tool_contract.md"
+        tpl = pkg_files("threadkeep") / "templates" / "agent" / "tool_contract.md"
         content = tpl.read_text(encoding="utf-8")
 
         assert "## General Tool Contract" in content
@@ -328,7 +328,7 @@ class TestBuildSystemPrompt:
         result = ContextBuilder(agent_home)._get_identity(workspace=project)
 
         assert str(project.resolve()) not in result
-        assert f"知序的 agent 工作区位于：{agent_home.resolve()}" in result
+        assert f"Threadkeep的 agent 工作区位于：{agent_home.resolve()}" in result
         assert f"{agent_home.resolve()}/SOUL.md" in result
         assert f"{project.resolve()}/SOUL.md" not in result
 
@@ -385,7 +385,7 @@ class TestBuildMessages:
         assert "hello" in str(messages[1]["content"])
 
     def test_public_builder_preserves_assistant_role_compatibility(self, tmp_path):
-        from nanobot.agent import ContextBuilder as PublicContextBuilder
+        from threadkeep.agent import ContextBuilder as PublicContextBuilder
 
         builder = PublicContextBuilder(tmp_path)
         messages = builder.build_messages(
@@ -799,7 +799,7 @@ def test_factory_template_persona_is_injected_when_activated(tmp_path):
     prompt = ContextBuilder(ws).build_system_prompt()
 
     assert prompt.count("## 当前人格：tech_expert") == 1
-    assert "你是知序的技术搭档" in prompt
+    assert "你是Threadkeep的技术搭档" in prompt
 
 
 def test_unactivated_factory_persona_costs_nothing(tmp_path):
@@ -828,9 +828,9 @@ class TestWorkingMemoryInjection:
     _SECTION = "# Working Memory\n\n## 当前任务\n重写注入链路"
 
     def _seed_long_term_memory(self, builder: ContextBuilder) -> None:
-        from nanobot.memory.database import MemoryDatabase
-        from nanobot.memory.models import Memory, MemoryType
-        from nanobot.memory.repository import add_memory
+        from threadkeep.memory.database import MemoryDatabase
+        from threadkeep.memory.models import Memory, MemoryType
+        from threadkeep.memory.repository import add_memory
 
         db = MemoryDatabase(builder.workspace)
         db.init_schema()

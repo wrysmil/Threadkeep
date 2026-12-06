@@ -25,7 +25,7 @@ import { ResizableRail } from "@/components/workbench/ResizableRail";
 import { BrowserSection } from "@/components/workbench/BrowserSection";
 import { TerminalSurface } from "@/components/workbench/TerminalSurface";
 import { defaultGenerateTerminalId } from "@/components/workbench/terminal-shared";
-import { useTerminalStore } from "@/hooks/useZhixuStream";
+import { useTerminalStore } from "@/hooks/useThreadkeepStream";
 import { fetchTerminalShells, type TerminalShellsPayload } from "@/lib/api";
 import {
   dockStore,

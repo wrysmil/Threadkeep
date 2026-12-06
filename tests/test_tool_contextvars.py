@@ -6,15 +6,15 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from nanobot.agent.tools.context import RequestContext, request_context
-from nanobot.agent.tools.cron import CronTool
-from nanobot.agent.tools.message import MessageTool
-from nanobot.agent.tools.spawn import SpawnTool
-from nanobot.cron.service import CronService
-from nanobot.providers.base import GenerationSettings, LLMProvider
-from nanobot.runtime_context import RUNTIME_CONTEXT_INPUT_META, RuntimeContextBlock
-from nanobot.session.keys import UNIFIED_SESSION_KEY
-from nanobot.utils.llm_runtime import LLMRuntime
+from threadkeep.agent.tools.context import RequestContext, request_context
+from threadkeep.agent.tools.cron import CronTool
+from threadkeep.agent.tools.message import MessageTool
+from threadkeep.agent.tools.spawn import SpawnTool
+from threadkeep.cron.service import CronService
+from threadkeep.providers.base import GenerationSettings, LLMProvider
+from threadkeep.runtime_context import RUNTIME_CONTEXT_INPUT_META, RuntimeContextBlock
+from threadkeep.session.keys import UNIFIED_SESSION_KEY
+from threadkeep.utils.llm_runtime import LLMRuntime
 
 
 def _runtime(model: str = "test-model") -> LLMRuntime:

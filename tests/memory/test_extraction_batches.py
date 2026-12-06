@@ -21,19 +21,19 @@ from typing import Any
 
 import pytest
 
-from nanobot.memory.database import (
+from threadkeep.memory.database import (
     MemoryDatabase,
     get_extraction_batch,
     list_incomplete_extraction_batches,
 )
-from nanobot.memory.extractor import (
+from threadkeep.memory.extractor import (
     MemoryExtractor,
     _evidence_digest,
     _stable_batch_id,
 )
-from nanobot.memory.models import ExtractionRequest
-from nanobot.memory.repository import get_extraction_seq, list_memories
-from nanobot.session.manager import Session
+from threadkeep.memory.models import ExtractionRequest
+from threadkeep.memory.repository import get_extraction_seq, list_memories
+from threadkeep.session.manager import Session
 
 # ---------------------------------------------------------------------------
 # Fakes
@@ -394,7 +394,7 @@ class TestFailureSemantics:
     async def test_persist_failure_rolls_back_and_retry_succeeds(
         self, db: MemoryDatabase, monkeypatch: pytest.MonkeyPatch
     ):
-        import nanobot.memory.extractor as extractor_module
+        import threadkeep.memory.extractor as extractor_module
 
         provider = _FakeProvider(semantic=SEMANTIC_ONE, episode=EPISODE_ONE)
         extractor = _make_extractor(db, provider)

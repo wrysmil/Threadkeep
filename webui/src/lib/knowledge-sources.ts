@@ -17,7 +17,7 @@ const RESULT_RE = /<result\b([^>]*)>([\s\S]*?)<\/result>/g;
 const ATTR_RE = /([a-zA-Z_][\w-]*)="([^"]*)"/g;
 const CONTENT_RE = /<content>([\s\S]*?)<\/content>/;
 
-/** 与 `nanobot/agent/tools/knowledge_common.py::escape_xml` 对称的反转义。 */
+/** 与 `threadkeep/agent/tools/knowledge_common.py::escape_xml` 对称的反转义。 */
 export function unescapeXml(value: string): string {
   return value
     .replace(/&quot;/g, '"')

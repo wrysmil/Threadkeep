@@ -13,7 +13,7 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from nanobot.evaluation.memory.models import (
+from threadkeep.evaluation.memory.models import (
     MemoryCandidate,
     MemoryCapabilities,
     MemoryComparison,
@@ -28,7 +28,7 @@ from nanobot.evaluation.memory.models import (
     MemorySessionEvent,
     build_execution_input,
 )
-from nanobot.evaluation.memory.protocol import MemoryAdapter
+from threadkeep.evaluation.memory.protocol import MemoryAdapter
 
 from .memory_fixtures import (
     make_memory_candidate,

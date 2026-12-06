@@ -11,11 +11,11 @@ from typing import Any
 
 import pytest
 
-from nanobot.agents.models import AgentSelection
-from nanobot.teams.database import TeamDatabase
-from nanobot.teams.models import TeamDefinition, TeamValidationError
-from nanobot.teams.repository import TeamRepository, TeamRevisionConflict
-from nanobot.teams.service import (
+from threadkeep.agents.models import AgentSelection
+from threadkeep.teams.database import TeamDatabase
+from threadkeep.teams.models import TeamDefinition, TeamValidationError
+from threadkeep.teams.repository import TeamRepository, TeamRevisionConflict
+from threadkeep.teams.service import (
     ProfileRecord,
     TeamArchived,
     TeamDisabled,

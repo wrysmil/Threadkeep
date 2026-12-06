@@ -21,26 +21,26 @@ import pytest
 from websockets.datastructures import Headers
 from websockets.http11 import Response
 
-from nanobot.agent.tools.registry import ToolRegistry
-from nanobot.config.schema import Config
-from nanobot.webui import agents_api
-from nanobot.webui.agents_routes import (
+from threadkeep.agent.tools.registry import ToolRegistry
+from threadkeep.config.schema import Config
+from threadkeep.webui import agents_api
+from threadkeep.webui.agents_routes import (
     AGENTS_ACTION_NAMES,
     AgentSettingsHandler,
     AgentSettingsOperations,
 )
-from nanobot.webui.gateway_services import build_agents_operations, build_gateway_services
-from nanobot.webui.http_utils import http_json_response
-from nanobot.webui.settings_contracts import SettingsRequest
-from nanobot.webui.settings_routes import (
+from threadkeep.webui.gateway_services import build_agents_operations, build_gateway_services
+from threadkeep.webui.http_utils import http_json_response
+from threadkeep.webui.settings_contracts import SettingsRequest
+from threadkeep.webui.settings_routes import (
     _AGENTS_MUTATION_PATHS,
     _SETTINGS_MUTATION_PATHS,
     _SYSTEM_ROUTES,
     WebUISettingsRouter,
     _null_agents_operations,
 )
-from nanobot.webui.settings_services import WebUISettingsServices
-from nanobot.webui.ws_http import _WEBUI_MUTATION_PATHS, GatewayHTTPHandler
+from threadkeep.webui.settings_services import WebUISettingsServices
+from threadkeep.webui.ws_http import _WEBUI_MUTATION_PATHS, GatewayHTTPHandler
 
 # 契约 §9.1：读走 HTTP GET，路径 → action 逐字固定。
 EXPECTED_READ_ROUTES = {
@@ -266,9 +266,9 @@ def _operations(workspace: Path) -> AgentSettingsOperations:
 
 def _mutation_request(path: str, payload: dict[str, Any]) -> SimpleNamespace:
     request = SimpleNamespace(path=path, headers=Headers())
-    request._nanobot_webui_mutation_request = True
-    request._nanobot_webui_mutation_payload = payload
-    request._nanobot_trusted_proxy_authenticated = True
+    request._threadkeep_webui_mutation_request = True
+    request._threadkeep_webui_mutation_payload = payload
+    request._threadkeep_trusted_proxy_authenticated = True
     return request
 
 

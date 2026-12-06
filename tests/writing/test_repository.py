@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import pytest
 
-from nanobot.writing.database import WritingDatabase
-from nanobot.writing.models import ArticleLimitError
-from nanobot.writing.repository import ArticleConflict, ArticleRepository
+from threadkeep.writing.database import WritingDatabase
+from threadkeep.writing.models import ArticleLimitError
+from threadkeep.writing.repository import ArticleConflict, ArticleRepository
 
 
 @pytest.fixture
@@ -88,7 +88,7 @@ def test_duplicate_reissues_all_ids(repo) -> None:                     # A-T10
 
 
 def test_operations_on_missing_article_raise_lookup(repo) -> None:
-    from nanobot.writing.repository import ArticleNotFound
+    from threadkeep.writing.repository import ArticleNotFound
 
     with pytest.raises(ArticleNotFound):
         repo.save_snapshot("nope", 1, _snapshot(), client_request_id="r-9")

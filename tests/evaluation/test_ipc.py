@@ -11,14 +11,14 @@ from typing import Any
 
 import pytest
 
-from nanobot.evaluation.ipc import (
+from threadkeep.evaluation.ipc import (
     MAX_FRAME_BYTES,
     ParentIpc,
     encode_boot,
     encode_frame,
     read_frame_lines,
 )
-from nanobot.evaluation.schemas import TraceEvent
+from threadkeep.evaluation.schemas import TraceEvent
 
 
 def usage_payload() -> dict[str, Any]:

@@ -2,11 +2,11 @@ from __future__ import annotations
 
 import pytest
 
-from nanobot.knowledge.database import KnowledgeDatabase
-from nanobot.knowledge.graph.linker import find_seed_entities
-from nanobot.knowledge.graph.normalize import normalize_entity_name
-from nanobot.knowledge.graph.repo import GraphRepository
-from nanobot.knowledge.repository import KnowledgeRepository
+from threadkeep.knowledge.database import KnowledgeDatabase
+from threadkeep.knowledge.graph.linker import find_seed_entities
+from threadkeep.knowledge.graph.normalize import normalize_entity_name
+from threadkeep.knowledge.graph.repo import GraphRepository
+from threadkeep.knowledge.repository import KnowledgeRepository
 
 
 def test_normalize_nfkc_casefold_whitespace():

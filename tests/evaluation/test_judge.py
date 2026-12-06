@@ -25,12 +25,12 @@ from typing import Any
 
 import pytest
 
-from nanobot.evaluation.graders.judge import (
+from threadkeep.evaluation.graders.judge import (
     GRADER_VERSION,
     SYSTEM_GUARD_PHRASES,
     evaluate_judge,
 )
-from nanobot.evaluation.schemas import JudgeResult, TraceEvent
+from threadkeep.evaluation.schemas import JudgeResult, TraceEvent
 
 RUBRIC: dict[str, Any] = {
     "version": "general-v1",

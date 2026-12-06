@@ -10,14 +10,14 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from nanobot.agent.hook import AgentTurnHookContext
-from nanobot.agent.loop import AgentLoop
-from nanobot.bus.queue import MessageBus
-from nanobot.memory.runtime import project_runtime_memory
-from nanobot.memory.scratchpad_writer import ScratchpadWriter
-from nanobot.providers.base import LLMProvider, LLMResponse
-from nanobot.session.manager import Session, SessionManager
-from nanobot.webui.memory_services import MemoryServices
+from threadkeep.agent.hook import AgentTurnHookContext
+from threadkeep.agent.loop import AgentLoop
+from threadkeep.bus.queue import MessageBus
+from threadkeep.memory.runtime import project_runtime_memory
+from threadkeep.memory.scratchpad_writer import ScratchpadWriter
+from threadkeep.providers.base import LLMProvider, LLMResponse
+from threadkeep.session.manager import Session, SessionManager
+from threadkeep.webui.memory_services import MemoryServices
 
 # ---------------------------------------------------------------------------
 # 测试替身与构造辅助
@@ -239,7 +239,7 @@ async def test_memory_review_runs_from_normal_turn_and_skips_old_background_path
 def test_explicit_extractor_provider_preserves_session_identity(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr("nanobot.memory.extractor.MemoryExtractor", _RecordingExtractor)
+    monkeypatch.setattr("threadkeep.memory.extractor.MemoryExtractor", _RecordingExtractor)
     loop = _make_loop(tmp_path, memory_extraction_enabled=True)
     provider = loop.memory_extractor_provider
     assert provider is not None

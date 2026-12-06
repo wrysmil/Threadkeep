@@ -1,7 +1,7 @@
 """记忆抽取日志必须带「会话摘要」（2026-09-15 spec §4）。
 
 摘要口径 = WebUI 侧边栏会话列表那一行：``metadata["title"]`` 优先，
-为空回退首条用户消息（见 ``nanobot.session.labels``）。
+为空回退首条用户消息（见 ``threadkeep.session.labels``）。
 
 背景：`Processing message from websocket:anon-…` 打的是 sender_id，
 两个会话在日志里长得一模一样——本次排障就因此误判成「同一段对话」。
@@ -16,14 +16,14 @@ from typing import Any
 import pytest
 from loguru import logger
 
-from nanobot.agent.hook import AgentRunHookContext
-from nanobot.agent.hooks.memory_extraction import (
+from threadkeep.agent.hook import AgentRunHookContext
+from threadkeep.agent.hooks.memory_extraction import (
     _PENDING_IDLE_TIMERS,
     MemoryExtractionHook,
 )
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.extractor import MemoryExtractor
-from nanobot.session.manager import Session
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.extractor import MemoryExtractor
+from threadkeep.session.manager import Session
 
 _TITLE = "初次问候与助手介绍"
 _FIRST_MESSAGE = "你好，我的名字叫做黄启华"

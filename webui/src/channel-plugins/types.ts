@@ -2,26 +2,26 @@ import type { ComponentType } from "react";
 
 import type { ChannelPresentation } from "@/components/settings/channels/catalog";
 import type {
-  ZhixuFeatureInfo,
-  ZhixuFeaturesPayload,
+  ThreadkeepFeatureInfo,
+  ThreadkeepFeaturesPayload,
 } from "@/lib/types";
 
 export type ChannelPluginPanelProps = {
   token: string;
-  feature: ZhixuFeatureInfo;
+  feature: ThreadkeepFeatureInfo;
   actionKey: string | null;
   chatAppsDocsUrl?: string;
   showBrandLogos: boolean;
   onAction: (action: "enable" | "disable", name: string) => void;
-  onFeaturesUpdate: (payload: ZhixuFeaturesPayload) => void;
+  onFeaturesUpdate: (payload: ThreadkeepFeaturesPayload) => void;
 };
 
 export type ChannelPluginConnectFlowProps = {
   token: string;
-  feature: ZhixuFeatureInfo;
+  feature: ThreadkeepFeatureInfo;
   idleLabel?: string;
   connectRequestId?: number;
-  onFeaturesUpdate: (payload: ZhixuFeaturesPayload) => void;
+  onFeaturesUpdate: (payload: ThreadkeepFeaturesPayload) => void;
 };
 
 export type ChannelUiContribution = {

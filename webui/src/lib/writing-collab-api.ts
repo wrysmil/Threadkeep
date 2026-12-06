@@ -944,7 +944,7 @@ export function createCollabReducer(): CollabReducer {
 // ---------------------------------------------------------------------------
 
 /**
- * 契约 A §5.3 冻结的持久化内容键（服务端 `nanobot/writing/models.py::_SNAPSHOT_KEYS`）。
+ * 契约 A §5.3 冻结的持久化内容键（服务端 `threadkeep/writing/models.py::_SNAPSHOT_KEYS`）。
  * 顺序只为可读：序列化时按键排序。
  */
 const SNAPSHOT_KEYS = [
@@ -1378,13 +1378,13 @@ export function createCollabApi(client: CollabClient = {}): CollabApi {
 
 function readCollabClient(): CollabClient {
   const scope = globalThis as typeof globalThis & {
-    __NANOBOT_WRITING_COLLAB_CLIENT__?: CollabClient;
+    __THREADKEEP_WRITING_COLLAB_CLIENT__?: CollabClient;
   };
-  return scope.__NANOBOT_WRITING_COLLAB_CLIENT__ ?? {};
+  return scope.__THREADKEEP_WRITING_COLLAB_CLIENT__ ?? {};
 }
 
 /**
- * 默认实例：绑定在 `globalThis.__NANOBOT_WRITING_COLLAB_CLIENT__` 上，
+ * 默认实例：绑定在 `globalThis.__THREADKEEP_WRITING_COLLAB_CLIENT__` 上，
  * 由集成层在拿到 transport / token 后注入（WU-12/WU-13）。
  */
 export const collabApi: CollabApi = {

@@ -6,15 +6,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.extractor import (
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.extractor import (
     FilteredExtractionResult,
     LLMEpisodeItem,
     LLMMemoryItem,
     MemoryExtractor,
 )
-from nanobot.memory.models import Memory, MemoryType
-from nanobot.memory.retrieval.engine import RetrievalEngine
+from threadkeep.memory.models import Memory, MemoryType
+from threadkeep.memory.retrieval.engine import RetrievalEngine
 
 
 class _SemanticStore:
@@ -78,6 +78,6 @@ def test_historical_persist_can_still_replay_legacy_episode_candidate(tmp_path: 
 def test_working_memory_writer_is_not_used_for_active_turn() -> None:
     # The loop-level gate is now an explicit empty section. This regression
     # guards the retired scratchpad from becoming an active prompt dependency.
-    from nanobot.agent.loop import AgentLoop
+    from threadkeep.agent.loop import AgentLoop
 
     assert not hasattr(AgentLoop, "_compute_working_memory_section")

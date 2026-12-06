@@ -16,8 +16,8 @@ from typing import Any
 
 import pytest
 
-from nanobot.evaluation.memory import manifests as memory_manifests
-from nanobot.evaluation.memory.manifests import (
+from threadkeep.evaluation.memory import manifests as memory_manifests
+from threadkeep.evaluation.memory.manifests import (
     MEMORY_MANIFEST_VERSION,
     MemoryManifest,
     MemoryManifestIncompatible,
@@ -28,14 +28,14 @@ from nanobot.evaluation.memory.manifests import (
     require_declared_changes,
     require_strict_metadata,
 )
-from nanobot.evaluation.memory.models import (
+from threadkeep.evaluation.memory.models import (
     MemoryBudgets,
     MemoryCapabilities,
     MemoryCapability,
     MemoryGradingPolicy,
     MemorySettings,
 )
-from nanobot.memory.clock import MemoryClock
+from threadkeep.memory.clock import MemoryClock
 
 SOURCE_STATE = {
     "source_revision": "ce595d6",
@@ -65,7 +65,7 @@ def _dataset(**overrides: Any) -> dict[str, Any]:
         "status": "ready",
         "split_counts": {"regression": 2},
         "source": {
-            "repo_url": "https://example.invalid/zhixu/memory-core-v1",
+            "repo_url": "https://example.invalid/threadkeep/memory-core-v1",
             "revision": "r1",
             "sha256": "a" * 64,
             "license": "CC-BY-4.0",
@@ -120,7 +120,7 @@ def _manifest(**overrides: Any) -> dict[str, Any]:
             {
                 "id": "cand-current",
                 "name": "当前候选",
-                "mode": "zhixu",
+                "mode": "threadkeep",
                 "agent_profile_id": "agent-profile",
                 "extractor_profile_id": "extractor-profile",
                 "memory_settings": MemorySettings(recall_limit=10).model_dump(mode="json"),
@@ -168,7 +168,7 @@ def test_manifest_digest_changes_with_retrieval_parameters() -> None:
             {
                 "id": "cand-current",
                 "name": "当前候选",
-                "mode": "zhixu",
+                "mode": "threadkeep",
                 "agent_profile_id": "agent-profile",
                 "extractor_profile_id": "extractor-profile",
                 "memory_settings": MemorySettings(recall_limit=20).model_dump(mode="json"),
@@ -200,7 +200,7 @@ def test_manifest_excludes_credentials_and_absolute_paths() -> None:
             **SOURCE_STATE,
             "package_versions": {
                 "python": "3.13.0",
-                "secret_path": r"D:\studyspace\project\Zhixu\config.json",
+                "secret_path": r"D:\studyspace\project\Threadkeep\config.json",
             },
         }
     )
@@ -264,7 +264,7 @@ def test_declared_parent_pointer_covers_child_changes() -> None:
             {
                 "id": "cand-current",
                 "name": "当前候选",
-                "mode": "zhixu",
+                "mode": "threadkeep",
                 "agent_profile_id": "agent-profile",
                 "extractor_profile_id": "extractor-profile",
                 "memory_settings": MemorySettings(recall_limit=20).model_dump(mode="json"),

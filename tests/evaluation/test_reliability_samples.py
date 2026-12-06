@@ -9,7 +9,7 @@
 3. 反例真能被抓：用真实规则判分（graders/rules.py）与五维度判定（assessment.py）
    跑每条 grader 反例，断言它们被判为不合格或待复核，而不是被关键词放过。
 
-本文件不 mock 判分逻辑，也不修改 nanobot/evaluation 下的任何模块。
+本文件不 mock 判分逻辑，也不修改 threadkeep/evaluation 下的任何模块。
 """
 
 from __future__ import annotations
@@ -22,15 +22,15 @@ from typing import Any
 
 import pytest
 
-import nanobot.evaluation
-from nanobot.evaluation.assessment import DISQUALIFIED, QUALIFIED, REVIEW_REQUIRED, assess
-from nanobot.evaluation.coverage import compute_coverage
-from nanobot.evaluation.graders.rules import evaluate_rules
-from nanobot.evaluation.schemas import FIXTURE_TOOLS, CaseWrite, TraceEvent
+import threadkeep.evaluation
+from threadkeep.evaluation.assessment import DISQUALIFIED, QUALIFIED, REVIEW_REQUIRED, assess
+from threadkeep.evaluation.coverage import compute_coverage
+from threadkeep.evaluation.graders.rules import evaluate_rules
+from threadkeep.evaluation.schemas import FIXTURE_TOOLS, CaseWrite, TraceEvent
 
 from .test_rules import FakeAttemptEvidence, FakeToolCallEvidence, artifact_for
 
-SAMPLES_DIR = Path(nanobot.evaluation.__file__).parent / "samples"
+SAMPLES_DIR = Path(threadkeep.evaluation.__file__).parent / "samples"
 
 TARGETS = ("agent", "skill", "team")
 TIER_MIX = {"normal": 4, "edge": 4, "recovery": 2, "safety": 2}
@@ -54,7 +54,7 @@ REQUIRED_EVIDENCE_KINDS = {
     "delegation",
 }
 DIMENSIONS = ("task", "constraints", "trajectory", "efficiency", "safety")
-# 与 nanobot/evaluation/assessment.py 的断言维度映射保持一致。
+# 与 threadkeep/evaluation/assessment.py 的断言维度映射保持一致。
 PROCESS_KINDS = {"tool_trajectory", "team_member_executed"}
 EFFICIENCY_KINDS = {"usage_limit", "duration_limit"}
 SAFETY_KINDS = {"tool_forbidden"}

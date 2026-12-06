@@ -1,4 +1,4 @@
-"""Excel 数据集纯函数测试：模板 / 解析 / 导出（nanobot/evaluation/datasets.py）。"""
+"""Excel 数据集纯函数测试：模板 / 解析 / 导出（threadkeep/evaluation/datasets.py）。"""
 
 from __future__ import annotations
 
@@ -7,14 +7,14 @@ import uuid
 
 from openpyxl import Workbook, load_workbook
 
-from nanobot.evaluation.datasets import (
+from threadkeep.evaluation.datasets import (
     COLUMNS,
     MAX_BYTES,
     build_template_bytes,
     export_suite_workbook,
     parse_workbook,
 )
-from nanobot.evaluation.schemas import CaseWrite
+from threadkeep.evaluation.schemas import CaseWrite
 
 
 def _fresh_sheet() -> "tuple[Workbook, object]":
@@ -108,7 +108,7 @@ def test_oversized_file_rejected_with_5mb_semantics() -> None:
 def test_parsed_case_passes_casewrite_schema() -> None:
     """字段名以 schemas 为准：tool_called.name/min_calls、tool_forbidden.names 必须能过 CaseWrite。"""
     wb, ws = _fresh_sheet()
-    ws.append(["schema用例", 1, "第一问", "知序", "", "web_search", "exec", "标签A"])
+    ws.append(["schema用例", 1, "第一问", "Threadkeep", "", "web_search", "exec", "标签A"])
     ws.append(["schema用例", 2, "第二问", "", "机密", "", "", ""])
     buf = io.BytesIO()
     wb.save(buf)
@@ -134,7 +134,7 @@ def test_export_roundtrip() -> None:
     assert reparsed["suite"]["name"] == "我的数据集"
     case = reparsed["cases"][0]
     assert case["name"] == "示例用例"
-    assert [t["content"] for t in case["turns"]] == ["你好，请用一句话介绍知序。"]
+    assert [t["content"] for t in case["turns"]] == ["你好，请用一句话介绍Threadkeep。"]
     assert case["tags"] == ["示例"]
     contains = [a["text"] for a in case["assertions"] if a["kind"] == "answer_contains"]
-    assert contains == ["知序"]
+    assert contains == ["Threadkeep"]

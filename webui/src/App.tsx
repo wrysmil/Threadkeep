@@ -88,7 +88,7 @@ import {
 import { displayTitle, sortSessions } from "@/lib/chat-groups";
 import { deriveTitle } from "@/lib/format";
 import { setEvaluationPassphrase } from "@/lib/evaluation-api";
-import { ZhixuClient } from "@/lib/zhixu-client";
+import { ThreadkeepClient } from "@/lib/threadkeep-client";
 import { notify } from "@/lib/toast-events";
 import { ClientProvider, useClient } from "@/providers/ClientProvider";
 import type {
@@ -131,7 +131,7 @@ type BootState =
   | { status: "auth"; failed?: boolean }
   | {
       status: "ready";
-      client: ZhixuClient;
+      client: ThreadkeepClient;
       token: string;
       tokenExpiresAt: number | null;
       modelName: string | null;
@@ -140,11 +140,11 @@ type BootState =
       runtimeSurface: RuntimeSurface;
     };
 
-const SIDEBAR_STORAGE_KEY = "zhixu-webui.sidebar";
-const SESSION_UPDATES_STORAGE_KEY = "zhixu-webui.sidebar.session-updates.v1";
-const LEGACY_COMPLETED_RUNS_STORAGE_KEY = "zhixu-webui.sidebar.completed-runs.v1";
-const RESTART_STARTED_KEY = "zhixu-webui.restartStartedAt";
-const RESTART_ROUTE_KEY = "zhixu-webui.restartRoute";
+const SIDEBAR_STORAGE_KEY = "threadkeep-webui.sidebar";
+const SESSION_UPDATES_STORAGE_KEY = "threadkeep-webui.sidebar.session-updates.v1";
+const LEGACY_COMPLETED_RUNS_STORAGE_KEY = "threadkeep-webui.sidebar.completed-runs.v1";
+const RESTART_STARTED_KEY = "threadkeep-webui.restartStartedAt";
+const RESTART_ROUTE_KEY = "threadkeep-webui.restartRoute";
 const RESTART_ROUTE_TTL_MS = 5 * 60 * 1000;
 // 视觉规格 v1.2：展开的聊天侧栏是单列（导航移到底部），折叠后仍为 54px 图标列。
 // 会话列表对所有菜单保持可见，只有显式折叠时才收成图标列。
@@ -605,7 +605,7 @@ function HostChrome({
       key: "help",
       label: zh ? "帮助" : "Help",
       items: [
-        { type: "action", label: zh ? "关于知序" : "About Zhixu", run: () => runMenuAction("about") },
+        { type: "action", label: zh ? "关于Threadkeep" : "About Threadkeep", run: () => runMenuAction("about") },
       ],
     },
   ];
@@ -998,7 +998,7 @@ export default function App() {
   const appearance = useTheme();
 
   const refreshReadyClient = useCallback(
-    async (client: ZhixuClient, fallbackSurface: RuntimeSurface) => {
+    async (client: ThreadkeepClient, fallbackSurface: RuntimeSurface) => {
       const boot = await fetchBootstrap("", bootstrapSecretRef.current);
       setEvaluationPassphrase(boot.evaluation_passphrase);
       const url = deriveWsUrl(boot.ws_path, boot.token, boot.ws_url);
@@ -1044,7 +1044,7 @@ export default function App() {
           const url = deriveWsUrl(boot.ws_path, boot.token, boot.ws_url);
           const runtimeSurface = resolveRuntimeSurface(boot.runtime_surface, "browser");
           const runtimeHost = createRuntimeHost(runtimeSurface, boot.runtime_capabilities);
-          const client = new ZhixuClient({
+          const client = new ThreadkeepClient({
             url,
             maxFrameBytes: boot.limits?.transport.max_frame_bytes,
             socketFactory: runtimeHost.socketFactory,

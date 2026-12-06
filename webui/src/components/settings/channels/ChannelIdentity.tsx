@@ -17,12 +17,12 @@ import type {
 import { useLogoFallback } from "@/hooks/useLogoFallback";
 import { normalizeLocale } from "@/i18n/config";
 import { logoFallbackUrls } from "@/lib/provider-brand";
-import type { ChannelRuntimeStatus, ZhixuFeatureInfo } from "@/lib/types";
+import type { ChannelRuntimeStatus, ThreadkeepFeatureInfo } from "@/lib/types";
 
 export type ChannelFilter = "all" | "on" | "off";
 
 export function channelSetup(
-  feature: ZhixuFeatureInfo,
+  feature: ThreadkeepFeatureInfo,
   locale = "en",
 ): ChannelSetupPresentation {
   const definition = channelUiPresentation(feature.name, feature.webui)?.setup;
@@ -45,12 +45,12 @@ export function channelSetup(
     officialLabel: setupMessages?.officialLabel,
     summary:
       setupMessages?.summary
-      ?? "Enable turns on this channel in 知序, but this integration still needs platform-specific setup before it can receive messages.",
+      ?? "Enable turns on this channel in Threadkeep, but this integration still needs platform-specific setup before it can receive messages.",
     tryIt: setupMessages?.tryIt,
     steps: setupMessages?.steps ?? [
-      `Open ~/.nanobot/config.json and find channels.${feature.name}.`,
+      `Open ~/.threadkeep/config.json and find channels.${feature.name}.`,
       "Add the credentials required by that platform, using the channel documentation as the source of truth.",
-      "Restart 知序, then send a small test message from that platform.",
+      "Restart Threadkeep, then send a small test message from that platform.",
     ],
     fields: definition?.fields?.map((field) => localizeField(field.key)),
     manualFields: definition?.manualFields?.map((field) => localizeField(field.key)),
@@ -123,7 +123,7 @@ export function ChannelLogo({
   feature,
   showBrandLogos,
 }: {
-  feature: ZhixuFeatureInfo;
+  feature: ThreadkeepFeatureInfo;
   showBrandLogos: boolean;
 }) {
   const presentation = channelUiPresentation(feature.name, feature.webui);
@@ -174,46 +174,46 @@ export function ChannelLogo({
   );
 }
 
-function channelDisplayName(feature: ZhixuFeatureInfo): string {
+function channelDisplayName(feature: ThreadkeepFeatureInfo): string {
   return channelUiPresentation(feature.name, feature.webui)?.displayName ?? feature.display_name;
 }
 
 export function localizedChannelDisplayName(
-  feature: ZhixuFeatureInfo,
+  feature: ThreadkeepFeatureInfo,
   t: ReturnType<typeof useTranslation>["t"],
 ): string {
   const fallback = channelDisplayName(feature);
   return channelTranslator(t, channelUiOwner(feature.name))("displayName", fallback);
 }
 
-export function channelDescription(feature: ZhixuFeatureInfo, t: ReturnType<typeof useTranslation>["t"]): string {
+export function channelDescription(feature: ThreadkeepFeatureInfo, t: ReturnType<typeof useTranslation>["t"]): string {
   const fallback =
-    `Use 知序 from ${channelDisplayName(feature)}.`;
+    `Use Threadkeep from ${channelDisplayName(feature)}.`;
   return channelTranslator(t, channelUiOwner(feature.name))("description", fallback);
 }
 
-export function channelRequirements(feature: ZhixuFeatureInfo, t: ReturnType<typeof useTranslation>["t"]): string {
+export function channelRequirements(feature: ThreadkeepFeatureInfo, t: ReturnType<typeof useTranslation>["t"]): string {
   const fallback =
     "Channel credentials and gateway settings";
   return channelTranslator(t, channelUiOwner(feature.name))("requirements", fallback);
 }
 
-export function channelMatchesFilter(feature: ZhixuFeatureInfo, filter: ChannelFilter): boolean {
+export function channelMatchesFilter(feature: ThreadkeepFeatureInfo, filter: ChannelFilter): boolean {
   if (filter === "on") return channelIsRunning(feature);
   if (filter === "off") return !channelIsRunning(feature);
   return true;
 }
 
-export function channelIsRunning(feature: ZhixuFeatureInfo): boolean {
+export function channelIsRunning(feature: ThreadkeepFeatureInfo): boolean {
   return feature.runtime_status === "running";
 }
 
-export function channelToggleChecked(feature: ZhixuFeatureInfo): boolean {
+export function channelToggleChecked(feature: ThreadkeepFeatureInfo): boolean {
   return feature.runtime_status === "running" || feature.runtime_status === "starting";
 }
 
 export function channelStatusLabel(
-  feature: ZhixuFeatureInfo,
+  feature: ThreadkeepFeatureInfo,
   tx: (key: string, fallback: string) => string,
 ): string {
   if (feature.runtime_status === "failed") {
@@ -228,7 +228,7 @@ export function channelStatusLabel(
 }
 
 export function channelSearchText(
-  feature: ZhixuFeatureInfo,
+  feature: ThreadkeepFeatureInfo,
   t?: ReturnType<typeof useTranslation>["t"],
 ): string {
   return [

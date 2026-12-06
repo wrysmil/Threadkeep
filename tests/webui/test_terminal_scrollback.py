@@ -1,4 +1,4 @@
-from nanobot.webui.terminal_scrollback import (
+from threadkeep.webui.terminal_scrollback import (
     MAX_SCROLLBACK_BYTES,
     MAX_SCROLLBACK_CHARS,
     TerminalScrollback,

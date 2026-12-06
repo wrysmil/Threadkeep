@@ -11,14 +11,14 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from nanobot.agent.loop import AgentLoop
-from nanobot.agents.models import AgentProfile, AgentSelection
-from nanobot.agents.store import AgentStore
-from nanobot.bus.events import InboundMessage
-from nanobot.bus.queue import MessageBus
-from nanobot.config.schema import ModelPresetConfig
-from nanobot.providers.base import LLMResponse
-from nanobot.teams.leader import LeaderTurnContext
+from threadkeep.agent.loop import AgentLoop
+from threadkeep.agents.models import AgentProfile, AgentSelection
+from threadkeep.agents.store import AgentStore
+from threadkeep.bus.events import InboundMessage
+from threadkeep.bus.queue import MessageBus
+from threadkeep.config.schema import ModelPresetConfig
+from threadkeep.providers.base import LLMResponse
+from threadkeep.teams.leader import LeaderTurnContext
 
 
 class _RecordingProvider:
@@ -78,7 +78,7 @@ async def test_plain_turn_is_taken_over_by_the_default_commander(tmp_path: Path)
 
     await _dispatch(loop, content="帮我看下这个项目")
 
-    assert "知序指挥官" in provider.last_system_prompt
+    assert "Threadkeep指挥官" in provider.last_system_prompt
     # 全量选择不改变本回合工具集：仍是 loop 的真实注册表。
     assert sorted(_names(provider.last_tool_definitions)) == sorted(loop.tool_names)
 
@@ -106,7 +106,7 @@ async def test_mentioned_agent_applies_prompt_tools_and_model(tmp_path: Path) ->
     await _dispatch(loop, content="@code-helper 看看入口", metadata={"agent_id": "code-helper"})
 
     assert "你是代码助手，只读地分析代码。" in provider.last_system_prompt
-    assert "知序指挥官" not in provider.last_system_prompt
+    assert "Threadkeep指挥官" not in provider.last_system_prompt
     assert _names(provider.last_tool_definitions) == ["read_file"]
     assert provider.last_model == "fast-model"
 

@@ -18,8 +18,8 @@ from typing import Any
 
 import pytest
 
-from nanobot.evaluation.ipc import MAX_FRAME_BYTES
-from nanobot.evaluation.processes import (
+from threadkeep.evaluation.ipc import MAX_FRAME_BYTES
+from threadkeep.evaluation.processes import (
     WorkerProcess,
     make_launch_identity,
     verify_launch_identity,

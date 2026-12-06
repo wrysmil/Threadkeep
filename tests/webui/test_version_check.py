@@ -4,7 +4,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-import nanobot.webui.version_check as version_check
+import threadkeep.webui.version_check as version_check
 
 
 @pytest.fixture(autouse=True)

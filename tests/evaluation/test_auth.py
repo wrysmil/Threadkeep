@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import pytest
 
-from nanobot.evaluation.auth import (
+from threadkeep.evaluation.auth import (
     LOGIN_FAILURE_LIMIT,
     SESSION_COOKIE,
     SESSION_TTL_S,

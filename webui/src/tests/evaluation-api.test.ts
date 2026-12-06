@@ -16,7 +16,7 @@ describe("evaluation-api", () => {
   beforeEach(() => {
     resetEvaluationSession();
     vi.stubGlobal("fetch", vi.fn());
-    window.localStorage.setItem("zhixu-webui.bootstrap-secret", "secret-1");
+    window.localStorage.setItem("threadkeep-webui.bootstrap-secret", "secret-1");
   });
   afterEach(() => vi.unstubAllGlobals());
 

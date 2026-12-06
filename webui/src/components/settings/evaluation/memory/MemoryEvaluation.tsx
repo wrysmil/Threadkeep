@@ -40,7 +40,7 @@ const BASE = "settings.evaluation.memory.";
 
 /**
  * 契约 §8：判分算法版本进 `grading_digest`，创建实验时必须显式声明。
- * 版本号与后端 `nanobot/evaluation/memory/grading.py` 的常量一一对应。
+ * 版本号与后端 `threadkeep/evaluation/memory/grading.py` 的常量一一对应。
  */
 export const MEMORY_GRADING_POLICY = {
   fact_matching_version: "fact-matching/v1",
@@ -329,7 +329,7 @@ export function MemoryEvaluation({ calibration = null, className }: MemoryEvalua
           {
             id: "candidate-1",
             name: t(BASE + "list.quickCandidateName", { defaultValue: "当前配置" }),
-            mode: "zhixu",
+            mode: "threadkeep",
             agent_profile_id: quickTarget.model.id,
             extractor_profile_id: null,
             memory_settings: {},

@@ -4,10 +4,10 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from nanobot.agent.loop import AgentLoop
-from nanobot.agent.tools.runtime_control import AgentRuntimeControl
-from nanobot.agent.tools.self import MyTool
-from nanobot.bus.queue import MessageBus
+from threadkeep.agent.loop import AgentLoop
+from threadkeep.agent.tools.runtime_control import AgentRuntimeControl
+from threadkeep.agent.tools.self import MyTool
+from threadkeep.bus.queue import MessageBus
 
 
 @pytest.mark.asyncio

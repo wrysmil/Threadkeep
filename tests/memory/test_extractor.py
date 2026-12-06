@@ -14,8 +14,8 @@ from typing import Any
 import pytest
 from loguru import logger
 
-from nanobot.memory.database import MemoryDatabase
-from nanobot.memory.extractor import (
+from threadkeep.memory.database import MemoryDatabase
+from threadkeep.memory.extractor import (
     LLMEpisodeItem,
     LLMExtractionResult,
     LLMMemoryItem,
@@ -26,25 +26,25 @@ from nanobot.memory.extractor import (
     _parse_json_object,
     _resolve_action_success,
 )
-from nanobot.memory.models import (
+from threadkeep.memory.models import (
     EpisodeSource,
     Memory,
     MemoryPriority,
     MemoryType,
     ScratchpadEntry,
 )
-from nanobot.memory.prompts import (
+from threadkeep.memory.prompts import (
     EPISODE_EXTRACTION_PROMPT,
     SEMANTIC_EXTRACTION_PROMPT,
 )
-from nanobot.memory.repository import (
+from threadkeep.memory.repository import (
     add_memory,
     get_scratchpad,
     list_memories,
     search_memories,
     upsert_scratchpad,
 )
-from nanobot.session.manager import Session
+from threadkeep.session.manager import Session
 
 # ---------------------------------------------------------------------------
 # Fake LLM（鸭子类型，不依赖真实 provider）
@@ -121,7 +121,7 @@ class _FakeRuntime:
 
 EPISODE_JSON = json.dumps(
     {
-        "summary": "用户通过 nanobot 配置了 uv 依赖管理",
+        "summary": "用户通过 threadkeep 配置了 uv 依赖管理",
         "goal": "配置 uv 管理 Python 依赖",
         "outcome": "completed",
         "entities": ["uv"],
@@ -908,7 +908,7 @@ class TestCollectActionNodes:
 
         nodes = _collect_action_nodes(session.messages)
 
-        from nanobot.memory.extractor import ActionNode
+        from threadkeep.memory.extractor import ActionNode
 
         assert len(nodes) == 1
         # 截断后实际内容 ≤ OUTPUT_MAX_CHARS；末尾追加 truncated 标记
@@ -1134,7 +1134,7 @@ class TestCoerceMemoryItem:
 
     def test_content_truncated_when_over_max_chars(self):
         """超长 content 截断 + truncated 标记。"""
-        from nanobot.memory.extractor import CONTENT_MAX_CHARS
+        from threadkeep.memory.extractor import CONTENT_MAX_CHARS
 
         long_content = "a" * (CONTENT_MAX_CHARS + 1000)
         item = _coerce_memory_item({"content": long_content, "type": "FACT"})
@@ -1144,7 +1144,7 @@ class TestCoerceMemoryItem:
 
     def test_tags_truncated_when_over_max_items(self):
         """超量 tags 截断到 TAGS_MAX_ITEMS。"""
-        from nanobot.memory.extractor import TAGS_MAX_ITEMS
+        from threadkeep.memory.extractor import TAGS_MAX_ITEMS
 
         many_tags = [f"tag-{i}" for i in range(TAGS_MAX_ITEMS + 100)]
         item = _coerce_memory_item(
@@ -1157,7 +1157,7 @@ class TestCoerceMemoryItem:
 
     def test_subject_truncated_when_over_max_chars(self):
         """超长 subject 截断到 SUBJECT_MAX_CHARS。"""
-        from nanobot.memory.extractor import SUBJECT_MAX_CHARS
+        from threadkeep.memory.extractor import SUBJECT_MAX_CHARS
 
         long_subject = "s" * (SUBJECT_MAX_CHARS + 500)
         item = _coerce_memory_item(
@@ -1185,7 +1185,7 @@ class TestRenderTranscript:
 
     def test_render_transcript_short_returns_full(self):
         """短对话 (<8000) 原样返回，不做任何截断。"""
-        from nanobot.memory.extractor import _render_transcript
+        from threadkeep.memory.extractor import _render_transcript
 
         messages = [
             {"role": "user", "content": "hello"},
@@ -1198,7 +1198,7 @@ class TestRenderTranscript:
 
     def test_render_transcript_long_keeps_head_and_tail(self):
         """长对话 (>8000) 保留头尾，middle marker 居中。"""
-        from nanobot.memory.extractor import (
+        from threadkeep.memory.extractor import (
             _TRANSCRIPT_TRUNCATE_MARKER,
             _render_transcript,
         )
@@ -1215,7 +1215,7 @@ class TestRenderTranscript:
 
     def test_render_transcript_skips_non_user_assistant(self):
         """tool/system 角色跳过，只渲染 user/assistant。"""
-        from nanobot.memory.extractor import _render_transcript
+        from threadkeep.memory.extractor import _render_transcript
 
         messages = [
             {"role": "user", "content": "hello"},
@@ -1231,7 +1231,7 @@ class TestRenderTranscript:
 
     def test_render_transcript_skips_empty_content(self):
         """空 content 跳过，不产生空行。"""
-        from nanobot.memory.extractor import _render_transcript
+        from threadkeep.memory.extractor import _render_transcript
 
         messages = [
             {"role": "user", "content": ""},
@@ -1245,7 +1245,7 @@ class TestRenderTranscript:
 
     def test_render_transcript_handles_content_blocks(self):
         """content 为 list[dict] 形式（content-block）也能正确渲染。"""
-        from nanobot.memory.extractor import _render_transcript
+        from threadkeep.memory.extractor import _render_transcript
 
         messages = [{
             "role": "assistant",
@@ -1260,7 +1260,7 @@ class TestRenderTranscript:
 
     def test_render_transcript_custom_ratios(self):
         """自定义 head_ratio / tail_ratio 生效，且超 1.0 时自动按比例缩放。"""
-        from nanobot.memory.extractor import _render_transcript
+        from threadkeep.memory.extractor import _render_transcript
 
         messages = [{"role": "user", "content": "x" * 10000}]
         result = _render_transcript(
@@ -1380,7 +1380,7 @@ class TestBuildPromptMessages:
 
     def test_build_prompt_messages_default_unchanged(self, db):
         """默认参数下与直接 ``_render_transcript(session.messages)`` 完全一致。"""
-        from nanobot.memory.extractor import (
+        from threadkeep.memory.extractor import (
             _TRANSCRIPT_TRUNCATE_MARKER,
             _render_transcript,
         )
@@ -1410,7 +1410,7 @@ class TestBuildPromptMessages:
 
     def test_build_prompt_messages_with_custom_max_chars(self, db):
         """传入 ``transcript_max_chars=200`` 时 transcript 长度不超过 200 + marker。"""
-        from nanobot.memory.extractor import _TRANSCRIPT_TRUNCATE_MARKER
+        from threadkeep.memory.extractor import _TRANSCRIPT_TRUNCATE_MARKER
 
         long_text = "B" * 500
         messages = [{"role": "user", "content": long_text} for _ in range(10)]
@@ -1435,7 +1435,7 @@ class TestBuildPromptMessages:
 
     def test_build_prompt_messages_with_custom_head_ratio(self, db):
         """``transcript_head_ratio=0.8`` 时开头 80% × max_chars 仍保留关键开头。"""
-        from nanobot.memory.extractor import (
+        from threadkeep.memory.extractor import (
             _TRANSCRIPT_TRUNCATE_MARKER,
             _render_transcript,
         )

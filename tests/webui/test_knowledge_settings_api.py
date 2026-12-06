@@ -10,10 +10,10 @@ from typing import Any
 
 import pytest
 
-from nanobot.config.schema import Config, KnowledgeConfig
-from nanobot.webui import knowledge_routes as routes
-from nanobot.webui.knowledge_api import KnowledgeApi, KnowledgeApiError
-from nanobot.webui.knowledge_services import KnowledgeServices
+from threadkeep.config.schema import Config, KnowledgeConfig
+from threadkeep.webui import knowledge_routes as routes
+from threadkeep.webui.knowledge_api import KnowledgeApi, KnowledgeApiError
+from threadkeep.webui.knowledge_services import KnowledgeServices
 
 
 class FakeService:

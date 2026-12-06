@@ -2,7 +2,7 @@
 
 ## Reporting a Vulnerability
 
-If you discover a security vulnerability in Zhixu, please report it by:
+If you discover a security vulnerability in Threadkeep, please report it by:
 
 1. **DO NOT** open a public GitHub issue
 2. Create a private security advisory on GitHub or contact the repository maintainers (xubinrencs@gmail.com)
@@ -22,19 +22,19 @@ We aim to respond to security reports within 48 hours.
 
 ```bash
 # ✅ Best: Use environment variable references in config (never writes the key to disk)
-# In ~/.nanobot/config.json:
+# In ~/.threadkeep/config.json:
 #   "apiKey": "${ANTHROPIC_API_KEY}"
 # Then supply the key at runtime via env var or Docker secret.
 
 # ✅ Good: Store in config file with restricted permissions
-chmod 600 ~/.nanobot/config.json
+chmod 600 ~/.threadkeep/config.json
 
 # ❌ Bad: Hardcoding keys in code or committing them
 ```
 
 **Recommendations:**
-- **Prefer environment variable references** (`${VAR}`) in config — the config file stores the `${VAR}` placeholder, and the plaintext value only exists in memory at runtime. See [Configuration: Environment Variables for Secrets](https://nanobot.wiki/docs/latest/use-nanobot/configuration/#environment-variables-for-secrets) for details.
-- When plaintext keys are stored in `~/.nanobot/config.json`, set file permissions to `0600` (`chmod 600`)
+- **Prefer environment variable references** (`${VAR}`) in config — the config file stores the `${VAR}` placeholder, and the plaintext value only exists in memory at runtime. See [Configuration: Environment Variables for Secrets](https://nanobot.wiki/docs/latest/use-threadkeep/configuration/#environment-variables-for-secrets) for details.
+- When plaintext keys are stored in `~/.threadkeep/config.json`, set file permissions to `0600` (`chmod 600`)
 - Consider using an OS keyring/credential manager for production deployments
 - Rotate API keys regularly
 - Use separate API keys for development and production
@@ -73,7 +73,7 @@ The `exec` tool can execute shell commands. While dangerous command patterns are
 - ✅ Review all tool usage in agent logs
 - ✅ Understand what commands the agent is running
 - ✅ Use a dedicated user account with limited privileges
-- ✅ Never run Zhixu as root
+- ✅ Never run Threadkeep as root
 - ❌ Don't disable security checks
 - ❌ Don't run on systems with sensitive data without careful review
 
@@ -84,7 +84,7 @@ On Linux, set `"tools.exec.sandbox": "bwrap"` to wrap every shell command in a [
 - Workspace directory → **read-write** (agent works normally)
 - Media directory → **read-only** (can read uploaded attachments)
 - System directories (`/usr`, `/bin`, `/lib`) → **read-only** (commands still work)
-- Config files and API keys (`~/.nanobot/config.json`) → **hidden** (masked by tmpfs)
+- Config files and API keys (`~/.threadkeep/config.json`) → **hidden** (masked by tmpfs)
 
 Requires `bwrap` installed (`apt install bubblewrap`). Pre-installed in the official Docker image. **Not available on macOS or Windows** — bubblewrap depends on Linux kernel namespaces.
 
@@ -102,7 +102,7 @@ Enabling the sandbox also automatically activates `restrictToWorkspace` for file
 File operations have path traversal protection, but:
 
 - ✅ Enable `restrictToWorkspace` or the bwrap sandbox to confine file access
-- ✅ Run Zhixu with a dedicated user account
+- ✅ Run Threadkeep with a dedicated user account
 - ✅ Use filesystem permissions to protect sensitive directories
 - ✅ Regularly audit file operations in logs
 - ❌ Don't give unrestricted access to sensitive files
@@ -116,8 +116,8 @@ File operations have path traversal protection, but:
 - Consider using a firewall to restrict outbound connections if needed
 
 **WhatsApp:**
-- Keep the neonize session database under `~/.nanobot/whatsapp-auth` secure (mode 0700).
-- Use `nanobot channels login whatsapp --force` to remove and recreate the local session database when rotating linked devices.
+- Keep the neonize session database under `~/.threadkeep/whatsapp-auth` secure (mode 0700).
+- Use `threadkeep channels login whatsapp --force` to remove and recreate the local session database when rotating linked devices.
 
 ### 6. Dependency Security
 
@@ -135,7 +135,7 @@ pip install --upgrade nanobot-ai
 **Important Notes:**
 - Keep `litellm` updated to the latest version for security fixes
 - Run `pip-audit` regularly after enabling the channels used in production; their manifest-declared dependencies are installed into the same environment
-- Subscribe to security advisories for Zhixu and its dependencies
+- Subscribe to security advisories for Threadkeep and its dependencies
 
 ### 7. Production Deployment
 
@@ -150,21 +150,21 @@ For production use:
 
 2. **Use a Dedicated User**
    ```bash
-   sudo useradd -m -s /bin/bash nanobot
-   sudo -u nanobot nanobot gateway
+   sudo useradd -m -s /bin/bash threadkeep
+   sudo -u threadkeep threadkeep gateway
    ```
 
 3. **Set Proper Permissions**
    ```bash
-   chmod 700 ~/.nanobot
-   chmod 600 ~/.nanobot/config.json
-   chmod 700 ~/.nanobot/whatsapp-auth
+   chmod 700 ~/.threadkeep
+   chmod 600 ~/.threadkeep/config.json
+   chmod 700 ~/.threadkeep/whatsapp-auth
    ```
 
 4. **Enable Logging**
    ```bash
    # Configure log monitoring
-   tail -f ~/.nanobot/logs/nanobot.log
+   tail -f ~/.threadkeep/logs/threadkeep.log
    ```
 
 5. **Use Rate Limiting**
@@ -197,7 +197,7 @@ For production use:
 
 - **Logs may contain sensitive information** - secure log files appropriately
 - **LLM providers see your prompts** - review their privacy policies
-- **Chat history is stored locally** - protect the `~/.nanobot` directory
+- **Chat history is stored locally** - protect the `~/.threadkeep` directory
 - **API keys are in plain text** - use OS keyring for production
 
 ### 10. Incident Response
@@ -207,7 +207,7 @@ If you suspect a security breach:
 1. **Immediately revoke compromised API keys**
 2. **Review logs for unauthorized access**
    ```bash
-   grep "Access denied" ~/.nanobot/logs/nanobot.log
+   grep "Access denied" ~/.threadkeep/logs/threadkeep.log
    ```
 3. **Check for unexpected file modifications**
 4. **Rotate all credentials**
@@ -249,7 +249,7 @@ If you suspect a security breach:
 
 ## Security Checklist
 
-Before deploying Zhixu:
+Before deploying Threadkeep:
 
 - [ ] API keys stored securely (not in code)
 - [ ] Config file permissions set to 0600

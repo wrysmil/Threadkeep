@@ -11,8 +11,8 @@ export interface LocalPreferences {
   fileEditDisplayMode: FileEditDisplayMode;
 }
 
-export const LOCAL_PREFS_STORAGE_KEY = "zhixu-webui.settings-preferences";
-export const LOCAL_PREFS_CHANGED_EVENT = "zhixu-webui.local-preferences-changed";
+export const LOCAL_PREFS_STORAGE_KEY = "threadkeep-webui.settings-preferences";
+export const LOCAL_PREFS_CHANGED_EVENT = "threadkeep-webui.local-preferences-changed";
 const LOCAL_PREFS_SCHEMA_VERSION = 1;
 
 type PersistedLocalPreferences = Partial<LocalPreferences> & {

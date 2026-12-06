@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from nanobot.webui.gateway_services import build_team_eval_runner
+from threadkeep.webui.gateway_services import build_team_eval_runner
 
 
 def _team_service(status: str = "completed") -> SimpleNamespace:

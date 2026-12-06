@@ -9,7 +9,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from nanobot.memory.retrieval.channels.episodes import (
+from threadkeep.memory.retrieval.channels.episodes import (
     _MAX_QUERY_TERMS,
     _extract_query_entities,
     _projection_query_terms,

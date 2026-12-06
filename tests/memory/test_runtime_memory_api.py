@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from nanobot.webui import memory_api
-from nanobot.webui.memory_services import MemoryServices
-from nanobot.webui.settings_contracts import WebUISettingsError
+from threadkeep.webui import memory_api
+from threadkeep.webui.memory_services import MemoryServices
+from threadkeep.webui.settings_contracts import WebUISettingsError
 
 
 @pytest.fixture
@@ -74,8 +74,8 @@ def test_list_rejects_unknown_target(services):
 
 
 def test_route_table_registers_runtime_memory_actions():
-    from nanobot.webui import memory_routes
-    from nanobot.webui.settings_routes import _MEMORY_MUTATION_PATHS, _SYSTEM_ROUTES
+    from threadkeep.webui import memory_routes
+    from threadkeep.webui.settings_routes import _MEMORY_MUTATION_PATHS, _SYSTEM_ROUTES
 
     assert {
         "runtime-memory-list",
@@ -138,40 +138,40 @@ def test_listing_includes_registered_projects(services):
 
     with_project = replace(
         services,
-        project_scopes=lambda: [{"id": "ws-proj", "name": "zhixu", "path": "/tmp/zhixu"}],
+        project_scopes=lambda: [{"id": "ws-proj", "name": "threadkeep", "path": "/tmp/threadkeep"}],
     )
     listing = memory_api.runtime_memory_list_payload(with_project, target="memory")
     ids = [option["id"] for option in listing["workspaces"]]
     assert ids[0] == "default"
     assert "ws-proj" in ids
-    assert next(o for o in listing["workspaces"] if o["id"] == "ws-proj")["name"] == "zhixu"
+    assert next(o for o in listing["workspaces"] if o["id"] == "ws-proj")["name"] == "threadkeep"
 
 
 def test_project_scope_provider_reads_sidebar_projects(tmp_path, monkeypatch):
     """侧栏项目（含没写过记忆的新项目）都要出现在工作区选项里。"""
-    from nanobot.memory.provenance import memory_workspace_id
-    from nanobot.webui import gateway_services, sidebar_state
+    from threadkeep.memory.provenance import memory_workspace_id
+    from threadkeep.webui import gateway_services, sidebar_state
 
-    project = tmp_path / "zhixu"
+    project = tmp_path / "threadkeep"
     project.mkdir()
     monkeypatch.setattr(
         sidebar_state,
         "read_webui_sidebar_state",
-        lambda: {"project_entries": [{"path": str(project), "name": "zhixu"}]},
+        lambda: {"project_entries": [{"path": str(project), "name": "threadkeep"}]},
     )
 
     provider = gateway_services.project_scope_provider()
     scopes = provider()
 
-    assert scopes == [{"id": memory_workspace_id(str(project)), "name": "zhixu"}]
+    assert scopes == [{"id": memory_workspace_id(str(project)), "name": "threadkeep"}]
 
 
 def test_project_name_overrides_fallback_label(services):
     """同一工作区先有兜底名、后有项目名时，应显示项目名。"""
     from dataclasses import replace
 
-    from nanobot.memory.models import RuntimeMemoryEntry, RuntimeMemoryTarget
-    from nanobot.memory.repository import add_runtime_memory
+    from threadkeep.memory.models import RuntimeMemoryEntry, RuntimeMemoryTarget
+    from threadkeep.memory.repository import add_runtime_memory
 
     wid = "ws-1234567890"
     with services.database.connect() as conn:
@@ -185,7 +185,7 @@ def test_project_name_overrides_fallback_label(services):
             ),
         )
 
-    with_project = replace(services, project_scopes=lambda: [{"id": wid, "name": "zhixu"}])
+    with_project = replace(services, project_scopes=lambda: [{"id": wid, "name": "threadkeep"}])
     listing = memory_api.runtime_memory_list_payload(with_project, target="memory", workspace_id=wid)
     option = next(item for item in listing["workspaces"] if item["id"] == wid)
-    assert option["name"] == "zhixu"
+    assert option["name"] == "threadkeep"

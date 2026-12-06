@@ -24,7 +24,7 @@ import type {
   SemanticGraphPayload,
   SemanticMemoryPayload,
   SemanticRecallMode,
-  ZhixuFeaturesPayload,
+  ThreadkeepFeaturesPayload,
   ModelConfigurationCreate,
   ModelConfigurationUpdate,
   NetworkSafetySettingsUpdate,
@@ -144,7 +144,7 @@ export async function request<T>(
     throw new ApiError(
       res.status,
       isHtml
-        ? "Gateway returned WebUI HTML instead of JSON. Restart nanobot gateway and try again."
+        ? "Gateway returned WebUI HTML instead of JSON. Restart threadkeep gateway and try again."
         : "Gateway returned a non-JSON response.",
     );
   }
@@ -690,12 +690,12 @@ export async function fetchInstalledCliApps(
   );
 }
 
-export async function fetchZhixuFeatures(
+export async function fetchThreadkeepFeatures(
   token: string,
   base: string = "",
-): Promise<ZhixuFeaturesPayload> {
-  return request<ZhixuFeaturesPayload>(
-    `${base}/api/settings/zhixu-features`,
+): Promise<ThreadkeepFeaturesPayload> {
+  return request<ThreadkeepFeaturesPayload>(
+    `${base}/api/settings/threadkeep-features`,
     token,
     undefined,
     API_READ_TIMEOUT_MS,
@@ -729,12 +729,12 @@ export async function stopApiService(
   return mutation<ApiServicePayload>(transport, "settings.api_service.stop");
 }
 
-export async function enableZhixuFeature(
+export async function enableThreadkeepFeature(
   transport: WebUIMutationTransport,
   name: string,
   options: { instanceId?: string } = {},
-): Promise<ZhixuFeaturesPayload> {
-  return mutation<ZhixuFeaturesPayload>(
+): Promise<ThreadkeepFeaturesPayload> {
+  return mutation<ThreadkeepFeaturesPayload>(
     transport,
     "settings.feature.enable",
     { name, ...(options.instanceId ? { instance_id: options.instanceId } : {}) },
@@ -742,12 +742,12 @@ export async function enableZhixuFeature(
   );
 }
 
-export async function disableZhixuFeature(
+export async function disableThreadkeepFeature(
   transport: WebUIMutationTransport,
   name: string,
   options: { instanceId?: string } = {},
-): Promise<ZhixuFeaturesPayload> {
-  return mutation<ZhixuFeaturesPayload>(
+): Promise<ThreadkeepFeaturesPayload> {
+  return mutation<ThreadkeepFeaturesPayload>(
     transport,
     "settings.feature.disable",
     { name, ...(options.instanceId ? { instance_id: options.instanceId } : {}) },
@@ -1547,7 +1547,7 @@ export async function setActivePersona(
 
 // ---- 知识中心（knowledge center）------------------------------------------
 //
-// 动作名与路径以 `nanobot/webui/knowledge_routes.py` 为唯一真相源：
+// 动作名与路径以 `threadkeep/webui/knowledge_routes.py` 为唯一真相源：
 // 读动作走认证 HTTP GET（`/api/settings/knowledge/*`），写动作走 WS mutation
 // （`knowledge.kb.*` / `knowledge.doc.*` / `knowledge.repair`）。payload 一律
 // camelCase，和现有 settings 客户端口径一致。
@@ -2503,7 +2503,7 @@ export async function knowledgeGraphRebuild(
 //
 // 读走认证 HTTP GET（`/api/settings/memory/runtime-memory`），写走 WS mutation
 // （`memory.runtime_upsert` / `memory.runtime_delete`）。字段名与后端
-// `nanobot/webui/memory_api.py` 的线上格式保持一致（snake_case）。
+// `threadkeep/webui/memory_api.py` 的线上格式保持一致（snake_case）。
 
 export type RuntimeMemoryTarget = "user" | "memory";
 export type RuntimeMemoryImportance = "critical" | "normal" | "low";

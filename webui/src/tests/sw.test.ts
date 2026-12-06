@@ -6,8 +6,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // Vitest runs with the webui/ directory as the working directory.
 const SW_SCRIPT = readFileSync(resolve(process.cwd(), "public/sw.js"), "utf8");
 
-const ORIGIN = "https://nanobot.test";
-const CACHE_NAME = "zhixu-static-v2";
+const ORIGIN = "https://threadkeep.test";
+const CACHE_NAME = "threadkeep-static-v2";
 
 /** Minimal Cache-compatible in-memory store with SW-style URL normalization. */
 class FakeCacheStore {
@@ -66,7 +66,7 @@ function loadSw(): LoadedSw {
   const caches = {
     open: vi.fn(async () => store),
     match: vi.fn((input: Request | string) => store.match(input)),
-    keys: vi.fn(async () => [CACHE_NAME, "zhixu-static-v1", "other-app-cache"]),
+    keys: vi.fn(async () => [CACHE_NAME, "threadkeep-static-v1", "other-app-cache"]),
     delete: vi.fn(async (name: string) => {
       deletedCacheNames.push(name);
       return true;
@@ -149,7 +149,7 @@ describe("service worker", () => {
 
     await sw.fire("activate");
 
-    expect(sw.deletedCacheNames).toEqual(["zhixu-static-v1"]);
+    expect(sw.deletedCacheNames).toEqual(["threadkeep-static-v1"]);
     expect(sw.claimMock).toHaveBeenCalledTimes(1);
     expect(sw.store.entries.has(`${ORIGIN}/`)).toBe(true);
     expect(sw.store.entries.has(`${ORIGIN}/manifest.json`)).toBe(true);
@@ -166,8 +166,8 @@ describe("service worker", () => {
     const paths = [
       "/api/v1/models",
       "/auth/session",
-      "/__zhixu/ws",
-      "/__zhixu/socket.io",
+      "/__threadkeep/ws",
+      "/__threadkeep/socket.io",
       "/api/chat/completions",
       "/webui/bootstrap",
       "/webui/session/list",
@@ -257,7 +257,7 @@ describe("service worker", () => {
 
   it("keeps un-hashed brand assets on the network-first path", async () => {
     const sw = loadSw();
-    const iconUrl = `${ORIGIN}/brand/zhixu_icon_192.png`;
+    const iconUrl = `${ORIGIN}/brand/threadkeep_icon_192.png`;
     const originalRequest = new Request(iconUrl);
     sw.fetchMock.mockResolvedValue(new Response("png bytes"));
 
@@ -274,7 +274,7 @@ describe("service worker", () => {
 
   it("clones network responses before yielding their body to the browser", async () => {
     const sw = loadSw();
-    const request = new Request(`${ORIGIN}/brand/zhixu_icon_192.png`);
+    const request = new Request(`${ORIGIN}/brand/threadkeep_icon_192.png`);
     let browserOwnsBody = false;
     let clonedBeforeBrowser = false;
     const response = {

@@ -108,7 +108,7 @@ const SETTINGS_ITEM: NavItem = {
 
 
 /**
- * Global 知序 icon navigation. It owns the sidebar landmark, the selection
+ * Global Threadkeep icon navigation. It owns the sidebar landmark, the selection
  * highlight, the nav entries and the collapse control. The chat-context column
  * and the connection status are injected by the caller through slots so the
  * live shell keeps owning ChatList callbacks while the preview injects

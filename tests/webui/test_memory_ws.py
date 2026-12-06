@@ -1,7 +1,7 @@
 """The WS mutation map and settings allowlist contain the memory endpoints."""
 
-from nanobot.webui.settings_routes import _SETTINGS_MUTATION_PATHS
-from nanobot.webui.ws_http import _WEBUI_MUTATION_PATHS
+from threadkeep.webui.settings_routes import _SETTINGS_MUTATION_PATHS
+from threadkeep.webui.ws_http import _WEBUI_MUTATION_PATHS
 
 _MEMORY_ACTIONS = {
     "memory.create",
@@ -29,14 +29,14 @@ def test_settings_mutation_paths_contain_memory_paths():
 
 
 def test_router_is_mutation_path_detects_memory_paths():
-    from nanobot.webui.settings_routes import WebUISettingsRouter
+    from threadkeep.webui.settings_routes import WebUISettingsRouter
 
     for path in _MEMORY_PATHS:
         assert WebUISettingsRouter.is_mutation_path(path)
 
 
 def test_gateway_memory_operations_round_trip(tmp_path):
-    from nanobot.webui.gateway_services import build_memory_operations
+    from threadkeep.webui.gateway_services import build_memory_operations
 
     ops = build_memory_operations(workspace_id="default", workspace_path=tmp_path)
     created = ops.create_memory(content="自省 smoke", type="fact")
@@ -49,7 +49,7 @@ def test_gateway_memory_operations_round_trip(tmp_path):
 
 
 def test_legacy_memory_routes_are_not_public():
-    from nanobot.webui.settings_routes import _SYSTEM_ROUTES
+    from threadkeep.webui.settings_routes import _SYSTEM_ROUTES
 
     assert {"episode.update", "episode.delete", "scratchpad.save"}.isdisjoint(_WEBUI_MUTATION_PATHS)
     for path in ("/episodes", "/episodes/get", "/episodes/update", "/episodes/delete",

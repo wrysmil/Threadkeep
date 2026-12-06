@@ -85,8 +85,8 @@ describe("PreviewApp isolation", () => {
   });
 
   it("shares settings and sidebar appearance without reading or saving real preferences", () => {
-    localStorage.setItem("zhixu-webui.appearance", "real-user-preferences");
-    const before = localStorage.getItem("zhixu-webui.appearance");
+    localStorage.setItem("threadkeep-webui.appearance", "real-user-preferences");
+    const before = localStorage.getItem("threadkeep-webui.appearance");
     const writes = vi.spyOn(localStorage, "setItem");
     const reads = vi.spyOn(localStorage, "getItem");
     window.history.replaceState(null, "", "/?preview=1#/settings?section=appearance");
@@ -100,13 +100,13 @@ describe("PreviewApp isolation", () => {
       fireEvent.click(screen.getByRole("button", { name: "Switch to light theme" }));
       expect(screen.getByRole("radio", { name: "Light" })).toBeChecked();
       fireEvent.change(screen.getByRole("textbox", { name: "Accent HEX" }), { target: { value: "#0169CC" } });
-      expect(reads.mock.calls.some(([key]) => key === "zhixu-webui.appearance")).toBe(false);
-      expect(writes.mock.calls.some(([key]) => key === "zhixu-webui.appearance" || key === "zhixu-webui.theme")).toBe(false);
+      expect(reads.mock.calls.some(([key]) => key === "threadkeep-webui.appearance")).toBe(false);
+      expect(writes.mock.calls.some(([key]) => key === "threadkeep-webui.appearance" || key === "threadkeep-webui.theme")).toBe(false);
     } finally {
       reads.mockRestore();
       writes.mockRestore();
-      expect(localStorage.getItem("zhixu-webui.appearance")).toBe(before);
-      localStorage.removeItem("zhixu-webui.appearance");
+      expect(localStorage.getItem("threadkeep-webui.appearance")).toBe(before);
+      localStorage.removeItem("threadkeep-webui.appearance");
       window.history.replaceState(null, "", "/");
     }
   });

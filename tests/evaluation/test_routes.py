@@ -17,8 +17,8 @@ from uuid import uuid4
 import pytest
 from aiohttp.test_utils import TestClient, TestServer
 
-from nanobot.evaluation.repository import EvaluationRepository
-from nanobot.evaluation.server import API_PREFIX
+from threadkeep.evaluation.repository import EvaluationRepository
+from threadkeep.evaluation.server import API_PREFIX
 
 from .conftest import make_case_payload, make_suite_payload
 from .http_app import (
