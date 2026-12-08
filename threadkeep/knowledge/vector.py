@@ -335,7 +335,12 @@ class VectorStore:
         return self._write(ids, values, metadatas)
 
     def upsert_document(self, doc_id: str, records: Sequence[VectorRecord]) -> int:
-        """整篇重写：先按 doc_id 删旧向量，再分批写入，保证幂等且不残留旧块。"""
+        """整篇重写：先写新向量，再删本 document 下不在 records 里的旧 id。
+
+        顺序是「先写后删」：Chroma 没有跨批次事务，先删会把整篇推进几十毫秒到
+        几秒的向量真空期（检索抖动）；先写最坏是暂时多出几条旧块（可被 repair
+        对账收敛），不会少一条。
+        """
         ids = [record.chunk_id for record in records]
         if len(set(ids)) != len(ids):
             raise ValueError(f"duplicate chunk ids for document {doc_id}")
@@ -356,8 +361,54 @@ class VectorStore:
                     "chunk_index": record.chunk_index,
                 }
             )
-        self.delete_document(doc_id)
-        return self._write(ids, values, metadatas)
+        written = self._write(ids, values, metadatas)
+        self._delete_missing(doc_id, set(ids))
+        return written
+
+    def _delete_missing(self, doc_id: str, keep: set[str]) -> int:
+        """删掉该文档下不在 `keep` 里的残留向量；读失败只记日志，不影响写入结果。"""
+        collection = self._collection(create=False)
+        if collection is None:
+            return 0
+        try:
+            payload = cast(
+                dict[str, Any], collection.get(where={"doc_id": doc_id}, include=[])
+            )
+        except Exception as exc:
+            logger.warning(
+                "knowledge vector stale scan failed: doc={} error={}", doc_id, exc
+            )
+            return 0
+        present = [str(item) for item in cast(list[str], payload.get("ids") or [])]
+        stale = [chunk_id for chunk_id in present if chunk_id not in keep]
+        if not stale:
+            return 0
+        try:
+            collection.delete(ids=stale)
+        except Exception as exc:
+            logger.warning(
+                "knowledge vector stale delete failed: doc={} error={}", doc_id, exc
+            )
+            return 0
+        return len(stale)
+
+    def delete_ids(self, ids: Sequence[str]) -> int:
+        """按 chunk id 精确删除；空输入不碰 Chroma。返回请求删除的条数。
+
+        块级增量靠它做「后删」：先 upsert 新增块，再把内容已消失的旧块删掉，
+        全程不出现整篇向量为空的窗口。
+        """
+        wanted = [str(chunk_id) for chunk_id in ids]
+        if not wanted:
+            return 0
+        collection = self._collection(create=False)
+        if collection is None:
+            return 0
+        try:
+            collection.delete(ids=wanted)
+        except Exception as exc:
+            raise VectorStoreError(f"chroma delete ids failed: {exc}") from exc
+        return len(wanted)
 
     def delete_document(self, doc_id: str) -> None:
         collection = self._collection(create=False)

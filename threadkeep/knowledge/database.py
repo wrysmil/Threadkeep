@@ -12,7 +12,7 @@ from typing import Any
 
 from loguru import logger
 
-SCHEMA_VERSION = "5"
+SCHEMA_VERSION = "6"
 
 #: Windows 上杀毒/索引器会瞬时占用 state.db 的临时文件，SQLite 报 CANTOPEN。
 #: 事务失败即回滚，重试是安全的；只对这类瞬时错误重试，其余照常抛出。
@@ -345,12 +345,20 @@ _V5_STATEMENTS: tuple[str, ...] = (
     """,
 )
 
+_V6_STATEMENTS: tuple[str, ...] = (
+    # 块级差分的比对键：向量文本（标题 + 标题路径 + 正文）的摘要。
+    # 与 content_hash 分开是因为两者的失效条件不同：content_hash 只看正文，
+    # 而向量还受文档标题影响；升级后旧行为空串，差分按「需重算」处理一次。
+    "ALTER TABLE document_chunks ADD COLUMN vector_hash TEXT NOT NULL DEFAULT ''",
+)
+
 _MIGRATIONS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("1", _V1_STATEMENTS),
     ("2", _V2_STATEMENTS),
     ("3", _V3_STATEMENTS),
     ("4", _V4_STATEMENTS),
     ("5", _V5_STATEMENTS),
+    ("6", _V6_STATEMENTS),
 )
 
 

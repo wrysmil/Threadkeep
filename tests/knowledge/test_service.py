@@ -770,3 +770,156 @@ def test_delete_kb_removes_documents_and_vectors(tmp_path):
     assert service.get_kb(kb.id) is None
     assert kb.id in vector.deleted
     assert path.exists()
+
+
+# ---------- 源文件漂移扫描（watcher） ----------
+
+
+def _ready_doc(repo, kb, path: Path, *, file_hash: str | None = None):
+    """造一篇 ready 文档；默认指纹与磁盘一致，这样扫描器只会因内容变化而报警。"""
+    from threadkeep.knowledge.files import hash_file
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(TEXT, encoding="utf-8")
+    digest, size = hash_file(path)
+    document = repo.insert_document(
+        kb_id=kb.id,
+        workspace_id="ws1",
+        title=path.stem,
+        source_kind="external",
+        source_path=str(path),
+        file_hash=digest if file_hash is None else file_hash,
+        file_size=size,
+        source_mtime_ns=path.stat().st_mtime_ns,
+    )
+    attempt = repo.claim_document(document.id, lease_owner="w")
+    assert attempt is not None
+    repo.commit_chunks(document.id, attempt=attempt, chunks=[])
+    return repo.get_document(document.id)
+
+
+def test_scan_detects_content_change(tmp_path):
+    from threadkeep.knowledge.watcher import scan_document
+
+    path = tmp_path / "a.md"
+    db = KnowledgeDatabase(tmp_path / "s.db")
+    db.init_schema()
+    repo = KnowledgeRepository(db)
+    kb = repo.create_kb(name="k", workspace_id="ws1")
+    doc = _ready_doc(repo, kb, path, file_hash="stale-hash")
+    assert scan_document(doc) is None  # mtime/size 一致：快路径直接判没变
+
+    path.write_text("旧内容被改写了，长度也变了。", encoding="utf-8")
+    assert scan_document(doc) == "changed"
+
+
+def test_scan_reports_missing_source(tmp_path):
+    from threadkeep.knowledge.watcher import scan_document
+
+    db = KnowledgeDatabase(tmp_path / "s.db")
+    db.init_schema()
+    repo = KnowledgeRepository(db)
+    kb = repo.create_kb(name="k", workspace_id="ws1")
+    path = tmp_path / "gone.md"
+    doc = _ready_doc(repo, kb, path, file_hash="h")
+    path.unlink()
+    assert scan_document(doc) == "missing"
+
+
+def test_scan_touch_only_is_unchanged_and_refreshes(tmp_path):
+    from threadkeep.knowledge.watcher import DriftScanner
+
+    db = KnowledgeDatabase(tmp_path / "s.db")
+    db.init_schema()
+    repo = KnowledgeRepository(db)
+    kb = repo.create_kb(name="k", workspace_id="ws1")
+    path = tmp_path / "t.md"
+    document = _ready_doc(repo, kb, path)
+    # 人为把指纹改成过期值，模拟「文件被 touch 过」。
+    repo.update_source_stats(
+        document.id, file_hash=document.file_hash, file_size=document.file_size, source_mtime_ns=1
+    )
+    report = DriftScanner(repo).scan()
+    assert report.changed == []
+    assert report.scanned == 1
+    # 内容没变：只回写指纹，不重嵌入。
+    refreshed = repo.get_document(document.id)
+    assert refreshed is not None
+    assert refreshed.parse_status == "ready"
+    assert refreshed.source_mtime_ns == path.stat().st_mtime_ns
+
+
+def test_scan_source_drift_requeues_changed_documents(tmp_path):
+    service, repo = _build_service(tmp_path)
+    kb = service.create_kb(name="a", workspace_id="ws1")
+    path = tmp_path / "uploads" / "d.md"
+    doc = _ready_doc(repo, kb, path, file_hash="stale")
+    path.write_text(TEXT + " 追加一段新内容。", encoding="utf-8")
+
+    report = service.scan_source_drift()
+
+    assert report.changed == [doc.id]
+    assert repo.get_document(doc.id).parse_status == "pending"
+
+
+def test_scan_source_drift_is_noop_when_clean(tmp_path):
+
+    service, repo = _build_service(tmp_path)
+    kb = service.create_kb(name="a", workspace_id="ws1")
+    path = tmp_path / "uploads" / "clean.md"
+    doc = _ready_doc(repo, kb, path)
+
+    report = service.scan_source_drift()
+
+    assert report.changed == []
+    assert repo.get_document(doc.id).parse_status == "ready"
+
+
+def test_scanner_interval_and_disable(tmp_path):
+    service, _ = _build_service(tmp_path, scan_interval=0.05)
+    assert service._scanner.enabled is True
+    assert service._scanner.interval == 0.05
+
+    service, _ = _build_service(tmp_path / "b", scan_enabled=False)
+    assert service._scanner.enabled is False
+    assert service.scan_source_drift().scanned == 0
+
+
+def test_scan_requeues_documents_on_old_index_version(tmp_path):
+    """索引算法规格升级后，旧版本 ready 文档必须被自动重新排队。"""
+    service, repo = _build_service(tmp_path)
+    kb = service.create_kb(name="a", workspace_id="ws1")
+    path = tmp_path / "uploads" / "old.md"
+    doc = _ready_doc(repo, kb, path, file_hash="h")
+    # 模拟升级前落库的文档：index_version 还是 chunk1 时代的值。
+    with repo.database.connect(immediate=True) as conn:
+        conn.execute(
+            "UPDATE documents SET index_version='legacy:chunk1' WHERE id=?",
+            (doc.id,),
+        )
+
+    report = service.scan_source_drift()
+
+    assert doc.id in report.stale
+    assert repo.get_document(doc.id).parse_status == "pending"
+
+
+def test_stale_documents_are_listed_and_limited(tmp_path):
+    service, repo = _build_service(tmp_path)
+    kb = service.create_kb(name="a", workspace_id="ws1")
+    ids = []
+    for index in range(3):
+        path = tmp_path / "uploads" / f"d{index}.md"
+        ids.append(_ready_doc(repo, kb, path, file_hash="h").id)
+    with repo.database.connect(immediate=True) as conn:
+        conn.execute("UPDATE documents SET index_version='norm1:tok1:chunk1'")
+
+    stale = repo.list_stale_ready_ids(
+        index_version="norm1:tok2:chunk2", workspace_ids=["ws1"], limit=2
+    )
+    assert len(stale) == 2
+    assert set(stale) <= set(ids)
+    # 已经是当前版本的文档不再列出。
+    assert repo.list_stale_ready_ids(
+        index_version="norm1:tok1:chunk1", limit=10
+    ) == []

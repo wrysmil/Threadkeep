@@ -43,14 +43,16 @@ from threadkeep.knowledge.repository import (
     ChunkRecord,
     KnowledgeRepository,
     QuestionRecord,
+    StoredChunk,
 )
 from threadkeep.knowledge.tokenizer import tokenize_index
 from threadkeep.knowledge.vector import VectorStore, VectorStoreError
 
-INDEX_VERSION = "norm1:tok2:chunk1"
+INDEX_VERSION = "norm1:tok2:chunk2"
 
 #: 分词模式 → index_version 的 tok 段。分词行为一变，索引必须重建
 #: （建索引与查询必须用同一个分词器，否则 key 对不上，永远零命中）。
+#: chunk 段：chunk1 = 位置派生 id，chunk2 = 内容派生 id（块级增量），版本不同即需重建。
 _TOKENIZER_VERSION = {
     "jieba": "tok2",
     "unigram_bigram": "tok1",
@@ -61,7 +63,7 @@ _TOKENIZER_VERSION = {
 def index_version_for(tokenizer_mode: str = "jieba") -> str:
     """按分词模式生成 index_version。"""
     token = _TOKENIZER_VERSION.get(tokenizer_mode, "tok2")
-    return f"norm1:{token}:chunk1"
+    return f"norm1:{token}:chunk2"
 
 SOURCE_MISSING = "KNOWLEDGE_SOURCE_MISSING"
 UNSUPPORTED_TYPE = "KNOWLEDGE_UNSUPPORTED_TYPE"
@@ -74,14 +76,43 @@ DEFAULT_BATCH_SIZE = 64
 DEFAULT_LEASE_SECONDS = 600
 DEFAULT_LEASE_OWNER = "ingestor"
 
+#: 块级差分一次最多读多少旧块；超过就整体重算（宁可慢，也不能漏）。
+_MAX_DIFF_CHUNKS = 200_000
+
 _BLANK_LINE_SUFFIXES = frozenset({".md", ".txt"})
 _FOREIGN_KEY_FAILURE = "FOREIGN KEY constraint failed"
 
 
-def chunk_id_for(doc_id: str, chunk_index: int) -> str:
-    """块 id 只依赖 (doc_id, chunk_index)：重跑同文档得到同一组 id，upsert 幂等。"""
-    digest = hashlib.sha256(f"{doc_id}:{chunk_index}".encode("utf-8")).hexdigest()
+def chunk_id_for(doc_id: str, content: str, occurrence: int = 0) -> str:
+    """块 id 由「文档 + 内容 + 文档内第几次出现」派生，与块在文件里的位置无关。
+
+    旧算法是 `sha256(f"{doc_id}:{chunk_index}")`：位置派生，中间插一段会让后面
+    所有块的 id 位移，块级增量就退化成整篇重写。改成内容派生之后，改一个字只影响
+    命中该字的那一块，其余块的 id 不变、向量原样复用。
+
+    三层防线：
+    - `doc_id`：跨文档相同内容不碰撞（两份都带同一段免责声明的通用风险）；
+    - `content`：块在文件里挪位置不影响身份（核心价值）；
+    - `occurrence`：同一份文档里重复出现的内容（模板表格头、重复问答）各占一个 id，
+      缺了这层要么主键冲突，要么两段内容挤成一个 id 而静默丢数据。
+    """
+    key = f"{doc_id}:{content.strip()}"
+    if occurrence:
+        key = f"{key}:{occurrence}"
+    digest = hashlib.sha256(key.encode("utf-8")).hexdigest()
     return f"chk_{digest[:16]}"
+
+
+def chunk_ids_for(doc_id: str, drafts: list[ChunkDraft]) -> list[str]:
+    """按内容给一批草稿分配 id，重复内容用出现序号区分（每次调用独立计数）。"""
+    seen: dict[str, int] = {}
+    ids: list[str] = []
+    for draft in drafts:
+        key = draft.content.strip()
+        occurrence = seen.get(key, 0)
+        seen[key] = occurrence + 1
+        ids.append(chunk_id_for(doc_id, draft.content, occurrence))
+    return ids
 
 
 def content_digest(content: str) -> str:
@@ -251,6 +282,9 @@ def extract_and_chunk(
 class Ingestor:
     """单文档入库执行器；同步、线程内调用（服务层用 `asyncio.to_thread` 包裹）。"""
 
+    #: 当前索引算法规格；repository 拿它当 `commit_chunks` 的默认版本，迁移检测也用它。
+    index_version = INDEX_VERSION
+
     def __init__(
         self,
         repo: KnowledgeRepository,
@@ -335,19 +369,28 @@ class Ingestor:
 
         records = self._records(document, drafts)
         target = self._vector_target(kb)
-        vectors, vector_status = self._embed(document, kb, records, target)
+        old_rows, recompute, removed_ids = self._plan_diff(document, records)
+        vectors, vector_status = self._embed(
+            document, kb, records, target, recompute=recompute
+        )
         if not self._commit(doc_id, attempt, records, vector_status):
             return
         if vectors and target is not None:
             vector_status = self._write_vectors(
-                doc_id, records, vectors, target[1]
+                doc_id, records, vectors, target[1], removed_ids=removed_ids
             )
             self._set_vector_status(doc_id, attempt, vector_status)
         elif vector_status == "failed" and target is not None:
             # 新块已替换旧块但向量没算成：旧向量与新内容不再对应，best-effort 清掉。
             self._discard_vectors(target[1], doc_id)
+        # 旧块里有、新块里没有的内容：整篇重算时这里为空，增量时只删这几条 id。
+        if removed_ids and target is not None and vector_status != "failed":
+            self._delete_vectors(target[1], removed_ids)
+        changed_ids = self._changed_chunk_ids(old_rows, records)
         if self._question_generator is not None:
-            self._generate_questions(document, target, records)
+            self._generate_questions(
+                document, target, records, changed_ids=changed_ids
+            )
         if self._graph_hook is not None:
             try:
                 self._graph_hook(document.id)
@@ -358,11 +401,15 @@ class Ingestor:
                     exc,
                 )
         logger.debug(
-            "knowledge ingest finished: doc={} attempt={} chunks={} vector={}",
+            "knowledge ingest finished: doc={} attempt={} chunks={} vector={}"
+            " reused={} recompute={} removed={}",
             doc_id,
             attempt,
             len(records),
             vector_status,
+            len(records) - len(recompute),
+            len(recompute),
+            len(removed_ids),
         )
 
     # ---------- 读取与分块 ----------
@@ -384,7 +431,7 @@ class Ingestor:
     ) -> list[ChunkRecord]:
         return [
             ChunkRecord(
-                id=chunk_id_for(document.id, index),
+                id=chunk_id,
                 doc_id=document.id,
                 kb_id=document.kb_id,
                 workspace_id=document.workspace_id,
@@ -397,10 +444,55 @@ class Ingestor:
                 end_offset=draft.end_offset,
                 char_count=draft.char_count,
                 content_hash=content_digest(draft.content),
+                # 块级差分拿 vector_hash 当「向量是否还有效」的键：向量文本包含
+                # 文档标题与标题路径，只改标题时裸内容没变但向量已过期。
+                vector_hash=content_digest(
+                    self._embedding_text_for(document, draft.heading_path, draft.content)
+                ),
                 search_text=tokenize_index(draft.content, mode=self._tokenizer_mode),
             )
-            for index, draft in enumerate(drafts)
+            for index, (chunk_id, draft) in enumerate(
+                zip(chunk_ids_for(document.id, drafts), drafts, strict=True)
+            )
         ]
+
+    def _vector_key(self, document: Document, record: ChunkRecord) -> str:
+        """复现 `_records` 里写进 content_hash 的那个向量文本摘要。"""
+        return content_digest(
+            self._embedding_text_for(document, record.heading_path, record.content)
+        )
+
+    def _plan_diff(
+        self, document: Document, records: list[ChunkRecord]
+    ) -> tuple[list[StoredChunk], list[int], list[str]]:
+        """块级差分：算出「可复用 / 需重算 / 需删除」三类。
+
+        比对键用**向量文本**的哈希而不是 content_hash：`_embedding_text` 会拼上
+        文档标题与标题路径，所以标题一改，即使块内容没动向量也已过期。用内容哈希
+        做键会把这种情况误判成「可复用」，把过期向量留在库里。
+
+        返回 `(旧块行, 需重算的下标, 需删除的旧 chunk id)`。SQLite 仍然整篇替换，
+        差集只用于省下 embedding 与缩小向量窗口。
+        """
+        old_rows = self._repo.list_chunks(document.id, limit=_MAX_DIFF_CHUNKS)
+        if not old_rows:
+            return [], list(range(len(records))), []
+        reusable = {row.vector_hash for row in old_rows if row.vector_hash}
+        recompute = [
+            index
+            for index, record in enumerate(records)
+            if self._vector_key(document, record) not in reusable
+        ]
+        keep_hashes = {record.content_hash for record in records}
+        keep_ids = {record.id for record in records}
+        # 全同文文档里多行会共享同一个 content_hash，所以不能只比哈希：还要排除
+        # 「这次仍会保留的块 id」，否则活着的块会被登记删除，连带把它的向量抹掉。
+        removed = {
+            row.id
+            for row in old_rows
+            if row.content_hash not in keep_hashes and row.id not in keep_ids
+        }
+        return list(old_rows), recompute, sorted(removed)
 
     # ---------- embedding（不持 DB 事务） ----------
     def _vector_target(self, kb: KnowledgeBase) -> tuple[Embedder, VectorStore] | None:
@@ -417,7 +509,13 @@ class Ingestor:
         kb: KnowledgeBase,
         records: list[ChunkRecord],
         target: tuple[Embedder, VectorStore] | None,
+        *,
+        recompute: list[int] | None = None,
     ) -> tuple[list[list[float]], str]:
+        """只对 `recompute` 指定的块算向量；其余块沿用库里已有的向量。
+
+        增量路径下返回的 `vectors` 与 `records[recompute]` 一一对应，由调用方回填。
+        """
         if not records or target is None:
             return [], "skipped"
         embedder, vector = target
@@ -444,7 +542,14 @@ class Ingestor:
                     "knowledge embedding mismatch: doc={} kb={}", document.id, kb.id
                 )
                 return [], "skipped"
-        texts = [self._embedding_text(document, record) for record in records]
+        if recompute is not None and len(recompute) < len(records):
+            if not recompute:
+                # 内容一个字都没变：不调用 embedder，向量零改动。
+                return [], "ok"
+            pending = [records[index] for index in recompute]
+        else:
+            pending = records
+        texts = [self._embedding_text(document, record) for record in pending]
         try:
             vectors = embedder.embed_documents(texts)
         except EmbeddingUnavailable:
@@ -468,7 +573,13 @@ class Ingestor:
 
     @staticmethod
     def _embedding_text(document: Document, record: ChunkRecord) -> str:
-        parts = (document.title, record.heading_path, record.content)
+        return Ingestor._embedding_text_for(
+            document, record.heading_path, record.content
+        )
+
+    @staticmethod
+    def _embedding_text_for(document: Document, heading_path: str, content: str) -> str:
+        parts = (document.title, heading_path, content)
         return "\n".join(part for part in parts if part)
 
     # ---------- 入库期问题生成（doc2query） ----------
@@ -477,8 +588,13 @@ class Ingestor:
         document: Document,
         target: tuple[Embedder, VectorStore] | None,
         records: list[ChunkRecord],
+        *,
+        changed_ids: set[str] | None = None,
     ) -> None:
-        """提交后生成问题并作为独立行索引；任何失败只降级，不改变文档状态。"""
+        """提交后生成问题并作为独立行索引；任何失败只降级，不改变文档状态。
+
+        `changed_ids` 非空时只给这些块生成（块级增量），其余块的问题沿用旧行。
+        """
         generator = self._question_generator
         if generator is None:
             return
@@ -488,6 +604,8 @@ class Ingestor:
         questions: list[QuestionRecord] = []
         texts: list[str] = []
         for index, record in enumerate(records):
+            if changed_ids is not None and record.id not in changed_ids:
+                continue
             prev_content = records[index - 1].content if index > 0 else ""
             next_content = (
                 records[index + 1].content if index + 1 < len(records) else ""
@@ -533,6 +651,14 @@ class Ingestor:
                 texts.append(
                     f"{document.title}\n{question}" if document.title else question
                 )
+        if changed_ids is not None:
+            # 增量路径：只替换变了那些块的问题行，其余块的问题原样保留。
+            if not questions:
+                return
+            self._replace_questions(
+                document.id, questions, texts, target, only_chunk_ids=changed_ids
+            )
+            return
         self._replace_questions(document.id, questions, texts, target)
 
     def _replace_questions(
@@ -541,9 +667,11 @@ class Ingestor:
         questions: list[QuestionRecord],
         texts: list[str],
         target: tuple[Embedder, VectorStore] | None,
+        *,
+        only_chunk_ids: set[str] | None = None,
     ) -> None:
         try:
-            self._repo.replace_questions(doc_id, questions)
+            self._repo.replace_questions(doc_id, questions, only_chunk_ids=only_chunk_ids)
         except Exception as exc:  # noqa: BLE001 - 问题只是召回增强
             logger.warning(
                 "knowledge question rows skipped: doc={} error={!r}", doc_id, exc
@@ -613,18 +741,31 @@ class Ingestor:
         records: list[ChunkRecord],
         vectors: list[list[float]],
         vector: VectorStore,
+        *,
+        removed_ids: list[str] | None = None,
     ) -> str:
-        try:
-            vector.delete_document(doc_id)
-        except VectorStoreError as exc:
-            logger.warning("knowledge vector cleanup failed: doc={} error={}", doc_id, exc)
-            return "failed"
+        """先写后删：只 upsert 本次重算的块，再把内容已消失的旧块删掉。
+
+        `vectors` 与 `records` 一一对应（整篇路径）或只覆盖部分块（增量路径，
+        未覆盖的位置为空列表）。Chroma 没有跨批事务：先删会让整篇进入几十毫秒到
+        几秒的「向量真空期」，检索抖动；先写最坏是暂时多出几条旧块，可被
+        `repair(vectors=True)` 对账收敛，永远不会少一条。
+        """
+        pending = [
+            (record, values)
+            for record, values in zip(records, vectors, strict=False)
+            if values
+        ]
+        if pending and not vector.available:
+            # 向量后端没起来：旧向量留着（至少还能命中旧内容），不写不删。
+            return "skipped"
         written = 0
-        for start in range(0, len(records), self._batch_size):
-            batch = records[start : start + self._batch_size]
-            batch_vectors = vectors[start : start + self._batch_size]
+        for start in range(0, len(pending), self._batch_size):
+            batch = pending[start : start + self._batch_size]
             try:
-                vector.upsert(batch, batch_vectors)
+                vector.upsert(
+                    [item[0] for item in batch], [item[1] for item in batch]
+                )
             except VectorStoreError as exc:
                 logger.warning(
                     "knowledge vector batch failed: doc={} offset={} error={}",
@@ -634,9 +775,45 @@ class Ingestor:
                 )
                 break
             written += len(batch)
-        if written == len(records):
+        ok = written == len(pending)
+        if removed_ids:
+            self._delete_vectors(vector, removed_ids)
+        if ok:
             return "ok"
         return "partial" if written else "failed"
+
+    def _delete_vectors(self, vector: VectorStore, chunk_ids: list[str]) -> None:
+        """删掉这些 chunk 的向量；读旧块拓扑之外的兜底清理，失败只记日志。"""
+        if not chunk_ids or not vector.available:
+            return
+        delete_ids = getattr(vector, "delete_ids", None)
+        try:
+            if delete_ids is not None:
+                delete_ids(chunk_ids)
+                return
+            logger.warning(
+                "knowledge vector store lacks delete_ids: skipped {} chunks",
+                len(chunk_ids),
+            )
+        except VectorStoreError as exc:
+            logger.warning(
+                "knowledge vector delete failed: chunks={} error={}",
+                len(chunk_ids),
+                exc,
+            )
+
+    def _changed_chunk_ids(
+        self, old_rows: list[StoredChunk], records: list[ChunkRecord]
+    ) -> set[str] | None:
+        """需要重新生成问题的块 id。
+
+        - 首次入库（无旧块）返回 `None`：问题行整篇重建；
+        - 增量路径返回真实集合（可能为空）：只替换这些块的问题行，其余保持原样。
+        """
+        if not old_rows:
+            return None
+        known = {row.content_hash for row in old_rows}
+        return {record.id for record in records if record.content_hash not in known}
 
     def _set_vector_status(self, doc_id: str, attempt: int, status: str) -> None:
         if not self._repo.set_vector_status(doc_id, status, attempt=attempt):

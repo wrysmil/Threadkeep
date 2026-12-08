@@ -48,7 +48,8 @@ def _add_doc_with_chunk(repo: KnowledgeRepository, kb_id: str, doc_id: str = "do
 
 def test_schema_v3_creates_graph_tables(tmp_path):
     db, _, _ = _db(tmp_path)
-    assert SCHEMA_VERSION == "3"
+    # 图表的门槛仍是 v3；当前版本只会更高，断言写死数字会在每次迁移时误报。
+    assert int(SCHEMA_VERSION) >= 3
     with db.connect() as conn:
         names = {
             row[0]
@@ -79,7 +80,8 @@ def test_v2_database_upgrades_to_v3(tmp_path):
                 "SELECT name FROM sqlite_master WHERE type='table'"
             )
         }
-    assert version == "3"
+    assert int(version) == int(SCHEMA_VERSION)
+    assert int(version) >= 3
     assert GRAPH_TABLES <= names
 
 

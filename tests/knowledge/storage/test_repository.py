@@ -338,7 +338,10 @@ def test_commit_chunks_updates_document_summary(repo):
     assert stored.parse_status == "ready"
     assert stored.chunk_count == 2
     assert stored.char_count == len("用户热爱创作") + len("部署失败")
-    assert stored.index_version == "norm1:tok1:chunk1"
+    # 不传 index_version 时应落到当前算法版本，而不是某个写死的历史值。
+    from threadkeep.knowledge.ingestor import INDEX_VERSION
+
+    assert stored.index_version == INDEX_VERSION
     assert stored.vector_status == "pending"
     assert stored.lease_owner == ""
     assert stored.lease_expires_at == ""
@@ -828,7 +831,10 @@ def test_stats_summary_aggregates(repo):
     )
     _insert_doc(repo, repo.create_kb(name="b", workspace_id="ws2"), path="/tmp/x.md")
 
-    summary = repo.stats_summary(workspace_ids=["ws1"], index_version="norm1:tok1:chunk1")
+    # 把「当前版本」写成实际落库的那个：只有被改成 'old' 的文档才算 stale。
+    from threadkeep.knowledge.ingestor import INDEX_VERSION
+
+    summary = repo.stats_summary(workspace_ids=["ws1"], index_version=INDEX_VERSION)
 
     assert summary.kbs == 1
     assert summary.documents == 4
@@ -838,7 +844,7 @@ def test_stats_summary_aggregates(repo):
     assert summary.pending == 1
     assert summary.expired_leases == 1
     assert summary.stale_ready == 1
-    assert summary.index_versions["norm1:tok1:chunk1"] == 1
+    assert summary.index_versions[INDEX_VERSION] == 1
     assert summary.index_versions["old"] == 1
     assert summary.index_versions[""] == 2
 

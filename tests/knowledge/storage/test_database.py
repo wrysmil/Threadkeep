@@ -3,7 +3,11 @@ from contextlib import contextmanager
 
 import pytest
 
-from threadkeep.knowledge.database import KnowledgeDatabase, KnowledgeSchemaTooNewError
+from threadkeep.knowledge.database import (
+    SCHEMA_VERSION,
+    KnowledgeDatabase,
+    KnowledgeSchemaTooNewError,
+)
 
 
 @pytest.fixture
@@ -27,7 +31,7 @@ def test_init_schema_is_idempotent(db):
             row[0]
             for row in conn.execute("SELECT name FROM sqlite_master WHERE type='trigger'")
         }
-    assert version == "3"
+    assert version == SCHEMA_VERSION
     assert {
         "knowledge_bases",
         "documents",

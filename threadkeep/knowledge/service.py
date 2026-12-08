@@ -74,9 +74,13 @@ from threadkeep.knowledge.rerank import (
 )
 from threadkeep.knowledge.retriever import Retriever, RetrieverSettings
 from threadkeep.knowledge.vector import RepairAction, VectorStore, VectorStoreError
+from threadkeep.knowledge.watcher import DriftReport, DriftScanner
 
 #: 按库解析 (embedder, 向量库)；`None` 表示该库只走关键词路。
 IdentityResolver = Callable[[KnowledgeBase], tuple[Embedder, VectorStore] | None]
+
+#: 源文件漂移扫描周期（秒）；`0` 表示关闭自动扫描。
+DEFAULT_SCAN_INTERVAL = 60.0
 
 _WORKER_LEASE_OWNER = "gateway"
 _CLI_LEASE_OWNER = "cli"
@@ -337,6 +341,8 @@ class KnowledgeService:
         tokenizer_mode: str = "jieba",
         identity_resolver: IdentityResolver | None = None,
         graph: GraphService | None = None,
+        scan_interval: float = DEFAULT_SCAN_INTERVAL,
+        scan_enabled: bool = True,
     ) -> None:
         self._db = database
         self._repo = repo
@@ -354,6 +360,13 @@ class KnowledgeService:
         self._identity: tuple[str, str, int] | None = None
         self._graph = graph
         self._graph_route: GraphRoute | None = None
+        self._scanner = DriftScanner(
+            repo,
+            interval=scan_interval,
+            enabled=scan_enabled,
+            index_version=INDEX_VERSION,
+        )
+        self._scan_task: asyncio.Task[None] | None = None
         _ensure_private_dir(self._uploads)
 
         self._queue: asyncio.Queue[str] = asyncio.Queue()
@@ -793,10 +806,38 @@ class KnowledgeService:
             self._remove_managed_copy(document.source_path)
 
     def reindex_document(self, doc_id: str) -> bool:
+        """重跑一篇文档：重新哈希源文件后置 pending 并入队。
+
+        必须重算哈希，否则「用户改了文件又点重建」之后库里仍是旧指纹，
+        下一轮漂移扫描会把这篇文档一直判成 changed，陷入重跑循环。
+        """
+        document = self._repo.get_document(doc_id)
+        if document is not None and document.source_path:
+            self._refresh_source_fingerprint(document)
         if not self._repo.mark_reindex_pending(doc_id):
             return False
         self.enqueue_document(doc_id)
         return True
+
+    def _refresh_source_fingerprint(self, document: Document) -> None:
+        """源文件在就重算 (hash, size, mtime)；不在就保持原指纹，交给入库判 failed。"""
+        path = Path(document.source_path or "")
+        if not path.is_file():
+            return
+        try:
+            digest, size = hash_file(path)
+            mtime_ns = path.stat().st_mtime_ns
+        except OSError:
+            return
+        try:
+            self._repo.update_source_stats(
+                document.id,
+                file_hash=digest,
+                file_size=size,
+                source_mtime_ns=mtime_ns,
+            )
+        except Exception:  # noqa: BLE001 - 指纹更新失败不该挡住重建
+            logger.warning("knowledge fingerprint update failed: doc={}", document.id)
 
     def reindex_kb(self, kb_id: str) -> list[str]:
         queued: list[str] = []
@@ -983,6 +1024,10 @@ class KnowledgeService:
         self._worker = asyncio.create_task(self._run_worker(), name="knowledge-worker")
         for doc_id in recovered:
             self.enqueue_document(doc_id)
+        if self._scanner.enabled:
+            self._scan_task = asyncio.create_task(
+                self._run_scanner(), name="knowledge-drift-scanner"
+            )
         graph = self._graph
         if graph is not None and graph.enabled:
             self._graph_queue = asyncio.Queue()
@@ -999,6 +1044,12 @@ class KnowledgeService:
         worker = self._worker
         self._worker = None
         self._loop = None
+        scan_task = self._scan_task
+        self._scan_task = None
+        if scan_task is not None:
+            scan_task.cancel()
+            with suppress(asyncio.CancelledError):
+                await scan_task
         graph_worker = self._graph_worker
         self._graph_worker = None
         if graph_worker is not None:
@@ -1139,6 +1190,45 @@ class KnowledgeService:
             logger.debug("knowledge skipped (already claimed): doc={}", doc_id)
             return
         self._ingestor.process_document(doc_id, attempt)
+
+    # ---------- 源文件漂移扫描 ----------
+    def scan_source_drift(self) -> DriftReport:
+        """扫一遍所有 ready 文档，把内容已变的重新入队；返回本轮报告。
+
+        CLI / 测试可同步调；运行期由 `_run_scanner` 周期性调用。
+        """
+        report = self._scanner.scan()
+        if report.stale:
+            logger.info(
+                "knowledge index migration: {} documents on an older index_version",
+                len(report.stale),
+            )
+            for doc_id in report.stale:
+                if self._repo.mark_reindex_pending(doc_id):
+                    self.enqueue_document(doc_id)
+        if report.changed:
+            logger.info(
+                "knowledge drift detected: changed={} missing={} scanned={}",
+                len(report.changed),
+                len(report.missing),
+                report.scanned,
+            )
+        for doc_id in report.changed:
+            if self._repo.mark_reindex_pending(doc_id):
+                self.enqueue_document(doc_id)
+        return report
+
+    async def _run_scanner(self) -> None:
+        """启动即扫一轮，之后按 `interval` 周期扫；取消时安静退出。"""
+        interval = self._scanner.interval
+        while True:
+            try:
+                await asyncio.to_thread(self.scan_source_drift)
+            except asyncio.CancelledError:
+                raise
+            except Exception:
+                logger.exception("knowledge drift scanner round failed")
+            await asyncio.sleep(interval)
 
     def _drain_queue(self) -> None:
         with self._queued_lock:

@@ -6,6 +6,7 @@ import sqlite3
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from typing import Any
 
 from threadkeep.knowledge.database import KnowledgeDatabase
 from threadkeep.knowledge.models import Document, KnowledgeBase, new_id, utc_now
@@ -18,11 +19,15 @@ _KB_FIELDS = (
 
 _CHUNK_FIELDS = (
     "row_id, id, doc_id, kb_id, workspace_id, chunk_index, content, heading_path,"
-    " page, locator, start_offset, end_offset, char_count, content_hash, is_enabled"
+    " page, locator, start_offset, end_offset, char_count, content_hash, vector_hash,"
+    " is_enabled"
 )
 
-# Task 15 的 Ingestor 会把 index_version/vector_status 改成显式参数。
-_DEFAULT_INDEX_VERSION = "norm1:tok1:chunk1"
+def _default_index_version() -> str:
+    """当前索引版本由 `Ingestor.index_version` 单点定义；延迟导入避免循环依赖。"""
+    from threadkeep.knowledge.ingestor import INDEX_VERSION
+
+    return INDEX_VERSION
 
 _VECTOR_STATUSES = frozenset({"pending", "ok", "partial", "failed", "skipped"})
 
@@ -32,8 +37,8 @@ _SEARCH_HISTORY_RETENTION = 50
 _INSERT_CHUNK_SQL = (
     "INSERT INTO document_chunks"
     " (id,doc_id,kb_id,workspace_id,chunk_index,content,heading_path,page,locator,"
-    "start_offset,end_offset,char_count,content_hash,search_text,created_at)"
-    " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
+    "start_offset,end_offset,char_count,content_hash,vector_hash,search_text,created_at)"
+    " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
 )
 
 _INSERT_QUESTION_SQL = (
@@ -110,6 +115,7 @@ class ChunkRecord:
     char_count: int
     content_hash: str
     search_text: str
+    vector_hash: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -150,6 +156,7 @@ class StoredChunk:
     char_count: int
     content_hash: str
     is_enabled: bool
+    vector_hash: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -564,6 +571,32 @@ class KnowledgeRepository:
                 tuple(params),
             )
 
+    def update_source_stats(
+        self,
+        doc_id: str,
+        *,
+        file_hash: str,
+        file_size: int,
+        source_mtime_ns: int,
+    ) -> None:
+        """只更新的源指纹（不碰状态）：reindex 前重算哈希、扫描器回写 mtime 用。"""
+        with self._db.connect(immediate=True) as conn:
+            conn.execute(
+                "UPDATE documents SET file_hash=?, file_size=?, source_mtime_ns=?,"
+                " updated_at=? WHERE id=?",
+                (file_hash, file_size, source_mtime_ns, utc_now(), doc_id),
+            )
+
+    def update_source_fingerprint(
+        self, doc_id: str, *, source_mtime_ns: int
+    ) -> None:
+        """只回写 mtime 指纹（内容没变、文件被 touch）：不动状态、不动其他字段。"""
+        with self._db.connect(immediate=True) as conn:
+            conn.execute(
+                "UPDATE documents SET source_mtime_ns=?, updated_at=? WHERE id=?",
+                (source_mtime_ns, utc_now(), doc_id),
+            )
+
     def list_vector_repair_candidates(self) -> list[tuple[str, str]]:
         """`ready` 但向量派生状态不完整的文档：`(doc_id, kb_id)`。"""
         with self._db.connect() as conn:
@@ -666,6 +699,31 @@ class KnowledgeRepository:
             expired_leases=expired,
             stale_ready=stale,
         )
+
+    def list_stale_ready_ids(
+        self,
+        *,
+        index_version: str,
+        workspace_ids: list[str] | None = None,
+        limit: int = 500,
+    ) -> list[str]:
+        """`ready` 但索引版本落后的文档 id：迁移时要把它们整篇重嵌入。
+
+        块级差分的复用键（内容派生 chunk_id / vector_hash）只在同一 index_version
+        下成立；版本一变，旧块对新算法而言既不可信也不可复用，必须整库重索引。
+        """
+        sql = (
+            "SELECT id FROM documents WHERE parse_status='ready' AND index_version != ?"
+        )
+        params: list[Any] = [index_version]
+        if workspace_ids:
+            placeholders = ",".join("?" for _ in workspace_ids)
+            sql += f" AND workspace_id IN ({placeholders})"
+            params.extend(workspace_ids)
+        sql += " ORDER BY created_at LIMIT ?"
+        params.append(limit)
+        with self._db.connect() as conn:
+            return [str(row["id"]) for row in conn.execute(sql, params).fetchall()]
 
     def claim_document(
         self,
@@ -795,13 +853,15 @@ class KnowledgeRepository:
         *,
         attempt: int,
         chunks: list[ChunkRecord],
-        index_version: str = _DEFAULT_INDEX_VERSION,
+        index_version: str | None = None,
         vector_status: str | None = None,
     ) -> bool:
         """单事务重写该文档的全部块并置 ready；attempt/状态不匹配则整笔回滚。"""
         document = self.get_document(doc_id)
         if document is None:
             return False
+        if index_version is None:
+            index_version = _default_index_version()
         if vector_status is None:
             vector_status = "pending" if chunks else "skipped"
         now = utc_now()
@@ -826,6 +886,7 @@ class KnowledgeRepository:
                             chunk.end_offset,
                             chunk.char_count,
                             chunk.content_hash,
+                            chunk.vector_hash,
                             chunk.search_text,
                             now,
                         )
@@ -1143,13 +1204,30 @@ class KnowledgeRepository:
         return sorted(best.values(), key=lambda hit: (-hit.score, hit.chunk_id))
 
     def replace_questions(
-        self, doc_id: str, questions: Iterable[QuestionRecord]
+        self,
+        doc_id: str,
+        questions: Iterable[QuestionRecord],
+        *,
+        only_chunk_ids: set[str] | None = None,
     ) -> None:
-        """原子替换一篇文档的全部生成问题；空列表等价于清空（重索引/关闭开关）。"""
+        """原子替换一篇文档的全部生成问题；空列表等价于清空（重索引/关闭开关）。
+
+        `only_chunk_ids` 非空时只替换这些块的问题行（块级增量），其余块的问题保持原样。
+        """
         rows = list(questions)
         now = utc_now()
         with self._db.connect(immediate=True) as conn:
-            conn.execute("DELETE FROM chunk_questions WHERE doc_id=?", (doc_id,))
+            if only_chunk_ids is None:
+                conn.execute("DELETE FROM chunk_questions WHERE doc_id=?", (doc_id,))
+            elif only_chunk_ids:
+                placeholders = ",".join("?" for _ in only_chunk_ids)
+                conn.execute(
+                    f"DELETE FROM chunk_questions WHERE doc_id=?"
+                    f" AND chunk_id IN ({placeholders})",
+                    (doc_id, *sorted(only_chunk_ids)),
+                )
+            else:
+                return
             if rows:
                 conn.executemany(
                     _INSERT_QUESTION_SQL,
@@ -1186,6 +1264,7 @@ class KnowledgeRepository:
             end_offset=row["end_offset"],
             char_count=row["char_count"],
             content_hash=row["content_hash"],
+            vector_hash=row["vector_hash"] or "",
             is_enabled=bool(row["is_enabled"]),
         )
 
