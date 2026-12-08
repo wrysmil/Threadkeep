@@ -118,3 +118,11 @@ exp/
 bridge/node_modules/
 webui/.verify-*
 vibe_images/
+
+# Codegraph / local tool indexes (generated DB, not source)
+.codegraph/
+.codegraph-visualizer/
+
+# Research scratch (pip temp dirs / downloaded wheels, regenerable)
+.ai-runtime-artifacts/**/.tmp-pip/
+.ai-runtime-artifacts/**/wheels/
