@@ -505,11 +505,13 @@ function isBootstrapAuthRequired(error: unknown): boolean {
 
 function HostChrome({
   macTitleBar,
+  windowsTitleBar,
   sidebarWidth,
   sidebarAction,
   rightAction,
 }: {
   macTitleBar: boolean;
+  windowsTitleBar: boolean;
   sidebarWidth: number;
   sidebarAction?: ReactNode;
   rightAction?: ReactNode;
@@ -536,9 +538,16 @@ function HostChrome({
 
   return (
     <header className={cn(
-      "host-drag-region absolute inset-x-0 top-0 z-40 flex items-center pr-1 text-foreground/85",
-      macTitleBar ? "h-12 bg-surface-raised" : "h-10 border-b border-border/60 bg-surface-raised pl-2",
+      "host-drag-region absolute inset-x-0 top-0 z-40 flex select-none items-center text-foreground/85",
+      macTitleBar ? "h-12 bg-surface-raised pr-1" : "h-10 border-b border-border/60 bg-surface-raised pl-2",
+      windowsTitleBar && "bg-[hsl(var(--app-canvas))]",
     )}>
+      {windowsTitleBar ? (
+        <div className="flex shrink-0 items-center gap-1.5">
+          {sidebarAction}
+          <BrandMark className="h-8 px-1" />
+        </div>
+      ) : null}
       {macTitleBar ? (
         <div
           className="hidden h-full shrink-0 items-center justify-end bg-[hsl(var(--app-canvas))] pr-2 pt-1.5 lg:flex"
@@ -550,10 +559,13 @@ function HostChrome({
           {sidebarAction}
         </div>
       ) : null}
-      <div className="ml-auto flex items-center gap-1">
+      <div className="ml-auto flex h-full items-center gap-1">
         {rightAction ? <div className="host-no-drag">{rightAction}</div> : null}
         {!macTitleBar && shell?.minimizeWindow ? (
-          <div className="host-no-drag ml-0.5 flex items-center">
+          <div className={cn(
+            "host-no-drag flex h-full items-center",
+            rightAction && "ml-1 before:mr-1 before:h-4 before:w-px before:bg-border",
+          )}>
             <button
               type="button"
               aria-label={zh ? "最小化" : "Minimize"}
@@ -2872,6 +2884,7 @@ function Shell({
     ? SIDEBAR_CHAT_WIDTH
     : SIDEBAR_RAIL_WIDTH;
   const macTitleBar = showHostChrome && window.mira?.platform === "darwin";
+  const windowsTitleBar = showHostChrome && window.mira?.platform === "win32";
   const sidebarToggleLabel = hostChatColumnVisible
     ? t("sidebar.collapse")
     : t("thread.header.toggleSidebar");
@@ -2894,6 +2907,7 @@ function Shell({
         {showHostChrome ? (
           <HostChrome
             macTitleBar={macTitleBar}
+            windowsTitleBar={windowsTitleBar}
             sidebarWidth={hostSidebarFlowWidth}
             sidebarAction={view === "chat" ? (
               <Button
@@ -2906,7 +2920,8 @@ function Shell({
                 onClick={hostChatColumnVisible ? closeHostSidebar : openHostSidebar}
                 className={cn(
                   "host-no-drag size-8 text-muted-foreground hover:text-foreground",
-                  !hostChatColumnVisible && "absolute left-[5.5rem]",
+                  macTitleBar && !hostChatColumnVisible && "absolute left-[5.5rem]",
+                  windowsTitleBar && "hidden rounded-control lg:inline-flex",
                 )}
               >
                 <PanelLeft className="size-4" aria-hidden />
@@ -2938,6 +2953,7 @@ function Shell({
           className={cn(
             "relative flex h-full w-full overflow-hidden lg:py-2 lg:pr-2",
             macTitleBar ? "pt-12 lg:pt-12" : showHostChrome && "pt-10 lg:pt-12",
+            windowsTitleBar && "lg:pt-10",
           )}
         >
         <div
@@ -2955,8 +2971,10 @@ function Shell({
                 // 单栏页面主区自带左圆角，图标栏与内容之间不再画分隔线。
                 hostChatColumnVisible && "lg:border-r lg:border-border/60",
                 "workspace-sidebar-flow host-sidebar-aside",
-                macTitleBar && "[&_[data-testid=sidebar-rail-toggle]]:hidden",
-                macTitleBar && hostChatColumnVisible && "[&_[data-testid=sidebar-rail-brand]]:hidden",
+                (macTitleBar || (windowsTitleBar && view === "chat"))
+                  && "[&_[data-testid=sidebar-rail-toggle]]:hidden",
+                (windowsTitleBar || (macTitleBar && hostChatColumnVisible))
+                  && "[&_[data-testid=sidebar-rail-brand]]:hidden",
               )}
               style={{
                 width: hostSidebarFlowWidth,

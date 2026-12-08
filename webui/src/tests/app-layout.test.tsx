@@ -1715,6 +1715,39 @@ describe("App layout", () => {
     expect(backButton).toHaveClass("-ml-1");
   });
 
+  it("puts the sidebar, dock and window actions in the Windows title bar", async () => {
+    const minimizeWindow = vi.fn();
+    const toggleMaximizeWindow = vi.fn();
+    const closeWindow = vi.fn();
+    vi.stubGlobal("mira", { platform: "win32", minimizeWindow, toggleMaximizeWindow, closeWindow });
+    vi.mocked(fetchBootstrap).mockResolvedValue({
+      token: "tok",
+      api_token: "api-tok",
+      ws_path: "/",
+      expires_in: 300,
+      runtime_surface: "native",
+    });
+
+    render(<App />);
+
+    const titlebar = within(await screen.findByRole("banner"));
+    expect(titlebar.getByText("Threadkeep")).toBeInTheDocument();
+    const toggle = titlebar.getByRole("button", { name: "Collapse sidebar" });
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+
+    fireEvent.click(titlebar.getByTestId("start-dock-toggle"));
+    expect(await screen.findByTestId("start-dock")).toBeInTheDocument();
+    fireEvent.click(titlebar.getByRole("button", { name: "Minimize" }));
+    fireEvent.click(titlebar.getByRole("button", { name: "Maximize" }));
+    fireEvent.click(titlebar.getByRole("button", { name: "Close" }));
+    expect(minimizeWindow).toHaveBeenCalledOnce();
+    expect(toggleMaximizeWindow).toHaveBeenCalledOnce();
+    expect(closeWindow).toHaveBeenCalledOnce();
+  });
+
   it("uses the macOS title bar when the host bridge overrides browser gateway metadata", async () => {
     Reflect.set(window, "threadkeepHost", { pickFolder: vi.fn() });
     vi.stubGlobal("mira", { platform: "darwin", minimizeWindow: vi.fn() });
